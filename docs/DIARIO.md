@@ -482,11 +482,10 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - Le email partono subito, senza coda: la coda con i nuovi tentativi (pg-boss nel worker) arriva con Brevo in M3.
 
 **Da sapere**
-- Docker Desktop risponde ancora con un errore: i test sono girati su un PostgreSQL 16 temporaneo, fuori dalla repository.
+- I test sono girati prima su un PostgreSQL 16 temporaneo, fuori dalla repository; nel pomeriggio Docker Desktop è tornato a funzionare (l'errore 500 non si è ripresentato): database del progetto avviato in Docker, migrazioni e seed applicati, 19 test end-to-end verdi anche lì.
 - Un amministratore o volontario che non ha ancora attivato il codice lo attiva al primo accesso con la sola password: per questo il ruolo va dato a persone che hanno appena scelto la password.
 
 **Prossimi passi**
-- Sistemare Docker Desktop, poi `npm run db:migra` e `db:seed` sul database del progetto.
 - CI con GitHub Actions (test unitari ed end-to-end con PostgreSQL come servizio, scansione dei segreti).
 - Impalcatura di `apps/web` (Ionic + React, PWA) con le schermate di registrazione, accesso e verifica in due passaggi.
 - Docker sul server e primo rilascio con accesso limitato, entro il 15/11/2026.
