@@ -57,6 +57,7 @@ npm run api:test:e2e      # test end-to-end sull'API vera (serve il database)
 
 - Ogni route richiede il token di accesso, salvo quelle segnate come pubbliche.
 - In sviluppo le email non partono: il testo, con il link, compare nel log dell'API. Gli utenti del seed non hanno una password: per entrare si usa "Password dimenticata".
+- CI con GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): a ogni push su `main` e a ogni pull request, scansione dei segreti su tutta la storia (Gitleaks), controllo dei tipi, test unitari, migrazioni e test end-to-end su PostgreSQL 16, build. I falsi positivi controllati a mano sono in `.gitleaksignore`.
 - Il worker (lavori lenti e pianificati) si avvia con `npm run start:worker:dev --workspace apps/api`.
 
 ## Documentazione

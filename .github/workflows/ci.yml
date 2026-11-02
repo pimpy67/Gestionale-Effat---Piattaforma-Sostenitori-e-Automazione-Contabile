@@ -1,0 +1,95 @@
+# CI del Gestionale Effatà (PRD cap. 14.3 e NFR-15): a ogni push e a ogni pull request
+# controlla che non ci siano segreti nel codice, poi compila e prova l'API su un PostgreSQL 16 vero.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  segreti:
+    name: Scansione dei segreti
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tutta la storia: un segreto cancellato resta nei commit vecchi
+      - name: Gitleaks
+        run: >
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.21.2
+          git /repo --redact --no-banner
+
+  api:
+    name: API (tipi, test unitari, test end-to-end, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: effata
+          POSTGRES_PASSWORD: solo-per-la-ci
+          POSTGRES_DB: effata
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U effata -d effata"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Valori di prova, validi solo in questo job: nessun segreto vero (cap. 13.5).
+    env:
+      DATABASE_URL: postgresql://effata:solo-per-la-ci@localhost:5432/effata?schema=public
+      APP_URL: http://localhost:5173
+      JWT_SEGRETO: ci-chiave-di-firma-dei-token-solo-per-i-test
+      TOTP_CHIAVE: ci-chiave-del-segreto-totp-solo-per-i-test
+      NODE_ENV: test
+
+    defaults:
+      run:
+        working-directory: apps/api
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Dipendenze
+        working-directory: .
+        run: npm ci
+
+      - name: Client Prisma e schema
+        run: |
+          npx prisma generate
+          npx prisma validate
+
+      - name: Controllo dei tipi
+        run: npx tsc --noEmit -p tsconfig.json
+
+      - name: Test unitari
+        run: npm test -- --ci
+
+      - name: Migrazioni sul database di prova
+        run: npx prisma migrate deploy
+
+      - name: Il database coincide con lo schema
+        run: npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+
+      - name: Test end-to-end
+        run: npm run test:e2e -- --ci
+
+      - name: Build
+        run: npm run build

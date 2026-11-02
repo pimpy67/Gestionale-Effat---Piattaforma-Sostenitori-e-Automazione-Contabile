@@ -1,0 +1,7 @@
+# Falsi positivi della scansione dei segreti (NFR-15), controllati a mano il 02/11/2026:
+# token d'esempio troncati con "..." nella documentazione, non segreti veri.
+e1e27cda5524d682eb77d0db29847db56cb352c4:docs/bot/TECHNICAL-INTEGRATION.md:curl-auth-header:602
+bd5d2afa960e4867ef7165fd4071bd649aae0a98:docs/API_ENDPOINTS.md:generic-api-key:51
+bd5d2afa960e4867ef7165fd4071bd649aae0a98:docs/API_ENDPOINTS.md:generic-api-key:52
+bd5d2afa960e4867ef7165fd4071bd649aae0a98:docs/API_ENDPOINTS.md:generic-api-key:74
+bd5d2afa960e4867ef7165fd4071bd649aae0a98:docs/API_ENDPOINTS.md:generic-api-key:79
