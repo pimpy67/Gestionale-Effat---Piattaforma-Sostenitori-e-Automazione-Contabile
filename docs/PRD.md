@@ -101,9 +101,9 @@ Piattaforma Sostenitori e Automazione Contabile
 | Autori | Andrea Pavan |
 | Cliente reale | Effatà Italia ODV |
 | Contesto | Progetto ITS – 2° anno. Progetto personale che segue la metodologia della traccia “ScuolaChill”. |
-| Versione | 3.0 |
-| Data | 28/10/2026 |
-| Stato | Validato dal docente: si passa allo sviluppo (M1) |
+| Versione | 3.1 |
+| Data | 02/11/2026 |
+| Stato | Validato dal docente (v3.0); in sviluppo (M1) |
 
 ## Storico delle versioni
 
@@ -131,6 +131,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | 2.2 | 28/10/2026 | Andrea Pavan | Adozione come impegno annuale ricorrente, senza interventi né checklist: annualità, promemoria e riaffido per mancato rinnovo; aggiornamenti della scheda al posto delle prove annuali; gestione della casa famiglia separata da Casa struttura; beneficiario solo bambino o famiglia; modello dei dati aggiornato |
 | 2.3 | 28/10/2026 | Andrea Pavan | Modello dei dati completato: contenuti di un bambino oppure di una famiglia; prova con una o più foto; foto delle richieste in vetrina; famiglia obbligatoria nelle consegne delle voci fisse; credito solidale esportato a VERIF!CO solo quando viene usato o scade; specie degli animali come categorie del gruppo “Animali”; tutte le relazioni nel capitolo 12.2 e un quarto diagramma ER |
 | 3.0 | 28/10/2026 | Andrea Pavan | PRD validato dal docente: contenuto della v2.3, senza nuove decisioni. Da qui il codice segue il PRD (si parte da M1) |
+| 3.1 | 02/11/2026 | Andrea Pavan | Modello dei dati completato per gli accessi (cap. 12): nuove tabelle `sessione` e `token_monouso` (39 tabelle); su `utente` nome, cognome, conferma dell’email, verifica in due passaggi attivata e blocco temporaneo; l’utente diventa un possibile destinatario di `email_inviata` |
 
 Lo storico completo, con il dettaglio di ogni versione, è nell’Allegato E; la regola di gestione delle modifiche nell’Allegato A.
 
@@ -1357,7 +1358,9 @@ Il modello è relazionale, su PostgreSQL 16, e nasce dalle schede dell’Allegat
 
 | Gruppo | Tabella | Cosa contiene |
 | --- | --- | --- |
-| Persone e accessi | `utente` | Email, password cifrata (Argon2id), stato, verifica in due passaggi, identificativo Telegram collegato |
+| Persone e accessi | `utente` | Nome e cognome (anche di volontari e amministratori), email con la data di conferma, password cifrata (Argon2id), stato, verifica in due passaggi (segreto e data di attivazione), tentativi di accesso falliti e blocco temporaneo (FR-SEC-01), identificativo Telegram collegato |
+| | `sessione` | Le sessioni aperte di un utente oppure di un ospite: impronta del token di rinnovo, famiglia di token per riconoscere il riuso di uno vecchio, scadenza, uso e revoca (cap. 13.1) |
+| | `token_monouso` | I link inviati per email a un utente oppure a un ospite: scopo (conferma dell’email, recupero della password, accesso ospite, cambio dell’email), impronta del token, scadenza, data di uso; per il cambio dell’email anche il nuovo indirizzo (FR-SEC-01, FR-SEC-02, FR-REG-05) |
 | | `ruolo_utente` | I ruoli di ogni utente (ospite, simpatizzante, sostenitore, volontario, amministratore, socio): una persona può averne più di uno (FR-REG-04) |
 | | `permesso_volontario` | Le azioni abilitate per ogni volontario (FR-RUO-01) |
 | | `ospite` | Email, presa visione dell’informativa, scadenza dei 7 giorni (FR-REG-05) |
@@ -1404,6 +1407,8 @@ Le relazioni, divise per gruppo. Dove c’è “o” (per esempio “bambino o f
 | utente o sostenitore o ospite – consenso | 0..1 – 0..N | Ogni consenso ha uno e un solo titolare |
 | sostenitore – iban_sostenitore | 1 – 0..N | Gli IBAN imparati dagli abbinamenti (AMM-04) |
 | ospite – utente | 0..1 – 0..1 | Alla registrazione carrello, preferiti e consensi dell’ospite passano all’utente (FR-REG-05) |
+| utente o ospite – sessione | 0..1 – 0..N | Una persona può essere collegata da più dispositivi; l’uscita, il cambio della password o la disattivazione revocano le sessioni (cap. 13.1) |
+| utente o ospite – token_monouso | 0..1 – 0..N | Ogni link monouso ha uno e un solo titolare: l’ospite riceve il link per entrare, l’utente quelli di conferma e di recupero |
 | **Beneficiari e adozioni** | | |
 | famiglia – bambino | 1 – 1..N | Ogni bambino appartiene a una famiglia; la casa famiglia è una famiglia con la referente come tutore |
 | famiglia – modulo_consenso | 1 – 0..N | Lo storico dei moduli; vale l’ultimo non revocato |
@@ -1444,12 +1449,12 @@ Le relazioni, divise per gruppo. Dove c’è “o” (per esempio “bambino o f
 | esportazione_verifico – donazione | 0..1 – 0..N | In quale file è entrata ogni donazione; un credito solidale entra solo quando viene usato o scade (FR-CAR-02, FR-VER-02) |
 | utente – contenuto, notizia, invio_bot, registro_modifiche | 1 – 0..N | Chi ha caricato, pubblicato, inviato o modificato (NFR-17) |
 | invio_bot – contenuto | 0..1 – 0..N | Da quale invio arriva ogni foto: tracciabilità e nessun doppione (FR-BOT-06) |
-| sostenitore o ospite – email_inviata | 0..1 – 0..N | A chi è stata mandata l’email |
+| utente o sostenitore o ospite – email_inviata | 0..1 – 0..N | A chi è stata mandata l’email; l’utente per le email degli accessi a chi non è sostenitore (conferma, recupero della password) |
 | registro_modifiche, segnalazione – dato coinvolto | — | Tabella e id del dato, senza chiave esterna: un registro riguarda qualunque tabella e resta anche se il dato viene archiviato |
 
 **Diagramma completo**
 
-Tutte le 37 tabelle e le loro relazioni, senza attributi; i diagrammi per gruppo che seguono mostrano i campi principali. `impostazione` e `segnalazione` non hanno chiavi esterne.
+Tutte le 39 tabelle e le loro relazioni, senza attributi; i diagrammi per gruppo che seguono mostrano i campi principali. `impostazione` e `segnalazione` non hanno chiavi esterne.
 
 ```mermaid
 erDiagram
@@ -1461,6 +1466,10 @@ erDiagram
   sostenitore |o--o{ consenso : esprime
   ospite |o--o{ consenso : esprime
   sostenitore ||--o{ iban_sostenitore : usa
+  utente |o--o{ sessione : apre
+  ospite |o--o{ sessione : apre
+  utente |o--o{ token_monouso : riceve
+  ospite |o--o{ token_monouso : riceve
 
   famiglia ||--|{ bambino : comprende
   famiglia ||--o{ modulo_consenso : firma
@@ -1517,6 +1526,7 @@ erDiagram
   invio_bot |o--o{ contenuto : porta
   utente ||--o{ contenuto : carica
   utente ||--o{ registro_modifiche : modifica
+  utente |o--o{ email_inviata : riceve
   sostenitore |o--o{ email_inviata : riceve
   ospite |o--o{ email_inviata : riceve
   impostazione {
@@ -1542,11 +1552,36 @@ erDiagram
   sostenitore ||--o{ consenso : esprime
   ospite ||--o{ consenso : esprime
   ospite |o--o| utente : "si registra come"
+  utente |o--o{ sessione : apre
+  ospite |o--o{ sessione : apre
+  utente |o--o{ token_monouso : riceve
+  ospite |o--o{ token_monouso : riceve
   utente {
     uuid id PK
+    string nome
+    string cognome
     string email
+    datetime email_confermata_il
     string hash_password
+    datetime totp_attivato_il
+    datetime bloccato_fino_al
     string telegram_id
+  }
+  sessione {
+    uuid id PK
+    uuid utente_id FK
+    uuid ospite_id FK
+    string hash_token
+    uuid famiglia
+    datetime scade_il
+  }
+  token_monouso {
+    uuid id PK
+    uuid utente_id FK
+    uuid ospite_id FK
+    string scopo
+    string hash_token
+    datetime scade_il
   }
   sostenitore {
     uuid id PK
