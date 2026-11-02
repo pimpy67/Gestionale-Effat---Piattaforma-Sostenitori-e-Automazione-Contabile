@@ -1,5 +1,5 @@
 // Schema del database del Gestionale Effatà.
-// Segue il capitolo 12 del PRD v3.0 (docs/PRD.md): 37 tabelle in cinque gruppi.
+// Segue il capitolo 12 del PRD v3.1 (docs/PRD.md): 39 tabelle in cinque gruppi.
 // Convenzioni (cap. 12): nomi italiani al singolare, chiave UUID v7, creato_il e
 // aggiornato_il su ogni tabella, importi interi in centesimi.
 // I vincoli che Prisma non sa esprimere (una e una sola FK, indice unico parziale,
@@ -164,18 +164,32 @@ enum StatoSegnalazione {
   chiusa
 }
 
+enum ScopoToken {
+  conferma_email
+  recupero_password
+  accesso_ospite
+  cambio_email
+}
+
 // ─────────────────────────────────────────────────────────────
 // Persone e accessi
 // ─────────────────────────────────────────────────────────────
 
+// Email sempre salvata in minuscolo (FR-SEC-01). Il segreto TOTP è cifrato (cap. 13.1).
 model Utente {
-  id                String      @id @default(uuid(7)) @db.Uuid
-  email             String      @unique
-  hash_password     String
-  stato             StatoUtente @default(attivo)
-  totp_segreto      String?
-  telegram_id       String?     @unique
-  ultimo_accesso_il DateTime?   @db.Timestamptz(6)
+  id                  String      @id @default(uuid(7)) @db.Uuid
+  nome                String
+  cognome             String
+  email               String      @unique
+  email_confermata_il DateTime?   @db.Timestamptz(6)
+  hash_password       String
+  stato               StatoUtente @default(attivo)
+  totp_segreto        String?
+  totp_attivato_il    DateTime?   @db.Timestamptz(6)
+  tentativi_falliti   Int         @default(0)
+  bloccato_fino_al    DateTime?   @db.Timestamptz(6)
+  telegram_id         String?     @unique
+  ultimo_accesso_il   DateTime?   @db.Timestamptz(6)
   creato_il         DateTime    @default(now()) @db.Timestamptz(6)
   aggiornato_il     DateTime    @updatedAt @db.Timestamptz(6)
 
@@ -191,6 +205,9 @@ model Utente {
   invii_bot           InvioBot[]
   modifiche           RegistroModifiche[]
   interventi_in_carico Intervento[]
+  sessioni            Sessione[]
+  token_monouso       TokenMonouso[]
+  email_ricevute      EmailInviata[]
 
   @@map("utente")
 }
@@ -236,9 +253,52 @@ model Ospite {
   carrello Carrello[]
   preferiti Preferito[]
   email_ricevute EmailInviata[]
+  sessioni  Sessione[]
+  token_monouso TokenMonouso[]
 
   @@index([email])
   @@map("ospite")
+}
+
+// Sessione aperta da un utente oppure da un ospite (CHECK in SQL). Del token di rinnovo
+// si salva solo l'impronta; la famiglia lega i token ruotati per scoprire il riuso (cap. 13.1).
+model Sessione {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  utente_id     String?   @db.Uuid
+  ospite_id     String?   @db.Uuid
+  hash_token    String    @unique
+  famiglia      String    @db.Uuid
+  scade_il      DateTime  @db.Timestamptz(6)
+  usato_il      DateTime? @db.Timestamptz(6)
+  revocato_il   DateTime? @db.Timestamptz(6)
+  creato_il     DateTime  @default(now()) @db.Timestamptz(6)
+  aggiornato_il DateTime  @updatedAt @db.Timestamptz(6)
+
+  utente Utente? @relation(fields: [utente_id], references: [id])
+  ospite Ospite? @relation(fields: [ospite_id], references: [id])
+
+  @@index([famiglia])
+  @@index([utente_id])
+  @@map("sessione")
+}
+
+// Link monouso inviato per email a un utente oppure a un ospite (CHECK in SQL).
+model TokenMonouso {
+  id            String     @id @default(uuid(7)) @db.Uuid
+  utente_id     String?    @db.Uuid
+  ospite_id     String?    @db.Uuid
+  scopo         ScopoToken
+  hash_token    String     @unique
+  nuova_email   String? // solo per il cambio dell'email (FR-SEC-02)
+  scade_il      DateTime   @db.Timestamptz(6)
+  usato_il      DateTime?  @db.Timestamptz(6)
+  creato_il     DateTime   @default(now()) @db.Timestamptz(6)
+  aggiornato_il DateTime   @updatedAt @db.Timestamptz(6)
+
+  utente Utente? @relation(fields: [utente_id], references: [id])
+  ospite Ospite? @relation(fields: [ospite_id], references: [id])
+
+  @@map("token_monouso")
 }
 
 model Sostenitore {
@@ -873,9 +933,10 @@ model Impostazione {
   @@map("impostazione")
 }
 
-// Destinatario: sostenitore oppure ospite (CHECK in SQL).
+// Destinatario: utente, sostenitore oppure ospite, uno e uno solo (CHECK in SQL).
 model EmailInviata {
   id             String     @id @default(uuid(7)) @db.Uuid
+  utente_id      String?    @db.Uuid
   sostenitore_id String?    @db.Uuid
   ospite_id      String?    @db.Uuid
   indirizzo      String
@@ -886,6 +947,7 @@ model EmailInviata {
   creato_il      DateTime   @default(now()) @db.Timestamptz(6)
   aggiornato_il  DateTime   @updatedAt @db.Timestamptz(6)
 
+  utente      Utente?      @relation(fields: [utente_id], references: [id])
   sostenitore Sostenitore? @relation(fields: [sostenitore_id], references: [id])
   ospite      Ospite?      @relation(fields: [ospite_id], references: [id])
 

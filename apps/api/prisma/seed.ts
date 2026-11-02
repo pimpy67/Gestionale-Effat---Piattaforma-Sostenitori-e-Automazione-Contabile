@@ -78,20 +78,24 @@ async function main() {
   await prisma.categoria.create({ data: { nome: "Opere della casa famiglia", tipo: "voce_fissa", capitolo_id: struttura.id } });
   await prisma.categoria.create({ data: { nome: "Sostegno della casa famiglia", tipo: "voce_fissa", capitolo_id: gestioneCasa.id, costo_listino_centesimi: euro(50) } });
 
-  // Persone (password non impostate: i valori veri si creano al primo accesso)
+  // Persone (password non impostate: per entrare in sviluppo si usa "Password dimenticata",
+  // e il link compare nel log dell'API)
   const amministratore = await prisma.utente.create({
-    data: { email: "amministratore@esempio.invalid", hash_password: "!non-impostata", ruoli: { create: [{ ruolo: "amministratore" }] } },
+    data: { nome: "Anna", cognome: "Esempio", email: "amministratore@esempio.invalid", email_confermata_il: new Date(), hash_password: "!non-impostata", ruoli: { create: [{ ruolo: "amministratore" }] } },
   });
   const volontaria = await prisma.utente.create({
     data: {
+      nome: "Vera",
+      cognome: "Esempio",
       email: "volontaria@esempio.invalid",
+      email_confermata_il: new Date(),
       hash_password: "!non-impostata",
       ruoli: { create: [{ ruolo: "volontario" }] },
       permessi: { create: [{ azione: "carica_prove" }, { azione: "aggiorna_schede" }] },
     },
   });
   const utenteSostenitrice = await prisma.utente.create({
-    data: { email: "laura.esempio@esempio.invalid", hash_password: "!non-impostata", ruoli: { create: [{ ruolo: "sostenitore" }] } },
+    data: { nome: "Laura", cognome: "Esempio", email: "laura.esempio@esempio.invalid", email_confermata_il: new Date(), hash_password: "!non-impostata", ruoli: { create: [{ ruolo: "sostenitore" }] } },
   });
   const laura = await prisma.sostenitore.create({
     data: {

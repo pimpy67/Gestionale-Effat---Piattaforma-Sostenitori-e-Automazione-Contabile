@@ -4,11 +4,11 @@
 
 Progetto personale di Andrea Pavan per l'ITS (2° anno), sviluppato con la metodologia della traccia "ScuolaChill": prima il PRD, poi il codice.
 
-> 📄 **[Leggi il PRD v3.0](docs/PRD.md)** · **[Allegati](docs/PRD_allegati.md)** · **Presentazione: [PowerPoint](docs/Presentazione_PRD_v2.1.pptx) · [PDF](docs/Presentazione_PRD_v2.1.pdf)** · **[Diagramma ER](docs/Diagramma_ER_PRD_v2.3.svg)**
+> 📄 **[Leggi il PRD v3.1](docs/PRD.md)** · **[Allegati](docs/PRD_allegati.md)** · **Presentazione: [PowerPoint](docs/Presentazione_PRD_v2.1.pptx) · [PDF](docs/Presentazione_PRD_v2.1.pdf)** · **[Diagramma ER](docs/Diagramma_ER_PRD_v2.3.svg)**
 
 ## Stato del progetto
 
-**Fase attuale: PRD v3.0 validato, sviluppo avviato (M1).** Il primo passo è il database: PostgreSQL 16 con le 37 tabelle del capitolo 12 del PRD.
+**Fase attuale: PRD validato (v3.0), sviluppo di M1 in corso.** Fatti: il database (PostgreSQL 16 con le 39 tabelle del capitolo 12 del PRD v3.1), il progetto NestJS e il modulo degli accessi (registrazione, accesso, sessioni, verifica in due passaggi, ruoli e permessi dei volontari).
 
 ## Avviare il database in locale
 
@@ -18,7 +18,7 @@ Servono Docker Desktop e Node.js.
 cp .env.example .env      # poi scegli una password tua: il file .env non va mai nella repository
 npm install               # installa Prisma e gli strumenti del monorepo
 npm run db:avvia          # avvia PostgreSQL 16 in Docker (docker-compose.yml)
-npm run db:migra          # crea le 37 tabelle con vincoli, sequenze dei codici e viste
+npm run db:migra          # crea le 39 tabelle con vincoli, sequenze dei codici e viste
 npm run db:seed           # inserisce i dati di fantasia (mai dati reali)
 ```
 
@@ -39,6 +39,24 @@ npm run api:test:e2e      # test end-to-end sull'API vera (serve il database)
 - Controllo di salute: `GET http://localhost:3000/api/v1/salute`.
 - Documentazione OpenAPI generata dal codice: `http://localhost:3000/api/v1/docs` (solo in sviluppo).
 - Tutti gli errori in formato RFC 9457, con messaggi in italiano (PRD cap. 11.3).
+- In `.env` servono anche `APP_URL`, `JWT_SEGRETO` e `TOTP_CHIAVE` (vedi `.env.example`): senza, l'API non parte.
+
+## Accessi (PRD cap. 13.1)
+
+| Route | Cosa fa |
+| --- | --- |
+| `POST /auth/registrazione` | Registrazione del simpatizzante; manda il link di conferma |
+| `POST /auth/conferma-email` | Conferma l'email ed entra |
+| `POST /auth/accesso` | Email e password; per amministratori e volontari segue il codice a tempo |
+| `POST /auth/due-passaggi/attivazione`, `…/conferma`, `…/verifica` | Verifica in due passaggi (TOTP) |
+| `POST /auth/rinnovo`, `POST /auth/uscita` | Rinnovo con il cookie protetto (token monouso, ruotato) e uscita |
+| `POST /auth/password/recupero`, `…/reimpostazione` | Password dimenticata, con link monouso |
+| `POST /auth/ospite`, `…/ospite/accesso` | Accesso ospite di 7 giorni, senza password |
+| `GET` e `PATCH /me`, `PATCH /me/password`, `/me/due-passaggi` | Profilo, cambio password, verifica in due passaggi facoltativa |
+| `GET` e `PATCH /utenti`, `POST /utenti/{id}/disattivazione` | Solo amministratore: ruoli, permessi dei volontari, disattivazione |
+
+- Ogni route richiede il token di accesso, salvo quelle segnate come pubbliche.
+- In sviluppo le email non partono: il testo, con il link, compare nel log dell'API. Gli utenti del seed non hanno una password: per entrare si usa "Password dimenticata".
 - Il worker (lavori lenti e pianificati) si avvia con `npm run start:worker:dev --workspace apps/api`.
 
 ## Documentazione

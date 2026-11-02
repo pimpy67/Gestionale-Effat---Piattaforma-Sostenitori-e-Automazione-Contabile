@@ -1,6 +1,7 @@
 import { Controller, Get, ServiceUnavailableException } from "@nestjs/common";
 import { ApiOkResponse, ApiOperation, ApiServiceUnavailableResponse, ApiTags } from "@nestjs/swagger";
 import { PrismaService } from "../../comune/database/prisma.service";
+import { Pubblica } from "../../comune/sicurezza/decoratori";
 
 export class StatoSalute {
   stato: "ok";
@@ -9,6 +10,7 @@ export class StatoSalute {
 
 // Controllo di salute pubblico, usato dal rilascio e dal monitoraggio (cap. 11.1, cap. 16).
 @ApiTags("salute")
+@Pubblica()
 @Controller("salute")
 export class SaluteController {
   constructor(private readonly prisma: PrismaService) {}

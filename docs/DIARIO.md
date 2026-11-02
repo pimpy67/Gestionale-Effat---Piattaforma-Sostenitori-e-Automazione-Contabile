@@ -456,3 +456,38 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Prossimi passi**
 - Modulo `accessi` (M1): registrazione, accesso, token, ruoli, permessi dei volontari, verifica in due passaggi.
+
+## 02/11/2026 – Modulo degli accessi (M1, PRD v3.1)
+
+**Fatto**
+- Ricognizione: il cap. 13.1 chiede token di rinnovo monouso con il riconoscimento del riuso e link monouso a scadenza, ma nessuna delle 37 tabelle poteva conservarli. Mancavano anche nome e cognome di chi si registra (solo su `sostenitore`) e un destinatario per le email degli accessi a chi non è sostenitore.
+- **PRD v3.1** (tag `prd-v3.1`): nuove tabelle `sessione` e `token_monouso` (39 tabelle); su `utente` nome, cognome, conferma dell'email, verifica in due passaggi attivata, tentativi falliti e blocco; l'utente diventa un destinatario possibile di `email_inviata`.
+- Migrazione `accessi` con i vincoli in SQL: uno e un solo titolare per sessione e link, nuova email solo per il cambio dell'email, email in minuscolo, tre destinatari possibili per le email.
+- Modulo `accessi` con i quattro livelli del cap. 14.1:
+  - registrazione con conferma dell'email, consensi facoltativi, ospite che si registra senza rileggere l'informativa;
+  - accesso con Argon2id, blocco dopo 5 tentativi per 15 minuti, stessa risposta per le email sconosciute;
+  - sessioni con token di accesso di 15 minuti e token di rinnovo nel cookie protetto, ruotato a ogni rinnovo; il riuso chiude tutte le sessioni; 12 ore per amministratori e volontari, 30 giorni per gli altri;
+  - verifica in due passaggi TOTP obbligatoria per amministratori e volontari (attivata al primo accesso), facoltativa dal profilo per gli altri; segreto cifrato nel database;
+  - recupero della password con link monouso; cambio della password dal profilo; controllo delle password violate con Have I Been Pwned (solo 5 caratteri dell'impronta);
+  - accesso ospite con link magico di 24 ore e accesso di 7 giorni;
+  - `/utenti` per l'amministratore: ruoli, azioni dei volontari, disattivazione, con il registro delle modifiche; deve restare almeno un amministratore.
+- In `comune/`: guardie globali (autenticazione, ruolo, permesso del volontario letto dal database), paginazione uniforme del cap. 11.3, orologio.
+- Modulo `notifiche` con la porta per le email: in sviluppo l'email finisce nel log; ogni email resta in `email_inviata`.
+- Test: 30 unitari, 26 nuovi (TOTP con i vettori degli RFC, cifratura, paginazione, guardie, regole su ruoli e permessi) e 19 end-to-end su PostgreSQL 16 (17 nuovi), tutti verdi. Prova dal vivo: password violata rifiutata dal servizio vero, email di conferma nel log.
+
+**Decisioni**
+- Sessioni e link monouso in due tabelle separate; nome e cognome su `utente`; `utente_id` come terzo destinatario di `email_inviata` (decise con Andrea, PRD v3.1).
+- TOTP scritto nel codice (RFC 6238, poche righe con i vettori di prova) invece di una dipendenza; Argon2id con `@node-rs/argon2`, che non deve compilare nulla all'installazione.
+- Limite ai tentativi in memoria (`@nestjs/throttler`, per IP e per email): basta finché l'API gira in un solo container. In produzione l'API si fida di Traefik per l'indirizzo IP vero.
+- Le email partono subito, senza coda: la coda con i nuovi tentativi (pg-boss nel worker) arriva con Brevo in M3.
+
+**Da sapere**
+- Docker Desktop risponde ancora con un errore: i test sono girati su un PostgreSQL 16 temporaneo, fuori dalla repository.
+- Un amministratore o volontario che non ha ancora attivato il codice lo attiva al primo accesso con la sola password: per questo il ruolo va dato a persone che hanno appena scelto la password.
+
+**Prossimi passi**
+- Sistemare Docker Desktop, poi `npm run db:migra` e `db:seed` sul database del progetto.
+- CI con GitHub Actions (test unitari ed end-to-end con PostgreSQL come servizio, scansione dei segreti).
+- Impalcatura di `apps/web` (Ionic + React, PWA) con le schermate di registrazione, accesso e verifica in due passaggi.
+- Docker sul server e primo rilascio con accesso limitato, entro il 15/11/2026.
+- Più avanti: cambio dell'email (FR-SEC-02, la tabella è già pronta), promemoria all'ospite al 5° giorno, invio con Brevo.
