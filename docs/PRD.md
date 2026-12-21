@@ -101,8 +101,8 @@ Piattaforma Sostenitori e Automazione Contabile
 | Autori | Andrea Pavan |
 | Cliente reale | Effatà Italia ODV |
 | Contesto | Progetto ITS – 2° anno. Progetto personale che segue la metodologia della traccia “ScuolaChill”. |
-| Versione | 3.1 |
-| Data | 02/11/2026 |
+| Versione | 3.2 |
+| Data | 21/12/2026 |
 | Stato | Validato dal docente (v3.0); in sviluppo (M1) |
 
 ## Storico delle versioni
@@ -132,6 +132,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | 2.3 | 28/10/2026 | Andrea Pavan | Modello dei dati completato: contenuti di un bambino oppure di una famiglia; prova con una o più foto; foto delle richieste in vetrina; famiglia obbligatoria nelle consegne delle voci fisse; credito solidale esportato a VERIF!CO solo quando viene usato o scade; specie degli animali come categorie del gruppo “Animali”; tutte le relazioni nel capitolo 12.2 e un quarto diagramma ER |
 | 3.0 | 28/10/2026 | Andrea Pavan | PRD validato dal docente: contenuto della v2.3, senza nuove decisioni. Da qui il codice segue il PRD (si parte da M1) |
 | 3.1 | 02/11/2026 | Andrea Pavan | Modello dei dati completato per gli accessi (cap. 12): nuove tabelle `sessione` e `token_monouso` (39 tabelle); su `utente` nome, cognome, conferma dell’email, verifica in due passaggi attivata e blocco temporaneo; l’utente diventa un possibile destinatario di `email_inviata` |
+| 3.2 | 21/12/2026 | Andrea Pavan | Nuovo piano dei tempi (cap. 17): M1 in ritardo di cinque settimane e consegna del progetto ITS il 15/04/2027. Consegna ITS (M6) separata dall’apertura all’associazione (M7); vista d’insieme unita alla contabilità (M5). Tagli applicati (cap. 17.2): riepilogo mensile su Instagram, nome del padrino nei post, riepilogo annuale in PDF, import automatico del calendario solidale, chiusura annuale, obiettivi e andamento, esportazione in Excel passano in fase 2; importazione iniziale da VERIF!CO e fine della raccolta di dati personali nel bot passano a dopo la consegna |
 
 Lo storico completo, con il dettaglio di ogni versione, è nell’Allegato E; la regola di gestione delle modifiche nell’Allegato A.
 
@@ -148,7 +149,7 @@ Ogni elemento del PRD ha un codice, così si può citare in un altro punto senza
 | NFR-01…20 | Requisito non funzionale con soglia | Cap. 6 |
 | ARC-001…004 | Archetipo di utente | Cap. 3.2 |
 | ASS-, VIN-, DIP- | Assunzione, vincolo, dipendenza | Cap. 7 |
-| M0…M8 | Milestone | Cap. 17 |
+| M0…M7 | Milestone | Cap. 17 |
 | RIS-01…21 | Rischio | Allegato C |
 
 Le aree delle decisioni: ACC accessi, ADO adozioni, BOT bot social, CAN canali di entrata, CAR carrello, CAT catalogo della vetrina, COD codici, COM comunicazioni, CON consenso della famiglia, DASH vista d’insieme, DON donazioni, FIS dati fiscali, FOTO foto, IMP impostazioni, INF spazio informativo, INT interventi, PAG pagamenti, REG registrazione, REP report e ricerca, RIC certificazioni, RING ringraziamenti, RUO ruoli, SEC sicurezza, SOC soci, SOS vetrina e causale, STO dati storici, VER VERIF!CO, VIS visibilità.
@@ -191,15 +192,15 @@ Questo è il contesto del gestionale: ogni progetto diventa una richiesta di sos
 
 ## 1.3 Cosa è incluso
 
-**Fase 1 – online entro aprile 2027**
+**Fase 1 – consegna il 15 aprile 2027, poi apertura all’associazione**
 
-- **Gestione dell’associazione:** ruoli e permessi dei volontari; visibilità dei dati non sensibili decisa dall’amministratore; vista d’insieme con numeri, anomalie, andamento e obiettivi annuali; ricerca; elenchi filtrabili ed esportabili; Scadenze; “Cose da fare” per i volontari.
+- **Gestione dell’associazione:** ruoli e permessi dei volontari; visibilità dei dati non sensibili decisa dall’amministratore; vista d’insieme con numeri e anomalie; ricerca; elenchi filtrabili ed esportabili; Scadenze; “Cose da fare” per i volontari.
 - **Beneficiari:** famiglie e bambini con codice, adozioni con rinnovo annuale, promemoria, riaffido e storico, modulo di consenso della famiglia applicato in automatico.
 - **Vetrina e carrello solidale:** richieste personali (adozioni, operazioni, carrozzine, case, terreni) e voci fisse (materassi, scarpe, animali, casa famiglia), aperte agli utenti registrati e agli ospiti; preferiti e condivisione su WhatsApp; credito solidale quando una richiesta è già sostenuta; notizie dell’associazione e ultime newsletter visibili a tutti, ospiti compresi.
 - **Pagamenti e comunicazioni:** carta e Satispay, oppure bonifico con quietanza; conferma con ringraziamento, promemoria, email del credito solidale.
-- **Area riservata:** accesso ospite di 7 giorni con la sola email; registrazione; dati per la detrazione; preferenze e consensi; storico delle donazioni con la rendicontazione; riepilogo annuale.
+- **Area riservata:** accesso ospite di 7 giorni con la sola email; registrazione; dati per la detrazione; preferenze e consensi; storico delle donazioni con la rendicontazione e il totale dell’anno.
 - **Rendicontazione e bot:** un solo caricamento nel bot pubblica sui social e porta foto e prove nel gestionale; checklist delle prove per ogni intervento.
-- **Contabilità:** importazione dell’estratto conto e del calendario solidale, conferma delle donazioni, quadrature, file mensili per VERIF!CO, chiusura annuale per le certificazioni.
+- **Contabilità:** importazione dell’estratto conto e del file mensile del calendario solidale, conferma delle donazioni, quadrature, file mensili per VERIF!CO.
 - **Recupero dei dati esistenti:** padrini importati da VERIF!CO, bambini censiti poco alla volta, abbinamenti confermati dalla referente.
 
 **Fase 2 – dopo l’apertura**
@@ -210,6 +211,7 @@ Questo è il contesto del gestionale: ogni progetto diventa una richiesta di sos
 - Proposta di imputazione delle causali libere con l’AI, sempre confermata dall’amministratore.
 - Inviti ai padrini storici e ritorno delle anagrafiche complete verso VERIF!CO; inviti ai donatori delle campagne esterne.
 - Avanzamento degli obiettivi e contatori di impatto in vetrina (FR-DASH-03).
+- Funzioni spostate dalla fase 1 con la v3.2 (cap. 17.2): riepilogo mensile su Instagram con i numeri del gestionale; nome del padrino nei post; riepilogo annuale in PDF; import automatico del calendario solidale; chiusura annuale per le certificazioni; obiettivi annuali e andamento; esportazione in formato Excel.
 
 ## 1.4 Cosa non è incluso
 
@@ -419,6 +421,8 @@ Il materiale che la referente manda dall’Uganda entra nel gestionale soprattut
 | SOC-02 | Socio | Consultare convocazioni e verbali | 2 | 4 |
 | SOC-03 | Socio | Consultare i bilanci | 2 | 2 |
 
+Con la v3.2 alcuni acceptance criteria di storie della fase 1 passano in fase 2 (cap. 17.2): AMM-06 AC-08, AMM-07 AC-02 e AC-03, SOS-08 AC-02. Nella tabella il numero degli AC resta quello complessivo.
+
 ## 5.2 Amministratore
 
 ### AMM-01 · Pubblicare una richiesta di sostegno ★
@@ -469,7 +473,7 @@ Il materiale che la referente manda dall’Uganda entra nel gestionale soprattut
 - **AC-04** · **Dato che** nell’estratto c’è un versamento cumulativo del fornitore dei pagamenti con carta, **Quando** lo importo, **Allora** viene collegato ai pagamenti con carta e Satispay già registrati e non genera nuove donazioni; per VERIF!CO è un giroconto (FR-VER-02).
 - **AC-05** · **Dato che** ricarico un estratto conto già importato, oppure due file con periodi sovrapposti, **Quando** confermo, **Allora** i movimenti già presenti non vengono duplicati.
 - **AC-06** · **Dato che** sono un Volontario, **Quando** provo a caricare un estratto conto, **Allora** l’operazione viene negata.
-- **AC-07** · **Dato che** ogni giorno il gestionale importa le donazioni del calendario solidale, **Quando** l’importazione termina, **Allora** ogni giorno adottato compare come donazione confermata, imputata al sostegno della casa famiglia, con l’anagrafica del donatore, e i versamenti del fornitore delle carte tornano con le quadrature. (FR-CAN-03)
+- **AC-07** · **Dato che** carico il file mensile delle donazioni del calendario solidale, **Quando** l’importazione termina, **Allora** ogni giorno adottato compare come donazione confermata, imputata al sostegno della casa famiglia, con l’anagrafica del donatore, e i versamenti del fornitore delle carte tornano con le quadrature. (FR-CAN-03)
 - **AC-08** · **Dato che** un’entrata proviene da un IBAN sconosciuto ma la causale contiene il nome di un sostenitore, **Quando** l’importazione termina, **Allora** il gestionale mi propone l’abbinamento e io lo confermo con un clic; senza conferma l’entrata resta da abbinare.
 - **AC-09** · **Dato che** è il giorno 10 del mese e l’estratto del mese precedente non è stato importato, **Quando** apro la sezione Scadenze, **Allora** trovo il promemoria dell’importazione. (FR-REP-01, FR-IMP-01)
 
@@ -498,7 +502,7 @@ Il materiale che la referente manda dall’Uganda entra nel gestionale soprattut
 - **AC-05** · **Dato che** i totali dei file non coincidono con le donazioni confermate del periodo, **Quando** li genero, **Allora** il sistema blocca l’esportazione e segnala la differenza. (NFR-17)
 - **AC-06** · **Dato che** sono un Volontario, **Quando** provo a generare i file, **Allora** l’operazione viene negata.
 - **AC-07** · **Dato che** un sostenitore riceve la conferma di donazione dal gestionale, **Quando** la legge, **Allora** vi trova l’indicazione che non è valida ai fini fiscali e che la certificazione per la detrazione arriverà dall’associazione entro marzo dell’anno successivo. (FR-RIC-01)
-- **AC-08** · **Dato che** siamo fra il 1° gennaio e il 15 febbraio, **Quando** apro la sezione Scadenze, **Allora** trovo la checklist di chiusura dell’anno precedente con l’elenco di ciò che manca per le certificazioni. (FR-VER-03)
+- **AC-08** · *(fase 2, cap. 17.2)* **Dato che** siamo fra il 1° gennaio e il 15 febbraio, **Quando** apro la sezione Scadenze, **Allora** trovo la checklist di chiusura dell’anno precedente con l’elenco di ciò che manca per le certificazioni. (FR-VER-03)
 - **AC-09** · **Dato che** ho caricato i file in VERIF!CO, **Quando** segno il mese come “caricato”, **Allora** ogni correzione successiva su quel mese resta registrata e il sistema mi avvisa che va riportata anche in VERIF!CO. (NFR-17)
 
 **Regole collegate.** Ordine dei file, giroconti di Stripe e destinazione contabile sono in FR-VER-01/02 e FR-INT-02. Gli inviti ai padrini e il ritorno delle anagrafiche complete restano in fase 2 (FR-STO-02/03).
@@ -508,10 +512,10 @@ Il materiale che la referente manda dall’Uganda entra nel gestionale soprattut
 **Come** Amministratore **voglio** una vista d’insieme con numeri, andamento e anomalie **così da** tenere sotto controllo l’associazione e intervenire in tempo.
 
 - **AC-01** · **Dato che** sono autenticato come Amministratore, **Quando** apro la vista d’insieme, **Allora** vedo sostenitori, bambini con e senza sostenitore, donazioni del periodo (dichiarate e confermate separatamente), Cassa sostegno, crediti solidali attivi, interventi per stato e segnalazioni. (FR-DASH-01)
-- **AC-02** · **Dato che** ho fissato un obiettivo annuale per un capitolo, **Quando** apro la vista d’insieme, **Allora** vedo raccolto contro obiettivo, con la percentuale raggiunta. (FR-DASH-02)
-- **AC-03** · **Dato che** scelgo un periodo, **Quando** consulto l’andamento, **Allora** vedo donazioni e interventi mese per mese, confrontati con lo stesso periodo dell’anno precedente. (FR-DASH-02)
+- **AC-02** · *(fase 2, cap. 17.2)* **Dato che** ho fissato un obiettivo annuale per un capitolo, **Quando** apro la vista d’insieme, **Allora** vedo raccolto contro obiettivo, con la percentuale raggiunta. (FR-DASH-02)
+- **AC-03** · *(fase 2, cap. 17.2)* **Dato che** scelgo un periodo, **Quando** consulto l’andamento, **Allora** vedo donazioni e interventi mese per mese, confrontati con lo stesso periodo dell’anno precedente. (FR-DASH-02)
 - **AC-04** · **Dato che** le quadrature fra estratto conto, imputazioni e file per VERIF!CO non tornano, **Quando** apro la vista d’insieme, **Allora** vedo un’anomalia al posto di un totale sbagliato. (NFR-17)
-- **AC-05** · **Dato che** un elenco supera la dimensione di una pagina, **Quando** lo consulto, **Allora** i risultati sono paginati, filtrabili per categoria e periodo, ed esportabili in Excel. (FR-REP-01)
+- **AC-05** · **Dato che** un elenco supera la dimensione di una pagina, **Quando** lo consulto, **Allora** i risultati sono paginati, filtrabili per categoria e periodo, ed esportabili in CSV, che si apre con Excel. (FR-REP-01)
 - **AC-06** · **Dato che** sono un Volontario, **Quando** apro la vista d’insieme, **Allora** vedo solo i numeri operativi, senza importi; **dato che** sono un Sostenitore, l’accesso viene negato.
 
 **Regole collegate.** Dalla vista d’insieme l’amministratore cerca una persona o un beneficiario e ne apre la situazione completa (FR-REP-02). I requisiti nascono dalle interviste del 01/10/2026 (cap. 6.2).
@@ -704,7 +708,7 @@ Il materiale che la referente manda dall’Uganda entra nel gestionale soprattut
 **Come** Sostenitore **voglio** consultare le mie donazioni e il riepilogo dell’anno **così da** avere tutto in ordine per la dichiarazione dei redditi.
 
 - **AC-01** · **Dato che** ho fatto delle donazioni, **Quando** apro lo storico, **Allora** le vedo con data, importo, destinazione, metodo e stato, filtrabili per anno e paginate.
-- **AC-02** · **Dato che** è iniziato il nuovo anno, **Quando** apro il riepilogo dell’anno precedente, **Allora** posso scaricarlo in PDF con l’indicazione che non è valido ai fini fiscali e che la certificazione arriverà dall’associazione entro marzo. (FR-RIC-01, FR-VER-03)
+- **AC-02** · *(fase 2, cap. 17.2)* **Dato che** è iniziato il nuovo anno, **Quando** apro il riepilogo dell’anno precedente, **Allora** posso scaricarlo in PDF con l’indicazione che non è valido ai fini fiscali e che la certificazione arriverà dall’associazione entro marzo. (FR-RIC-01, FR-VER-03)
 - **AC-03** · **Dato che** trovo un errore nel riepilogo, **Quando** tocco “Segnala un errore” e lo descrivo, **Allora** l’amministratore riceve la segnalazione nella sua lista di cose da fare.
 - **AC-04** · **Dato che** ho bisogno di una copia della certificazione, **Quando** tocco “Richiedi copia della certificazione”, **Allora** la richiesta arriva all’amministratore. (FR-RIC-01)
 - **AC-05** · **Dato che** provo a consultare lo storico di un altro sostenitore, **Quando** invio la richiesta, **Allora** l’operazione viene negata.
@@ -717,7 +721,7 @@ Il materiale che la referente manda dall’Uganda entra nel gestionale soprattut
 
 **Come** Sostenitore **voglio** scegliere le comunicazioni che ricevo e modificare i miei dati in sicurezza **così da** avere il controllo delle mie informazioni.
 
-- **AC-01** · **Dato che** apro le preferenze, **Quando** attivo o disattivo avvisi di novità, promemoria, newsletter e la possibilità di comparire nei post social, **Allora** la scelta vale da subito; ringraziamenti, conferme e comunicazioni obbligatorie restano sempre attive. (FR-COM-01)
+- **AC-01** · **Dato che** apro le preferenze, **Quando** attivo o disattivo avvisi di novità, promemoria, newsletter e, in fase 2, la possibilità di comparire nei post social (FR-COM-02), **Allora** la scelta vale da subito; ringraziamenti, conferme e comunicazioni obbligatorie restano sempre attive. (FR-COM-01)
 - **AC-02** · **Dato che** cambio la mia email, **Quando** confermo, **Allora** ricevo un link di conferma sulla nuova email e un avviso sulla vecchia. (FR-SEC-02)
 - **AC-03** · **Dato che** cambio IBAN o codice fiscale, **Quando** confermo, **Allora** ricevo un avviso e la modifica diventa effettiva solo dopo l’approvazione dell’amministratore. (FR-SEC-02)
 - **AC-04** · **Dato che** voglio più sicurezza, **Quando** attivo la verifica in due passaggi dal profilo, **Allora** dal successivo accesso mi viene chiesto anche il codice. (FR-SEC-01)
@@ -776,7 +780,7 @@ Ogni scelta che le storie lasciano aperta è decisa qui, in modo verificabile, c
 
 ### Registrazione, accesso e sicurezza
 
-**FR-REG-01 · Registrazione libera e dati per fasi** (SOS-01, SOS-02). Chiunque può registrarsi (anche dal menu di effataitalia.it) con nome, cognome, email e password, la presa visione dell’informativa privacy (casella non preselezionata, data e versione dell’informativa salvate) e la conferma dell’email; dopo la conferma l’account è attivo subito. Due consensi facoltativi, separati e non preselezionati: newsletter e comunicazioni; comparire nei post social (FR-COM-02). Chi era ospite non prende di nuovo visione dell’informativa, salvo una nuova versione. I dati si chiedono un po’ alla volta: all’ospite solo l’email; alla registrazione l’identità; alla prima donazione il codice fiscale (facoltativo), l’eventuale avente diritto, il telefono (facoltativo), l’eventuale opposizione all’invio dei dati all’Agenzia delle Entrate e l’accettazione di “Come funziona la tua donazione”. Limite ai tentativi ripetuti contro le registrazioni automatiche. **Motivazione:** minimizzazione richiesta dal GDPR; l’informativa si legge, mentre i veri consensi sono solo quelli facoltativi, revocabili dal profilo (SOS-09).
+**FR-REG-01 · Registrazione libera e dati per fasi** (SOS-01, SOS-02). Chiunque può registrarsi (anche dal menu di effataitalia.it) con nome, cognome, email e password, la presa visione dell’informativa privacy (casella non preselezionata, data e versione dell’informativa salvate) e la conferma dell’email; dopo la conferma l’account è attivo subito. Consensi facoltativi, separati e non preselezionati: newsletter e comunicazioni; in fase 2 anche comparire nei post social (FR-COM-02). Chi era ospite non prende di nuovo visione dell’informativa, salvo una nuova versione. I dati si chiedono un po’ alla volta: all’ospite solo l’email; alla registrazione l’identità; alla prima donazione il codice fiscale (facoltativo), l’eventuale avente diritto, il telefono (facoltativo), l’eventuale opposizione all’invio dei dati all’Agenzia delle Entrate e l’accettazione di “Come funziona la tua donazione”. Limite ai tentativi ripetuti contro le registrazioni automatiche. **Motivazione:** minimizzazione richiesta dal GDPR; l’informativa si legge, mentre i veri consensi sono solo quelli facoltativi, revocabili dal profilo (SOS-09).
 
 **FR-REG-02 · Disattivazione da parte dell’amministratore.** L’amministratore può disattivare o archiviare un account in qualsiasi momento, con le regole di FR-ACC-02.
 
@@ -886,7 +890,7 @@ Il tracciato di importazione di VERIF!CO non ha un campo per il conto di bilanci
 
 **FR-CAN-01 · Canali di entrata** (AMM-05). Le donazioni arrivano dal conto UniCredit (bonifici singoli e versamenti cumulativi di Stripe, il fornitore delle carte, che gestisce anche Satispay) e da campagne e iniziative esterne come GoFundMe o il calendario solidale. I versamenti delle campagne si imputano alla raccolta fondi corrispondente (ID_RACCOLTAFONDI di VERIF!CO) e possono finanziare interventi, senza creare sostenitori individuali.
 
-**FR-CAN-03 · Calendario solidale** (AMM-04). Il calendario solidale resta un sito a sé (calendario.effataitalia.it), con la sua griglia dei giorni e le gift card; un giorno si adotta una sola volta, con 50 €, con carta o Satispay tramite Stripe. La vetrina vi rimanda con la card “Adotta un giorno”. Ogni giorno il gestionale importa in automatico le donazioni del calendario (con un token, non con la password dell’amministratore): le registra come confermate, le imputa al sostegno della casa famiglia, crea o aggiorna l’anagrafica del donatore e le include nel file per VERIF!CO. **Motivazione:** il calendario usa lo stesso account del fornitore delle carte, quindi senza queste donazioni i versamenti sul conto non tornerebbero con le quadrature; inoltre le offerte diventano visibili subito (intervista 3).
+**FR-CAN-03 · Calendario solidale** (AMM-04). Il calendario solidale resta un sito a sé (calendario.effataitalia.it), con la sua griglia dei giorni e le gift card; un giorno si adotta una sola volta, con 50 €, con carta o Satispay tramite Stripe. La vetrina vi rimanda con la card “Adotta un giorno”. In fase 1 l’amministratore carica ogni mese il file CSV delle donazioni esportato dal calendario; il gestionale le registra come confermate, senza doppioni se lo stesso file viene caricato di nuovo, le imputa al sostegno della casa famiglia, crea o aggiorna l’anagrafica del donatore e le include nel file per VERIF!CO. **Motivazione:** il calendario usa lo stesso account del fornitore delle carte, quindi senza queste donazioni i versamenti sul conto non tornerebbero con le quadrature; inoltre le offerte diventano visibili nel gestionale (intervista 3). **Fase 2 (cap. 17.2):** importazione automatica ogni notte, con un token in sola lettura e mai con la password dell’amministratore (DIP-18), così le offerte sono visibili il giorno dopo.
 
 **FR-CAN-02 · Invito ai donatori delle campagne** (fase 2). Tramite i messaggi della piattaforma l’associazione invita i donatori a registrarsi; i consensi si raccolgono alla registrazione.
 
@@ -894,17 +898,17 @@ Il tracciato di importazione di VERIF!CO non ha un campo per il conto di bilanci
 
 **FR-VER-02 · Caricamento massivo in VERIF!CO** (AMM-06). Ogni mese, dopo l’importazione dell’estratto conto, l’amministratore apre “Contabilità → Prepara VERIF!CO” e il gestionale genera tre file: 1) le **anagrafiche** nuove o modificate, con codice fiscale ed email uguale a quella dei pagamenti (file di importazione, se VERIF!CO lo consente, oppure elenco da inserire a mano); 2) i **bonifici** confermati nel tracciato master; 3) i **pagamenti con carta e Satispay** nel tracciato Stripe, una riga per pagamento (calendario compreso), con l’email del donatore. Le donazioni diventate credito solidale entrano nel file del mese in cui il credito viene usato o scade, con la data del pagamento e la destinazione definitiva (FR-CAR-02; da confermare con il commercialista, Allegato F). L’amministratore li carica da “Contabilità → Importazione movimenti” in quest’ordine, prima le anagrafiche e poi i movimenti, e segna il mese come “caricato”. In VERIF!CO i pagamenti con carta entrano sul conto finanziario STRIPE alla data del pagamento; i versamenti di Stripe sul conto UniCredit si registrano come giroconto da STRIPE a UNICREDIT, con le commissioni di Stripe come costo (un movimento per versamento; schema da confermare con il commercialista, Allegato F). Un invio completamente automatico richiederebbe un’API di VERIF!CO (DIP-12).
 
-**FR-VER-03 · Chiusura annuale per le certificazioni** (AMM-06, SOS-08). Dal 1° gennaio la sezione Scadenze mostra la checklist di chiusura dell’anno precedente, con scadenza predefinita al 15 febbraio: estratto conto di dicembre importato; nessuna donazione dell’anno ancora dichiarata o con anomalie; l’elenco dei donatori dell’anno senza codice fiscale, con la possibilità di inviare inviti a completarlo prima della chiusura; file e anagrafiche caricati in VERIF!CO. **Motivazione:** VERIF!CO invia le certificazioni una volta l’anno, fra fine febbraio e inizio marzo; i dati devono essere completi prima.
+**FR-VER-03 · Chiusura annuale per le certificazioni** (fase 2, cap. 17.2; AMM-06, SOS-08). La prima chiusura che riguarda il gestionale è quella del 2027, a gennaio 2028; fino ad allora l’amministratore la prepara in VERIF!CO come oggi. Dal 1° gennaio la sezione Scadenze mostra la checklist di chiusura dell’anno precedente, con scadenza predefinita al 15 febbraio: estratto conto di dicembre importato; nessuna donazione dell’anno ancora dichiarata o con anomalie; l’elenco dei donatori dell’anno senza codice fiscale, con la possibilità di inviare inviti a completarlo prima della chiusura; file e anagrafiche caricati in VERIF!CO. **Motivazione:** VERIF!CO invia le certificazioni una volta l’anno, fra fine febbraio e inizio marzo; i dati devono essere completi prima.
 
-**FR-RIC-01 · Certificazioni per la detrazione** (SOS-08, AMM-06). Le certificazioni restano prodotte e inviate da VERIF!CO, una volta l’anno, sulle donazioni dell’anno precedente; il gestionale invia solo la conferma non valida ai fini fiscali (FR-RING-01). Nell’area riservata, da gennaio, il riepilogo annuale delle donazioni in PDF (non valido ai fini fiscali) e il pulsante “Richiedi copia della certificazione”, che crea una richiesta per l’amministratore. Il caricamento dei PDF delle certificazioni sarà valutato dopo la risposta dell’assistenza VERIF!CO (DIP-12).
+**FR-RIC-01 · Certificazioni per la detrazione** (SOS-08, AMM-06). Le certificazioni restano prodotte e inviate da VERIF!CO, una volta l’anno, sulle donazioni dell’anno precedente; il gestionale invia solo la conferma non valida ai fini fiscali (FR-RING-01). Nell’area riservata lo storico delle donazioni con il totale dell’anno (il riepilogo annuale in PDF, non valido ai fini fiscali, è in fase 2, cap. 17.2) e il pulsante “Richiedi copia della certificazione”, che crea una richiesta per l’amministratore. Il caricamento dei PDF delle certificazioni sarà valutato dopo la risposta dell’assistenza VERIF!CO (DIP-12).
 
 ### Vista d’insieme, report e impostazioni
 
 **FR-DASH-01 · Vista d’insieme** (AMM-07). La dashboard dell’amministratore mostra: persone per ruolo (ospiti, simpatizzanti, sostenitori, archiviati) e quanti ospiti diventano sostenitori; donatori senza codice fiscale; bambini con e senza sostenitore; famiglie con e senza modulo di consenso; donazioni del periodo, dichiarate e confermate separatamente; entrate da abbinare o da imputare; Cassa sostegno Effatà; crediti solidali attivi; interventi per tipo e per stato con le prove mancanti; padrini storici senza bambino e bambini senza padrino; invii dal bot rifiutati; segnalazioni e anomalie. Ogni numero si apre in un elenco. Il volontario vede solo i numeri operativi, senza importi.
 
-**FR-DASH-02 · Obiettivi e andamento** (AMM-07). L’amministratore fissa un obiettivo annuale per ogni capitolo; la vista d’insieme mostra raccolto contro obiettivo, con la percentuale, e l’andamento mese per mese di donazioni e interventi, confrontato con lo stesso periodo dell’anno precedente. Gli obiettivi potranno essere ripresi dal piano economico di VERIF!CO, se esiste (Allegato F). **Motivazione:** interviste 1 e 3 (cap. 6.2): avere sempre il dato aggiornato rispetto al previsionale.
+**FR-DASH-02 · Obiettivi e andamento** (fase 2, cap. 17.2; AMM-07). L’amministratore fissa un obiettivo annuale per ogni capitolo; la vista d’insieme mostra raccolto contro obiettivo, con la percentuale, e l’andamento mese per mese di donazioni e interventi, confrontato con lo stesso periodo dell’anno precedente. Gli obiettivi potranno essere ripresi dal piano economico di VERIF!CO, se esiste (Allegato F). **Motivazione:** interviste 1 e 3 (cap. 6.2): avere sempre il dato aggiornato rispetto al previsionale.
 
-**FR-REP-01 · Filtri, report e scadenze** (AMM-07). Ogni elenco è paginato, filtrabile per categoria e periodo ed esportabile in Excel. La sezione Scadenze raccoglie in un solo punto le date da rispettare: importazione dell’estratto conto del mese precedente (entro il giorno 10), chiusura annuale (FR-VER-03), crediti solidali in scadenza, impegni con bonifico in attesa di quietanza, richieste senza sostenitori, adozioni da rinnovare e non rinnovate (FR-ADO-04). **Motivazione:** intervista 4 (cap. 6.2).
+**FR-REP-01 · Filtri, report e scadenze** (AMM-07). Ogni elenco è paginato, filtrabile per categoria e periodo ed esportabile in CSV, che si apre con Excel (il file in formato Excel è in fase 2, cap. 17.2). La sezione Scadenze raccoglie in un solo punto le date da rispettare: importazione dell’estratto conto del mese precedente (entro il giorno 10), chiusura annuale (FR-VER-03, fase 2), crediti solidali in scadenza, impegni con bonifico in attesa di quietanza, richieste senza sostenitori, adozioni da rinnovare e non rinnovate (FR-ADO-04). **Motivazione:** intervista 4 (cap. 6.2).
 
 **FR-REP-02 · Ricerca e situazione di una persona** (AMM-07). L’amministratore cerca una persona per nome, email, codice fiscale o IBAN, oppure un beneficiario per nome o codice, e ne apre la situazione completa: dati, donazioni con il loro stato, adozioni e interventi sostenuti, crediti, comunicazioni inviate. **Motivazione:** intervista 4 (cap. 6.2): trovare subito le informazioni senza scorrere elenchi.
 
@@ -936,7 +940,7 @@ Il tracciato di importazione di VERIF!CO non ha un campo per il conto di bilanci
 
 **FR-FOTO-01 · Visibilità delle foto** (VOL-02, VOL-04, SOS-07). Ogni foto ha uno di due livelli: **pubblica** (social e vetrina) oppure **riservata al padrino** (solo nella scheda, visibile al padrino dopo l’adozione e all’amministratore). Le foto scelte per i social sono pubbliche, le altre dello stesso invio riservate. L’amministratore può nascondere o eliminare qualsiasi foto. Il consenso della famiglia vale per entrambi i livelli (FR-CON-01).
 
-**FR-COM-02 · Comparire nei post social** (SOS-01, SOS-09). Il sostenitore sceglie se il suo nome può comparire nei post dell’associazione: casella facoltativa e non preselezionata alla registrazione, modificabile nel profilo. Se ha acconsentito, il gestionale dà al bot nome, iniziale del cognome e provincia (“Maria R. di Treviso”) per i post di un aiuto consegnato; altrimenti il post non lo nomina.
+**FR-COM-02 · Comparire nei post social** (fase 2, cap. 17.2; SOS-01, SOS-09). In fase 1 i post non nominano i sostenitori e la casella non viene mostrata. Il sostenitore sceglie se il suo nome può comparire nei post dell’associazione: casella facoltativa e non preselezionata alla registrazione, modificabile nel profilo. Se ha acconsentito, il gestionale dà al bot nome, iniziale del cognome e provincia (“Maria R. di Treviso”) per i post di un aiuto consegnato; altrimenti il post non lo nomina.
 
 ### Bot social
 
@@ -954,9 +958,9 @@ Il bot social resta un sistema separato, proprietario dei contenuti social; il g
 
 **FR-BOT-06 · Consegna al gestionale ed errori** (VOL-04). Prima di pubblicare il bot chiede al gestionale il consenso (FR-CON-01). Dopo la pubblicazione consegna il pacchetto; se il gestionale non risponde lo mette in coda, ritenta ogni 10 minuti e avvisa il volontario quando è arrivato. Un invio rifiutato viene spiegato al volontario e segnalato all’amministratore; un invio ripetuto non crea doppioni.
 
-**FR-BOT-07 · Dati personali e ringraziamenti** (FR-COM-02, FR-RING-01). Il bot non raccoglie più dati personali dei sostenitori (nome, provincia, email del padrino) e non invia più ringraziamenti: li manda il gestionale. Il nome del padrino per un post arriva dal gestionale, solo con il suo consenso. I dati già presenti nel bot entrano nel gestionale come indizi per l’abbinamento (FR-STO-01) e poi vengono cancellati dal bot.
+**FR-BOT-07 · Dati personali e ringraziamenti** (FR-COM-02, FR-RING-01; dopo la consegna, prima dell’apertura: M7). Il bot non raccoglie più dati personali dei sostenitori (nome, provincia, email del padrino) e non invia più ringraziamenti: li manda il gestionale. Il nome del padrino per un post arriva dal gestionale, solo con il suo consenso (fase 2, FR-COM-02). I dati già presenti nel bot entrano nel gestionale come indizi per l’abbinamento (FR-STO-01) e poi vengono cancellati dal bot.
 
-**FR-BOT-08 · Report e riepilogo mensile.** I report `/report-mese` e `/report-anno` restano nel bot come report dell’attività social. Il riepilogo mensile pubblicato su Instagram prende i numeri dal gestionale (interventi realizzati e rendicontati nel mese, per categoria).
+**FR-BOT-08 · Report e riepilogo mensile** (fase 2, cap. 17.2). I report `/report-mese` e `/report-anno` restano nel bot come report dell’attività social. Il riepilogo mensile pubblicato su Instagram prende i numeri dal gestionale (interventi realizzati e rendicontati nel mese, per categoria).
 
 ### Recupero dei dati esistenti
 
@@ -1056,8 +1060,8 @@ Le **assunzioni** sono ciò che diamo per vero senza poterlo garantire; i **vinc
 | DIP-04 | Account Anthropic intestato all’associazione, con chiavi separate per Development e Production | Inizio dello sviluppo delle modifiche al bot | Presidente / Andrea Pavan |
 | DIP-05 | Account Brevo (probabilmente già usato come relay SMTP da VERIF!CO, da verificare, Allegato F): chiave dedicata per le email del gestionale; verificare i limiti del piano | Prima del collaudo | Andrea Pavan |
 | DIP-06 | Sottodominio di effataitalia.it per il gestionale (es. gestionale.effataitalia.it) sul server Hostinger | Primo deploy | Andrea Pavan |
-| DIP-07 | Consenso dell’associazione a usare dati e foto reali nel collaudo | Prima del collaudo della fase 1 | Presidente |
-| DIP-08 | Modifiche al bot social per il collegamento con il gestionale (FR-BOT-01…08) | Prima del collaudo della fase 1 | Andrea Pavan |
+| DIP-07 | Consenso dell’associazione a usare dati e foto reali nel collaudo | Prima dell’apertura (M7): il collaudo per la consegna usa dati di fantasia | Presidente |
+| DIP-08 | Modifiche al bot social per il collegamento con il gestionale (FR-BOT-01…06 entro M4; FR-BOT-07 prima dell’apertura; FR-BOT-08 in fase 2) | Prima del collaudo della fase 1 | Andrea Pavan |
 | DIP-09 | API di Meta (Facebook, Instagram) per la pubblicazione | Già in uso nel bot: nessuna azione per il gestionale | Andrea Pavan |
 | DIP-10 | API di Anthropic (Claude) per i testi social | Già in uso nel bot | Andrea Pavan |
 | DIP-11 | Google Perspective e OpenAI Moderation (solo nel bot, per i commenti) | Nessuna azione per il gestionale | — |
@@ -1065,9 +1069,9 @@ Le **assunzioni** sono ciò che diamo per vero senza poterlo garantire; i **vinc
 | DIP-13 | Account del fornitore di pagamenti (Stripe) intestato all’associazione, con modalità di prova per il collaudo | Inizio di M3 (pagamenti) | Presidente / Andrea Pavan |
 | DIP-14 | Modulo di consenso della famiglia in italiano e inglese, con una casella per ogni scopo (bozza nell’Allegato I), confrontato con la referente e verificato dal referente privacy dell’associazione | Prima del collaudo della fase 1 | Presidente / referente in Uganda |
 | DIP-15 | Progetti di VERIF!CO corrispondenti ai quattro conti (Adozioni scolastiche, Casa struttura, Aiuto famiglie in difficoltà, Cure ospedaliere), progetto e conto della gestione della casa famiglia e della Cassa sostegno, e conferma dell’assistenza che il progetto porti il movimento sul conto giusto (FR-INT-02) | Prima del collaudo della fase 1 | Amministratore |
-| DIP-16 | Esportazione da VERIF!CO delle anagrafiche dei padrini e delle donazioni, per l’importazione iniziale (AMM-09) | Inizio di M5 | Amministratore |
+| DIP-16 | Esportazione da VERIF!CO delle anagrafiche dei padrini e delle donazioni, per l’importazione iniziale (AMM-09) | Prima dell’apertura (M7) | Amministratore |
 | DIP-17 | Elenchi dei bambini del primo villaggio compilati dalla referente, con i moduli di consenso delle famiglie | Prima del collaudo della fase 1 | Referente in Uganda |
-| DIP-18 | Accesso del gestionale alle donazioni del calendario solidale tramite token (modifica al sito del calendario) | Prima del collaudo della fase 1 | Andrea Pavan |
+| DIP-18 | Accesso del gestionale alle donazioni del calendario solidale tramite token (modifica al sito del calendario) | Fase 2 (import automatico, FR-CAN-03); in fase 1 basta l’esportazione CSV del calendario | Andrea Pavan |
 | DIP-19 | Conto finanziario STRIPE in VERIF!CO, per registrare i pagamenti con carta alla data del pagamento e i versamenti come giroconto (FR-VER-02) | Prima del caricamento delle donazioni Stripe del 2026 | Amministratore |
 | DIP-20 | Parere del commercialista sulle donazioni del calendario (erogazione liberale o raccolta fondi) e sullo schema di registrazione di Stripe | Prima del caricamento delle donazioni Stripe del 2026 | Amministratore |
 
@@ -1099,8 +1103,8 @@ Tutti i numeri discendono dal capitolo 3.1: circa 1.000 donatori, circa 760 anag
 | Conferme di pagamento da Stripe | A ogni donazione | No | Sì | Registrate una sola volta anche se arrivano due volte (NFR-18) |
 | Importazione dell’estratto conto | Una volta al mese | Media | Sì | Fino a 300 righe in meno di 30 s (NFR-02, NFR-17) |
 | File per VERIF!CO | Una volta al mese | No | Sì | Bloccati se i totali non tornano (NFR-17) |
-| Importazione del calendario solidale | Una volta al giorno | No | Media | Di notte, fuori dagli orari di uso |
-| Riepilogo annuale in PDF | Gennaio–febbraio | Media | No | Generato in background e conservato |
+| Caricamento del file del calendario solidale | Una volta al mese (ogni notte con l’import automatico della fase 2) | No | Media | Elaborato in background |
+| Riepilogo annuale in PDF (fase 2) | Gennaio–febbraio | Media | No | Generato in background e conservato |
 | Vista d’insieme dell’amministratore | Ogni giorno | Media | No | Totali calcolati con query aggregate (cap. 12.5) |
 
 Le operazioni pesanti (foto e PDF) girano in background, così chi carica non aspetta e le pagine dei sostenitori non rallentano nel picco.
@@ -1201,7 +1205,7 @@ flowchart LR
 | App web (PWA) | Un’unica applicazione Ionic + React per tutti i ruoli: vetrina, carrello e area riservata per ospiti e sostenitori; “Cose da fare” per i volontari; pannello per l’amministratore, con tabelle e filtri pensati per il PC. Le sezioni compaiono secondo il ruolo, ma i permessi li controlla sempre l’API (NFR-07) |
 | Traefik | Il reverse proxy già presente sul server: certificati HTTPS automatici e smistamento per sottodominio (gestionale.effataitalia.it al gestionale, bot.effataitalia.it al bot) |
 | API | Il backend NestJS: tutta la logica, i controlli dei permessi e le API per l’app, per il bot (cap. 11.5) e per le conferme di Stripe |
-| Worker | Lo stesso codice dell’API in un processo separato: riduce le foto e crea le miniature, genera i PDF, invia le email, importa ogni notte il calendario solidale, ed esegue i lavori pianificati: controllo delle conferme Stripe mancanti ogni 15 minuti, promemoria e scadenze di FR-IMP-01 (ospite, bonifico, credito solidale, presa in carico, email riassuntiva), viste materializzate, backup notturno, pulizia di NFR-09, controllo di disco e memoria. Il lavoro pesante non rallenta le pagine nel picco (NFR-01) |
+| Worker | Lo stesso codice dell’API in un processo separato: riduce le foto e crea le miniature, genera i PDF, invia le email, elabora il file del calendario solidale (in fase 2 lo importa ogni notte), ed esegue i lavori pianificati: controllo delle conferme Stripe mancanti ogni 15 minuti, promemoria e scadenze di FR-IMP-01 (ospite, bonifico, credito solidale, presa in carico, email riassuntiva), viste materializzate, backup notturno, pulizia di NFR-09, controllo di disco e memoria. Il lavoro pesante non rallenta le pagine nel picco (NFR-01) |
 | PostgreSQL | I dati e la coda dei lavori in background (pg-boss) |
 | Volume dei file | Foto e documenti, serviti solo dall’API con link firmati a scadenza (NFR-08) |
 | Bot social e calendario solidale | Sistemi separati sullo stesso server, ognuno con il proprio database; parlano con il gestionale solo tramite API autenticate (VIN-06) |
@@ -1259,7 +1263,7 @@ Le API seguono lo stile REST, rispondono in JSON su HTTPS e hanno un prefisso co
 | `/vista-insieme`, `/report`, `/scadenze` | GET | Amministratore; Volontario solo numeri operativi | Elenchi esportabili in Excel |
 | `/impostazioni`, `/utenti` | GET, PATCH | Amministratore | Ogni modifica registrata (FR-IMP-01) |
 | `/storico/importazioni`, `/abbinamenti` | GET, POST | Amministratore | Importazione da VERIF!CO e degli elenchi per villaggio; abbinamento padrino–bambino (AMM-09) |
-| `/me/riepiloghi/{anno}`, `/me/segnalazioni`, `/me/richieste-certificazione` | GET, POST | Sostenitore, sui propri dati | Riepilogo annuale in PDF, “Segnala un errore”, “Richiedi copia della certificazione” (SOS-08) |
+| `/me/riepiloghi/{anno}`, `/me/segnalazioni`, `/me/richieste-certificazione` | GET, POST | Sostenitore, sui propri dati | Riepilogo annuale in PDF (fase 2), “Segnala un errore”, “Richiedi copia della certificazione” (SOS-08) |
 | `/me/telegram` | POST, DELETE | Volontario | Codice “Collega Telegram” e scollegamento (VOL-04, cap. 13.1) |
 | `/modifiche-in-attesa` | GET, POST | Amministratore | Approvazione dei cambi di IBAN e codice fiscale (FR-SEC-02) |
 | `/salute` | GET | Pubblica | Controllo di salute usato dal rilascio e dal monitoraggio (cap. 16) |
@@ -1769,7 +1773,7 @@ Il gestionale tratta dati di minori, dati fiscali e pagamenti: la sicurezza è a
 - **Profilo.** L’app ottiene il profilo (nome, ruoli, permessi) da `GET /api/v1/me`, non dal token.
 - **Bot.** Il bot non ha un login: si identifica con il proprio token, e il volontario con l’account Telegram collegato (FR-BOT-02). Se un volontario perde il telefono, lui stesso dal profilo o l’amministratore scollega l’account Telegram: da quel momento il bot non può più fare nulla a suo nome. Il token del bot si può rigenerare dall’amministratore in caso di furto.
 - **Stripe.** Ogni conferma di pagamento è firmata da Stripe; il gestionale verifica la firma con il segreto del webhook e rifiuta le conferme senza firma valida.
-- **Calendario solidale.** Il worker legge le donazioni con un token dedicato in sola lettura, mai con la password dell’amministratore del sito (FR-CAN-03).
+- **Calendario solidale.** In fase 1 l’amministratore carica il file mensile delle donazioni. In fase 2 il worker le leggerà con un token dedicato in sola lettura, mai con la password dell’amministratore del sito (FR-CAN-03).
 - **Limiti ai tentativi.** Accesso, registrazione, accesso ospite e recupero della password hanno un limite di tentativi per indirizzo IP e per email, con blocco temporaneo.
 
 ## 13.2 Chi può fare cosa
@@ -1814,7 +1818,7 @@ Il frontend nasconde i pulsanti non consentiti solo per comodità. Ogni ❌ dell
 | --- | --- | --- | --- |
 | Stripe | Pagamenti con carta e Satispay; conferme firmate | Il sostenitore vede “Il pagamento non è disponibile, riprova tra poco” e il carrello resta intatto. Se Stripe ha incassato ma la conferma non arriva, il controllo periodico la recupera e la registra una sola volta (SOS-04 AC-04) | 10 s; controllo delle conferme mancanti ogni 15 minuti |
 | Brevo | Conferme, ringraziamenti, link di accesso, promemoria | L’operazione va comunque a buon fine; l’email resta in coda nel worker e viene ritentata; dopo 3 tentativi falliti compare una segnalazione nella vista d’insieme (FR-RING-01) | 10 s; nuovi tentativi dopo 1, 5 e 30 minuti |
-| Calendario solidale | Importazione giornaliera delle donazioni | L’importazione si ripete la notte successiva senza doppioni (ogni donazione ha il suo identificativo); dopo due notti consecutive fallite compare una segnalazione | 10 s; un nuovo tentativo dopo 1 ora |
+| Calendario solidale | Fase 1: file CSV caricato ogni mese dall’amministratore. Fase 2: importazione giornaliera delle donazioni | Fase 1: un file non valido viene rifiutato con l’elenco delle righe da correggere, e ricaricarlo non crea doppioni (ogni donazione ha il suo identificativo). Fase 2: l’importazione si ripete la notte successiva senza doppioni; dopo due notti consecutive fallite compare una segnalazione | Fase 2: 10 s; un nuovo tentativo dopo 1 ora |
 | Backblaze B2 | Copia notturna cifrata di database e file | Un nuovo tentativo; se fallisce ancora, email all’amministratore e allo sviluppatore, perché senza copia esterna NFR-04 non è rispettato | 30 s per file; un nuovo tentativo dopo 1 ora |
 | Bot social (chiama il gestionale) | Invii di foto e testi, domande sui beneficiari | Se il gestionale non risponde, il bot mette l’invio in coda e ritenta ogni 10 minuti (FR-BOT-06); la chiave dell’invio evita i doppioni | Lato bot |
 
@@ -1838,7 +1842,7 @@ Ogni adattatore verso un servizio esterno ha un tempo massimo, registra l’erro
 - Al sostenitore non arrivano mai cognome né villaggio esatto del bambino; i dati sanitari stanno in una tabella separata, leggibile solo dall’amministratore, e non escono mai dal gestionale (FR-RUO-02).
 - Ogni accesso dell’amministratore ai dati sensibili (dati sanitari, moduli, quietanze) è registrato con chi, quando e cosa (NFR-08).
 
-**Base giuridica e conservazione.** Le donazioni e i dati fiscali si trattano per gestire la donazione e per obbligo di legge; newsletter e comparsa nei post social solo con consenso facoltativo, revocabile dal profilo (FR-REG-01, SOS-09). La prova di ogni consenso è nella tabella `consenso` (cap. 12.1). Tempi di conservazione: NFR-09. Database, file e backup restano nell’Unione europea (VPS a Parigi, cap. 9). La richiesta di cancellazione di un sostenitore cancella o anonimizza i dati non soggetti a obblighi fiscali (SOS-09).
+**Base giuridica e conservazione.** Le donazioni e i dati fiscali si trattano per gestire la donazione e per obbligo di legge; newsletter e, in fase 2, comparsa nei post social solo con consenso facoltativo, revocabile dal profilo (FR-REG-01, SOS-09). La prova di ogni consenso è nella tabella `consenso` (cap. 12.1). Tempi di conservazione: NFR-09. Database, file e backup restano nell’Unione europea (VPS a Parigi, cap. 9). La richiesta di cancellazione di un sostenitore cancella o anonimizza i dati non soggetti a obblighi fiscali (SOS-09).
 
 ## 13.5 Configurazione e segreti
 
@@ -1851,7 +1855,7 @@ Configurazioni e segreti vivono in variabili d’ambiente, lette all’avvio e c
 | Token del bot verso il gestionale | Token di prova, con un bot di prova su Telegram | Token dedicato (DIP-03), rigenerabile dall’amministratore |
 | Chiavi di Stripe e segreto del webhook | Chiavi di test (nessun pagamento reale) | Chiavi live dell’account dell’associazione (DIP-13) |
 | Chiave API di Brevo | Chiave di prova o invio disattivato (le email finiscono in un log) | Chiave dedicata al gestionale (DIP-05) |
-| Token del calendario solidale | Calendario di prova in locale | Token in sola lettura (DIP-18) |
+| Token del calendario solidale (fase 2) | Calendario di prova in locale | Token in sola lettura (DIP-18) |
 | Chiavi di Backblaze B2 e chiave di cifratura dei backup | Non usate | Solo sul server; la chiave di cifratura anche nel gestore di password dell’associazione |
 | Chiave API di Anthropic | Solo nel bot (DIP-04) | Solo nel bot (DIP-04) |
 
@@ -1950,7 +1954,7 @@ Gestionale-Effata/
 | Invio email | Nessun invio reale: le email finiscono in una casella di prova locale (Mailpit) | Brevo |
 | Bot Telegram | Bot di test separato, collegato al gestionale di sviluppo | Bot di produzione con il token dedicato (DIP-03) |
 | Documentazione API (Swagger UI) | Libera | Visibile solo agli amministratori (cap. 11.4) |
-| Calendario solidale | Copia locale con dati di prova | Import notturno con token in sola lettura |
+| Calendario solidale | File CSV con dati di prova | File CSV caricato ogni mese; in fase 2 import notturno con token in sola lettura |
 
 Un ambiente di staging separato non è previsto in fase 1, per i limiti del server (cap. 8.3) e del budget (VIN-01): il collaudo avviene in Production con Stripe in modalità test, prima dell’apertura ai sostenitori (cap. 16).
 
@@ -2011,8 +2015,8 @@ Il gestionale arriva sulla VPS Hostinger dell’associazione come insieme di con
 
 **Fasi di avvio.**
 1. **Sviluppo** sul computer di Andrea, con dati di fantasia (cap. 14.4).
-2. **Collaudo in Production con accesso limitato:** gestionale pubblicato ma riservato ad amministratori, volontari e ai collaudatori, con Stripe in modalità test; prova di ripristino, test di carico (NFR-01) e prova con i tre sostenitori sopra i 60 anni (NFR-10).
-3. **Importazione iniziale** dei padrini da VERIF!CO e del primo villaggio (FR-STO-01, DIP-16, DIP-17).
+2. **Collaudo in Production con accesso limitato** (M6, consegna ITS): gestionale pubblicato ma riservato ad amministratori, volontari e ai collaudatori, con Stripe in modalità test; prova di ripristino, test di carico (NFR-01) e prova con i tre sostenitori sopra i 60 anni (NFR-10).
+3. **Importazione iniziale** (M7) dei padrini da VERIF!CO e del primo villaggio (FR-STO-01, DIP-16, DIP-17).
 4. **Apertura graduale:** Stripe in modalità live, link promozionale e vetrina ai primi sostenitori; poi a tutti. Il gruppo WhatsApp resta attivo durante il passaggio.
 
 **Monitoraggio dopo il rilascio.** UptimeRobot controlla ogni 5 minuti l’endpoint di salute e avvisa via email (NFR-03); il worker segnala disco e memoria oltre l’80% e i backup non riusciti; le anomalie di dati compaiono nella vista d’insieme (NFR-17).
@@ -2023,35 +2027,45 @@ Quando sarà pronto e come si capirà che funziona.
 
 # 17. Milestone
 
-Il PRD si consegna il 9 ottobre 2026; le eventuali correzioni richieste dal docente si fanno nelle due settimane successive, e lo sviluppo parte dopo la validazione, come prevede la regola “il codice segue il PRD”. L’obiettivo è avere il gestionale **finito e online entro aprile 2027**. Le date si basano su circa 12–15 ore di lavoro a settimana di una sola persona, con una pausa a Natale; ogni milestone ha già un margine, e se i ritardi lo superano si applica la lista dei tagli del capitolo 17.2.
+Il PRD è stato consegnato il 9 ottobre 2026 e validato il 28 ottobre (v3.0); lo sviluppo è partito subito dopo, come prevede la regola “il codice segue il PRD”. Con la v3.2 (21/12/2026) il piano tiene conto di due fatti: M1 è in ritardo di cinque settimane rispetto al 15/11/2026, e la **consegna del progetto ITS è il 15 aprile 2027**. I traguardi diventano due:
+
+- **consegna ITS (M6):** il gestionale della fase 1 completo, online con accesso limitato e collaudato, con dati di fantasia e Stripe in modalità di prova;
+- **apertura all’associazione (M7):** importazione iniziale, Stripe in modalità live e primi sostenitori, dopo la consegna e senza la scadenza d’esame.
+
+Le date si basano su circa 12–15 ore di lavoro a settimana di una sola persona, con una pausa dal 24/12/2026 al 6/1/2027 e una settimana ridotta a Pasqua (28/03/2027). Il ritardo ha consumato il margine: per questo i tagli del capitolo 17.2 sono già applicati.
 
 ## 17.1 Milestone
 
 | Milestone | Cosa è pronto (si può provare) | Data prevista | Responsabile |
 | --- | --- | --- | --- |
 | M0 · PRD consegnato e validato | Questo documento (v2.0), poi le correzioni del docente (v3.0) | Consegna 09/10/2026; validazione entro il 23/10/2026 | Andrea Pavan |
-| M1 · Fondamenta | Repository e CI; Docker in sviluppo e sul server; registrazione, accesso, ruoli, permessi dei volontari, verifica in due passaggi; errori e paginazione uniformi; primo rilascio online con accesso limitato | 15/11/2026 | Andrea Pavan |
-| M2 · Beneficiari e vetrina | Famiglie, bambini e moduli di consenso; foto e contenuti con link firmati; categorie, richieste e voci fisse; vetrina con notizie e newsletter, accesso ospite, carrello e preferiti | 13/12/2026 | Andrea Pavan |
-| M3 · Donazioni | Pagamento con Stripe (carta e Satispay) e conferme; bonifico con quietanza; chi paga per primo e credito solidale; adozioni con annualità, promemoria del rinnovo e mancati rinnovi; conferme e ringraziamenti con Brevo; area del sostenitore con storico | 24/01/2027 | Andrea Pavan |
-| M4 · Rendicontazione e bot | Interventi e checklist; prove; “Cose da fare”; API per il bot e modifiche al bot (FR-BOT-01…08) | 21/02/2027 | Andrea Pavan |
-| M5 · Contabilità e recupero dei dati | Importazione dell’estratto conto e abbinamenti; file per VERIF!CO; import del calendario solidale; importazione dei padrini da VERIF!CO e degli elenchi per villaggio | 14/03/2027 | Andrea Pavan |
-| M6 · Vista d’insieme | Numeri, andamento, obiettivi, report ed esportazioni, scadenze, impostazioni, chiusura annuale | 28/03/2027 | Andrea Pavan |
-| M7 · Collaudo con utenti reali | Test di carico (NFR-01) e prova di ripristino (NFR-04); collaudo con amministratore e volontari; prova con tre sostenitori sopra i 60 anni (NFR-10); correzioni | 18/04/2027 | Andrea Pavan, con l’associazione |
-| M8 · Online per l’associazione | Importazione iniziale, Stripe in modalità live, apertura al primo villaggio e ai primi sostenitori (cap. 16) | 30/04/2027 | Andrea Pavan, presidente |
+| M1 · Fondamenta | Repository e CI; Docker in sviluppo e sul server; registrazione, accesso, ruoli, permessi dei volontari, verifica in due passaggi, con le schermate dell’app; errori e paginazione uniformi; primo rilascio online con accesso limitato | 17/01/2027 (prima 15/11/2026) | Andrea Pavan |
+| M2 · Beneficiari e vetrina | Famiglie, bambini e moduli di consenso; foto e contenuti con link firmati; categorie con listino e checklist, richieste e voci fisse; vetrina con notizie e newsletter, accesso ospite, carrello e preferiti | 07/02/2027 | Andrea Pavan |
+| M3 · Donazioni | Pagamento con Stripe (carta e Satispay) e conferme; bonifico con quietanza; chi paga per primo e credito solidale; adozioni con annualità, promemoria del rinnovo e mancati rinnovi; conferme e ringraziamenti con Brevo; area del sostenitore con storico e totale dell’anno | 28/02/2027 | Andrea Pavan |
+| M4 · Rendicontazione e bot | Interventi e checklist; prove; “Cose da fare”; API per il bot e collegamento del bot (FR-BOT-01…06) | 21/03/2027 | Andrea Pavan |
+| M5 · Contabilità e vista d’insieme | Importazione dell’estratto conto e abbinamenti; file per VERIF!CO; caricamento mensile del file del calendario solidale; vista d’insieme con numeri e anomalie, ricerca, Scadenze, elenchi esportabili in CSV; impostazioni | 04/04/2027 | Andrea Pavan |
+| M6 · Collaudo e consegna ITS | Test di carico (NFR-01) e prova di ripristino (NFR-04); collaudo con amministratore e volontari; prova con tre sostenitori sopra i 60 anni (NFR-10); correzioni. Dati di fantasia e Stripe in modalità di prova | 15/04/2027 | Andrea Pavan, con l’associazione |
+| M7 · Online per l’associazione | Importazione iniziale dei padrini da VERIF!CO e degli elenchi per villaggio (AMM-09); il bot smette di raccogliere dati personali (FR-BOT-07); Stripe in modalità live; apertura al primo villaggio e ai primi sostenitori (cap. 16) | Dopo la consegna, da concordare con la presidente (obiettivo: maggio 2027) | Andrea Pavan, presidente |
 | Fase 2 | Funzionalità della fase 2, secondo le priorità dell’associazione | Dopo l’apertura | Andrea Pavan |
 
-Prima di M1 vanno risolte le dipendenze che bloccano l’avvio (cap. 7.3): sicurezza del server (Allegato C) e sottodominio (DIP-06). Prima di M3 serve l’account Stripe in modalità di prova (DIP-13); prima di M4 il token dedicato del bot, l’account Anthropic e le modifiche al bot (DIP-03, DIP-04, DIP-08); prima di M5 l’estratto conto anonimizzato, l’esportazione da VERIF!CO, il tracciato delle anagrafiche e il token del calendario (DIP-01, DIP-16, DIP-12, DIP-18); prima di M7 i moduli di consenso del primo villaggio (DIP-14, DIP-17).
+Prima del rilascio di M1 vanno risolte le dipendenze ancora aperte (cap. 7.3): sicurezza del server (Allegato C) e sottodominio (DIP-06). Prima di M3 serve l’account Stripe in modalità di prova (DIP-13); prima di M4 il token dedicato del bot, l’account Anthropic e le modifiche al bot (DIP-03, DIP-04, DIP-08); prima di M5 l’estratto conto anonimizzato e il tracciato delle anagrafiche (DIP-01, DIP-12); prima di M7 l’esportazione da VERIF!CO, il consenso a usare dati reali e i moduli di consenso del primo villaggio (DIP-16, DIP-07, DIP-14, DIP-17).
 
 ## 17.2 Priorità e tagli
 
 Il perimetro della fase 1 e della fase 2 è nel capitolo 1.3: la fase 1 copre tutte le storie del capitolo 5 salvo l’area soci (SOC-01…03), che è in fase 2.
 
-**Tagli se il ritardo supera il margine.** Nell’ordine, queste funzioni passano dalla fase 1 alla fase 2, senza toccare i requisiti obbligatori della traccia:
+**Tagli applicati con la v3.2.** Il ritardo di M1 ha superato il margine e la consegna è il 15/04/2027. Queste funzioni passano dalla fase 1 alla fase 2, senza toccare i requisiti obbligatori della traccia:
 1. riepilogo mensile su Instagram con i numeri del gestionale (FR-BOT-08);
-2. nome del padrino nei post (FR-COM-02);
-3. riepilogo annuale in PDF (SOS-08 AC-02): il sostenitore consulta lo storico a schermo;
+2. nome del padrino nei post (FR-COM-02): in fase 1 i post non nominano i sostenitori e la casella del consenso non viene mostrata;
+3. riepilogo annuale in PDF (SOS-08 AC-02): il sostenitore consulta lo storico e il totale dell’anno a schermo;
 4. import automatico del calendario solidale (FR-CAN-03): l’amministratore carica ogni mese il file CSV del calendario;
-5. accesso ospite (FR-REG-05): il link promozionale porta alla registrazione normale.
+5. chiusura annuale per le certificazioni (FR-VER-03, AMM-06 AC-08): servirà la prima volta a gennaio 2028;
+6. obiettivi annuali e andamento mese per mese (FR-DASH-02, AMM-07 AC-02 e AC-03): la vista d’insieme mostra numeri e anomalie (FR-DASH-01);
+7. esportazione in formato Excel: gli elenchi si esportano in CSV, che Excel apre (FR-REP-01).
+
+Restano in fase 1 ma passano a dopo la consegna, prima dell’apertura (M7): l’importazione iniziale da VERIF!CO e degli elenchi per villaggio (AMM-09, FR-STO-01) e la fine della raccolta di dati personali nel bot (FR-BOT-07).
+
+**Taglio se il nuovo piano slitta ancora.** L’accesso ospite (FR-REG-05), già pronto nell’API: il link promozionale porta alla registrazione normale. Altri tagli si decidono alla revisione di ogni milestone, sempre senza toccare i requisiti obbligatori della traccia.
 
 # 18. Piano di valutazione
 
@@ -2065,9 +2079,9 @@ Il gestionale funziona se rispetta i requisiti del capitolo 6 e se riduce davver
 | Entrate da abbinare a mano | Meno del 10% delle entrate del mese | Riepilogo dell’importazione dell’estratto conto (AMM-04) | Dal terzo mese |
 | Nuovi donatori con codice fiscale valido | Almeno il 95% | Vista d’insieme (donatori senza codice fiscale) | Alla chiusura annuale |
 | Interventi rendicontati entro 60 giorni dal pagamento; bambini adottati con un aggiornamento negli ultimi 6 mesi | 80% | Vista d’insieme (interventi per stato, aggiornamenti delle schede) | Dopo tre mesi |
-| Sostenitori che completano il primo accesso e una donazione senza aiuto | 90% durante il collaudo; i tre sostenitori sopra i 60 anni tutti | Osservazione durante il collaudo (NFR-10) | M7 |
+| Sostenitori che completano il primo accesso e una donazione senza aiuto | 90% durante il collaudo; i tre sostenitori sopra i 60 anni tutti | Osservazione durante il collaudo (NFR-10) | M6 |
 | Ospiti che diventano sostenitori | Nessun obiettivo fisso: il primo anno fa da riferimento | Vista d’insieme (FR-DASH-01) | Ogni mese |
-| Requisiti non funzionali | Tutti rispettati | Prove del capitolo 14.3: carico, ripristino, accessibilità, autorizzazioni | Prima di M8 |
+| Requisiti non funzionali | Tutti rispettati | Prove del capitolo 14.3: carico, ripristino, accessibilità, autorizzazioni | Prima della consegna (M6) |
 | Soddisfazione di amministratore e volontari | Giudizio di almeno 4 su 5 | Breve questionario dopo un mese d’uso | Un mese dopo l’apertura |
 
 # 19. Acceptance Criteria di questa PRD

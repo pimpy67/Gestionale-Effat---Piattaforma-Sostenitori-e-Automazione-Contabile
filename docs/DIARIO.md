@@ -490,3 +490,26 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - Impalcatura di `apps/web` (Ionic + React, PWA) con le schermate di registrazione, accesso e verifica in due passaggi.
 - Docker sul server e primo rilascio con accesso limitato, entro il 15/11/2026.
 - Più avanti: cambio dell'email (FR-SEC-02, la tabella è già pronta), promemoria all'ospite al 5° giorno, invio con Brevo.
+
+## 21/12/2026 – Nuovo piano dei tempi per la consegna ITS (PRD v3.2)
+
+**Fatto**
+- Punto su M1, che doveva chiudersi il 15/11/2026: il backend è pronto (database, NestJS, modulo accessi, CI), mancano l'app web (`apps/web`) e il rilascio sul server. Fra il 2/11 e il 20/12 nessun commit sul codice.
+- **PRD v3.2** (tag `prd-v3.2`): nuovo cap. 17 con la consegna del progetto ITS il **15/04/2027**. I conti: circa 13,5 settimane disponibili (pausa dal 24/12 al 6/1, Pasqua ridotta) contro circa 24 settimane di lavoro con le durate della v3.1.
+  - Due traguardi: consegna ITS (M6, 15/04/2027) con la fase 1 online con accesso limitato, collaudata con dati di fantasia e Stripe di prova; apertura all'associazione (M7, obiettivo maggio 2027) con importazione iniziale, Stripe live e primi sostenitori.
+  - Milestone: M1 17/01, M2 07/02, M3 28/02, M4 21/03, M5 04/04 (contabilità e vista d'insieme insieme), M6 15/04/2027.
+  - In fase 2 (cap. 17.2): riepilogo mensile su Instagram (FR-BOT-08), nome del padrino nei post (FR-COM-02), riepilogo annuale in PDF (SOS-08 AC-02), import automatico del calendario solidale (FR-CAN-03, sostituito dal file CSV mensile), chiusura annuale (FR-VER-03), obiettivi e andamento (FR-DASH-02), esportazione in formato Excel (FR-REP-01, sostituita dal CSV).
+  - Dopo la consegna, prima dell'apertura: importazione da VERIF!CO e degli elenchi per villaggio (AMM-09), fine della raccolta di dati personali nel bot (FR-BOT-07).
+
+**Decisioni**
+- La scadenza del 15/04/2027 è la consegna ITS, non l'apertura all'associazione (deciso da Andrea).
+- Tutti i tagli proposti approvati da Andrea; prossimo taglio, se serve, l'accesso ospite (FR-REG-05).
+- Il consenso a comparire nei post resta accettato dall'API (`consensoPostSocial`), ma l'app non lo mostra fino alla fase 2.
+
+**Da sapere**
+- Sicurezza del server e sottodominio (DIP-06) non sono ancora fatti: bloccano il rilascio di M1 del 17/01.
+- L'account Stripe di prova (DIP-13) serve per l'inizio di M3 (08/02).
+
+**Prossimi passi**
+- Impalcatura di `apps/web` (Ionic + React, PWA) un passo alla volta, con Mailpit, ogni passo approvato da Andrea prima del commit.
+- Dockerfile, `docker-compose.prod.yml` e rilascio da tag per chiudere M1.
