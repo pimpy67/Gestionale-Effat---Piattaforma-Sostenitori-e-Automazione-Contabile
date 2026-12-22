@@ -1,5 +1,5 @@
 // Porte del modulo notifiche (cap. 10.3, 14.2): chi manda un'email conosce queste
-// interfacce, non il fornitore (oggi il log, con M3 Brevo).
+// interfacce, non il fornitore (oggi il log o Mailpit, con M3 Brevo).
 
 // A chi è indirizzata l'email: uno e uno solo fra utente, sostenitore e ospite (cap. 12.2).
 export type DestinatarioEmail = { utenteId: string } | { sostenitoreId: string } | { ospiteId: string };

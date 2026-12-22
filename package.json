@@ -7,8 +7,8 @@
     "packages/*"
   ],
   "scripts": {
-    "db:avvia": "docker compose up -d db",
-    "db:ferma": "docker compose stop db",
+    "db:avvia": "docker compose up -d db mailpit",
+    "db:ferma": "docker compose stop db mailpit",
     "db:migra": "npm run db:migra --workspace apps/api",
     "db:seed": "npm run db:seed --workspace apps/api",
     "db:reset": "npm run db:reset --workspace apps/api",
