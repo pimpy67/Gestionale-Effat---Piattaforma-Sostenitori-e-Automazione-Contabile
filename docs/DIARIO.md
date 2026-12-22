@@ -513,3 +513,27 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 **Prossimi passi**
 - Impalcatura di `apps/web` (Ionic + React, PWA) un passo alla volta, con Mailpit, ogni passo approvato da Andrea prima del commit.
 - Dockerfile, `docker-compose.prod.yml` e rilascio da tag per chiudere M1.
+
+## 22-23/12/2026 – App web: impalcatura, Mailpit e schermate di accesso (M1)
+
+**Fatto**
+- Impalcatura di `apps/web` (Ionic + React, Vite, testi in `it.json`, colori di Effatà con contrasto WCAG AA) e Mailpit in sviluppo: le email dell'API arrivano nella casella http://localhost:8025.
+- Client delle API generato dalla specifica OpenAPI (`npm run api:openapi` rigenera specifica e tipi).
+- Sessione come nel cap. 13.1: token di accesso solo in memoria, rinnovo con il cookie protetto (un rinnovo alla volta, per non far scattare il riconoscimento del riuso), profilo da `GET /me`, `PaginaProtetta` che rimanda all'accesso e poi riporta alla pagina di partenza.
+- Schermate di SOS-01 e FR-SEC-01, sugli stessi percorsi dei link nelle email: `/accesso` (con codice a tempo e attivazione della verifica in due passaggi), `/registrazione`, `/conferma-email` (con richiesta di un nuovo link), `/password-dimenticata`, `/nuova-password`; `/area-riservata` provvisoria con l'uscita.
+- Errori RFC 9457 mostrati vicino al campo che li ha causati.
+- Test: 24 del frontend verdi (2 nuovi). Prova dal vivo nel browser: accesso di un sostenitore di prova del seed, area riservata, sessione ripresa dopo il ricaricamento della pagina.
+
+**Decisioni**
+- Le pagine di accesso stanno in `pagine/area-riservata/accesso/`, dentro le quattro aree del cap. 14.1.
+- Attivazione della verifica in due passaggi con la chiave da scrivere a mano e il collegamento `otpauth://`; il QR code richiede una nuova dipendenza e arriva dopo.
+
+**Da sapere**
+- Gli utenti del seed non hanno una password: si imposta con "Password dimenticata?" e il link arriva in Mailpit.
+- Pulsante "Esci" e messaggi d'errore non ancora provati nel browser (provate solo le risposte dell'API).
+
+**Prossimi passi**
+- Accesso ospite (`/ospite`, FR-REG-05), se non viene tagliato.
+- QR code per la verifica in due passaggi; pagina dell'informativa privacy, da collegare alla registrazione.
+- Dopo la conferma dell'email, ritorno alla richiesta di partenza (SOS-01 AC-02), insieme alla vetrina.
+- Dockerfile, `docker-compose.prod.yml` e rilascio da tag per chiudere M1 (17/01/2027).
