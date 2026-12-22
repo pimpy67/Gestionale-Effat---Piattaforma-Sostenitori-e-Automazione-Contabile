@@ -1,5 +1,5 @@
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 
 // In sviluppo l'app gira su http://localhost:5173 (APP_URL nel .env) e passa le chiamate
 // /api all'API su http://localhost:3000: stessa origine, così il cookie del token di rinnovo
@@ -12,5 +12,9 @@ export default defineConfig({
     proxy: {
       "/api": "http://localhost:3000",
     },
+  },
+  test: {
+    environment: "jsdom",
+    setupFiles: ["./src/test/preparazione.ts"],
   },
 });

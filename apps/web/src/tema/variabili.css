@@ -1,0 +1,113 @@
+/*
+ * Colori e carattere di Effatà, dal tema del sito effataitalia.it (tema-effata2026).
+ * Per pulsanti e testi si usano le varianti scure che il tema già usa (#c0151b, #2a6048):
+ * con il testo bianco il rosso #ed1c23 (4,4:1) e il verde #3b8c6e (4,1:1) non arrivano
+ * al contrasto 4,5:1 richiesto da WCAG 2.1 AA (NFR-10). Il rosso pieno resta per i decori.
+ */
+:root {
+  --effata-rosso: #ed1c23;
+  --effata-verde: #3b8c6e;
+  --effata-grigio-scuro: #313131;
+  --effata-grigio-chiaro: #f2f2f2;
+
+  /* Rosso Effatà scuro: azioni principali (contrasto con il bianco 6,2:1) */
+  --ion-color-primary: #c0151b;
+  --ion-color-primary-rgb: 192, 21, 27;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #a91218;
+  --ion-color-primary-tint: #c62c32;
+
+  /* Verde Effatà scuro: azioni secondarie e conferme (contrasto con il bianco 7,3:1) */
+  --ion-color-secondary: #2a6048;
+  --ion-color-secondary-rgb: 42, 96, 72;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #25543f;
+  --ion-color-secondary-tint: #3f705a;
+
+  --ion-color-success: #2a6048;
+  --ion-color-success-rgb: 42, 96, 72;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #25543f;
+  --ion-color-success-tint: #3f705a;
+
+  --ion-text-color: #313131;
+  --ion-text-color-rgb: 49, 49, 49;
+  --ion-background-color: #ffffff;
+  --ion-font-family: "Noto Sans", system-ui, sans-serif;
+}
+
+/* Testo di almeno 16 px nelle pagine dei sostenitori (NFR-10) */
+html {
+  font-size: 16px;
+}
+ion-content {
+  font-size: 1rem;
+}
+
+/* Testo letto dagli screen reader ma non visibile */
+.solo-lettori {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.caricamento-pagina {
+  display: flex;
+  justify-content: center;
+  padding: 3rem;
+}
+
+/* Moduli di accesso, registrazione e password: una colonna stretta al centro */
+.pagina-modulo {
+  max-width: 28rem;
+  margin: 0 auto;
+}
+.campo-modulo {
+  margin-bottom: 1rem;
+}
+.casella-modulo {
+  display: block;
+  margin: 0.75rem 0;
+  --size: 1.25rem;
+}
+.casella-modulo::part(label) {
+  white-space: normal;
+}
+.collegamenti-modulo {
+  text-align: center;
+}
+.errore-campo {
+  color: var(--ion-color-danger);
+  font-size: 0.875rem;
+  margin-top: -0.25rem;
+}
+.avviso {
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+}
+.avviso-errore {
+  background: #fdecec;
+  color: #8a1015;
+}
+.avviso-successo {
+  background: #e8f2ed;
+  color: #1f4a37;
+}
+/* La chiave della verifica in due passaggi: leggibile e facile da copiare */
+.segreto {
+  font-family: ui-monospace, monospace;
+  font-size: 1.125rem;
+  letter-spacing: 0.1em;
+  word-break: break-all;
+  background: var(--effata-grigio-chiaro);
+  padding: 0.75rem;
+  border-radius: 8px;
+  user-select: all;
+}

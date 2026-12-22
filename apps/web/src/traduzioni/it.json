@@ -4,12 +4,98 @@
   },
   "vetrina": {
     "benvenuto": "Benvenuto nel Gestionale Effatà",
-    "inCostruzione": "L'app è in costruzione: presto qui le richieste di sostegno."
+    "inCostruzione": "L'app è in costruzione: presto qui le richieste di sostegno.",
+    "accedi": "Accedi",
+    "registrati": "Registrati",
+    "areaRiservata": "La tua area"
   },
   "salute": {
     "titolo": "Collegamento con il server",
     "controllo": "Controllo in corso…",
     "ok": "Il server e il database rispondono.",
     "errore": "Il server non risponde. Riprova tra poco."
+  },
+  "comune": {
+    "caricamento": "Caricamento in corso…",
+    "erroreGenerico": "Si è verificato un problema. Riprova più tardi.",
+    "erroreRete": "Non riusciamo a raggiungere il server. Controlla la connessione e riprova."
+  },
+  "campi": {
+    "nome": "Nome",
+    "cognome": "Cognome",
+    "email": "Email",
+    "password": "Password",
+    "nuovaPassword": "Nuova password",
+    "regolaPassword": "Almeno 12 caratteri. Una frase che ricordi bene va benissimo."
+  },
+  "accesso": {
+    "titolo": "Accedi",
+    "entra": "Entra",
+    "passwordDimenticata": "Password dimenticata?",
+    "nonHaiAccount": "Non hai un account?",
+    "registrati": "Registrati",
+    "codice": {
+      "titolo": "Codice di verifica",
+      "spiegazione": "Apri l'app di autenticazione sul telefono e scrivi il codice di 6 cifre che vedi per Effatà.",
+      "etichetta": "Codice di 6 cifre",
+      "conferma": "Conferma",
+      "ricomincia": "Ricomincia l'accesso"
+    },
+    "attivazione": {
+      "titolo": "Attiva la verifica in due passaggi",
+      "spiegazione": "Per proteggere i dati dell'associazione, chi gestisce il gestionale entra anche con un codice che cambia ogni 30 secondi. Aggiungi Effatà alla tua app di autenticazione (per esempio Google Authenticator o Microsoft Authenticator) scrivendo questa chiave:",
+      "segreto": "Chiave da inserire nell'app di autenticazione",
+      "apriApp": "Dal telefono: aggiungi Effatà direttamente all'app",
+      "poi": "Poi scrivi qui sotto il codice di 6 cifre che l'app mostra."
+    }
+  },
+  "registrazione": {
+    "titolo": "Registrati",
+    "informativa": "Ho preso visione dell'informativa privacy",
+    "newsletter": "Voglio ricevere la newsletter e le comunicazioni di Effatà (facoltativo)",
+    "conferma": "Registrati",
+    "haiAccount": "Hai già un account?",
+    "accedi": "Accedi",
+    "quasiFatto": "Ci sei quasi",
+    "controllaEmail": "Controlla la tua email: ti abbiamo mandato un link.",
+    "scadenzaLink": "Apri il link entro 24 ore per attivare il tuo account. Se non trovi l'email, guarda anche nella posta indesiderata."
+  },
+  "confermaEmail": {
+    "titolo": "Conferma dell'email",
+    "inCorso": "Stiamo attivando il tuo account…",
+    "linkMancante": "Il link non è completo. Aprilo di nuovo dall'email.",
+    "chiediNuovo": "Il link è scaduto o è già stato usato? Scrivi la tua email e te ne mandiamo uno nuovo.",
+    "inviaNuovo": "Mandami un nuovo link"
+  },
+  "passwordDimenticata": {
+    "titolo": "Password dimenticata",
+    "spiegazione": "Scrivi l'email con cui ti sei registrato: ti mandiamo un link per scegliere una nuova password.",
+    "invia": "Mandami il link",
+    "tornaAccesso": "Torna all'accesso"
+  },
+  "nuovaPassword": {
+    "titolo": "Scegli una nuova password",
+    "salva": "Salva la nuova password",
+    "fatto": "La password è cambiata. Per sicurezza abbiamo chiuso tutte le sessioni aperte: entra con la nuova password.",
+    "accedi": "Accedi",
+    "linkMancante": "Il link non è completo. Aprilo di nuovo dall'email.",
+    "chiediNuovo": "Chiedi un nuovo link"
+  },
+  "areaRiservata": {
+    "titolo": "La tua area",
+    "esci": "Esci",
+    "saluto": "Ciao, {{nome}}!",
+    "salutoOspite": "Benvenuto!",
+    "entratoCome": "Sei entrato come {{email}}.",
+    "ruoli": "Il tuo profilo: {{ruoli}}.",
+    "inCostruzione": "Presto qui troverai ciò che hai sostenuto, le donazioni e i tuoi dati."
+  },
+  "ruoli": {
+    "ospite": "ospite",
+    "simpatizzante": "simpatizzante",
+    "sostenitore": "sostenitore",
+    "volontario": "volontario",
+    "amministratore": "amministratore",
+    "socio": "socio"
   }
 }

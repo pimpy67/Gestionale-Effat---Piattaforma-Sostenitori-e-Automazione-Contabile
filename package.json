@@ -17,7 +17,9 @@
     "api:test:e2e": "npm run test:e2e --workspace apps/api",
     "api:build": "npm run build --workspace apps/api",
     "web:dev": "npm run dev --workspace apps/web",
-    "web:build": "npm run build --workspace apps/web"
+    "web:build": "npm run build --workspace apps/web",
+    "api:openapi": "npm run openapi --workspace apps/api && npm run api:tipi --workspace apps/web",
+    "web:test": "npm test --workspace apps/web"
   },
   "allowScripts": {
     "@prisma/client@6.19.3": true,

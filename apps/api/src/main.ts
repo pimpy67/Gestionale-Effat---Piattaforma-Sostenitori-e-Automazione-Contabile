@@ -3,9 +3,10 @@ import { Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { SwaggerModule } from "@nestjs/swagger";
 import { AppModule } from "./app.module";
 import { configuraApp, PREFISSO_API } from "./comune/configura-app";
+import { documentoOpenApi } from "./comune/openapi";
 
 // Avvio dell'API (cap. 14.1).
 async function avvia(): Promise<void> {
@@ -22,11 +23,7 @@ async function avvia(): Promise<void> {
   // OpenAPI generata dal codice (NFR-12). In produzione sarà visibile solo agli
   // amministratori (cap. 11.4): finché l'accesso non esiste, lì resta spenta.
   if (!produzione) {
-    const documento = SwaggerModule.createDocument(
-      app,
-      new DocumentBuilder().setTitle("Gestionale Effatà – API").setVersion("1").addBearerAuth().build(),
-    );
-    SwaggerModule.setup(`${PREFISSO_API}/docs`, app, documento);
+    SwaggerModule.setup(`${PREFISSO_API}/docs`, app, documentoOpenApi(app));
   }
 
   const porta = Number(config.get("PORT") ?? 3000);

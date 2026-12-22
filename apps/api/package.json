@@ -13,7 +13,8 @@
     "db:migra": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "db:reset": "prisma migrate reset --force",
-    "db:valida": "prisma validate"
+    "db:valida": "prisma validate",
+    "openapi": "nest build && node dist/openapi.js"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.24",

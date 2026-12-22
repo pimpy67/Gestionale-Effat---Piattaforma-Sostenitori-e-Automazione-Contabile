@@ -1,7 +1,8 @@
-import { IonContent, IonHeader, IonNote, IonPage, IonText, IonTitle, IonToolbar } from "@ionic/react";
+import { IonButton, IonContent, IonHeader, IonNote, IonPage, IonText, IonTitle, IonToolbar } from "@ionic/react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { apiRaggiungibile } from "../../servizi/salute";
+import { api } from "../../servizi/api";
+import { useSessione } from "../../sessione/ContestoSessione";
 
 type Stato = "controllo" | "ok" | "errore";
 
@@ -9,9 +10,13 @@ type Stato = "controllo" | "ok" | "errore";
 export default function Home() {
   const { t } = useTranslation();
   const [stato, setStato] = useState<Stato>("controllo");
+  const { stato: sessione } = useSessione();
 
   useEffect(() => {
-    void apiRaggiungibile().then((ok) => setStato(ok ? "ok" : "errore"));
+    api
+      .GET("/api/v1/salute")
+      .then(({ response }) => setStato(response.ok ? "ok" : "errore"))
+      .catch(() => setStato("errore"));
   }, []);
 
   return (
@@ -26,6 +31,16 @@ export default function Home() {
         <IonText>
           <p>{t("vetrina.inCostruzione")}</p>
         </IonText>
+        {sessione.fase === "autenticato" ? (
+          <IonButton routerLink="/area-riservata">{t("vetrina.areaRiservata")}</IonButton>
+        ) : (
+          <>
+            <IonButton routerLink="/accesso">{t("vetrina.accedi")}</IonButton>
+            <IonButton routerLink="/registrazione" fill="outline">
+              {t("vetrina.registrati")}
+            </IonButton>
+          </>
+        )}
         <h2>{t("salute.titolo")}</h2>
         <IonNote color={stato === "errore" ? "danger" : stato === "ok" ? "success" : "medium"}>
           {t(`salute.${stato}`)}

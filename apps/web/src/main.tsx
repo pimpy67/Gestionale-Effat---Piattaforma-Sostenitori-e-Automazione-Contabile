@@ -11,6 +11,14 @@ import "@ionic/react/css/structure.css";
 import "@ionic/react/css/typography.css";
 import "@ionic/react/css/padding.css";
 
+/* Noto Sans servito dall'app stessa, senza chiamate a servizi esterni (GDPR) */
+import "@fontsource/noto-sans/400.css";
+import "@fontsource/noto-sans/600.css";
+import "@fontsource/noto-sans/700.css";
+
+/* Colori di Effatà */
+import "./tema/variabili.css";
+
 setupIonicReact();
 
 createRoot(document.getElementById("root")!).render(

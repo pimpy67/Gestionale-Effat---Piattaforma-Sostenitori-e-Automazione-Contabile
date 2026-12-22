@@ -1,0 +1,1333 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/auth/registrazione": {
+      "post": {
+        "operationId": "AuthController_registra",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrazioneDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessaggioRisposta"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Troppi tentativi: riprovare più tardi"
+          }
+        },
+        "summary": "Registrazione libera del simpatizzante (FR-REG-01, SOS-01)",
+        "tags": [
+          "accessi"
+        ]
+      }
+    },
+    "/api/v1/auth/conferma-email": {
+      "post": {
+        "operationId": "AuthController_confermaEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessioneRisposta"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Troppi tentativi: riprovare più tardi"
+          }
+        },
+        "summary": "Conferma l'email con il link ricevuto ed entra nell'area riservata (SOS-01 AC-02)",
+        "tags": [
+          "accessi"
+        ]
+      }
+    },
+    "/api/v1/auth/conferma-email/nuovo-invio": {
+      "post": {
+        "operationId": "AuthController_nuovoInvio",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessaggioRisposta"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Troppi tentativi: riprovare più tardi"
+          }
+        },
+        "summary": "Chiede un nuovo link di conferma (SOS-01 AC-06)",
+        "tags": [
+          "accessi"
+        ]
+      }
+    },
+    "/api/v1/auth/accesso": {
+      "post": {
+        "operationId": "AuthController_accedi",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsitoAccessoRisposta"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Troppi tentativi: riprovare più tardi"
+          }
+        },
+        "summary": "Accesso con email e password; per amministratori e volontari segue il codice a tempo",
+        "tags": [
+          "accessi"
+        ]
+      }
+    },
+    "/api/v1/auth/due-passaggi/verifica": {
+      "post": {
+        "operationId": "AuthController_verificaCodice",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerificaCodiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessioneRisposta"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Troppi tentativi: riprovare più tardi"
+          }
+        },
+        "summary": "Secondo passaggio dell'accesso: il codice dell'app di autenticazione",
+        "tags": [
+          "accessi"
+        ]
+      }
+    },
+    "/api/v1/auth/due-passaggi/attivazione": {
+      "post": {
+        "operationId": "AuthController_iniziaAttivazione",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenVerificaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttivazioneRisposta"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Troppi tentativi: riprovare più tardi"
+          }
+        },
+        "summary": "Primo accesso di amministratori e volontari: genera il segreto da inquadrare",
+        "tags": [
+          "accessi"
+        ]
+      }
+    },
+    "/api/v1/auth/due-passaggi/conferma": {
+      "post": {
+        "operationId": "AuthController_confermaAttivazione",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerificaCodiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessioneRisposta"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Troppi tentativi: riprovare più tardi"
+          }
+        },
+        "summary": "Conferma l'attivazione con il primo codice ed entra",
+        "tags": [
+          "accessi"
+        ]
+      }
+    },
+    "/api/v1/auth/rinnovo": {
+      "post": {
+        "operationId": "AuthController_rinnova",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessioneRisposta"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Troppi tentativi: riprovare più tardi"
+          }
+        },
+        "summary": "Nuovo token di accesso con il token di rinnovo del cookie, che viene sostituito",
+        "tags": [
+          "accessi"
+        ]
+      }
+    },
+    "/api/v1/auth/uscita": {
+      "post": {
+        "operationId": "AuthController_esci",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "429": {
+            "description": "Troppi tentativi: riprovare più tardi"
+          }
+        },
+        "summary": "Esce: il token di rinnovo viene annullato sul server",
+        "tags": [
+          "accessi"
+        ]
+      }
+    },
+    "/api/v1/auth/password/recupero": {
+      "post": {
+        "operationId": "AuthController_recupero",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessaggioRisposta"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Troppi tentativi: riprovare più tardi"
+          }
+        },
+        "summary": "Password dimenticata: manda un link a scadenza e monouso",
+        "tags": [
+          "accessi"
+        ]
+      }
+    },
+    "/api/v1/auth/password/reimpostazione": {
+      "post": {
+        "operationId": "AuthController_reimposta",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReimpostazionePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "429": {
+            "description": "Troppi tentativi: riprovare più tardi"
+          }
+        },
+        "summary": "Sceglie la nuova password dal link; tutte le sessioni si chiudono",
+        "tags": [
+          "accessi"
+        ]
+      }
+    },
+    "/api/v1/auth/ospite": {
+      "post": {
+        "operationId": "AuthController_ospite",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OspiteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessaggioRisposta"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Troppi tentativi: riprovare più tardi"
+          }
+        },
+        "summary": "Accesso ospite: solo email e presa visione dell'informativa (FR-REG-05)",
+        "tags": [
+          "accessi"
+        ]
+      }
+    },
+    "/api/v1/auth/ospite/accesso": {
+      "post": {
+        "operationId": "AuthController_entraOspite",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessioneRisposta"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Troppi tentativi: riprovare più tardi"
+          }
+        },
+        "summary": "Entra come ospite con il link ricevuto",
+        "tags": [
+          "accessi"
+        ]
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "MeController_leggi",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfiloRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Profilo di chi ha fatto l'accesso: nome, ruoli e permessi aggiornati (cap. 13.1)",
+        "tags": [
+          "profilo"
+        ]
+      },
+      "patch": {
+        "operationId": "MeController_modifica",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModificaProfiloDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfiloRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Modifica nome e cognome",
+        "tags": [
+          "profilo"
+        ]
+      }
+    },
+    "/api/v1/me/password": {
+      "patch": {
+        "operationId": "MeController_cambiaPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambioPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessioneRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cambia la password: tutte le sessioni si chiudono e ne resta aperta una nuova",
+        "tags": [
+          "profilo"
+        ]
+      }
+    },
+    "/api/v1/me/due-passaggi": {
+      "post": {
+        "operationId": "MeController_iniziaDuePassaggi",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttivazioneRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Attiva la verifica in due passaggi (facoltativa per sostenitori e soci)",
+        "tags": [
+          "profilo"
+        ]
+      }
+    },
+    "/api/v1/me/due-passaggi/conferma": {
+      "post": {
+        "operationId": "MeController_confermaDuePassaggi",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Conferma l'attivazione con il primo codice",
+        "tags": [
+          "profilo"
+        ]
+      }
+    },
+    "/api/v1/me/due-passaggi/disattivazione": {
+      "post": {
+        "operationId": "MeController_disattivaDuePassaggi",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Disattiva la verifica in due passaggi; non consentito ad amministratori e volontari",
+        "tags": [
+          "profilo"
+        ]
+      }
+    },
+    "/api/v1/utenti": {
+      "get": {
+        "operationId": "UtentiController_elenco",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ruolo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ospite",
+                "simpatizzante",
+                "sostenitore",
+                "volontario",
+                "amministratore",
+                "socio"
+              ]
+            }
+          },
+          {
+            "name": "stato",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "attivo",
+                "disattivato",
+                "archiviato"
+              ]
+            }
+          },
+          {
+            "name": "cerca",
+            "required": false,
+            "in": "query",
+            "description": "Cerca in nome, cognome ed email",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaUtentiRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Elenco paginato degli utenti, con filtri per ruolo, stato e testo",
+        "tags": [
+          "utenti"
+        ]
+      }
+    },
+    "/api/v1/utenti/{id}": {
+      "get": {
+        "operationId": "UtentiController_dettaglio",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UtenteRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dettaglio di un utente",
+        "tags": [
+          "utenti"
+        ]
+      },
+      "patch": {
+        "operationId": "UtentiController_modifica",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModificaUtenteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UtenteRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ruoli assegnati a mano e azioni abilitate al volontario (AMM-08, FR-RUO-01)",
+        "tags": [
+          "utenti"
+        ]
+      }
+    },
+    "/api/v1/utenti/{id}/disattivazione": {
+      "post": {
+        "operationId": "UtentiController_disattiva",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UtenteRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Disattiva l'account: niente più accesso e tutte le sessioni chiuse (FR-REG-02)",
+        "tags": [
+          "utenti"
+        ]
+      }
+    },
+    "/api/v1/utenti/{id}/riattivazione": {
+      "post": {
+        "operationId": "UtentiController_riattiva",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UtenteRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Riattiva un account disattivato",
+        "tags": [
+          "utenti"
+        ]
+      }
+    },
+    "/api/v1/salute": {
+      "get": {
+        "operationId": "SaluteController_controlla",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatoSalute"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database non raggiungibile"
+          }
+        },
+        "summary": "Controlla che API e database rispondano",
+        "tags": [
+          "salute"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Gestionale Effatà – API",
+    "description": "",
+    "version": "1",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "RegistrazioneDto": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128
+          },
+          "nome": {
+            "type": "string",
+            "example": "Laura"
+          },
+          "cognome": {
+            "type": "string",
+            "example": "Rossi"
+          },
+          "email": {
+            "type": "string",
+            "example": "laura@example.org"
+          },
+          "presaVisioneInformativa": {
+            "type": "boolean",
+            "description": "Obbligatoria, salvo per l'ospite che l'ha già letta nella stessa versione"
+          },
+          "consensoNewsletter": {
+            "type": "boolean",
+            "description": "Consenso facoltativo a newsletter e comunicazioni"
+          },
+          "consensoPostSocial": {
+            "type": "boolean",
+            "description": "Consenso facoltativo a comparire nei post social (FR-COM-02)"
+          }
+        },
+        "required": [
+          "password",
+          "nome",
+          "cognome",
+          "email"
+        ]
+      },
+      "MessaggioRisposta": {
+        "type": "object",
+        "properties": {
+          "messaggio": {
+            "type": "string",
+            "example": "Controlla la tua email: ti abbiamo mandato un link."
+          }
+        },
+        "required": [
+          "messaggio"
+        ]
+      },
+      "TokenDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Il token ricevuto nel link dell'email"
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "SessioneRisposta": {
+        "type": "object",
+        "properties": {
+          "tokenAccesso": {
+            "type": "string",
+            "description": "Token di accesso da tenere solo nella memoria dell'app; dura 15 minuti"
+          },
+          "scadenzaAccesso": {
+            "type": "string"
+          },
+          "scadenzaSessione": {
+            "type": "string",
+            "description": "Fino a quando si può rinnovare senza rifare l'accesso"
+          }
+        },
+        "required": [
+          "tokenAccesso",
+          "scadenzaAccesso",
+          "scadenzaSessione"
+        ]
+      },
+      "EmailDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "laura@example.org"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "AccessoDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "laura@example.org"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "EsitoAccessoRisposta": {
+        "type": "object",
+        "properties": {
+          "passaggio": {
+            "type": "string",
+            "enum": [
+              "completato",
+              "codice",
+              "attivazione"
+            ]
+          },
+          "tokenAccesso": {
+            "type": "string"
+          },
+          "scadenzaAccesso": {
+            "type": "string"
+          },
+          "scadenzaSessione": {
+            "type": "string"
+          },
+          "tokenVerifica": {
+            "type": "string",
+            "description": "Per il secondo passaggio: vale 5 minuti"
+          }
+        },
+        "required": [
+          "passaggio"
+        ]
+      },
+      "VerificaCodiceDto": {
+        "type": "object",
+        "properties": {
+          "tokenVerifica": {
+            "type": "string",
+            "description": "Il token ricevuto dal primo passaggio dell'accesso"
+          },
+          "codice": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "tokenVerifica",
+          "codice"
+        ]
+      },
+      "TokenVerificaDto": {
+        "type": "object",
+        "properties": {
+          "tokenVerifica": {
+            "type": "string",
+            "description": "Il token ricevuto dal primo passaggio dell'accesso"
+          }
+        },
+        "required": [
+          "tokenVerifica"
+        ]
+      },
+      "AttivazioneRisposta": {
+        "type": "object",
+        "properties": {
+          "segreto": {
+            "type": "string",
+            "description": "Il segreto da inserire a mano nell'app di autenticazione"
+          },
+          "indirizzoOtpauth": {
+            "type": "string",
+            "description": "Lo stesso segreto come indirizzo otpauth://, da mostrare come QR code"
+          }
+        },
+        "required": [
+          "segreto",
+          "indirizzoOtpauth"
+        ]
+      },
+      "ReimpostazionePasswordDto": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128
+          },
+          "token": {
+            "type": "string",
+            "description": "Il token ricevuto nel link dell'email"
+          }
+        },
+        "required": [
+          "password",
+          "token"
+        ]
+      },
+      "OspiteDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "laura@example.org"
+          },
+          "presaVisioneInformativa": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email",
+          "presaVisioneInformativa"
+        ]
+      },
+      "ProfiloRisposta": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "utente",
+              "ospite"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "cognome": {
+            "type": "string"
+          },
+          "ruoli": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "permessi": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "duePassaggiAttiva": {
+            "type": "boolean"
+          },
+          "scadeIl": {
+            "type": "string",
+            "description": "Solo per l'ospite: quando scade l'accesso"
+          }
+        },
+        "required": [
+          "tipo",
+          "id",
+          "email",
+          "ruoli",
+          "permessi"
+        ]
+      },
+      "ModificaProfiloDto": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "cognome": {
+            "type": "string"
+          }
+        }
+      },
+      "CambioPasswordDto": {
+        "type": "object",
+        "properties": {
+          "passwordAttuale": {
+            "type": "string"
+          },
+          "nuovaPassword": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "passwordAttuale",
+          "nuovaPassword"
+        ]
+      },
+      "CodiceDto": {
+        "type": "object",
+        "properties": {
+          "codice": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "codice"
+        ]
+      },
+      "UtenteRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "cognome": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "stato": {
+            "type": "string"
+          },
+          "ruoli": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "permessi": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "emailConfermata": {
+            "type": "boolean"
+          },
+          "duePassaggiAttiva": {
+            "type": "boolean"
+          },
+          "ultimoAccessoIl": {
+            "type": "object",
+            "nullable": true
+          },
+          "creatoIl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "cognome",
+          "email",
+          "stato",
+          "ruoli",
+          "permessi",
+          "emailConfermata",
+          "duePassaggiAttiva",
+          "creatoIl"
+        ]
+      },
+      "PaginaUtentiRisposta": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UtenteRisposta"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "totalItems": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
+        ]
+      },
+      "ModificaUtenteDto": {
+        "type": "object",
+        "properties": {
+          "ruoli": {
+            "type": "array",
+            "description": "I ruoli assegnati a mano: sostituiscono quelli attuali",
+            "items": {
+              "type": "string",
+              "enum": [
+                "volontario",
+                "amministratore",
+                "socio"
+              ]
+            }
+          },
+          "permessi": {
+            "type": "array",
+            "description": "Le azioni abilitate al volontario: sostituiscono quelle attuali",
+            "items": {
+              "type": "string",
+              "enum": [
+                "prepara_richieste",
+                "carica_prove",
+                "aggiorna_schede",
+                "pubblica_social"
+              ]
+            }
+          }
+        }
+      },
+      "StatoSalute": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  }
+}

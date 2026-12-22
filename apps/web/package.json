@@ -8,19 +8,28 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "anteprima": "vite preview",
-    "tipi": "tsc --noEmit"
+    "tipi": "tsc --noEmit",
+    "api:tipi": "openapi-typescript ../api/openapi.json -o src/servizi/schema-api.d.ts",
+    "test": "vitest run"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "jsdom": "^31.3.0",
+    "openapi-typescript": "^7.13.0",
     "typescript": "~5.9.3",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@fontsource/noto-sans": "^5.3.1",
     "@ionic/react": "^9.1.1",
     "@ionic/react-router": "^9.1.1",
     "i18next": "^27.2.16",
+    "openapi-fetch": "^0.17.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.4",
