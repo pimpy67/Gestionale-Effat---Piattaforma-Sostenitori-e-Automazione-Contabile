@@ -514,7 +514,7 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - Impalcatura di `apps/web` (Ionic + React, PWA) un passo alla volta, con Mailpit, ogni passo approvato da Andrea prima del commit.
 - Dockerfile, `docker-compose.prod.yml` e rilascio da tag per chiudere M1.
 
-## 22-23/12/2026 – App web: impalcatura, Mailpit e schermate di accesso (M1)
+## 22-23/12/2026 – App web: impalcatura, Mailpit, schermate di accesso e accesso ospite (M1)
 
 **Fatto**
 - Impalcatura di `apps/web` (Ionic + React, Vite, testi in `it.json`, colori di Effatà con contrasto WCAG AA) e Mailpit in sviluppo: le email dell'API arrivano nella casella http://localhost:8025.
@@ -522,18 +522,26 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - Sessione come nel cap. 13.1: token di accesso solo in memoria, rinnovo con il cookie protetto (un rinnovo alla volta, per non far scattare il riconoscimento del riuso), profilo da `GET /me`, `PaginaProtetta` che rimanda all'accesso e poi riporta alla pagina di partenza.
 - Schermate di SOS-01 e FR-SEC-01, sugli stessi percorsi dei link nelle email: `/accesso` (con codice a tempo e attivazione della verifica in due passaggi), `/registrazione`, `/conferma-email` (con richiesta di un nuovo link), `/password-dimenticata`, `/nuova-password`; `/area-riservata` provvisoria con l'uscita.
 - Errori RFC 9457 mostrati vicino al campo che li ha causati.
-- Test: 24 del frontend verdi (2 nuovi). Prova dal vivo nel browser: accesso di un sostenitore di prova del seed, area riservata, sessione ripresa dopo il ricaricamento della pagina.
+- Accesso ospite (FR-REG-05, SOS-01 AC-07 e AC-08):
+  - `/benvenuto`, il link promozionale: email e presa visione dell'informativa;
+  - `/ospite`, il link dell'email: apre la vetrina per 7 giorni senza password; se il link è scaduto se ne chiede un altro;
+  - la Home mostra all'ospite la scadenza, "Registrati per donare" e "Ho già un account";
+  - registrazione da ospite con l'email già compilata e senza rileggere l'informativa.
+- Passaggio da ospite a utente registrato: un nuovo accesso sopra una sessione aperta ricarica il profilo, e l'ospite può aprire `/accesso`. Conferma dell'email e accesso ospite usano il link monouso una sola volta (`useEntraConLink`).
+- CI: nuovo job "Web" (tipi del client delle API aggiornati rispetto a `openapi.json`, controllo dei tipi, test, build).
+- Test: 28 del frontend verdi (6 nuovi). Prova dal vivo nel browser: accesso di un sostenitore di prova del seed, area riservata, sessione ripresa dopo il ricaricamento della pagina. Prova dal vivo dell'accesso ospite con l'API: link in Mailpit, ingresso, profilo ospite di 7 giorni, link rifiutato al secondo uso, registrazione da ospite senza informativa.
 
 **Decisioni**
 - Le pagine di accesso stanno in `pagine/area-riservata/accesso/`, dentro le quattro aree del cap. 14.1.
 - Attivazione della verifica in due passaggi con la chiave da scrivere a mano e il collegamento `otpauth://`; il QR code richiede una nuova dipendenza e arriva dopo.
+- L'accesso ospite si fa (Andrea): non è più il prossimo taglio indicato il 21/12. Il link promozionale è `/benvenuto`: il PRD non indica un percorso.
 
 **Da sapere**
 - Gli utenti del seed non hanno una password: si imposta con "Password dimenticata?" e il link arriva in Mailpit.
-- Pulsante "Esci" e messaggi d'errore non ancora provati nel browser (provate solo le risposte dell'API).
+- Pulsante "Esci", messaggi d'errore e schermate dell'ospite non ancora provati nel browser (provate solo le risposte dell'API).
+- Il promemoria all'ospite al 5° giorno non c'è ancora: arriva con la coda delle email (M3). Il carrello che l'ospite ritrova registrandosi arriva con la vetrina (M2).
 
 **Prossimi passi**
-- Accesso ospite (`/ospite`, FR-REG-05), se non viene tagliato.
 - QR code per la verifica in due passaggi; pagina dell'informativa privacy, da collegare alla registrazione.
 - Dopo la conferma dell'email, ritorno alla richiesta di partenza (SOS-01 AC-02), insieme alla vetrina.
 - Dockerfile, `docker-compose.prod.yml` e rilascio da tag per chiudere M1 (17/01/2027).
