@@ -4,9 +4,11 @@ import { Navigate, Route } from "react-router-dom";
 import AreaRiservata from "./pagine/area-riservata/AreaRiservata";
 import Accesso from "./pagine/area-riservata/accesso/Accesso";
 import ConfermaEmail from "./pagine/area-riservata/accesso/ConfermaEmail";
+import EntraOspite from "./pagine/area-riservata/accesso/EntraOspite";
 import NuovaPassword from "./pagine/area-riservata/accesso/NuovaPassword";
 import PasswordDimenticata from "./pagine/area-riservata/accesso/PasswordDimenticata";
 import Registrazione from "./pagine/area-riservata/accesso/Registrazione";
+import Benvenuto from "./pagine/vetrina/Benvenuto";
 import Home from "./pagine/vetrina/Home";
 import { FornitoreSessione } from "./sessione/ContestoSessione";
 import { PaginaProtetta } from "./sessione/PaginaProtetta";
@@ -14,7 +16,8 @@ import { PaginaProtetta } from "./sessione/PaginaProtetta";
 // Un'unica app per tutti i ruoli (cap. 10.1): le sezioni si aggiungeranno qui,
 // una per area d'uso (vetrina, area riservata, cose da fare, amministrazione).
 // Le pagine riservate vanno avvolte in <PaginaProtetta>.
-// I percorsi di accesso, conferma e nuova password sono quelli dei link nelle email dell'API.
+// /benvenuto è il link promozionale (FR-REG-05); /accesso, /conferma-email, /nuova-password
+// e /ospite sono i percorsi dei link nelle email dell'API.
 export default function App() {
   return (
     <IonApp>
@@ -22,6 +25,8 @@ export default function App() {
         <IonReactRouter>
           <IonRouterOutlet>
             <Route path="/" element={<Home />} />
+            <Route path="/benvenuto" element={<Benvenuto />} />
+            <Route path="/ospite" element={<EntraOspite />} />
             <Route path="/accesso" element={<Accesso />} />
             <Route path="/registrazione" element={<Registrazione />} />
             <Route path="/conferma-email" element={<ConfermaEmail />} />

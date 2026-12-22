@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { leggiErrore } from "./errori";
 
 // La risposta di openapi-fetch: "data" se è andata bene, "error" con il corpo dell'errore.
-interface RispostaApi<T> {
+export interface RispostaApi<T> {
   data?: T;
   error?: unknown;
   response: Response;

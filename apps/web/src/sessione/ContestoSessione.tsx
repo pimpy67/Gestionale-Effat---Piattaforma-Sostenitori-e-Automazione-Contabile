@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { api, type Schemi } from "../servizi/api";
-import { ascolta, esci as esciDallaSessione, impostaSessione, rinnova, type DatiSessione } from "../servizi/sessione";
+import { ascolta, esci as esciDallaSessione, impostaSessione, rinnova, tokenAccesso, type DatiSessione } from "../servizi/sessione";
 
 export type Profilo = Schemi["ProfiloRisposta"];
 
@@ -46,9 +46,23 @@ export function FornitoreSessione({ children }: { children: ReactNode }) {
     };
   }, [aggiornaProfilo]);
 
+  // Un nuovo accesso sopra una sessione già aperta (l'ospite che si registra o entra con la
+  // password) cambia persona: il profilo va ricaricato, mentre un semplice rinnovo non lo tocca.
+  const entra = useCallback(
+    (sessione: DatiSessione) => {
+      const cambioPersona = tokenAccesso() !== null;
+      impostaSessione(sessione);
+      if (cambioPersona) {
+        setStato({ fase: "avvio" });
+        void aggiornaProfilo();
+      }
+    },
+    [aggiornaProfilo],
+  );
+
   const valore = useMemo<ValoreSessione>(
-    () => ({ stato, entra: impostaSessione, esci: esciDallaSessione, aggiornaProfilo }),
-    [stato, aggiornaProfilo],
+    () => ({ stato, entra, esci: esciDallaSessione, aggiornaProfilo }),
+    [stato, entra, aggiornaProfilo],
   );
   return <Contesto.Provider value={valore}>{children}</Contesto.Provider>;
 }

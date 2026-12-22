@@ -7,7 +7,24 @@
     "inCostruzione": "L'app è in costruzione: presto qui le richieste di sostegno.",
     "accedi": "Accedi",
     "registrati": "Registrati",
-    "areaRiservata": "La tua area"
+    "areaRiservata": "La tua area",
+    "entraOspite": "Vuoi solo dare un'occhiata? Entra con la tua email",
+    "ospite": "Stai visitando la vetrina come ospite.",
+    "ospiteFinoAl": "Stai visitando la vetrina come ospite fino al {{data}}.",
+    "registratiPerDonare": "Registrati per donare",
+    "haiAccount": "Ho già un account"
+  },
+  "benvenuto": {
+    "titolo": "Scopri come aiutare",
+    "spiegazione": "Lascia la tua email: ti mandiamo un link per entrare e vedere tutte le richieste di sostegno di Effatà per 7 giorni, senza password. Per donare potrai registrarti quando vuoi.",
+    "invia": "Mandami il link",
+    "durataLink": "Il link vale 24 ore. Se non trovi l'email, guarda anche nella posta indesiderata."
+  },
+  "ospite": {
+    "titolo": "Entra nella vetrina",
+    "inCorso": "Stiamo aprendo la vetrina…",
+    "linkMancante": "Il link non è completo. Aprilo di nuovo dall'email.",
+    "chiediNuovo": "Chiedi un nuovo link"
   },
   "salute": {
     "titolo": "Collegamento con il server",
@@ -55,6 +72,7 @@
     "newsletter": "Voglio ricevere la newsletter e le comunicazioni di Effatà (facoltativo)",
     "conferma": "Registrati",
     "haiAccount": "Hai già un account?",
+    "daOspite": "Usa la stessa email con cui sei entrato come ospite: ritroverai tutto quello che hai scelto.",
     "accedi": "Accedi",
     "quasiFatto": "Ci sei quasi",
     "controllaEmail": "Controlla la tua email: ti abbiamo mandato un link.",

@@ -1,17 +1,19 @@
 import { IonButton, IonCheckbox } from "@ionic/react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { Avviso } from "../../../componenti/Avviso";
 import { CampoTesto } from "../../../componenti/CampoTesto";
 import { PaginaModulo } from "../../../componenti/PaginaModulo";
 import { api } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
+import { useSessione } from "../../../sessione/ContestoSessione";
 
 // Registrazione libera (SOS-01, FR-REG-01): solo identità, email e password; la presa visione
 // dell'informativa e il consenso alla newsletter sono caselle separate e non preselezionate.
 export default function Registrazione() {
   const { t } = useTranslation();
+  const { stato } = useSessione();
   const { inCorso, errore, campi, invia } = useInvio();
 
   const [nome, setNome] = useState("");
@@ -21,6 +23,19 @@ export default function Registrazione() {
   const [informativa, setInformativa] = useState(false);
   const [newsletter, setNewsletter] = useState(false);
   const [inviata, setInviata] = useState<string | null>(null);
+
+  // L'ospite si registra con la stessa email, così ritrova il carrello e non rilegge
+  // l'informativa (SOS-01 AC-08). La casella ricompare solo se l'API la chiede ancora
+  // (per esempio per una nuova versione dell'informativa).
+  const ospite = stato.fase === "autenticato" && stato.profilo.tipo === "ospite" ? stato.profilo : null;
+  const emailOspite = ospite?.email;
+  useEffect(() => {
+    if (emailOspite) setEmail((attuale) => attuale || emailOspite);
+  }, [emailOspite]);
+  const chiediInformativa = !ospite || Boolean(campi.presaVisioneInformativa);
+
+  // Chi ha già un account non ha niente da registrare.
+  if (stato.fase === "autenticato" && stato.profilo.tipo === "utente") return <Navigate to="/area-riservata" replace />;
 
   async function inviaModulo(evento: FormEvent) {
     evento.preventDefault();
@@ -47,6 +62,7 @@ export default function Registrazione() {
     <PaginaModulo titolo={t("registrazione.titolo")}>
       <form onSubmit={inviaModulo} noValidate>
         <h1>{t("registrazione.titolo")}</h1>
+        {ospite && <p>{t("registrazione.daOspite")}</p>}
         {errore && <Avviso tipo="errore">{errore}</Avviso>}
         <CampoTesto etichetta={t("campi.nome")} valore={nome} cambia={setNome} errore={campi.nome} autocomplete="given-name" name="nome" />
         <CampoTesto
@@ -68,15 +84,17 @@ export default function Registrazione() {
           autocomplete="new-password"
           name="password"
         />
-        <IonCheckbox
-          className="casella-modulo"
-          checked={informativa}
-          onIonChange={(evento) => setInformativa(evento.detail.checked)}
-          labelPlacement="end"
-          justify="start"
-        >
-          {t("registrazione.informativa")}
-        </IonCheckbox>
+        {chiediInformativa && (
+          <IonCheckbox
+            className="casella-modulo"
+            checked={informativa}
+            onIonChange={(evento) => setInformativa(evento.detail.checked)}
+            labelPlacement="end"
+            justify="start"
+          >
+            {t("registrazione.informativa")}
+          </IonCheckbox>
+        )}
         {campi.presaVisioneInformativa && <p className="errore-campo">{campi.presaVisioneInformativa}</p>}
         <IonCheckbox
           className="casella-modulo"

@@ -31,7 +31,8 @@ export default function Accesso() {
   const [codice, setCodice] = useState("");
 
   // Appena il profilo è caricato si torna alla pagina di partenza (SOS-01 AC-02).
-  if (stato.fase === "autenticato") return <Navigate to={ritorno} replace />;
+  // L'ospite invece resta qui: può entrare con il suo account.
+  if (stato.fase === "autenticato" && stato.profilo.tipo === "utente") return <Navigate to={ritorno} replace />;
 
   async function inviaCredenziali(evento: FormEvent) {
     evento.preventDefault();
