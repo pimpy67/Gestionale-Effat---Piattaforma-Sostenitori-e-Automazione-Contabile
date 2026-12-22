@@ -1,0 +1,30 @@
+{
+  "name": "@effata/web",
+  "private": true,
+  "version": "0.1.0",
+  "description": "App web del Gestionale Effatà: Ionic + React, pubblicata come PWA (PRD cap. 9 e 10.1)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "anteprima": "vite preview",
+    "tipi": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.5"
+  },
+  "dependencies": {
+    "@ionic/react": "^9.1.1",
+    "@ionic/react-router": "^9.1.1",
+    "i18next": "^27.2.16",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.4",
+    "react-router": "~7.18.0",
+    "react-router-dom": "~7.18.0"
+  }
+}

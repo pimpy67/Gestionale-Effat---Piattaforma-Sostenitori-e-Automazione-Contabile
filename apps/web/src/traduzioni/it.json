@@ -1,0 +1,15 @@
+{
+  "app": {
+    "nome": "Effatà"
+  },
+  "vetrina": {
+    "benvenuto": "Benvenuto nel Gestionale Effatà",
+    "inCostruzione": "L'app è in costruzione: presto qui le richieste di sostegno."
+  },
+  "salute": {
+    "titolo": "Collegamento con il server",
+    "controllo": "Controllo in corso…",
+    "ok": "Il server e il database rispondono.",
+    "errore": "Il server non risponde. Riprova tra poco."
+  }
+}
