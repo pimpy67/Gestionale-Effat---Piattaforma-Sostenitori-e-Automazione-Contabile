@@ -1,0 +1,19 @@
+# Che cosa NON entra mai nelle immagini Docker (PRD cap. 13.5 e 16).
+# Segreti: arrivano al container come variabili d'ambiente, mai dentro l'immagine.
+**/.env
+**/.env.*
+!.env.example
+
+# Cose che l'immagine si ricostruisce da sola: quelle del PC sono per Windows.
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+
+# Cose che al programma non servono.
+.git
+.github
+docs
+**/*.md
+**/Dockerfile
+docker-compose*.yml
