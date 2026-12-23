@@ -12,6 +12,7 @@ import { documentoOpenApi } from "./comune/openapi";
 async function avvia(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   configuraApp(app);
+  app.enableShutdownHooks(); // a ogni rilascio si finiscono le email già in consegna
 
   const config = app.get(ConfigService);
   const produzione = config.get("NODE_ENV") === "production";

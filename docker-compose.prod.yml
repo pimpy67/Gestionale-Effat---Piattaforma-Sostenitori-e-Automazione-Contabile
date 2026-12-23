@@ -28,9 +28,9 @@ x-api: &api
     TOTP_CHIAVE: ${TOTP_CHIAVE:?}
     INFORMATIVA_VERSIONE: ${INFORMATIVA_VERSIONE:-2026-1}
     OSPITE_DURATA_GIORNI: ${OSPITE_DURATA_GIORNI:-7}
-    # Senza SMTP_HOST nessuna email viene spedita: l'invio con Brevo è ancora da fare (DIP-05).
-    SMTP_HOST: ${SMTP_HOST:-}
-    SMTP_PORT: ${SMTP_PORT:-1025}
+    # Senza la chiave nessuna email parte e nessuno può confermare la registrazione (DIP-05).
+    # Con la chiave serve anche il mittente, altrimenti l'API non si avvia.
+    BREVO_CHIAVE_API: ${BREVO_CHIAVE_API:-}
     EMAIL_MITTENTE: ${EMAIL_MITTENTE:-}
   depends_on:
     db: { condition: service_healthy }

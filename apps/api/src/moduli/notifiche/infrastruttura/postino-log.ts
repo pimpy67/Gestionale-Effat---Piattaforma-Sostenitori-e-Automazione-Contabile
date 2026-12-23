@@ -3,7 +3,8 @@ import { ConfigService } from "@nestjs/config";
 import { EmailDaInviare, Postino } from "../applicazione/invio-email";
 
 // Postino di sviluppo (cap. 13.5): invece di spedire, scrive l'email nel log dell'API.
-// In produzione non scrive mai il testo, che contiene i link monouso: solo modello e destinatario.
+// In produzione non scrive mai il testo, che contiene i link monouso, e segnala l'errore:
+// così nel registro l'email non risulta inviata.
 @Injectable()
 export class PostinoLog extends Postino {
   private readonly logger = new Logger("Postino");
@@ -16,8 +17,7 @@ export class PostinoLog extends Postino {
 
   async consegna(email: EmailDaInviare): Promise<void> {
     if (this.produzione) {
-      this.logger.warn(`Email "${email.modello}" non spedita: invio con Brevo non ancora configurato.`);
-      return;
+      throw new Error("Invio delle email non configurato: manca BREVO_CHIAVE_API.");
     }
     this.logger.log(`\nA: ${email.indirizzo}\nOggetto: ${email.oggetto}\n\n${email.testo}\n`);
   }
