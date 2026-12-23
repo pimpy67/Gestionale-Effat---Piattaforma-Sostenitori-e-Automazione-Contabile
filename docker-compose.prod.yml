@@ -1,0 +1,136 @@
+# Produzione (PRD cap. 9, 13.5 e 16): app web, API, worker e database sulla VPS, dietro il Traefik
+# che già serve bot e calendario. Le password stanno solo nel file .env del server (permessi 600).
+#
+# Ordine di un rilascio (lo farà lo script automatico):
+#   docker compose -f docker-compose.prod.yml pull
+#   docker compose -f docker-compose.prod.yml run --rm migrazioni
+#   docker compose -f docker-compose.prod.yml up -d --wait
+#
+# Nome diverso dallo sviluppo: i due ambienti non condividono mai container e dati.
+name: effata-produzione
+
+x-comune: &comune
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging: # i log non riempiono il disco: al massimo 30 MB per container
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+# API, worker e migrazioni: stessa immagine e stesse variabili, cambia il comando.
+x-api: &api
+  <<: *comune
+  image: ghcr.io/pimpy67/gestionale-effata-api:${VERSIONE:?manca la versione da avviare}
+  cap_drop: [ALL]
+  environment: &variabili-api
+    NODE_ENV: production
+    PORT: 3000
+    # La password va generata senza simboli speciali (vedi .env.example): fa parte di un indirizzo.
+    DATABASE_URL: postgresql://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@db-gestionale:5432/${POSTGRES_DB:?}?schema=public
+    APP_URL: https://${DOMINIO:?manca il sottodominio}
+    JWT_SEGRETO: ${JWT_SEGRETO:?}
+    TOTP_CHIAVE: ${TOTP_CHIAVE:?}
+    INFORMATIVA_VERSIONE: ${INFORMATIVA_VERSIONE:-2026-1}
+    OSPITE_DURATA_GIORNI: ${OSPITE_DURATA_GIORNI:-7}
+    # Senza SMTP_HOST nessuna email viene spedita: l'invio con Brevo è ancora da fare (DIP-05).
+    SMTP_HOST: ${SMTP_HOST:-}
+    SMTP_PORT: ${SMTP_PORT:-1025}
+    EMAIL_MITTENTE: ${EMAIL_MITTENTE:-}
+  depends_on:
+    db: { condition: service_healthy }
+
+services:
+  db:
+    <<: *comune
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+    volumes:
+      - dati-db:/var/lib/postgresql/data
+    networks: # nessuna porta aperta: lo vedono solo API, worker e migrazioni
+      dati:
+        aliases: [db-gestionale] # nome unico: sulla rete di Traefik potrebbe esserci un altro "db"
+    mem_limit: 640m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+      start_interval: 1s
+
+  # Container temporaneo: parte solo con "run --rm migrazioni", mai con "up".
+  migrazioni:
+    <<: *api
+    profiles: [migrazioni]
+    restart: "no"
+    command: ["npx", "prisma", "migrate", "deploy"]
+    networks: [dati]
+
+  api:
+    <<: *api
+    networks: [dati, traefik]
+    mem_limit: 512m
+    healthcheck: # API e database rispondono (cap. 16)
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/salute').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: ${TRAEFIK_RETE:?manca la rete di Traefik}
+      traefik.http.routers.effata-api.rule: Host(`${DOMINIO:?}`) && PathPrefix(`/api/`)
+      traefik.http.routers.effata-api.entrypoints: websecure
+      traefik.http.routers.effata-api.tls.certresolver: ${TRAEFIK_CERTRESOLVER:?manca il nome del certresolver}
+      traefik.http.routers.effata-api.service: effata-api
+      traefik.http.services.effata-api.loadbalancer.server.port: "3000"
+
+  worker:
+    <<: *api
+    command: ["node", "dist/worker.js"]
+    networks: [dati, default] # default: serve per uscire su internet (Brevo, Stripe, copie)
+    mem_limit: 384m
+
+  web:
+    <<: *comune
+    image: ghcr.io/pimpy67/gestionale-effata-web:${VERSIONE:?}
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
+    networks: [traefik]
+    mem_limit: 64m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+      start_interval: 1s
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: ${TRAEFIK_RETE:?}
+      traefik.http.routers.effata-web.rule: Host(`${DOMINIO:?}`)
+      traefik.http.routers.effata-web.entrypoints: websecure
+      traefik.http.routers.effata-web.tls.certresolver: ${TRAEFIK_CERTRESOLVER:?}
+      traefik.http.routers.effata-web.service: effata-web
+      traefik.http.services.effata-web.loadbalancer.server.port: "8080"
+      # Chi arriva in http, API compresa, passa a https (NFR-06).
+      traefik.http.routers.effata-http.rule: Host(`${DOMINIO:?}`)
+      traefik.http.routers.effata-http.entrypoints: web
+      traefik.http.routers.effata-http.middlewares: effata-https
+      traefik.http.routers.effata-http.service: effata-web
+      traefik.http.middlewares.effata-https.redirectscheme.scheme: https
+      traefik.http.middlewares.effata-https.redirectscheme.permanent: "true"
+
+networks:
+  dati:
+    internal: true # nessuna uscita su internet
+  traefik:
+    external: true
+    name: ${TRAEFIK_RETE:?}
+
+volumes:
+  dati-db:
