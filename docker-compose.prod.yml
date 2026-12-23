@@ -1,5 +1,6 @@
-# Produzione (PRD cap. 9, 13.5 e 16): app web, API, worker e database sulla VPS, dietro il Traefik
-# che già serve bot e calendario. Le password stanno solo nel file .env del server (permessi 600).
+# Produzione (PRD cap. 9, 13.5 e 16): app web, API, worker e database sulla VPS, dietro il proxy Nginx
+# del server (modello in rilascio/nginx-gestionale.conf). Le porte dell'app ascoltano solo su 127.0.0.1.
+# Le password stanno solo nel file .env del server (permessi 600).
 #
 # Non si avvia a mano: lo usa rilascio/rilascia.sh, che fa prima la copia del database e le migrazioni.
 #
@@ -47,7 +48,7 @@ services:
       - dati-db:/var/lib/postgresql/data
     networks: # nessuna porta aperta: lo vedono solo API, worker e migrazioni
       dati:
-        aliases: [db-gestionale] # nome unico: sulla rete di Traefik potrebbe esserci un altro "db"
+        aliases: [db-gestionale] # nome unico: sulla rete del server potrebbe esserci un altro "db"
     mem_limit: 640m
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
@@ -67,7 +68,8 @@ services:
 
   api:
     <<: *api
-    networks: [dati, traefik]
+    ports: ["127.0.0.1:3300:3000"] # solo Nginx del server lo raggiunge
+    networks: [dati, default] # default: uscita su internet (Brevo)
     mem_limit: 512m
     healthcheck: # API, database e coda rispondono (cap. 16)
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/salute').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
@@ -76,14 +78,6 @@ services:
       retries: 3
       start_period: 60s
       start_interval: 2s
-    labels:
-      traefik.enable: "true"
-      traefik.docker.network: ${TRAEFIK_RETE:?manca la rete di Traefik}
-      traefik.http.routers.effata-api.rule: Host(`${DOMINIO:?}`) && PathPrefix(`/api/`)
-      traefik.http.routers.effata-api.entrypoints: websecure
-      traefik.http.routers.effata-api.tls.certresolver: ${TRAEFIK_CERTRESOLVER:?manca il nome del certresolver}
-      traefik.http.routers.effata-api.service: effata-api
-      traefik.http.services.effata-api.loadbalancer.server.port: "3000"
 
   worker:
     <<: *api
@@ -98,7 +92,7 @@ services:
     cap_drop: [ALL]
     read_only: true
     tmpfs: [/tmp]
-    networks: [traefik]
+    ports: ["127.0.0.1:8090:8080"] # solo Nginx del server lo raggiunge
     mem_limit: 64m
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
@@ -107,28 +101,10 @@ services:
       retries: 3
       start_period: 20s
       start_interval: 1s
-    labels:
-      traefik.enable: "true"
-      traefik.docker.network: ${TRAEFIK_RETE:?}
-      traefik.http.routers.effata-web.rule: Host(`${DOMINIO:?}`)
-      traefik.http.routers.effata-web.entrypoints: websecure
-      traefik.http.routers.effata-web.tls.certresolver: ${TRAEFIK_CERTRESOLVER:?}
-      traefik.http.routers.effata-web.service: effata-web
-      traefik.http.services.effata-web.loadbalancer.server.port: "8080"
-      # Chi arriva in http, API compresa, passa a https (NFR-06).
-      traefik.http.routers.effata-http.rule: Host(`${DOMINIO:?}`)
-      traefik.http.routers.effata-http.entrypoints: web
-      traefik.http.routers.effata-http.middlewares: effata-https
-      traefik.http.routers.effata-http.service: effata-web
-      traefik.http.middlewares.effata-https.redirectscheme.scheme: https
-      traefik.http.middlewares.effata-https.redirectscheme.permanent: "true"
 
 networks:
   dati:
     internal: true # nessuna uscita su internet
-  traefik:
-    external: true
-    name: ${TRAEFIK_RETE:?}
 
 volumes:
   dati-db:
