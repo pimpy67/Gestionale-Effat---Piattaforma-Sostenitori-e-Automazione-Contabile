@@ -19,9 +19,9 @@ describe("API (end-to-end)", () => {
     await app.close();
   });
 
-  it("GET /api/v1/salute risponde ok con il database collegato", async () => {
+  it("GET /api/v1/salute risponde ok con database e coda collegati", async () => {
     const risposta = await request(app.getHttpServer()).get("/api/v1/salute").expect(200);
-    expect(risposta.body).toEqual({ stato: "ok", database: "ok" });
+    expect(risposta.body).toEqual({ stato: "ok", database: "ok", coda: "ok" });
   });
 
   it("una route inesistente risponde in formato RFC 9457", async () => {

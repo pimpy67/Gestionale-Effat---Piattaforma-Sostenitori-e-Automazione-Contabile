@@ -7,13 +7,14 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
+import { CifraturaSegreti } from "../../../comune/sicurezza/cifratura-segreti";
 import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
 import { dopo, Orologio } from "../../../comune/orologio/orologio";
 import { PUBBLICO_DUE_PASSAGGI } from "../../../comune/sicurezza/identita";
 import { RepositoryUtenti, UtenteCompleto } from "../dati/repository-utenti";
 import { DURATA_BLOCCO, DURATA_TOKEN_DUE_PASSAGGI, haRuoloProtetto, ImpostazioniAccessi, SOGLIA_TENTATIVI } from "./impostazioni-accessi";
 import { CifraturaPassword } from "./porte";
-import { CifraturaSegreti, normalizzaEmail } from "./segreti";
+import { normalizzaEmail } from "./segreti";
 import { ServizioSessioni, SessioneAperta } from "./servizio-sessioni";
 import { generaSegretoTotp, indirizzoOtpauth, verificaTotp } from "./totp";
 

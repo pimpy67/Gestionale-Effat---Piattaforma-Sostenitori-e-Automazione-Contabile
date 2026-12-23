@@ -387,7 +387,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Controlla che API e database rispondano */
+        /** Controlla che API, database e coda dei lavori rispondano */
         get: operations["SaluteController_controlla"];
         put?: never;
         post?: never;
@@ -1172,7 +1172,7 @@ export interface operations {
                     "application/json": components["schemas"]["StatoSalute"];
                 };
             };
-            /** @description Database non raggiungibile */
+            /** @description Database o coda non raggiungibili */
             503: {
                 headers: {
                     [name: string]: unknown;

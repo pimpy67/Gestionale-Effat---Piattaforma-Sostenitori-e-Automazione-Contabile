@@ -7,12 +7,13 @@ import { SwaggerModule } from "@nestjs/swagger";
 import { AppModule } from "./app.module";
 import { configuraApp, PREFISSO_API } from "./comune/configura-app";
 import { documentoOpenApi } from "./comune/openapi";
+import { LavoroEmail } from "./moduli/notifiche/applicazione/lavoro-email";
 
 // Avvio dell'API (cap. 14.1).
 async function avvia(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   configuraApp(app);
-  app.enableShutdownHooks(); // a ogni rilascio si finiscono le email già in consegna
+  app.enableShutdownHooks(); // a ogni rilascio si chiudono bene coda e database
 
   const config = app.get(ConfigService);
   const produzione = config.get("NODE_ENV") === "production";
@@ -26,6 +27,9 @@ async function avvia(): Promise<void> {
   if (!produzione) {
     SwaggerModule.setup(`${PREFISSO_API}/docs`, app, documentoOpenApi(app));
   }
+
+  // Sul server le email le consegna il worker. In sviluppo le consegna anche l'API: basta avviare quella.
+  if (!produzione) await app.get(LavoroEmail).avvia();
 
   const porta = Number(config.get("PORT") ?? 3000);
   await app.listen(porta);

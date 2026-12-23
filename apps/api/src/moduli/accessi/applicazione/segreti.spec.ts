@@ -1,4 +1,5 @@
-import { CifraturaSegreti, generaToken, impronta, normalizzaEmail } from "./segreti";
+import { CifraturaSegreti } from "../../../comune/sicurezza/cifratura-segreti";
+import { generaToken, impronta, normalizzaEmail } from "./segreti";
 
 describe("Segreti degli accessi", () => {
   it("genera token diversi e lunghi, adatti agli URL", () => {

@@ -56,9 +56,9 @@ npm run api:test:e2e      # test end-to-end sull'API vera (serve il database)
 | `GET` e `PATCH /utenti`, `POST /utenti/{id}/disattivazione` | Solo amministratore: ruoli, permessi dei volontari, disattivazione |
 
 - Ogni route richiede il token di accesso, salvo quelle segnate come pubbliche.
-- In sviluppo le email non partono: il testo, con il link, compare nel log dell'API. Gli utenti del seed non hanno una password: per entrare si usa "Password dimenticata".
+- In sviluppo le email non escono dal computer: con `SMTP_HOST` si leggono in Mailpit (`http://localhost:8025`), senza compaiono nel log dell'API. Gli utenti del seed non hanno una password: per entrare si usa "Password dimenticata".
 - CI con GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): a ogni push su `main` e a ogni pull request, scansione dei segreti su tutta la storia (Gitleaks), controllo dei tipi, test unitari, migrazioni e test end-to-end su PostgreSQL 16, build. I falsi positivi controllati a mano sono in `.gitleaksignore`.
-- Il worker (lavori lenti e pianificati) si avvia con `npm run start:worker:dev --workspace apps/api`.
+- Le email passano da una coda (pg-boss, nello stesso database). Sul server le consegna il worker; in sviluppo le consegna anche l'API, quindi il worker non serve. Per provarlo: `npm run start:worker:dev --workspace apps/api`.
 
 ## Documentazione
 

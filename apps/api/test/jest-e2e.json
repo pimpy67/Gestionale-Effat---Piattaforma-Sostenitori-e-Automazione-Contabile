@@ -10,5 +10,8 @@
   "transform": {
     "^.+\\.ts$": "ts-jest"
   },
-  "testTimeout": 30000
+  "testTimeout": 30000,
+  "moduleNameMapper": {
+    "^pg-boss$": "<rootDir>/pg-boss-nativo.cjs"
+  }
 }

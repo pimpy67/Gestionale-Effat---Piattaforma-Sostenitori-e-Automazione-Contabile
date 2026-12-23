@@ -8,14 +8,14 @@ import { PrismaService } from "../src/comune/database/prisma.service";
 import { ElencoPasswordViolate } from "../src/moduli/accessi/applicazione/porte";
 import { codiceTotp } from "../src/moduli/accessi/applicazione/totp";
 import { CifraturaArgon2 } from "../src/moduli/accessi/infrastruttura/cifratura-argon2";
-import { EmailDaInviare, Postino } from "../src/moduli/notifiche/applicazione/invio-email";
+import { EmailDaInviare, InvioEmail } from "../src/moduli/notifiche/applicazione/invio-email";
 
 // Richiede un PostgreSQL raggiungibile con DATABASE_URL e le migrazioni applicate.
-// Le email non partono: le raccoglie il postino finto. Le password violate sono finte, per non andare su internet.
+// Le email non partono: le raccoglie il postino finto (la coda ha i suoi test in email.e2e-spec.ts). Le password violate sono finte, per non andare su internet.
 
-class PostinoFinto extends Postino {
+class PostinoFinto extends InvioEmail {
   readonly consegnate: EmailDaInviare[] = [];
-  async consegna(email: EmailDaInviare): Promise<void> {
+  async invia(email: EmailDaInviare): Promise<void> {
     this.consegnate.push(email);
   }
   ultima(indirizzo: string, modello?: string): EmailDaInviare | undefined {
@@ -51,7 +51,7 @@ describe("Accessi (end-to-end, PRD cap. 13.1)", () => {
     process.env.LIMITE_TENTATIVI_IP = "1000";
     process.env.LIMITE_TENTATIVI_EMAIL = "1000";
     const modulo = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(Postino)
+      .overrideProvider(InvioEmail)
       .useValue(postino)
       .overrideProvider(ElencoPasswordViolate)
       .useValue({ contiene: async (password: string) => password === VIOLATA })

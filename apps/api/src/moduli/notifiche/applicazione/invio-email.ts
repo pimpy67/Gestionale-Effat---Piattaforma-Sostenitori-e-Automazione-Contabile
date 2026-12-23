@@ -12,7 +12,7 @@ export interface EmailDaInviare {
   testo: string;
 }
 
-// Usata dai moduli di business: registra l'email e la consegna al fornitore.
+// Usata dai moduli di business: registra l'email e la mette in coda.
 export abstract class InvioEmail {
   abstract invia(email: EmailDaInviare): Promise<void>;
 }

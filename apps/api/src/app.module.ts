@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { opzioniConfigurazione } from "./comune/configurazione";
+import { CodaModule } from "./comune/coda/coda.module";
 import { DatabaseModule } from "./comune/database/database.module";
 import { OrologioModule } from "./comune/orologio/orologio";
 import { AccessiModule } from "./moduli/accessi/accessi.module";
@@ -9,6 +10,6 @@ import { SaluteModule } from "./moduli/salute/salute.module";
 // Modulo radice dell'API. I moduli di business (cap. 14.1) si aggiungono qui, uno per cartella di src/moduli.
 // AccessiModule registra le guardie globali: ogni route è protetta, salvo quelle segnate @Pubblica().
 @Module({
-  imports: [ConfigModule.forRoot(opzioniConfigurazione), DatabaseModule, OrologioModule, AccessiModule, SaluteModule],
+  imports: [ConfigModule.forRoot(opzioniConfigurazione), DatabaseModule, CodaModule, OrologioModule, AccessiModule, SaluteModule],
 })
 export class AppModule {}

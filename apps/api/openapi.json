@@ -872,10 +872,10 @@
             }
           },
           "503": {
-            "description": "Database non raggiungibile"
+            "description": "Database o coda non raggiungibili"
           }
         },
-        "summary": "Controlla che API e database rispondano",
+        "summary": "Controlla che API, database e coda dei lavori rispondano",
         "tags": [
           "salute"
         ]
