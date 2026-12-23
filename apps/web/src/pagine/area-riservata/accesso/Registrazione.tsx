@@ -41,7 +41,8 @@ export default function Registrazione() {
     evento.preventDefault();
     const esito = await invia(() =>
       api.POST("/api/v1/auth/registrazione", {
-        body: { nome, cognome, email, password, presaVisioneInformativa: informativa, consensoNewsletter: newsletter },
+        // L'ospite ha già preso visione dell'informativa in /benvenuto: se la casella è nascosta, il flag è vero.
+        body: { nome, cognome, email, password, presaVisioneInformativa: chiediInformativa ? informativa : true, consensoNewsletter: newsletter },
       }),
     );
     // Stessa risposta per le email già registrate (SOS-01 AC-05): non rivela chi è iscritto.
