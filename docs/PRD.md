@@ -101,8 +101,8 @@ Piattaforma Sostenitori e Automazione Contabile
 | Autori | Andrea Pavan |
 | Cliente reale | Effatà Italia ODV |
 | Contesto | Progetto ITS – 2° anno. Progetto personale che segue la metodologia della traccia “ScuolaChill”. |
-| Versione | 3.2 |
-| Data | 21/12/2026 |
+| Versione | 3.3 |
+| Data | 24/12/2026 |
 | Stato | Validato dal docente (v3.0); in sviluppo (M1) |
 
 ## Storico delle versioni
@@ -133,6 +133,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | 3.0 | 28/10/2026 | Andrea Pavan | PRD validato dal docente: contenuto della v2.3, senza nuove decisioni. Da qui il codice segue il PRD (si parte da M1) |
 | 3.1 | 02/11/2026 | Andrea Pavan | Modello dei dati completato per gli accessi (cap. 12): nuove tabelle `sessione` e `token_monouso` (39 tabelle); su `utente` nome, cognome, conferma dell’email, verifica in due passaggi attivata e blocco temporaneo; l’utente diventa un possibile destinatario di `email_inviata` |
 | 3.2 | 21/12/2026 | Andrea Pavan | Nuovo piano dei tempi (cap. 17): M1 in ritardo di cinque settimane e consegna del progetto ITS il 15/04/2027. Consegna ITS (M6) separata dall’apertura all’associazione (M7); vista d’insieme unita alla contabilità (M5). Tagli applicati (cap. 17.2): riepilogo mensile su Instagram, nome del padrino nei post, riepilogo annuale in PDF, import automatico del calendario solidale, chiusura annuale, obiettivi e andamento, esportazione in Excel passano in fase 2; importazione iniziale da VERIF!CO e fine della raccolta di dati personali nel bot passano a dopo la consegna |
+| 3.3 | 24/12/2026 | Andrea Pavan | Reverse proxy per M1: Nginx, già presente sul server, con certificati Certbot (cap. 9, 10.1, 16); Traefik rinviato a dopo M1. Il PRD lo dava per presente sul server, ma non c'è. |
 
 Lo storico completo, con il dettaglio di ogni versione, è nell’Allegato E; la regola di gestione delle modifiche nell’Allegato A.
 
@@ -1131,7 +1132,7 @@ Una scelta per riga, con l’alternativa scartata e il criterio: competenze, cos
 | Frontend | Ionic + React, pubblicato come PWA | Ionic + Angular; React Native; Flutter | Un solo codice per PC e telefono (i sostenitori usano soprattutto il telefono); React è oggetto del corso parallelo; la PWA evita costi e vincoli degli store. Capacitor resta possibile per un’app sugli store in futuro |
 | Database | PostgreSQL 16, uguale in sviluppo, test e produzione (con Docker) | MySQL; SQLite nei test | Transazioni e vincoli robusti; un indice unico parziale impedisce due adozioni attive per lo stesso bambino (FR-ADO-01); test sullo stesso database della produzione, senza differenze nascoste |
 | Provider cloud | VPS Hostinger dell’associazione (KVM 1) | Railway (PaaS) | Già pagato, ci girano il bot e il calendario solidale; Railway costa a consumo e aggiunge un account da gestire |
-| Servizi cloud | Docker Compose sulla VPS (frontend, API, worker, database); il Traefik già presente sul server come reverse proxy, con certificati Let’s Encrypt | Database gestito; PaaS; un secondo reverse proxy (Nginx) | Nessun costo aggiuntivo (VIN-01); stesso schema e stesso proxy già usati per il bot, senza consumare altra memoria |
+| Servizi cloud | Docker Compose sulla VPS (frontend, API, worker, database); Nginx già presente sul server come reverse proxy, con certificati Let’s Encrypt gestiti da Certbot | Database gestito; PaaS; Traefik, rinviato a dopo M1 (migrazione dei siti esistenti) | Nessun costo aggiuntivo (VIN-01); stesso schema e stesso proxy già usati per il bot, senza consumare altra memoria |
 | Regione | Francia, Parigi (data center Hostinger nell’Unione europea) | Data center Hostinger fuori dall’UE (Stati Uniti, Asia) | I dati restano nell’UE (NFR-08, GDPR) |
 | Storage media | Disco della VPS, foto servite con link firmati a scadenza; copia notturna cifrata su uno storage esterno nell’UE (es. Backblaze B2, regione europea) | Solo disco locale; foto su un servizio S3 | La copia fuori dal server è richiesta da NFR-04; costa pochi centesimi al mese per 25 GB |
 | Elaborazione immagini | sharp | ImageMagick | Veloce, già usata nel bot |
@@ -1161,7 +1162,7 @@ flowchart LR
   end
 
   subgraph VPS["VPS Hostinger – Parigi (Docker Compose)"]
-    T[Traefik<br/>HTTPS e smistamento]
+    T[Nginx<br/>HTTPS e smistamento]
     F[App web PWA<br/>Ionic + React]
     API[API<br/>NestJS]
     W[Worker<br/>foto, PDF, email, import]
@@ -1203,7 +1204,7 @@ flowchart LR
 | Componente | Cosa fa |
 | --- | --- |
 | App web (PWA) | Un’unica applicazione Ionic + React per tutti i ruoli: vetrina, carrello e area riservata per ospiti e sostenitori; “Cose da fare” per i volontari; pannello per l’amministratore, con tabelle e filtri pensati per il PC. Le sezioni compaiono secondo il ruolo, ma i permessi li controlla sempre l’API (NFR-07) |
-| Traefik | Il reverse proxy già presente sul server: certificati HTTPS automatici e smistamento per sottodominio (gestionale.effataitalia.it al gestionale, bot.effataitalia.it al bot) |
+| Nginx | Il reverse proxy già presente sul server: certificati HTTPS con Certbot e smistamento per sottodominio (gestionale.effataitalia.it al gestionale, bot.effataitalia.it al bot). Traefik è rinviato a dopo M1 |
 | API | Il backend NestJS: tutta la logica, i controlli dei permessi e le API per l’app, per il bot (cap. 11.5) e per le conferme di Stripe |
 | Worker | Lo stesso codice dell’API in un processo separato: riduce le foto e crea le miniature, genera i PDF, invia le email, elabora il file del calendario solidale (in fase 2 lo importa ogni notte), ed esegue i lavori pianificati: controllo delle conferme Stripe mancanti ogni 15 minuti, promemoria e scadenze di FR-IMP-01 (ospite, bonifico, credito solidale, presa in carico, email riassuntiva), viste materializzate, backup notturno, pulizia di NFR-09, controllo di disco e memoria. Il lavoro pesante non rallenta le pagine nel picco (NFR-01) |
 | PostgreSQL | I dati e la coda dei lavori in background (pg-boss) |
@@ -1988,7 +1989,7 @@ I pagamenti con Stripe hanno commissioni per transazione (una percentuale più u
 
 # 16. Piano di deployment
 
-Il gestionale arriva sulla VPS Hostinger dell’associazione come insieme di container Docker, accanto al bot e al calendario e dietro lo stesso Traefik (cap. 9, cap. 10.1).
+Il gestionale arriva sulla VPS Hostinger dell’associazione come insieme di container Docker, accanto al bot e al calendario e dietro lo stesso Nginx (cap. 9, cap. 10.1).
 
 **Come arriva sul server**
 1. Il codice è su GitHub; a ogni push GitHub Actions esegue test, controllo dei segreti e generazione della specifica OpenAPI (cap. 14.3).
@@ -2001,7 +2002,7 @@ Il gestionale arriva sulla VPS Hostinger dell’associazione come insieme di con
    - controllo di salute su `GET /api/v1/salute` (API raggiungibile, database e coda dei lavori funzionanti).
 4. Se il controllo di salute fallisce, lo script riavvia la versione precedente (le ultime tre immagini restano disponibili) e segnala il problema.
 
-**Raggiungibilità pubblica.** Nel DNS Manager di Hostinger un record punta `gestionale.effataitalia.it` alla VPS; Traefik riconosce il sottodominio dalle etichette del container e ottiene da solo il certificato Let’s Encrypt (NFR-06). PostgreSQL non è mai esposto all’esterno: è raggiungibile solo dalla rete interna di Docker. Sul firewall della VPS restano aperte solo le porte 22, 80 e 443 (Allegato C). Il gestionale non riceve chiamate da Telegram: i webhook di Telegram e di Meta arrivano al bot, che è già dietro Traefik; al gestionale arrivano solo le chiamate dell’app, del bot e le conferme di Stripe.
+**Raggiungibilità pubblica.** Nel DNS Manager di Hostinger un record punta `gestionale.effataitalia.it` alla VPS; Nginx instrada il sottodominio verso il gestionale, e Certbot ottiene il certificato Let’s Encrypt (NFR-06). PostgreSQL non è mai esposto all’esterno: è raggiungibile solo dalla rete interna di Docker. Sul firewall della VPS restano aperte solo le porte 22, 80 e 443 (Allegato C). Il gestionale non riceve chiamate da Telegram: i webhook di Telegram e di Meta arrivano al bot, che è già dietro Traefik; al gestionale arrivano solo le chiamate dell’app, del bot e le conferme di Stripe.
 
 **Migrazioni del database nel tempo.**
 - Ogni modifica dello schema è una migrazione Prisma versionata nel repository, provata prima in sviluppo e nei test di integrazione (cap. 14.3).
