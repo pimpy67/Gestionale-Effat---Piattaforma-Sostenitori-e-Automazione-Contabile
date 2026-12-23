@@ -96,6 +96,17 @@ jobs:
       - name: Build
         run: npm run build
 
+      # I test non passano da main.ts: qui si avvia l'API come in sviluppo e si controlla che resti in piedi.
+      - name: Avvio dell'API
+        run: |
+          node dist/main.js &
+          api=$!
+          for _ in $(seq 30); do curl -sf localhost:3000/api/v1/salute && break; sleep 1; done
+          sleep 2
+          kill -0 "$api"
+          curl -sf localhost:3000/api/v1/salute
+          kill "$api"
+
   web:
     name: Web (tipi aggiornati, test, build)
     runs-on: ubuntu-latest

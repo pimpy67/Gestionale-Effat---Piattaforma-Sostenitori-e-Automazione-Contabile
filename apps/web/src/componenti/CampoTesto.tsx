@@ -1,5 +1,6 @@
 import { IonInput } from "@ionic/react";
 import type { ComponentProps } from "react";
+import { flushSync } from "react-dom";
 
 type Proprieta = {
   etichetta: string;
@@ -19,7 +20,8 @@ export function CampoTesto({ etichetta, valore, cambia, errore, aiuto, ...altre 
       labelPlacement="stacked"
       fill="outline"
       value={valore}
-      onIonInput={(evento) => cambia(String(evento.detail.value ?? ""))}
+      // flushSync: chi preme subito Invio invia il testo nuovo, non quello di un attimo prima.
+      onIonInput={(evento) => flushSync(() => cambia(String(evento.detail.value ?? "")))}
       helperText={aiuto}
       errorText={errore}
     />

@@ -28,11 +28,11 @@ async function avvia(): Promise<void> {
     SwaggerModule.setup(`${PREFISSO_API}/docs`, app, documentoOpenApi(app));
   }
 
+  const porta = Number(config.get("PORT") ?? 3000);
+  await app.listen(porta); // avvia anche la coda, che serve qui sotto
+
   // Sul server le email le consegna il worker. In sviluppo le consegna anche l'API: basta avviare quella.
   if (!produzione) await app.get(LavoroEmail).avvia();
-
-  const porta = Number(config.get("PORT") ?? 3000);
-  await app.listen(porta);
   Logger.log(`API in ascolto su http://localhost:${porta}/${PREFISSO_API}`, "Avvio");
 }
 
