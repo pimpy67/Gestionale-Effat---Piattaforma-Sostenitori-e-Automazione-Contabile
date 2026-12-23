@@ -562,12 +562,12 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Da sapere**
 - Gli utenti del seed non hanno una password: si imposta con "Password dimenticata" e la mail arriva in Mailpit (http://localhost:8025).
-- Il link "Leggi l'informativa" porta a una pagina non ancora pronta.
+- L'informativa privacy esiste come bozza (versione 2026-1, `apps/web/src/traduzioni/informativa.it.json`) e si legge dal link "Leggi l'informativa". Il testo va validato dal titolare e dal referente privacy prima di toglierla dalla bozza.
 - Prisma segnala un aggiornamento da 6.19 a 8.0: non è stato applicato.
 - Il server di produzione non è ancora stato controllato con `rilascio/controlla-server.sh`: lo fa Andrea su Hostinger.
 
 **Prossimi passi**
-- Pagina dell'informativa privacy, da collegare alla registrazione e alla richiesta dell'ospite.
+- Validazione del testo dell'informativa privacy (bozza 2026-1): decisione di Andrea con il referente privacy, incluse le domande aperte su fornitori di intelligenza artificiale e referente privacy (PRD_allegati, cap. 13.4).
 - QR code per la verifica in due passaggi: serve l'ok per la libreria `qrcode`.
 - Controllo del server di produzione con `rilascio/controlla-server.sh`, da Hostinger.
 - Dockerfile, `docker-compose.prod.yml` e rilascio da tag per chiudere M1 (17/01/2027).
