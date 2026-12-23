@@ -545,3 +545,29 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - QR code per la verifica in due passaggi; pagina dell'informativa privacy, da collegare alla registrazione.
 - Dopo la conferma dell'email, ritorno alla richiesta di partenza (SOS-01 AC-02), insieme alla vetrina.
 - Dockerfile, `docker-compose.prod.yml` e rilascio da tag per chiudere M1 (17/01/2027).
+
+## 23/12/2026 – Mac: avvio del progetto, Colima e prove nel browser (M1)
+
+**Fatto**
+- Primo avvio sul Mac, con il progetto già clonato: `git pull`, copia di `.env.example` in `.env`, `npm install` dalla cartella principale, poi database, migrazioni e seed. Il Mac usa Colima invece di Docker Desktop: il comando `docker` e `docker compose` funzionano allo stesso modo.
+- Sul Mac c'è già un altro progetto (`app-permessi-postgres`) sulla porta 5432: il database di Effatà è stato spostato sulla 5433 con la variabile `DB_PORT`, senza cambiare il valore predefinito (commit `510b03e`).
+- Migrazioni applicate (`schema_iniziale` e `accessi`) e seed con dati fittizi.
+- Avviati `npm run api:dev` (porta 3000) e `npm run web:dev` (porta 5173). Il controllo di salute `/api/v1/salute` risponde `ok` per database e coda.
+- Provati nel browser: uscita (il tasto indietro non riapre l'area riservata), accesso ospite con link monouso (il secondo uso viene rifiutato), Home della vetrina con scadenza al 30/12/2026, registrazione da ospite fino alla conferma dell'email, area riservata con profilo simpatizzante.
+- Trovato e corretto un difetto: un ospite non poteva registrarsi, perché la pagina mandava `presaVisioneInformativa: false` mentre la casella era nascosta. Ora il flag è vero quando la casella non è richiesta, come da SOS-01 AC-08 (commit `43ee786`). Test del frontend: 41 su 41; prova sull'API con la registrazione accettata.
+
+**Decisioni**
+- La porta del database si configura con `DB_PORT` nel `.env`; il default resta 5432 nel `docker-compose.yml`.
+- Il file `package-lock.json` generato dal npm del Mac toglie il campo `libc` da alcuni pacchetti binari. Non è stato committato: è ripristinato com'era. Va deciso se allineare la versione di npm sui due computer.
+
+**Da sapere**
+- Gli utenti del seed non hanno una password: si imposta con "Password dimenticata" e la mail arriva in Mailpit (http://localhost:8025).
+- Il link "Leggi l'informativa" porta a una pagina non ancora pronta.
+- Prisma segnala un aggiornamento da 6.19 a 8.0: non è stato applicato.
+- Il server di produzione non è ancora stato controllato con `rilascio/controlla-server.sh`: lo fa Andrea su Hostinger.
+
+**Prossimi passi**
+- Pagina dell'informativa privacy, da collegare alla registrazione e alla richiesta dell'ospite.
+- QR code per la verifica in due passaggi: serve l'ok per la libreria `qrcode`.
+- Controllo del server di produzione con `rilascio/controlla-server.sh`, da Hostinger.
+- Dockerfile, `docker-compose.prod.yml` e rilascio da tag per chiudere M1 (17/01/2027).
