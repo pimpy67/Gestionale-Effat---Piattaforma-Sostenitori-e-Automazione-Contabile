@@ -1,10 +1,7 @@
 # Produzione (PRD cap. 9, 13.5 e 16): app web, API, worker e database sulla VPS, dietro il Traefik
 # che già serve bot e calendario. Le password stanno solo nel file .env del server (permessi 600).
 #
-# Ordine di un rilascio (lo farà lo script automatico):
-#   docker compose -f docker-compose.prod.yml pull
-#   docker compose -f docker-compose.prod.yml run --rm migrazioni
-#   docker compose -f docker-compose.prod.yml up -d --wait
+# Non si avvia a mano: lo usa rilascio/rilascia.sh, che fa prima la copia del database e le migrazioni.
 #
 # Nome diverso dallo sviluppo: i due ambienti non condividono mai container e dati.
 name: effata-produzione
@@ -19,7 +16,7 @@ x-comune: &comune
 # API, worker e migrazioni: stessa immagine e stesse variabili, cambia il comando.
 x-api: &api
   <<: *comune
-  image: ghcr.io/pimpy67/gestionale-effata-api:${VERSIONE:?manca la versione da avviare}
+  image: ${REGISTRO:-ghcr.io/pimpy67}/gestionale-effata-api:${VERSIONE:?manca la versione da avviare}
   cap_drop: [ALL]
   environment: &variabili-api
     NODE_ENV: production
@@ -96,7 +93,7 @@ services:
 
   web:
     <<: *comune
-    image: ghcr.io/pimpy67/gestionale-effata-web:${VERSIONE:?}
+    image: ${REGISTRO:-ghcr.io/pimpy67}/gestionale-effata-web:${VERSIONE:?}
     cap_drop: [ALL]
     read_only: true
     tmpfs: [/tmp]

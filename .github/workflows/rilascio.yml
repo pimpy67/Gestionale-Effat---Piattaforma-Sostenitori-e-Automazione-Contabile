@@ -1,0 +1,131 @@
+# Rilascio del Gestionale Effatà (PRD cap. 16). Parte solo quando si crea un tag di versione
+# come v1.2.0, mai a ogni push. I tag del PRD (prd-v3.2) non lo fanno partire.
+#
+# L'aggiornamento del server resta spento finché la variabile RILASCIO_ATTIVO non vale "true"
+# (Settings > Secrets and variables > Actions). Prima servono:
+#   variabili  DOMINIO, SERVER_INDIRIZZO, SERVER_CARTELLA (percorso assoluto)
+#   segreti    SERVER_CHIAVE_SSH (chiave dell'utente deploy), SERVER_IMPRONTA (riga di known_hosts)
+name: Rilascio
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+concurrency: # un rilascio alla volta, mai interrotto a metà
+  group: rilascio
+  cancel-in-progress: false
+
+jobs:
+  versione:
+    name: Versione
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      numero: ${{ steps.numero.outputs.numero }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Il tag deve stare su main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - id: numero
+        run: echo "numero=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+  controlli:
+    name: Controlli
+    uses: ./.github/workflows/ci.yml
+
+  immagini:
+    name: Immagine ${{ matrix.app }}
+    needs: [versione, controlli]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        app: [api, web]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/${{ matrix.app }}/Dockerfile
+          push: true
+          provenance: false # una sola voce per versione nel registro: serve alla pulizia qui sotto
+          tags: ghcr.io/${{ github.repository_owner }}/gestionale-effata-${{ matrix.app }}:${{ needs.versione.outputs.numero }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ needs.versione.outputs.numero }}
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,scope=${{ matrix.app }},mode=max
+
+  server:
+    name: Aggiornamento del server
+    needs: [versione, immagini]
+    if: vars.RILASCIO_ATTIVO == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: produzione
+    permissions:
+      contents: read
+      packages: read
+    env:
+      NUMERO: ${{ needs.versione.outputs.numero }}
+      SERVER: deploy@${{ vars.SERVER_INDIRIZZO }}
+      CARTELLA: ${{ vars.SERVER_CARTELLA }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Chiave SSH e impronta del server
+        env:
+          CHIAVE: ${{ secrets.SERVER_CHIAVE_SSH }}
+          IMPRONTA: ${{ secrets.SERVER_IMPRONTA }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077; printf '%s\n' "$CHIAVE" > ~/.ssh/id_ed25519; printf '%s\n' "$IMPRONTA" > ~/.ssh/known_hosts)
+      - name: File della versione
+        run: |
+          ssh "$SERVER" "mkdir -p '$CARTELLA/versioni/$NUMERO'"
+          scp docker-compose.prod.yml rilascio/rilascia.sh "$SERVER:$CARTELLA/versioni/$NUMERO/"
+      # Il server legge le immagini con il permesso temporaneo di questo lavoro: nessuna chiave resta lì.
+      - name: Rilascio
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$TOKEN" | ssh "$SERVER" "docker login ghcr.io -u '$GITHUB_ACTOR' --password-stdin"
+          esito=0
+          ssh "$SERVER" "bash '$CARTELLA/versioni/$NUMERO/rilascia.sh' '$NUMERO'" || esito=$?
+          ssh "$SERVER" "docker logout ghcr.io" || true
+          exit "$esito"
+      - name: Il sito risponde da internet
+        env:
+          DOMINIO: ${{ vars.DOMINIO }}
+        run: curl -fsS --retry 10 --retry-delay 6 --retry-all-errors "https://$DOMINIO/api/v1/salute"
+
+  pulizia:
+    name: Solo le ultime tre immagini (${{ matrix.app }})
+    needs: server
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      packages: write
+    strategy:
+      matrix:
+        app: [api, web]
+    steps:
+      - uses: actions/delete-package-versions@v5
+        with:
+          package-name: gestionale-effata-${{ matrix.app }}
+          package-type: container
+          min-versions-to-keep: 3
