@@ -571,3 +571,18 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - QR code per la verifica in due passaggi: serve l'ok per la libreria `qrcode`.
 - Controllo del server di produzione con `rilascio/controlla-server.sh`, da Hostinger.
 - Dockerfile, `docker-compose.prod.yml` e rilascio da tag per chiudere M1 (17/01/2027).
+
+## 23/12/2026 (seconda parte) – Bottone "Area riservata" nel sito
+
+**Decisioni**
+- Il bottone nel menu di effataitalia.it si chiama **"Area riservata"**, come nel PRD (cap. 1.3 e 4.1; FR-REG-01). "Area soci" resta della fase 2 (FR-RUO-03) e "Area sostenitori" lascerebbe fuori i simpatizzanti.
+- Il bottone va messo quando il gestionale è online, perché il link porterà a `gestionale.effataitalia.it/accesso`. Il dominio dipende dal sottodominio (DIP-06) e dal rilascio di M1.
+- Il sito non è in questa repository: la modifica al menu la fa chi gestisce effataitalia.it.
+
+**Da correggere**
+- La voce precedente indicava ancora come da fare Dockerfile, `docker-compose.prod.yml` e rilascio da tag. Sono già nel repository (`74fd882`, `a42f8e1`, `9b6c3a8`, `1dc92de`). Restano da verificare con una build locale delle immagini.
+
+**Prossimi passi**
+- Costruire in locale le immagini di API, worker e web, senza pubblicarle.
+- Chiudere DIP-06 (sottodominio) e la sicurezza del server (Allegato C) prima di M1.
+- Mettere il bottone nel menu del sito quando il dominio è attivo.
