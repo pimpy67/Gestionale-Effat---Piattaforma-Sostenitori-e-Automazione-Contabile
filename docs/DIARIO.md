@@ -602,3 +602,25 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 **Prossimi passi**
 - Chiudere DIP-06 (sottodominio) e la sicurezza del server (Allegato C) prima di M1.
 - Controllo del server con `rilascio/controlla-server.sh`, da fare su Hostinger.
+
+## 24/12/2026 – Server: Nginx resta il reverse proxy per M1
+
+**Fatto**
+- Controllo del server con `rilascio/controlla-server.sh` (Ubuntu 24.04, 3,9 GB di RAM, disco al 50%, NTP sincronizzato, riavvio richiesto, 93 aggiornamenti in attesa).
+- Sulle porte 80 e 443 ascolta **Nginx** (servizio di sistema), non Traefik. Nginx serve già tre siti sul dominio `andreapavan.tech` con certificati Certbot: `fondi` (diretto), `etf` (proxy su 5001) e `carpro` (proxy su 8081).
+- Il firewall ufw è spento e fail2ban non è attivo. Su SSH sono attivi il login di root e quello con password.
+
+**Decisioni**
+- Per M1 si resta su **Nginx**: aggiungere il gestionale come nuovo sito, con Certbot per il certificato. Traefik non si installa, per non spegnere né migrare i tre siti in funzione prima del primo rilascio.
+- La migrazione a Traefik si valuta dopo M1, quando i siti sono stabili.
+- Il PRD (cap. 9, 10.1, 16) descrive ancora Traefik: va aggiornato prima di cambiare `docker-compose.prod.yml`, perché il codice segue il PRD (CLAUDE.md, regola 2).
+
+**Da sapere**
+- Il bot (`effata-bot`) resta fermo fino a dopo Natale.
+- Non si sa ancora se il sito di effataitalia.it passa dalla porta 8080 (WordPress), né chi usa direttamente il calendario (3000), la biblioteca (8082) e Portainer (8000 e 9443).
+
+**Prossimi passi**
+- Aggiornare il PRD (cap. 9, 10.1, 16) per Nginx, con la tua approvazione.
+- Togliere il servizio Traefik da `docker-compose.prod.yml` e legare le porte dell'app ai soli `127.0.0.1`.
+- Configurare il sottodominio `gestionale.effataitalia.it` (DIP-06) e il certificato con Certbot.
+- Decidere il firewall su porte 22, 80 e 443, con le eccezioni confermate.
