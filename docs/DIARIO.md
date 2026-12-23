@@ -586,3 +586,19 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - Costruire in locale le immagini di API, worker e web, senza pubblicarle.
 - Chiudere DIP-06 (sottodominio) e la sicurezza del server (Allegato C) prima di M1.
 - Mettere il bottone nel menu del sito quando il dominio è attivo.
+
+## 23/12/2026 (terza parte) – Immagini Docker costruite e provate in locale (M1)
+
+**Fatto**
+- Costruite in locale le immagini di API e web con `DOCKER_BUILDKIT=1` (non pubblicate): `gestionale-effata-api:locale` (823 MB), che serve anche per il worker cambiando il comando di avvio, e `gestionale-effata-web:locale` (95 MB).
+- Installato `docker-buildx` con Homebrew e collegato in `~/.docker/cli-plugins`, perché il Dockerfile usa BuildKit.
+- Prova dell'API dall'immagine, collegata al database di sviluppo: `/api/v1/salute` risponde `ok` per database e coda. Prova del worker: si avvia e segnala la coda delle email.
+- Prova dell'immagine web: `/` e `/accesso` rispondono 200 sulla porta 8080 (il Dockerfile espone la 8080, non la 80).
+- Contenitori di prova rimossi; `effata-db` ed `effata-mailpit` non toccati.
+
+**Da sapere**
+- Le prove sono state fatte con i dati di prova del Mac e con `.env` locale: non dicono nulla di `docker-compose.prod.yml`, dei segreti del server o di Traefik.
+
+**Prossimi passi**
+- Chiudere DIP-06 (sottodominio) e la sicurezza del server (Allegato C) prima di M1.
+- Controllo del server con `rilascio/controlla-server.sh`, da fare su Hostinger.
