@@ -85,6 +85,11 @@ export default function Registrazione() {
           name="password"
         />
         {chiediInformativa && (
+          <p>
+            <Link to="/informativa-privacy">{t("registrazione.leggiInformativa")}</Link>
+          </p>
+        )}
+        {chiediInformativa && (
           <IonCheckbox
             className="casella-modulo"
             checked={informativa}

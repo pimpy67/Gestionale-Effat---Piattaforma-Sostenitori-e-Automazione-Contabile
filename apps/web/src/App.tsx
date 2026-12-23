@@ -12,6 +12,7 @@ import PasswordDimenticata from "./pagine/area-riservata/accesso/PasswordDimenti
 import Registrazione from "./pagine/area-riservata/accesso/Registrazione";
 import Benvenuto from "./pagine/vetrina/Benvenuto";
 import Home from "./pagine/vetrina/Home";
+import InformativaPrivacy from "./pagine/vetrina/InformativaPrivacy";
 import { FornitoreSessione } from "./sessione/ContestoSessione";
 import { PaginaAmministratore } from "./sessione/PaginaAmministratore";
 import { PaginaProtetta } from "./sessione/PaginaProtetta";
@@ -29,6 +30,7 @@ export default function App() {
           <IonRouterOutlet>
             <Route path="/" element={<Home />} />
             <Route path="/benvenuto" element={<Benvenuto />} />
+            <Route path="/informativa-privacy" element={<InformativaPrivacy />} />
             <Route path="/ospite" element={<EntraOspite />} />
             <Route path="/accesso" element={<Accesso />} />
             <Route path="/registrazione" element={<Registrazione />} />

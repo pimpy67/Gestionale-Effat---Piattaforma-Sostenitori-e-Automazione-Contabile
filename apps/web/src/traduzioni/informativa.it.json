@@ -1,0 +1,73 @@
+{
+  "versione": "2026-1",
+  "bozza": true,
+  "titolo": "Informativa privacy",
+  "avvisoBozza": "Bozza: questo testo non è ancora stato approvato dall'associazione. Le parti tra parentesi quadre sono da completare.",
+  "etichettaVersione": "Versione {{versione}}",
+  "introduzione": "Qui spieghiamo quali dati raccogliamo quando usi il Gestionale Effatà, perché, per quanto tempo li teniamo e quali diritti hai (articolo 13 del Regolamento europeo 2016/679, GDPR).",
+  "sezioni": [
+    {
+      "titolo": "Chi tratta i tuoi dati",
+      "testo": ["Il titolare del trattamento è Effatà Italia Charity Organisation ODV, [indirizzo], [codice fiscale]. Per ogni domanda sulla privacy scrivi a [email per la privacy]."]
+    },
+    {
+      "titolo": "Quali dati raccogliamo",
+      "testo": ["Ti chiediamo solo quello che serve, un po' alla volta:"],
+      "punti": [
+        "se entri come ospite: la tua email;",
+        "se ti registri: nome, cognome, email e password, che conserviamo in una forma che nemmeno noi possiamo leggere;",
+        "se fai una donazione: importo, data, metodo di pagamento e, se vuoi indicarli, codice fiscale e telefono; per un bonifico anche la quietanza che carichi e l'IBAN da cui arriva;",
+        "le tue scelte: consensi, preferenze, carrello e richieste preferite;",
+        "dati tecnici: data degli accessi e indirizzo IP, per la sicurezza."
+      ]
+    },
+    {
+      "titolo": "Perché li usiamo",
+      "punti": [
+        "Per darti l'accesso, gestire le tue donazioni e mostrarti che cosa hanno realizzato: serve a rispondere a una tua richiesta.",
+        "Per la contabilità e gli obblighi fiscali: ce lo chiede la legge.",
+        "Per proteggere il gestionale da accessi non autorizzati: è un nostro legittimo interesse.",
+        "Per mandarti la newsletter e le comunicazioni di Effatà: solo se ci dai il consenso, che è facoltativo e che puoi ritirare quando vuoi."
+      ],
+      "chiusura": "Senza i dati obbligatori non possiamo aprire l'account o registrare la donazione. Senza il consenso alla newsletter puoi usare tutto il resto."
+    },
+    {
+      "titolo": "Chi li riceve",
+      "testo": ["Li vedono solo gli amministratori dell'associazione e, per quello che serve al loro compito, i volontari autorizzati, che non vedono mai codice fiscale e IBAN. Non li vendiamo a nessuno. Usiamo questi servizi:"],
+      "punti": [
+        "Hostinger, che ospita il gestionale su un server a Parigi;",
+        "Stripe, per i pagamenti: i dati della carta li raccoglie Stripe e a noi non arrivano;",
+        "Brevo, in Francia, per spedire le email;",
+        "Backblaze, in una sede europea, per le copie di sicurezza, che mandiamo già cifrate;",
+        "VERIF!CO, il programma con cui l'associazione tiene la contabilità."
+      ],
+      "chiusura": "Comunichiamo i dati delle donazioni all'Agenzia delle Entrate quando la legge lo prevede; puoi opporti all'invio."
+    },
+    {
+      "titolo": "Dove stanno",
+      "testo": ["Il database, i file e le copie di sicurezza restano nell'Unione europea. [Da verificare con i contratti: eventuali trasferimenti fuori dall'Unione europea da parte dei fornitori.]"]
+    },
+    {
+      "titolo": "Per quanto tempo li teniamo",
+      "punti": [
+        "Donazioni e dati fiscali: 10 anni.",
+        "Email degli ospiti che non si registrano: 6 mesi.",
+        "Registri tecnici: 12 mesi.",
+        "Copie di sicurezza: 30 giorni.",
+        "Account e altri dati: finché usi il gestionale o ci chiedi di cancellarli. [Tempo massimo per gli account non usati, da definire.]"
+      ]
+    },
+    {
+      "titolo": "Cookie",
+      "testo": ["Usiamo un solo cookie tecnico, che ti tiene collegato dopo l'accesso. Non usiamo cookie pubblicitari né strumenti che seguono la tua navigazione."]
+    },
+    {
+      "titolo": "I tuoi diritti",
+      "testo": [
+        "Puoi chiederci di vedere i tuoi dati, correggerli, cancellarli, limitarne l'uso o riceverne una copia, e puoi opporti al loro uso. Puoi ritirare un consenso in ogni momento: quello che abbiamo fatto prima resta valido. Scrivi a [email per la privacy].",
+        "Se ci chiedi la cancellazione, dobbiamo comunque conservare per 10 anni i dati delle donazioni richiesti dalla legge.",
+        "Se pensi che i tuoi dati non siano trattati correttamente, puoi fare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it)."
+      ]
+    }
+  ]
+}

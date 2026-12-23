@@ -43,6 +43,9 @@ export default function Benvenuto() {
         <form onSubmit={inviaModulo} noValidate>
           {errore && <Avviso tipo="errore">{errore}</Avviso>}
           <CampoTesto etichetta={t("campi.email")} valore={email} cambia={setEmail} errore={campi.email} type="email" autocomplete="email" name="email" />
+          <p>
+            <Link to="/informativa-privacy">{t("registrazione.leggiInformativa")}</Link>
+          </p>
           <IonCheckbox
             className="casella-modulo"
             checked={informativa}

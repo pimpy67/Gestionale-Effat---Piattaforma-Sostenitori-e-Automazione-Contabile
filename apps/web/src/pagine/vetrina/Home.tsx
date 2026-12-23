@@ -1,6 +1,7 @@
 import { IonButton, IonContent, IonHeader, IonNote, IonPage, IonText, IonTitle, IonToolbar } from "@ionic/react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { api } from "../../servizi/api";
 import { useSessione } from "../../sessione/ContestoSessione";
 
@@ -61,6 +62,9 @@ export default function Home() {
         <IonNote color={stato === "errore" ? "danger" : stato === "ok" ? "success" : "medium"}>
           {t(`salute.${stato}`)}
         </IonNote>
+        <p>
+          <Link to="/informativa-privacy">{t("informativa.titolo")}</Link>
+        </p>
       </IonContent>
     </IonPage>
   );
