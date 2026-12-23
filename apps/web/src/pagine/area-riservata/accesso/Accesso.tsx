@@ -1,14 +1,14 @@
 import { IonButton } from "@ionic/react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Avviso } from "../../../componenti/Avviso";
 import { CampoTesto } from "../../../componenti/CampoTesto";
 import { PaginaModulo } from "../../../componenti/PaginaModulo";
 import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
 import { useSessione } from "../../../sessione/ContestoSessione";
-import { percorsoRitorno } from "../../../sessione/ritorno";
+import { TornaDopoAccesso } from "../../../sessione/TornaDopoAccesso";
 
 type Attivazione = Schemi["AttivazioneRisposta"];
 type Fase =
@@ -21,8 +21,6 @@ type Fase =
 export default function Accesso() {
   const { t } = useTranslation();
   const { stato, entra } = useSessione();
-  const [parametri] = useSearchParams();
-  const ritorno = percorsoRitorno(parametri.get("ritorno"));
   const { inCorso, errore, campi, invia } = useInvio();
 
   const [fase, setFase] = useState<Fase>({ passo: "credenziali" });
@@ -32,7 +30,7 @@ export default function Accesso() {
 
   // Appena il profilo è caricato si torna alla pagina di partenza (SOS-01 AC-02).
   // L'ospite invece resta qui: può entrare con il suo account.
-  if (stato.fase === "autenticato" && stato.profilo.tipo === "utente") return <Navigate to={ritorno} replace />;
+  if (stato.fase === "autenticato" && stato.profilo.tipo === "utente") return <TornaDopoAccesso />;
 
   async function inviaCredenziali(evento: FormEvent) {
     evento.preventDefault();

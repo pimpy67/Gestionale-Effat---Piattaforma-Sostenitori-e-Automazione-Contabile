@@ -70,7 +70,7 @@ export class UtenteRisposta {
   @ApiProperty({ type: [String] }) permessi: string[];
   @ApiProperty() emailConfermata: boolean;
   @ApiProperty() duePassaggiAttiva: boolean;
-  @ApiPropertyOptional({ nullable: true }) ultimoAccessoIl: string | null;
+  @ApiPropertyOptional({ type: String, nullable: true }) ultimoAccessoIl: string | null;
   @ApiProperty() creatoIl: string;
 }
 

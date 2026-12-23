@@ -35,7 +35,9 @@
   "comune": {
     "caricamento": "Caricamento in corso…",
     "erroreGenerico": "Si è verificato un problema. Riprova più tardi.",
-    "erroreRete": "Non riusciamo a raggiungere il server. Controlla la connessione e riprova."
+    "erroreRete": "Non riusciamo a raggiungere il server. Controlla la connessione e riprova.",
+    "annulla": "Annulla",
+    "conferma": "Conferma"
   },
   "campi": {
     "nome": "Nome",
@@ -115,5 +117,71 @@
     "volontario": "volontario",
     "amministratore": "amministratore",
     "socio": "socio"
+  },
+  "statiUtente": {
+    "attivo": "attivo",
+    "disattivato": "disattivato",
+    "archiviato": "archiviato"
+  },
+  "azioni": {
+    "prepara_richieste": "Preparare richieste di sostegno",
+    "carica_prove": "Caricare prove degli aiuti consegnati",
+    "aggiorna_schede": "Aggiornare le schede (foto, pagelle, notizie, scuola)",
+    "pubblica_social": "Pubblicare sui social"
+  },
+  "paginazione": {
+    "titolo": "Pagine dell'elenco",
+    "precedente": "Precedente",
+    "successiva": "Successiva",
+    "posizione": "Pagina {{pagina}} di {{pagine}}"
+  },
+  "amministrazione": {
+    "titolo": "Amministrazione",
+    "negato": "Questa pagina è riservata agli amministratori."
+  },
+  "utenti": {
+    "titolo": "Utenti e permessi",
+    "scheda": "Scheda utente",
+    "cerca": "Cerca per nome, cognome o email",
+    "avviaRicerca": "Cerca",
+    "ruolo": "Ruolo",
+    "ruoli": "Ruoli",
+    "stato": "Stato",
+    "tutti": "Tutti",
+    "persona": "Persona",
+    "trovati_zero": "Nessun utente trovato.",
+    "trovati_one": "{{count}} utente trovato.",
+    "trovati_many": "{{count}} utenti trovati.",
+    "trovati_other": "{{count}} utenti trovati.",
+    "emailDaConfermare": "da confermare",
+    "ruoliAutomatici": "Ruoli automatici",
+    "duePassaggi": "Verifica in due passaggi",
+    "attiva": "attiva",
+    "nonAttiva": "non ancora attivata",
+    "ultimoAccesso": "Ultimo accesso",
+    "maiEntrato": "mai entrato",
+    "iscrittoIl": "Iscritto dal",
+    "assegna": {
+      "volontario": "Volontario",
+      "amministratore": "Amministratore",
+      "socio": "Socio"
+    },
+    "notaRuoli": "Se togli un ruolo, la persona dovrà rifare l'accesso.",
+    "azioni": "Che cosa può fare come volontario",
+    "notaAzioni": "Vale subito dopo il salvataggio. Dati sanitari, bancari e moduli di consenso restano visibili solo agli amministratori.",
+    "salva": "Salva",
+    "salvato": "Modifiche salvate.",
+    "disattiva": "Disattiva l'account",
+    "riattiva": "Riattiva l'account",
+    "disattivato": "Account disattivato: tutte le sessioni sono state chiuse.",
+    "riattivato": "Account riattivato.",
+    "confermi": "Confermi?",
+    "domande": {
+      "nominaAmministratore": "{{nome}} potrà vedere tutti i dati, compresi quelli sanitari e bancari, e cambiare i ruoli degli altri.",
+      "togliAmministratore": "{{nome}} non potrà più gestire l'associazione e dovrà rifare l'accesso.",
+      "togliAmministratoreASe": "Stai togliendo a te il ruolo di amministratore: uscirai subito e non potrai più aprire questa pagina.",
+      "disattiva": "{{nome}} non potrà più entrare finché non riattivi l'account.",
+      "disattivaSe": "Stai disattivando il tuo account: uscirai subito e solo un altro amministratore potrà riattivarlo."
+    }
   }
 }

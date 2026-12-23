@@ -21,6 +21,8 @@ export function PaginaProtetta({ children }: { children: ReactNode }) {
     );
   }
   if (stato.fase === "anonimo") {
+    // Più pagine riservate possono restare vive insieme: basta che una porti all'accesso.
+    if (posizione.pathname === "/accesso") return null;
     return <Navigate to={conRitorno("/accesso", posizione.pathname + posizione.search)} replace />;
   }
   return <>{children}</>;

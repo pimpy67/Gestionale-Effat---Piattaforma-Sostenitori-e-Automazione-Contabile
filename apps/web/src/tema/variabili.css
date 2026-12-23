@@ -111,3 +111,91 @@ ion-content {
   border-radius: 8px;
   user-select: all;
 }
+
+/* Pagine di gestione dell'amministratore: larghe sul PC, a schede sul telefono */
+.pagina-gestione {
+  max-width: 64rem;
+  margin: 0 auto;
+}
+.filtri {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 0.75rem;
+  align-items: start;
+}
+.tabella {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tabella th,
+.tabella td {
+  text-align: left;
+  padding: 0.75rem 0.5rem;
+  border-bottom: 1px solid #d9d9d9;
+}
+.tabella .email,
+.dati dd {
+  overflow-wrap: anywhere;
+}
+.paginazione {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.dati {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1.5rem;
+}
+.dati dt {
+  font-weight: 600;
+}
+.dati dd {
+  margin: 0;
+}
+.gruppo {
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+}
+.gruppo legend {
+  font-weight: 600;
+  padding: 0 0.5rem;
+}
+.nota {
+  color: #595959;
+}
+@media (max-width: 48rem) {
+  .filtri {
+    grid-template-columns: 1fr;
+  }
+  .tabella thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .tabella tr,
+  .tabella td {
+    display: block;
+  }
+  .tabella tr {
+    border-bottom: 1px solid #d9d9d9;
+    padding: 0.5rem 0;
+  }
+  .tabella td {
+    border: 0;
+    padding: 0.125rem 0;
+  }
+  .dati {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .dati dd {
+    margin-bottom: 0.75rem;
+  }
+}

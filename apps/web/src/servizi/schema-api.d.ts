@@ -510,7 +510,7 @@ export interface components {
             permessi: string[];
             emailConfermata: boolean;
             duePassaggiAttiva: boolean;
-            ultimoAccessoIl?: Record<string, never> | null;
+            ultimoAccessoIl?: string | null;
             creatoIl: string;
         };
         PaginaUtentiRisposta: {
