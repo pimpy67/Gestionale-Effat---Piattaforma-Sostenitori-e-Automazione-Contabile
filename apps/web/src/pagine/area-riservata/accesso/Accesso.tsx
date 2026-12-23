@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Avviso } from "../../../componenti/Avviso";
 import { CampoTesto } from "../../../componenti/CampoTesto";
+import { CodiceQr } from "../../../componenti/CodiceQr";
 import { PaginaModulo } from "../../../componenti/PaginaModulo";
 import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
@@ -76,6 +77,7 @@ export default function Accesso() {
               <p className="segreto" aria-label={t("accesso.attivazione.segreto")}>
                 {fase.attivazione.segreto}
               </p>
+              <CodiceQr testo={fase.attivazione.indirizzoOtpauth} />
               <p>
                 <a href={fase.attivazione.indirizzoOtpauth}>{t("accesso.attivazione.apriApp")}</a>
               </p>

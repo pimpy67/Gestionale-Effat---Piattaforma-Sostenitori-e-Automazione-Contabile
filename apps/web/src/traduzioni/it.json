@@ -65,6 +65,7 @@
       "spiegazione": "Per proteggere i dati dell'associazione, chi gestisce il gestionale entra anche con un codice che cambia ogni 30 secondi. Aggiungi Effatà alla tua app di autenticazione (per esempio Google Authenticator o Microsoft Authenticator) scrivendo questa chiave:",
       "segreto": "Chiave da inserire nell'app di autenticazione",
       "apriApp": "Dal telefono: aggiungi Effatà direttamente all'app",
+      "qrAlt": "Codice QR da scansionare con l'app di autenticazione, in alternativa alla chiave",
       "poi": "Poi scrivi qui sotto il codice di 6 cifre che l'app mostra."
     }
   },
