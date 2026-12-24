@@ -29,6 +29,10 @@ x-api: &api
     TOTP_CHIAVE: ${TOTP_CHIAVE:?}
     INFORMATIVA_VERSIONE: ${INFORMATIVA_VERSIONE:-2026-1}
     OSPITE_DURATA_GIORNI: ${OSPITE_DURATA_GIORNI:-7}
+    # Primo amministratore (FR-REG-06): creato solo se non esiste ancora, alla prima accensione.
+    ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+    ADMIN_NOME: ${ADMIN_NOME:-}
+    ADMIN_COGNOME: ${ADMIN_COGNOME:-}
     # Senza la chiave nessuna email parte e nessuno può confermare la registrazione (DIP-05).
     # Con la chiave serve anche il mittente, altrimenti l'API non si avvia.
     BREVO_CHIAVE_API: ${BREVO_CHIAVE_API:-}

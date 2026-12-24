@@ -101,7 +101,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | Autori | Andrea Pavan |
 | Cliente reale | Effatà Italia ODV |
 | Contesto | Progetto ITS – 2° anno. Progetto personale che segue la metodologia della traccia “ScuolaChill”. |
-| Versione | 3.3 |
+| Versione | 3.4 |
 | Data | 24/12/2026 |
 | Stato | Validato dal docente (v3.0); in sviluppo (M1) |
 
@@ -134,6 +134,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | 3.1 | 02/11/2026 | Andrea Pavan | Modello dei dati completato per gli accessi (cap. 12): nuove tabelle `sessione` e `token_monouso` (39 tabelle); su `utente` nome, cognome, conferma dell’email, verifica in due passaggi attivata e blocco temporaneo; l’utente diventa un possibile destinatario di `email_inviata` |
 | 3.2 | 21/12/2026 | Andrea Pavan | Nuovo piano dei tempi (cap. 17): M1 in ritardo di cinque settimane e consegna del progetto ITS il 15/04/2027. Consegna ITS (M6) separata dall’apertura all’associazione (M7); vista d’insieme unita alla contabilità (M5). Tagli applicati (cap. 17.2): riepilogo mensile su Instagram, nome del padrino nei post, riepilogo annuale in PDF, import automatico del calendario solidale, chiusura annuale, obiettivi e andamento, esportazione in Excel passano in fase 2; importazione iniziale da VERIF!CO e fine della raccolta di dati personali nel bot passano a dopo la consegna |
 | 3.3 | 24/12/2026 | Andrea Pavan | Reverse proxy per M1: Nginx, già presente sul server, con certificati Certbot (cap. 9, 10.1, 16); Traefik rinviato a dopo M1. Il PRD lo dava per presente sul server, ma non c'è. |
+| 3.4 | 24/12/2026 | Andrea Pavan | Primo amministratore (FR-REG-06): alla prima accensione, con la variabile ADMIN_EMAIL, il sistema crea l'account amministratore se non esiste ancora; la password si imposta dal link “Password dimenticata”. Serve per il primo rilascio di M1. |
 
 Lo storico completo, con il dettaglio di ogni versione, è nell’Allegato E; la regola di gestione delle modifiche nell’Allegato A.
 
@@ -837,6 +838,8 @@ Ogni scelta che le storie lasciano aperta è decisa qui, in modo verificabile, c
 L’amministratore aggiunge o toglie dalla vetrina, dalla dashboard, sia le richieste sia le voci fisse. Le categorie sono un’unica lista gestita nel gestionale e usata anche dal bot (FR-BOT-03).
 
 **FR-SOS-01 · Causale standard** (SOS-05). Al momento del bonifico il sostenitore trova la causale già compilata da copiare (es. `EROGAZIONE LIBERALE – CF … – ADOZIONE BAM-0102`, `EROGAZIONE LIBERALE – CF … – MATERASSI`), secondo FR-FIS-01.
+
+**FR-REG-06 · Primo amministratore** (ARC-001). Alla prima accensione, se il database non ha ancora un account amministratore e la configurazione indica l'indirizzo `ADMIN_EMAIL` con `ADMIN_NOME` e `ADMIN_COGNOME`, il sistema crea l'account amministratore con quell'email, già confermata, e manda il link per impostare la password (come “Password dimenticata”). Se un amministratore esiste già, la variabile non ha effetto. La password non passa mai dalla configurazione. **Motivazione:** su un database nuovo nessuno potrebbe accedere, e senza un amministratore non c'è chi configura permessi e volontari.
 
 **FR-SOS-02 · Vetrina e carrello solidale** (SOS-03). La vetrina è riservata agli utenti registrati e agli ospiti (FR-REG-05): richieste personali aperte e sostenute negli ultimi 30 giorni, voci fisse, card “Adotta un giorno” verso il calendario solidale. Mettere una richiesta nel carrello **non la prenota**; alla chiusura della sessione il contenuto passa nei **preferiti**, con un avviso se una richiesta salvata viene sostenuta da altri. Filtri, condivisione e comportamenti: SOS-03. **Motivazione:** il pubblico conosce già le storie dai social; la vetrina è il passo successivo per chi vuole seguire da vicino.
 

@@ -90,6 +90,25 @@ export class RepositoryUtenti {
     }
   }
 
+  // Primo amministratore (FR-REG-06): esiste già almeno un account con il ruolo?
+  async esisteAmministratore(): Promise<boolean> {
+    return (await this.prisma.ruoloUtente.count({ where: { ruolo: "amministratore" } })) > 0;
+  }
+
+  // Primo amministratore (FR-REG-06): email già confermata; la password si sceglie dal link di recupero.
+  async creaAmministratore(dati: { email: string; nome: string; cognome: string; hashPassword: string }, adesso: Date): Promise<void> {
+    await this.prisma.utente.create({
+      data: {
+        email: dati.email,
+        nome: dati.nome,
+        cognome: dati.cognome,
+        hash_password: dati.hashPassword,
+        email_confermata_il: adesso,
+        ruoli: { create: [{ ruolo: "amministratore" }] },
+      },
+    });
+  }
+
   async confermaEmail(id: string, adesso: Date): Promise<void> {
     await this.prisma.utente.updateMany({ where: { id, email_confermata_il: null }, data: { email_confermata_il: adesso } });
   }
