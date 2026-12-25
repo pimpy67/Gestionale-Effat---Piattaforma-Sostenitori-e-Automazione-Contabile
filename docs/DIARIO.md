@@ -624,3 +624,26 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - Togliere il servizio Traefik da `docker-compose.prod.yml` e legare le porte dell'app ai soli `127.0.0.1`.
 - Configurare il sottodominio `gestionale.effataitalia.it` (DIP-06) e il certificato con Certbot.
 - Decidere il firewall su porte 22, 80 e 443, con le eccezioni confermate.
+
+## 24/12/2026 (seconda parte) – PRD v3.3 e v3.4, inizio di M2
+
+**Fatto**
+- **PRD v3.3** (commit `9484005`, `24b2b60`, `3275d48`): reverse proxy per M1 è Nginx, con certificati Certbot (cap. 9, 10.1, 16). Tolto Traefik da `docker-compose.prod.yml`; le porte dell'app sono legate a `127.0.0.1`. Modello del sito Nginx in `rilascio/nginx-gestionale.conf`.
+- **PRD v3.4** (commit `3604222`, tag `prd-v3.4`): primo amministratore alla prima accensione, con la variabile `ADMIN_EMAIL` (FR-REG-06). La password si imposta con "Password dimenticata".
+- Backup notturno del database sul server, cifrato, con chiavi nel gestore di password. Prova di ripristino in un database temporaneo, esito positivo (RIS-17).
+- Inizio di M2: modulo `apps/api/src/moduli/famiglie/` con codici FAM e BAM dalle sequenze del database, logica dei consensi (FR-CON-01: senza modulo tutte le caselle valgono no, revoca immediata) e accesso solo per l'amministratore (FR-RUO-02). Test API verdi.
+
+**Decisioni**
+- Per M1 si resta su Nginx (già deciso il 24/12, ora nel PRD v3.3).
+- Il codice di M2 non è ancora committato: si committa su richiesta.
+
+**Da sapere**
+- Il file `apps/api/avvento-2026-12-24-video (1).mp4` (93 MB) è non tracciato nella repository: resta fuori dai commit, decisione di Andrea.
+- Il bot (`effata-bot`) resta fermo fino a dopo Natale.
+- Il firewall del server è ancora spento; SSH accetta login di root con password.
+
+**Prossimi passi**
+- Sottodominio `gestionale.effataitalia.it` (DIP-06) e certificato Certbot.
+- Sicurezza del server (Allegato C): firewall, SSH, utente `deploy`, aggiornamenti.
+- M2: caricamento della scansione del modulo, registro delle modifiche, interfaccia web per famiglie e bambini, test HTTP con un volontario (403 atteso).
+- Commit di M2 e di questa sessione, quando Andrea lo chiede.
