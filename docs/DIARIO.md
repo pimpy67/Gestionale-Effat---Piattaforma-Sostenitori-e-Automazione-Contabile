@@ -708,3 +708,14 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - Correggere i due difetti di impaginazione.
 - M2: foto con link firmati che scadono dopo 10 minuti (NFR-08).
 - M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
+
+## 25/12/2026 (quarta parte) – Correzione dell'impaginazione del modulo
+
+**Fatto**
+- Le quattro caselle del consenso sono una sotto l'altra, con spazio tra un'etichetta e l'altra (`caselle-modulo`, dentro un gruppo).
+- Il campo per la scansione ha l'etichetta sopra e occupa tutta la larghezza.
+- Verifica: controllo dei tipi pulito, 45 test del web verdi, prova nel browser riuscita con screenshot del modulo.
+
+**Prossimi passi**
+- M2: foto con link firmati che scadono dopo 10 minuti (NFR-08).
+- M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
