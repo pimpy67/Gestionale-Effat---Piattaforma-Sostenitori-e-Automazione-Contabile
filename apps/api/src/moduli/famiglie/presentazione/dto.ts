@@ -5,6 +5,8 @@ import { SCOPI, type Scopo } from "../dominio/consensi";
 
 const OBBLIGATORIO = (campo: string) => ({ message: `${campo} è obbligatorio.` });
 
+// Ogni campo ha @ApiProperty: il client del web si genera dalla specifica e ne prende i nomi da lì.
+
 export class CreaFamigliaDto {
   @ApiProperty({ example: "Mariam Akello" })
   @IsString(OBBLIGATORIO("Il genitore o tutore"))
@@ -26,11 +28,13 @@ export class CreaFamigliaDto {
 }
 
 export class CreaBambinoDto {
+  @ApiProperty({ example: "Akello" })
   @IsString(OBBLIGATORIO("Il nome"))
   @Matches(/\S/, OBBLIGATORIO("Il nome"))
   @MaxLength(100)
   nome: string;
 
+  @ApiProperty({ example: "Grace", required: false })
   @IsOptional()
   @IsString()
   @MaxLength(100)
@@ -40,27 +44,30 @@ export class CreaBambinoDto {
   @IsDateString({}, { message: "La data di nascita non è valida (AAAA-MM-GG)." })
   dataNascita: string;
 
+  @ApiProperty({ example: "Lira" })
   @IsString(OBBLIGATORIO("Il villaggio"))
   @Matches(/\S/, OBBLIGATORIO("Il villaggio"))
   @MaxLength(100)
   villaggio: string;
 
+  @ApiProperty({ example: "Scuola primaria", required: false })
   @IsOptional()
   @IsString()
   @MaxLength(150)
   scuola?: string;
 
+  @ApiProperty({ example: "P4", required: false })
   @IsOptional()
   @IsString()
   @MaxLength(50)
   classe?: string;
 
+  @ApiProperty({ required: false, description: "Storia del bambino: solo per l'amministratore" })
   @IsOptional()
   @IsString()
   @MaxLength(5000)
   storia?: string;
 }
-
 
 // Il modulo arriva come multipart: le caselle sono testo ("true" o "false"). Una casella non inviata vale no (FR-CON-01).
 const CASELLA = () => Transform(({ value }) => value === true || value === "true");
@@ -71,6 +78,7 @@ export class RegistraModuloDto {
   @IsDateString({}, { message: "La data di firma non è valida (AAAA-MM-GG)." })
   firmatoIl: string;
 
+  @ApiProperty({ example: "Silvia" })
   @IsString(OBBLIGATORIO("Chi ha raccolto il modulo"))
   @Matches(/\S/, OBBLIGATORIO("Chi ha raccolto il modulo"))
   @MaxLength(150)
@@ -98,6 +106,7 @@ export class RegistraModuloDto {
 }
 
 export class RevocaDto {
+  @ApiProperty({ enum: SCOPI, description: "Lo scopo che la famiglia revoca: effetto immediato" })
   @IsIn(SCOPI, { message: "Scopo non valido." })
   scopo: Scopo;
 }

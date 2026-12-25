@@ -862,7 +862,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FamigliaRisposta"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -890,7 +900,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamigliaRisposta"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -919,7 +936,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamigliaRisposta"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -958,7 +982,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BambinoRisposta"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -987,7 +1018,14 @@
         ],
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BambinoRisposta"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1019,14 +1057,53 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/RegistraModuloDto"
+                "type": "object",
+                "required": [
+                  "firmatoIl",
+                  "raccoltoDa",
+                  "scansione"
+                ],
+                "properties": {
+                  "firmatoIl": {
+                    "type": "string",
+                    "example": "2026-12-20"
+                  },
+                  "raccoltoDa": {
+                    "type": "string",
+                    "example": "Silvia"
+                  },
+                  "scansione": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Scansione del modulo firmato: PDF, JPG o PNG, fino a 10 MB"
+                  },
+                  "padrino": {
+                    "type": "boolean"
+                  },
+                  "pubblicazione": {
+                    "type": "boolean"
+                  },
+                  "compleanno": {
+                    "type": "boolean"
+                  },
+                  "salute": {
+                    "type": "boolean"
+                  }
+                }
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamigliaRisposta"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1055,7 +1132,12 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "Il file della scansione (PDF, JPG o PNG)",
+            "content": {
+              "application/pdf": {},
+              "image/jpeg": {},
+              "image/png": {}
+            }
           }
         },
         "security": [
@@ -1094,7 +1176,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamigliaRisposta"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1576,6 +1665,184 @@
           }
         }
       },
+      "ConsensiRisposta": {
+        "type": "object",
+        "properties": {
+          "padrino": {
+            "type": "boolean"
+          },
+          "pubblicazione": {
+            "type": "boolean"
+          },
+          "compleanno": {
+            "type": "boolean"
+          },
+          "salute": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "padrino",
+          "pubblicazione",
+          "compleanno",
+          "salute"
+        ]
+      },
+      "ModuloRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "f2b0c8d4-7a7e-7c1a-9f2e-0a1b2c3d4e5f",
+            "description": "Serve per aprire la scansione"
+          },
+          "firmatoIl": {
+            "type": "string",
+            "example": "2026-12-20"
+          },
+          "raccoltoDa": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "firmatoIl",
+          "raccoltoDa"
+        ]
+      },
+      "BambinoRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "f2b0c8d4-7a7e-7c1a-9f2e-0a1b2c3d4e5f"
+          },
+          "codice": {
+            "type": "string",
+            "example": "BAM-0215",
+            "nullable": true
+          },
+          "nome": {
+            "type": "string",
+            "example": "Akello"
+          },
+          "cognome": {
+            "type": "string",
+            "example": "Grace",
+            "nullable": true
+          },
+          "dataNascita": {
+            "type": "string",
+            "example": "2016-03-14"
+          },
+          "villaggio": {
+            "type": "string",
+            "example": "Lira"
+          },
+          "scuola": {
+            "type": "string",
+            "nullable": true
+          },
+          "classe": {
+            "type": "string",
+            "nullable": true
+          },
+          "storia": {
+            "type": "string",
+            "nullable": true
+          },
+          "stato": {
+            "type": "string",
+            "example": "attivo"
+          },
+          "uscitoIl": {
+            "type": "string",
+            "example": "2026-12-20",
+            "nullable": true
+          },
+          "motivoUscita": {
+            "type": "string",
+            "nullable": true
+          },
+          "creatoIl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "codice",
+          "nome",
+          "cognome",
+          "dataNascita",
+          "villaggio",
+          "scuola",
+          "classe",
+          "storia",
+          "stato",
+          "uscitoIl",
+          "motivoUscita",
+          "creatoIl"
+        ]
+      },
+      "FamigliaRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "f2b0c8d4-7a7e-7c1a-9f2e-0a1b2c3d4e5f"
+          },
+          "codice": {
+            "type": "string",
+            "example": "FAM-0045",
+            "nullable": true
+          },
+          "genitoreTutore": {
+            "type": "string",
+            "example": "Mariam Akello"
+          },
+          "villaggio": {
+            "type": "string",
+            "example": "Lira"
+          },
+          "distretto": {
+            "type": "string",
+            "example": "Lira"
+          },
+          "creatoIl": {
+            "type": "string"
+          },
+          "consensi": {
+            "$ref": "#/components/schemas/ConsensiRisposta"
+          },
+          "ultimoModulo": {
+            "nullable": true,
+            "description": "Il modulo più recente, se c'è",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModuloRisposta"
+              }
+            ]
+          },
+          "bambini": {
+            "description": "Presente solo nella scheda della famiglia",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BambinoRisposta"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "codice",
+          "genitoreTutore",
+          "villaggio",
+          "distretto",
+          "creatoIl",
+          "consensi",
+          "ultimoModulo"
+        ]
+      },
       "CreaFamigliaDto": {
         "type": "object",
         "properties": {
@@ -1601,42 +1868,58 @@
       "CreaBambinoDto": {
         "type": "object",
         "properties": {
+          "nome": {
+            "type": "string",
+            "example": "Akello"
+          },
+          "cognome": {
+            "type": "string",
+            "example": "Grace"
+          },
           "dataNascita": {
             "type": "string",
             "example": "2016-03-14"
-          }
-        },
-        "required": [
-          "dataNascita"
-        ]
-      },
-      "RegistraModuloDto": {
-        "type": "object",
-        "properties": {
-          "firmatoIl": {
+          },
+          "villaggio": {
             "type": "string",
-            "example": "2026-12-20"
+            "example": "Lira"
           },
-          "padrino": {
-            "type": "boolean"
+          "scuola": {
+            "type": "string",
+            "example": "Scuola primaria"
           },
-          "pubblicazione": {
-            "type": "boolean"
+          "classe": {
+            "type": "string",
+            "example": "P4"
           },
-          "compleanno": {
-            "type": "boolean"
-          },
-          "salute": {
-            "type": "boolean"
+          "storia": {
+            "type": "string",
+            "description": "Storia del bambino: solo per l'amministratore"
           }
         },
         "required": [
-          "firmatoIl"
+          "nome",
+          "dataNascita",
+          "villaggio"
         ]
       },
       "RevocaDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "scopo": {
+            "type": "string",
+            "enum": [
+              "padrino",
+              "pubblicazione",
+              "compleanno",
+              "salute"
+            ],
+            "description": "Lo scopo che la famiglia revoca: effetto immediato"
+          }
+        },
+        "required": [
+          "scopo"
+        ]
       },
       "StatoSalute": {
         "type": "object",

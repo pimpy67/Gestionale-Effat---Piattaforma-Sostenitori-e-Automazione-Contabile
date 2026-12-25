@@ -645,6 +645,63 @@ export interface components {
             /** @description Le azioni abilitate al volontario: sostituiscono quelle attuali */
             permessi?: ("prepara_richieste" | "carica_prove" | "aggiorna_schede" | "pubblica_social")[];
         };
+        ConsensiRisposta: {
+            padrino: boolean;
+            pubblicazione: boolean;
+            compleanno: boolean;
+            salute: boolean;
+        };
+        ModuloRisposta: {
+            /**
+             * @description Serve per aprire la scansione
+             * @example f2b0c8d4-7a7e-7c1a-9f2e-0a1b2c3d4e5f
+             */
+            id: string;
+            /** @example 2026-12-20 */
+            firmatoIl: string;
+            raccoltoDa: string;
+        };
+        BambinoRisposta: {
+            /** @example f2b0c8d4-7a7e-7c1a-9f2e-0a1b2c3d4e5f */
+            id: string;
+            /** @example BAM-0215 */
+            codice: string | null;
+            /** @example Akello */
+            nome: string;
+            /** @example Grace */
+            cognome: string | null;
+            /** @example 2016-03-14 */
+            dataNascita: string;
+            /** @example Lira */
+            villaggio: string;
+            scuola: string | null;
+            classe: string | null;
+            storia: string | null;
+            /** @example attivo */
+            stato: string;
+            /** @example 2026-12-20 */
+            uscitoIl: string | null;
+            motivoUscita: string | null;
+            creatoIl: string;
+        };
+        FamigliaRisposta: {
+            /** @example f2b0c8d4-7a7e-7c1a-9f2e-0a1b2c3d4e5f */
+            id: string;
+            /** @example FAM-0045 */
+            codice: string | null;
+            /** @example Mariam Akello */
+            genitoreTutore: string;
+            /** @example Lira */
+            villaggio: string;
+            /** @example Lira */
+            distretto: string;
+            creatoIl: string;
+            consensi: components["schemas"]["ConsensiRisposta"];
+            /** @description Il modulo più recente, se c'è */
+            ultimoModulo: components["schemas"]["ModuloRisposta"] | null;
+            /** @description Presente solo nella scheda della famiglia */
+            bambini?: components["schemas"]["BambinoRisposta"][];
+        };
         CreaFamigliaDto: {
             /** @example Mariam Akello */
             genitoreTutore: string;
@@ -654,18 +711,28 @@ export interface components {
             distretto: string;
         };
         CreaBambinoDto: {
+            /** @example Akello */
+            nome: string;
+            /** @example Grace */
+            cognome?: string;
             /** @example 2016-03-14 */
             dataNascita: string;
+            /** @example Lira */
+            villaggio: string;
+            /** @example Scuola primaria */
+            scuola?: string;
+            /** @example P4 */
+            classe?: string;
+            /** @description Storia del bambino: solo per l'amministratore */
+            storia?: string;
         };
-        RegistraModuloDto: {
-            /** @example 2026-12-20 */
-            firmatoIl: string;
-            padrino?: boolean;
-            pubblicazione?: boolean;
-            compleanno?: boolean;
-            salute?: boolean;
+        RevocaDto: {
+            /**
+             * @description Lo scopo che la famiglia revoca: effetto immediato
+             * @enum {string}
+             */
+            scopo: "padrino" | "pubblicazione" | "compleanno" | "salute";
         };
-        RevocaDto: Record<string, never>;
         StatoSalute: Record<string, never>;
     };
     responses: never;
@@ -1309,7 +1376,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["FamigliaRisposta"][];
+                };
             };
         };
     };
@@ -1330,7 +1399,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["FamigliaRisposta"];
+                };
             };
         };
     };
@@ -1349,7 +1420,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["FamigliaRisposta"];
+                };
             };
         };
     };
@@ -1372,7 +1445,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["BambinoRisposta"];
+                };
             };
         };
     };
@@ -1391,7 +1466,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["BambinoRisposta"];
+                };
             };
         };
     };
@@ -1406,7 +1483,21 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["RegistraModuloDto"];
+                "multipart/form-data": {
+                    /** @example 2026-12-20 */
+                    firmatoIl: string;
+                    /** @example Silvia */
+                    raccoltoDa: string;
+                    /**
+                     * Format: binary
+                     * @description Scansione del modulo firmato: PDF, JPG o PNG, fino a 10 MB
+                     */
+                    scansione: string;
+                    padrino?: boolean;
+                    pubblicazione?: boolean;
+                    compleanno?: boolean;
+                    salute?: boolean;
+                };
             };
         };
         responses: {
@@ -1414,7 +1505,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["FamigliaRisposta"];
+                };
             };
         };
     };
@@ -1429,11 +1522,16 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Il file della scansione (PDF, JPG o PNG) */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/pdf": unknown;
+                    "image/jpeg": unknown;
+                    "image/png": unknown;
+                };
             };
         };
     };
@@ -1456,7 +1554,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["FamigliaRisposta"];
+                };
             };
         };
     };

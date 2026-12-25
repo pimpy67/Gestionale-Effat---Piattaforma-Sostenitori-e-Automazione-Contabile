@@ -1,6 +1,8 @@
 import { IonApp, IonRouterOutlet } from "@ionic/react";
 import { IonReactRouter } from "@ionic/react-router";
 import { Navigate, Route } from "react-router-dom";
+import Famiglie from "./pagine/amministrazione/famiglie/Famiglie";
+import SchedaFamiglia from "./pagine/amministrazione/famiglie/SchedaFamiglia";
 import SchedaUtente from "./pagine/amministrazione/utenti/SchedaUtente";
 import Utenti from "./pagine/amministrazione/utenti/Utenti";
 import AreaRiservata from "./pagine/area-riservata/AreaRiservata";
@@ -58,6 +60,22 @@ export default function App() {
               element={
                 <PaginaAmministratore>
                   <SchedaUtente />
+                </PaginaAmministratore>
+              }
+            />
+            <Route
+              path="/amministrazione/famiglie"
+              element={
+                <PaginaAmministratore>
+                  <Famiglie />
+                </PaginaAmministratore>
+              }
+            />
+            <Route
+              path="/amministrazione/famiglie/:id"
+              element={
+                <PaginaAmministratore>
+                  <SchedaFamiglia />
                 </PaginaAmministratore>
               }
             />

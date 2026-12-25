@@ -185,5 +185,65 @@
       "disattiva": "{{nome}} non potrà più entrare finché non riattivi l'account.",
       "disattivaSe": "Stai disattivando il tuo account: uscirai subito e solo un altro amministratore potrà riattivarlo."
     }
+  },
+  "famiglie": {
+    "titolo": "Famiglie e bambini",
+    "scheda": "Scheda famiglia",
+    "nuova": "Nuova famiglia",
+    "vuoto": "Non c'è ancora nessuna famiglia.",
+    "trovate": "{{count}} famiglie",
+    "codice": "Codice",
+    "genitore": "Genitore o tutore",
+    "villaggio": "Villaggio",
+    "distretto": "Distretto",
+    "consensi": "Consensi",
+    "consensiSi": "{{count}} su 4",
+    "creaFamiglia": "Crea la famiglia",
+    "famigliaCreata": "Famiglia creata. Il codice è {{codice}}.",
+    "dati": "Dati della famiglia",
+    "bambini": {
+      "titolo": "Bambini",
+      "nessuno": "Nessun bambino ancora in questa famiglia.",
+      "daConfermare": "Da confermare",
+      "nome": "Nome",
+      "cognome": "Cognome",
+      "dataNascita": "Data di nascita",
+      "scuola": "Scuola",
+      "classe": "Classe",
+      "storia": "Storia",
+      "aggiungi": "Aggiungi il bambino",
+      "aggiunto": "Bambino aggiunto. Il codice BAM arriva alla conferma.",
+      "conferma": "Conferma la scheda",
+      "confermato": "Scheda confermata: il codice è {{codice}}."
+    },
+    "consensoTitolo": "Modulo di consenso",
+    "nessunModulo": "Nessun modulo caricato: tutte le caselle valgono no.",
+    "ultimoModulo": "Modulo firmato il {{data}}, raccolto da {{chi}}.",
+    "apriScansione": "Apri la scansione",
+    "scopi": {
+      "padrino": "Foto al padrino",
+      "pubblicazione": "Pubblicazione sui social",
+      "compleanno": "Compleanno",
+      "salute": "Informazioni sulla salute"
+    },
+    "stato": {
+      "si": "Sì",
+      "no": "No",
+      "revocato": "Revocato"
+    },
+    "revoca": "Revoca",
+    "revocato": "Consenso revocato: ha effetto subito.",
+    "nuovoModulo": "Carica un modulo firmato",
+    "firmatoIl": "Data della firma",
+    "raccoltoDa": "Raccolto da",
+    "scansione": "Scansione del modulo (PDF, JPG o PNG, fino a 10 MB)",
+    "caselle": "Caselle segnate dalla famiglia",
+    "salvaModulo": "Salva il modulo",
+    "moduloSalvato": "Modulo registrato.",
+    "errori": {
+      "scansioneMancante": "Scegli il file della scansione.",
+      "scansioneTipo": "La scansione deve essere un PDF, un JPG o un PNG.",
+      "scansioneGrande": "La scansione è più grande di 10 MB."
+    }
   }
 }

@@ -121,6 +121,7 @@ describe("famiglie: scansione del modulo di consenso (FR-CON-01, FR-RUO-02)", ()
       .attach("scansione", PDF_VALIDO, { filename: "modulo.pdf", contentType: "application/pdf" })
       .expect(201);
     expect(caricato.body.consensi).toMatchObject({ padrino: true, pubblicazione: false });
+    expect(caricato.body.ultimoModulo).toMatchObject({ raccoltoDa: "Silvia", firmatoIl: "2026-12-20" });
 
     const moduloId = (await prisma.moduloConsenso.findFirst({ where: { famiglia_id: famigliaId } }))!.id;
     const letta = await request(http).get(`/api/v1/famiglie/moduli-consenso/${moduloId}/scansione`).set("Authorization", bearer).expect(200);
@@ -170,5 +171,32 @@ describe("famiglie: scansione del modulo di consenso (FR-CON-01, FR-RUO-02)", ()
     await request(http).get(`/api/v1/famiglie/moduli-consenso/${moduloId}/scansione`).set("Authorization", volontario).expect(403);
     expect(await prisma.registroModifiche.count({ where: { record_id: moduloId, campo: "accesso" } })).toBe(0);
     await request(http).post(`/api/v1/famiglie/${famigliaId}/moduli-consenso`).set("Authorization", volontario).expect(403);
+  });
+
+  it("risposte in camelCase: codice FAM alla creazione, BAM alla conferma del bambino", async () => {
+    const bearer = `Bearer ${await accedi(await creaUtente("admin-risposte", "amministratore"))}`;
+    const { body: famiglia } = await request(http)
+      .post("/api/v1/famiglie")
+      .set("Authorization", bearer)
+      .send({ genitoreTutore: "Mariam Akello", villaggio: "Lira", distretto: "Lira" })
+      .expect(201);
+    expect(famiglia).toMatchObject({
+      genitoreTutore: "Mariam Akello",
+      codice: expect.stringMatching(/^FAM-\d{4}$/),
+      consensi: { padrino: false, pubblicazione: false, compleanno: false, salute: false },
+    });
+
+    const { body: bambino } = await request(http)
+      .post(`/api/v1/famiglie/${famiglia.id}/bambini`)
+      .set("Authorization", bearer)
+      .send({ nome: "Akello", dataNascita: "2016-03-14", villaggio: "Lira" })
+      .expect(201);
+    expect(bambino).toMatchObject({ nome: "Akello", dataNascita: "2016-03-14", codice: null });
+
+    const { body: confermato } = await request(http).post(`/api/v1/famiglie/bambini/${bambino.id}/conferma`).set("Authorization", bearer).expect(201);
+    expect(confermato.codice).toMatch(/^BAM-\d{4}$/);
+
+    const { body: scheda } = await request(http).get(`/api/v1/famiglie/${famiglia.id}`).set("Authorization", bearer).expect(200);
+    expect(scheda.bambini).toHaveLength(1);
   });
 });
