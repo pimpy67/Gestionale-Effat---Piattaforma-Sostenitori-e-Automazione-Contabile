@@ -257,6 +257,14 @@
       "caricata": "Foto caricata.",
       "scadenza": "I link alle foto scadono dopo 10 minuti: la pagina li rinnova da sola.",
       "alt": "Foto del bambino"
+    },
+    "notizie": {
+      "titolo": "Notizie",
+      "nessuna": "Nessuna notizia per questo bambino.",
+      "testo": "Scrivi una notizia per il padrino",
+      "avviso": "Non scrivere informazioni sanitarie: vanno nel campo riservato.",
+      "salva": "Salva la notizia",
+      "salvata": "Notizia salvata."
     }
   }
 }

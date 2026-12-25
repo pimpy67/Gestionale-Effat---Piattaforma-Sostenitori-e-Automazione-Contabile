@@ -9,6 +9,7 @@ import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
 import { FormBambino } from "./FormBambino";
 import { FotoBambino } from "./FotoBambino";
+import { NotizieBambino } from "./NotizieBambino";
 import { FormModulo } from "./FormModulo";
 
 type Famiglia = Schemi["FamigliaRisposta"];
@@ -140,7 +141,10 @@ export default function SchedaFamiglia() {
         <h3>{t("famiglie.bambini.aggiungi")}</h3>
         <FormBambino famigliaId={famiglia.id} aggiunto={() => void carica().then(() => setMessaggio(t("famiglie.bambini.aggiunto")))} />
         {(famiglia.bambini ?? []).flatMap((b) => (b.codice ? [{ codice: b.codice, id: b.id }] : [])).map((b) => (
-          <FotoBambino key={b.id} codice={b.codice} />
+          <div key={b.id}>
+            <FotoBambino codice={b.codice} />
+            <NotizieBambino codice={b.codice} />
+          </div>
         ))}
       </section>
 
