@@ -692,3 +692,19 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - Prova nel browser dell'interfaccia famiglie, con un account amministratore di prova.
 - M2: foto con link firmati che scadono dopo 10 minuti (NFR-08).
 - M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
+
+## 25/12/2026 (terza parte) – Prova nel browser dell'interfaccia famiglie (M2)
+
+**Fatto**
+- Creato un amministratore di prova nel solo database di sviluppo, con dati fittizi. Password e segreto della verifica in due passaggi sono nel file privato `materiali-effata-privati/prova-amministratore-locale.txt`, fuori dalla repository.
+- Avviati in locale API e app web, poi fermati alla fine della prova.
+- Prova nel browser (Google Chrome, con Playwright), tutti i passi riusciti: accesso con codice TOTP, elenco, nuova famiglia, aggiunta di un bambino, conferma del codice BAM, caricamento di un modulo con scansione, apertura della scansione in una nuova scheda, revoca di un consenso con effetto immediato.
+
+**Da sistemare (impaginazione)**
+- Nel form del modulo le etichette delle quattro caselle si sovrappongono.
+- Il campo per scegliere il file è troppo stretto.
+
+**Prossimi passi**
+- Correggere i due difetti di impaginazione.
+- M2: foto con link firmati che scadono dopo 10 minuti (NFR-08).
+- M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
