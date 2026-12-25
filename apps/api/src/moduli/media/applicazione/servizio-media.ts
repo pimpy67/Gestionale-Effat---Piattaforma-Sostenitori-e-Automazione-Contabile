@@ -1,15 +1,18 @@
-import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { randomUUID } from "node:crypto";
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { ArchivioFile } from "../../../comune/archivio/archivio-file";
-import { tipoDaPercorso, TipoScansione } from "../../famiglie/dominio/scansione";
+import { riconosciTipoScansione, tipoDaPercorso, TipoScansione } from "../../famiglie/dominio/scansione";
 import { RepositoryMedia } from "../dati/repository-media";
 import { DURATA_LINK_MS, firma, verificaFirma } from "../dominio/firma";
-import { puoVedere } from "../dominio/visibilita";
+import { livelliVisibili, puoVedere } from "../dominio/visibilita";
 
 export interface LinkFirmato {
   url: string;
   scadeAlle: string;
 }
+
+export type VisibilitaFoto = "pubblica" | "riservata";
 
 // Le foto non hanno mai un indirizzo fisso: si ottengono con un link firmato che scade dopo 10 minuti (NFR-08).
 @Injectable()
@@ -28,7 +31,7 @@ export class ServizioMedia {
     await this.verificaVisibilita(fotoId, chiId);
     const scadenza = adesso.getTime() + DURATA_LINK_MS;
     const sigla = firma(fotoId, chiId, scadenza, this.chiave);
-    await this.repository.registra(chiId, fotoId, "link richiesto");
+    await this.repository.registra(chiId, fotoId, "accesso", "link richiesto");
     const query = new URLSearchParams({ chi: chiId, scadenza: String(scadenza), firma: sigla });
     return { url: `/api/v1/media/${fotoId}/file?${query.toString()}`, scadeAlle: new Date(scadenza).toISOString() };
   }
@@ -48,8 +51,47 @@ export class ServizioMedia {
     const tipo = tipoDaPercorso(foto.percorso);
     if (!tipo) throw new NotFoundException("Contenuto non trovato.");
     const contenuto = await this.archivio.leggi(foto.percorso);
-    await this.repository.registra(chiId, fotoId, "file letto");
+    await this.repository.registra(chiId, fotoId, "accesso", "file letto");
     return { contenuto, tipo };
+  }
+
+  // Elenco delle foto di un bambino: lo vedono l'amministratore, il volontario abilitato e il padrino.
+  // Chi non può vedere il bambino riceve "non trovato", come per le singole foto.
+  async elencaFoto(codice: string, chiId: string, pagina: number, dimensione: number) {
+    const bambino = await this.trovaBambinoOFallisci(codice);
+    const chi = await this.repository.caricaChi(chiId, bambino.id);
+    const puoLeggere = chi.ruoli.includes("amministratore") || chi.padrinoDelBambino || (chi.ruoli.includes("volontario") && chi.aggiornaSchede);
+    if (!puoLeggere) throw new NotFoundException("Bambino non trovato.");
+    const livelli = livelliVisibili(chi, bambino.consensi);
+    if (livelli.length === 0) return { items: [], page: pagina, pageSize: dimensione, totalItems: 0 };
+    const { righe, totale } = await this.repository.elencaContenuti(bambino.id, livelli, pagina, dimensione);
+    return { items: righe, page: pagina, pageSize: dimensione, totalItems: totale };
+  }
+
+  // Caricamento di una foto: l'amministratore, o il volontario con il permesso di aggiornare le schede.
+  // Come per le scansioni: il tipo si riconosce dal contenuto, non dal nome; qui solo JPG e PNG.
+  async caricaFoto(codice: string, contenuto: Buffer, visibilita: VisibilitaFoto, autoreId: string) {
+    const bambino = await this.trovaBambinoOFallisci(codice);
+    const chi = await this.repository.caricaChi(autoreId, bambino.id);
+    const puoCaricare = chi.ruoli.includes("amministratore") || (chi.ruoli.includes("volontario") && chi.aggiornaSchede);
+    if (!puoCaricare) throw new ForbiddenException("Non hai il permesso di caricare foto.");
+    const tipo = riconosciTipoScansione(contenuto);
+    if (!tipo || tipo.estensione === "pdf") throw new BadRequestException("La foto deve essere un JPG o un PNG.");
+    const percorso = await this.archivio.salva(`foto/${randomUUID()}.${tipo.estensione}`, contenuto);
+    try {
+      const riga = await this.repository.creaFoto({ bambinoId: bambino.id, visibilita, percorso, autoreId });
+      await this.repository.registra(autoreId, riga.id, "creazione", "foto caricata");
+      return riga;
+    } catch (errore) {
+      await this.archivio.elimina(percorso);
+      throw errore;
+    }
+  }
+
+  private async trovaBambinoOFallisci(codice: string) {
+    const bambino = await this.repository.trovaBambino(codice);
+    if (!bambino) throw new NotFoundException("Bambino non trovato.");
+    return bambino;
   }
 
   // Chi non può vedere la foto riceve "non trovato": così non si scopre che esiste.

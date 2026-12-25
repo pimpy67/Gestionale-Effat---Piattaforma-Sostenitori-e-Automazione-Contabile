@@ -1,4 +1,4 @@
-import { ChiGuarda, FotoDaVedere, puoVedere } from "./visibilita";
+import { ChiGuarda, ConsensiFamiglia, FotoDaVedere, livelliVisibili, puoVedere } from "./visibilita";
 
 const TUTTI_I_CONSENSI = { padrino: true, pubblicazione: true };
 const NESSUN_CONSENSO = { padrino: false, pubblicazione: false };
@@ -50,4 +50,24 @@ describe("visibilità delle foto (FR-FOTO-01, FR-CON-01)", () => {
     expect(puoVedere(volontarioAbilitato, NASCOSTA, TUTTI_I_CONSENSI)).toBe(false);
     expect(puoVedere(ospite, NASCOSTA, TUTTI_I_CONSENSI)).toBe(false);
   });
+});
+
+// Il filtro del database deve dire le stesse cose di puoVedere, per ogni combinazione.
+describe("livelli visibili coerenti con puoVedere", () => {
+  const ruoli = [["ospite"], ["sostenitore"], ["volontario"], ["amministratore"]];
+  const consensiPossibili: ConsensiFamiglia[] = [NESSUN_CONSENSO, TUTTI_I_CONSENSI, { padrino: true, pubblicazione: false }, { padrino: false, pubblicazione: true }];
+  for (const r of ruoli)
+    for (const aggiorna of [false, true])
+      for (const padrinoDelBambino of [false, true])
+        for (const consensi of consensiPossibili)
+          for (const visibilita of ["pubblica", "riservata"] as const)
+            for (const nascosta of [false, true]) {
+              const chi: ChiGuarda = { ruoli: r, aggiornaSchede: aggiorna, padrinoDelBambino };
+              const foto = { visibilita, nascosta };
+              it(`${r.join(",")} aggiorna=${aggiorna} padrino=${padrinoDelBambino} ${JSON.stringify(consensi)} ${visibilita} nascosta=${nascosta}`, () => {
+                const livelli = livelliVisibili(chi, consensi);
+                const dalDatabase = livelli.some((l) => l.visibilita === visibilita && (l.nascosta === "qualsiasi" || l.nascosta === nascosta));
+                expect(dalDatabase).toBe(puoVedere(chi, foto, consensi));
+              });
+            }
 });

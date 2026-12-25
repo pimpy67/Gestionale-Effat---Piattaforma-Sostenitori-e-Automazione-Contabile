@@ -1,0 +1,235 @@
+import { randomBytes } from "node:crypto";
+import type { Server } from "node:http";
+import { mkdtemp, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { INestApplication } from "@nestjs/common";
+import { Test } from "@nestjs/testing";
+import request from "supertest";
+import { AppModule } from "../src/app.module";
+import { configuraApp } from "../src/comune/configura-app";
+import { PrismaService } from "../src/comune/database/prisma.service";
+import { ElencoPasswordViolate } from "../src/moduli/accessi/applicazione/porte";
+import { codiceTotp } from "../src/moduli/accessi/applicazione/totp";
+import { CifraturaArgon2 } from "../src/moduli/accessi/infrastruttura/cifratura-argon2";
+import { EmailDaInviare, InvioEmail } from "../src/moduli/notifiche/applicazione/invio-email";
+
+// Richiede un PostgreSQL raggiungibile con DATABASE_URL e le migrazioni applicate. Dati fittizi, file in una cartella temporanea.
+
+class PostinoFinto extends InvioEmail {
+  async invia(_email: EmailDaInviare): Promise<void> {}
+}
+
+const PASSWORD = "una-frase-lunga-e-sicura";
+const corsa = randomBytes(4).toString("hex");
+const indirizzo = (nome: string) => `${nome}.${corsa}@esempio.invalid`;
+const JPG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0xff, 0xd9]);
+const PDF = Buffer.from("%PDF-1.4\n% non una foto\n%%EOF\n");
+const PAGINE_DA_SCANSIONE = 1;
+
+type Ruolo = "amministratore" | "volontario" | "sostenitore" | "ospite";
+
+describe("contenuti: foto di un bambino, caricamento ed elenco (FR-FOTO-01)", () => {
+  let app: INestApplication;
+  let http: Server;
+  let prisma: PrismaService;
+  let cartellaFile: string;
+  const segreti = new Map<string, string>();
+  const emails = new Map<string, string>();
+  const bearers = new Map<string, string>();
+  const id: Record<string, string> = {};
+  let codice = "";
+
+  beforeAll(async () => {
+    cartellaFile = await mkdtemp(path.join(os.tmpdir(), "effata-e2e-contenuti-"));
+    process.env.CARTELLA_FILE = cartellaFile;
+    process.env.LIMITE_TENTATIVI_IP = "1000";
+    process.env.LIMITE_TENTATIVI_EMAIL = "1000";
+    const modulo = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(InvioEmail)
+      .useValue(new PostinoFinto())
+      .overrideProvider(ElencoPasswordViolate)
+      .useValue({ contiene: async () => false })
+      .compile();
+    app = modulo.createNestApplication();
+    configuraApp(app);
+    await app.init();
+    http = app.getHttpServer();
+    prisma = app.get(PrismaService);
+    await creaDati();
+  });
+
+  afterAll(async () => {
+    await app.close();
+    await rm(cartellaFile, { recursive: true, force: true });
+  });
+
+  async function creaUtente(nome: string, ruoli: Ruolo[]): Promise<void> {
+    const email = indirizzo(nome);
+    const utente = await prisma.utente.create({
+      data: {
+        nome: "Anna",
+        cognome: nome,
+        email,
+        email_confermata_il: new Date(),
+        hash_password: await new CifraturaArgon2().calcola(PASSWORD),
+        ruoli: { create: ruoli.map((ruolo) => ({ ruolo })) },
+      },
+    });
+    id[nome] = utente.id;
+    emails.set(nome, email);
+  }
+
+  // Accesso: la verifica in due passaggi vale solo per amministratore e volontario.
+  async function accedi(email: string): Promise<string> {
+    const primo = await request(http).post("/api/v1/auth/accesso").send({ email, password: PASSWORD }).expect(200);
+    if (primo.body.tokenAccesso) return `Bearer ${primo.body.tokenAccesso}`;
+    if (primo.body.passaggio === "attivazione") {
+      const { body } = await request(http).post("/api/v1/auth/due-passaggi/attivazione").send({ tokenVerifica: primo.body.tokenVerifica }).expect(200);
+      const fine = await request(http)
+        .post("/api/v1/auth/due-passaggi/conferma")
+        .send({ tokenVerifica: primo.body.tokenVerifica, codice: codiceTotp(body.segreto, new Date()) })
+        .expect(200);
+      segreti.set(email, body.segreto);
+      return `Bearer ${fine.body.tokenAccesso}`;
+    }
+    const fine = await request(http)
+      .post("/api/v1/auth/due-passaggi/verifica")
+      .send({ tokenVerifica: primo.body.tokenVerifica, codice: codiceTotp(segreti.get(email)!, new Date()) })
+      .expect(200);
+    return `Bearer ${fine.body.tokenAccesso}`;
+  }
+
+  // Una famiglia con un bambino (codice BAM), un modulo con padrino e pubblicazione, un padrino con adozione attiva.
+  async function creaDati() {
+    await creaUtente("admin", ["amministratore"]);
+    await creaUtente("volontario", ["volontario"]);
+    await creaUtente("volontario-abilitato", ["volontario"]);
+    await creaUtente("padrino", ["sostenitore"]);
+    await creaUtente("altro-sostenitore", ["sostenitore"]);
+    await creaUtente("ospite", ["ospite"]);
+    await prisma.permessoVolontario.create({ data: { utente_id: id["volontario-abilitato"], azione: "aggiorna_schede" } });
+    for (const nome of ["admin", "volontario", "volontario-abilitato", "padrino", "altro-sostenitore", "ospite"]) {
+      bearers.set(nome, await accedi(emails.get(nome)!));
+    }
+    const adminBearer = bearers.get("admin")!;
+    const { body: famiglia } = await request(http)
+      .post("/api/v1/famiglie")
+      .set("Authorization", adminBearer)
+      .send({ genitoreTutore: "Mariam Akello", villaggio: "Lira", distretto: "Lira" })
+      .expect(201);
+    // Il codice BAM- viene dalla sequenza del database, come alla conferma della scheda (FR-COD-01).
+    const [{ n }] = await prisma.$queryRaw<{ n: bigint }[]>`SELECT nextval('seq_codice_bambino') AS n`;
+    codice = `BAM-${String(n).padStart(4, "0")}`;
+    const bambino = await prisma.bambino.create({
+      data: { famiglia_id: famiglia.id, nome: "Grace", data_nascita: new Date("2016-03-14"), villaggio: "Lira", codice },
+    });
+    id.bambino = bambino.id;
+    await request(http)
+      .post(`/api/v1/famiglie/${famiglia.id}/moduli-consenso`)
+      .set("Authorization", adminBearer)
+      .field("firmatoIl", "2026-12-20")
+      .field("raccoltoDa", "Silvia")
+      .field("padrino", "true")
+      .field("pubblicazione", "true")
+      .field("compleanno", "false")
+      .field("salute", "false")
+      .attach("scansione", PDF, { filename: "modulo.pdf", contentType: "application/pdf" })
+      .expect(201);
+    const sostenitore = await prisma.sostenitore.create({
+      data: { utente_id: id.padrino, email: indirizzo("padrino-sostenitore"), nome: "Paolo" },
+    });
+    await prisma.adozione.create({
+      data: { sostenitore_id: sostenitore.id, bambino_id: bambino.id, importo_annuale_centesimi: 5000, inizio: new Date() },
+    });
+  }
+
+  it("un JPG caricato dall'amministratore torna con il suo id e finisce nel registro", async () => {
+    const { body } = await request(http)
+      .post(`/api/v1/bambini/${codice}/contenuti`)
+      .set("Authorization", bearers.get("admin")!)
+      .field("visibilita", "pubblica")
+      .attach("file", JPG, { filename: "foto.jpg", contentType: "image/jpeg" })
+      .expect(201);
+    expect(body.tipo).toBe("foto");
+    expect(body.visibilita).toBe("pubblica");
+    id.pubblica = body.id;
+    const righe = await prisma.registroModifiche.findMany({ where: { tabella: "contenuto", record_id: body.id, campo: "creazione" } });
+    expect(righe.map((r) => r.valore_nuovo)).toEqual(["foto caricata"]);
+  });
+
+  it("una foto riservata la carica l'amministratore", async () => {
+    const { body } = await request(http)
+      .post(`/api/v1/bambini/${codice}/contenuti`)
+      .set("Authorization", bearers.get("admin")!)
+      .field("visibilita", "riservata")
+      .attach("file", JPG, { filename: "foto.jpg", contentType: "image/jpeg" })
+      .expect(201);
+    id.riservata = body.id;
+  });
+
+  it("un PDF non è una foto", async () => {
+    await request(http)
+      .post(`/api/v1/bambini/${codice}/contenuti`)
+      .set("Authorization", bearers.get("admin")!)
+      .field("visibilita", "pubblica")
+      .attach("file", PDF, { filename: "falso.pdf", contentType: "application/pdf" })
+      .expect(400);
+  });
+
+  it("una visibilità non prevista è rifiutata", async () => {
+    await request(http)
+      .post(`/api/v1/bambini/${codice}/contenuti`)
+      .set("Authorization", bearers.get("admin")!)
+      .field("visibilita", "segreta")
+      .attach("file", JPG, { filename: "foto.jpg", contentType: "image/jpeg" })
+      .expect(400);
+  });
+
+  it("il volontario senza permesso non carica foto, quello abilitato sì", async () => {
+    await request(http)
+      .post(`/api/v1/bambini/${codice}/contenuti`)
+      .set("Authorization", bearers.get("volontario")!)
+      .field("visibilita", "pubblica")
+      .attach("file", JPG, { filename: "foto.jpg", contentType: "image/jpeg" })
+      .expect(403);
+    await request(http)
+      .post(`/api/v1/bambini/${codice}/contenuti`)
+      .set("Authorization", bearers.get("volontario-abilitato")!)
+      .field("visibilita", "pubblica")
+      .attach("file", JPG, { filename: "foto.jpg", contentType: "image/jpeg" })
+      .expect(201);
+  });
+
+  it("l'ospite non carica e non elenca", async () => {
+    await request(http)
+      .post(`/api/v1/bambini/${codice}/contenuti`)
+      .set("Authorization", bearers.get("ospite")!)
+      .field("visibilita", "pubblica")
+      .attach("file", JPG, { filename: "foto.jpg", contentType: "image/jpeg" })
+      .expect(403);
+    await request(http).get(`/api/v1/bambini/${codice}/contenuti`).set("Authorization", bearers.get("ospite")!).expect(403);
+  });
+
+  it("l'amministratore vede tutte le foto, paginate e con il totale", async () => {
+    const { body } = await request(http)
+      .get(`/api/v1/bambini/${codice}/contenuti?page=1&pageSize=${PAGINE_DA_SCANSIONE}`)
+      .set("Authorization", bearers.get("admin")!)
+      .expect(200);
+    expect(body.items).toHaveLength(1);
+    expect(body.totalItems).toBe(3);
+    expect(body.page).toBe(1);
+    expect(body.pageSize).toBe(1);
+  });
+
+  it("il padrino vede le foto pubbliche e le riservate; il sostenitore non abbinato non vede il bambino", async () => {
+    const padrino = await request(http).get(`/api/v1/bambini/${codice}/contenuti`).set("Authorization", bearers.get("padrino")!).expect(200);
+    expect(padrino.body.totalItems).toBe(3);
+    expect(padrino.body.items.map((i: { visibilita: string }) => i.visibilita)).toContain("riservata");
+    await request(http).get(`/api/v1/bambini/${codice}/contenuti`).set("Authorization", bearers.get("altro-sostenitore")!).expect(404);
+  });
+
+  it("un codice inesistente non trova nulla", async () => {
+    await request(http).get("/api/v1/bambini/BAM-NON-ESISTE/contenuti").set("Authorization", bearers.get("admin")!).expect(404);
+  });
+});

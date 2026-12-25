@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../../comune/database/prisma.service";
 import { comeModulo } from "../../famiglie/dati/repository-famiglie";
 import { consensiEffettivi, moduloCorrente } from "../../famiglie/dominio/consensi";
-import { ChiGuarda, ConsensiFamiglia, FotoDaVedere } from "../dominio/visibilita";
+import { ChiGuarda, ConsensiFamiglia, FotoDaVedere, LivelloVisibile } from "../dominio/visibilita";
 
 export interface FotoLetta {
   percorso: string;
@@ -50,10 +50,52 @@ export class RepositoryMedia {
     };
   }
 
-  // Ogni link richiesto e ogni lettura del file finiscono nel registro (NFR-08: chi, quando, cosa).
-  async registra(utenteId: string, fotoId: string, valore: string): Promise<void> {
+  // Il bambino con il suo codice BAM-, e i consensi della famiglia.
+  async trovaBambino(codice: string): Promise<{ id: string; consensi: ConsensiFamiglia } | null> {
+    const riga = await this.prisma.bambino.findUnique({
+      where: { codice },
+      include: { famiglia: { include: { moduli_consenso: true } } },
+    });
+    if (!riga) return null;
+    const consensi = consensiEffettivi(moduloCorrente(riga.famiglia.moduli_consenso.map(comeModulo)));
+    return { id: riga.id, consensi: { padrino: consensi.padrino, pubblicazione: consensi.pubblicazione } };
+  }
+
+  // Il filtro di visibilità va nel database, così la paginazione conta solo le foto che si vedono.
+  async elencaContenuti(bambinoId: string, livelli: LivelloVisibile[], pagina: number, dimensione: number) {
+    const where = {
+      bambino_id: bambinoId,
+      tipo: "foto" as const,
+      OR: livelli.map((l) => (l.nascosta === "qualsiasi" ? { visibilita: l.visibilita } : { visibilita: l.visibilita, nascosto: l.nascosta })),
+    };
+    const [righe, totale] = await Promise.all([
+      this.prisma.contenuto.findMany({
+        where,
+        orderBy: [{ ordine: "asc" }, { creato_il: "asc" }],
+        skip: (pagina - 1) * dimensione,
+        take: dimensione,
+      }),
+      this.prisma.contenuto.count({ where }),
+    ]);
+    return { righe, totale };
+  }
+
+  async creaFoto(dati: { bambinoId: string; visibilita: "pubblica" | "riservata"; percorso: string; autoreId: string }) {
+    return this.prisma.contenuto.create({
+      data: {
+        bambino_id: dati.bambinoId,
+        tipo: "foto",
+        visibilita: dati.visibilita,
+        percorso_file: dati.percorso,
+        autore_id: dati.autoreId,
+      },
+    });
+  }
+
+  // Ogni link richiesto, ogni lettura del file e ogni caricamento finiscono nel registro (NFR-08: chi, quando, cosa).
+  async registra(utenteId: string, fotoId: string, campo: "accesso" | "creazione", valore: string): Promise<void> {
     await this.prisma.registroModifiche.create({
-      data: { utente_id: utenteId, tabella: "contenuto", record_id: fotoId, campo: "accesso", valore_nuovo: valore },
+      data: { utente_id: utenteId, tabella: "contenuto", record_id: fotoId, campo, valore_nuovo: valore },
     });
   }
 }

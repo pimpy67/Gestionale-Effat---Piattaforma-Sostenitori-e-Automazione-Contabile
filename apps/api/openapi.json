@@ -1285,6 +1285,134 @@
         ]
       }
     },
+    "/api/v1/bambini/{codice}/contenuti": {
+      "get": {
+        "operationId": "ContenutiController_elenca",
+        "parameters": [
+          {
+            "name": "codice",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ElencoContenutiRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Foto del bambino che chi chiama può vedere, paginate. L'ordine è quello assegnato, poi la data.",
+        "tags": [
+          "contenuti"
+        ]
+      },
+      "post": {
+        "operationId": "ContenutiController_carica",
+        "parameters": [
+          {
+            "name": "codice",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file",
+                  "visibilita"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Foto: JPG o PNG, fino a 10 MB"
+                  },
+                  "visibilita": {
+                    "type": "string",
+                    "enum": [
+                      "pubblica",
+                      "riservata"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContenutoRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Carica una foto del bambino (JPG o PNG, fino a 10 MB). Serve il permesso di aggiornare le schede.",
+        "tags": [
+          "contenuti"
+        ]
+      }
+    },
     "/api/v1/salute": {
       "get": {
         "operationId": "SaluteController_controlla",
@@ -2024,6 +2152,72 @@
         "required": [
           "url",
           "scadeAlle"
+        ]
+      },
+      "ContenutoRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "foto"
+            ]
+          },
+          "visibilita": {
+            "type": "string",
+            "enum": [
+              "pubblica",
+              "riservata"
+            ]
+          },
+          "nascosto": {
+            "type": "boolean"
+          },
+          "ordine": {
+            "type": "number"
+          },
+          "creatoIl": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "visibilita",
+          "nascosto",
+          "ordine",
+          "creatoIl"
+        ]
+      },
+      "ElencoContenutiRisposta": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContenutoRisposta"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "totalItems": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
         ]
       },
       "StatoSalute": {

@@ -34,3 +34,24 @@ export function puoVedere(chi: ChiGuarda, foto: FotoDaVedere, consensi: Consensi
   if (volontario && !amministratore && !chi.aggiornaSchede) return false;
   return true;
 }
+
+// Gli stessi livelli di puoVedere, in forma che il database può filtrare: così la paginazione resta giusta.
+// "qualsiasi" vuol dire che anche le foto nascoste sono incluse (solo amministratore).
+export interface LivelloVisibile {
+  visibilita: FotoDaVedere["visibilita"];
+  nascosta: boolean | "qualsiasi";
+}
+
+export function livelliVisibili(chi: ChiGuarda, consensi: ConsensiFamiglia): LivelloVisibile[] {
+  const amministratore = chi.ruoli.includes("amministratore");
+  const volontario = chi.ruoli.includes("volontario");
+  const livelli: LivelloVisibile[] = [];
+  const nascostaPer = (): boolean | "qualsiasi" => (amministratore ? "qualsiasi" : false);
+  if (consensi.pubblicazione && (amministratore || !volontario || chi.aggiornaSchede)) {
+    livelli.push({ visibilita: "pubblica", nascosta: nascostaPer() });
+  }
+  if (consensi.padrino && (amministratore || chi.padrinoDelBambino)) {
+    livelli.push({ visibilita: "riservata", nascosta: nascostaPer() });
+  }
+  return livelli;
+}
