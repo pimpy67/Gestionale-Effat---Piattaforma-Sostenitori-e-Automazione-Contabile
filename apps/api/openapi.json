@@ -1197,6 +1197,94 @@
         ]
       }
     },
+    "/api/v1/media/{id}": {
+      "get": {
+        "operationId": "MediaController_link",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkMediaRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Link firmato a una foto, valido 10 minuti (NFR-08).",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/api/v1/media/{id}/file": {
+      "get": {
+        "operationId": "MediaController_file",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chi",
+            "required": true,
+            "in": "query",
+            "description": "Chi ha chiesto il link.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "scadenza",
+            "required": true,
+            "in": "query",
+            "description": "Scadenza in millisecondi dall'epoca Unix.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "firma",
+            "required": true,
+            "in": "query",
+            "description": "Firma HMAC-SHA256 del link, in base64url.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Il file della foto, con un link firmato non scaduto. Solo visualizzazione, mai download.",
+        "tags": [
+          "media"
+        ]
+      }
+    },
     "/api/v1/salute": {
       "get": {
         "operationId": "SaluteController_controlla",
@@ -1919,6 +2007,23 @@
         },
         "required": [
           "scopo"
+        ]
+      },
+      "LinkMediaRisposta": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Indirizzo da mettere nell'immagine. Vale 10 minuti."
+          },
+          "scadeAlle": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "url",
+          "scadeAlle"
         ]
       },
       "StatoSalute": {

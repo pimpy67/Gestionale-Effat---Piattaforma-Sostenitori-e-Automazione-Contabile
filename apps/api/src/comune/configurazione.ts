@@ -19,6 +19,7 @@ export function validaVariabili(variabili: Record<string, unknown>): Record<stri
   obbligatoria("APP_URL");
   segreto("JWT_SEGRETO");
   segreto("TOTP_CHIAVE");
+  segreto("CHIAVE_LINK_FIRMATI");
 
   if (errori.length) {
     throw new Error(`Configurazione non valida: ${errori.join("; ")}. Copia .env.example in .env e compilalo.`);

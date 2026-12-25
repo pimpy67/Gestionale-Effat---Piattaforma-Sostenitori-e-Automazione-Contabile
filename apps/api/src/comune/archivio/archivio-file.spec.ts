@@ -2,16 +2,16 @@ import { mkdtemp, readdir, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { ConfigService } from "@nestjs/config";
-import { ArchivioScansioni } from "./archivio-scansioni";
+import { ArchivioFile } from "./archivio-file";
 
 describe("archivio delle scansioni (cap. 10 e 15)", () => {
   let cartella: string;
-  let archivio: ArchivioScansioni;
+  let archivio: ArchivioFile;
 
   beforeEach(async () => {
     cartella = await mkdtemp(path.join(os.tmpdir(), "effata-scansioni-"));
     const config = { get: () => cartella } as unknown as ConfigService;
-    archivio = new ArchivioScansioni(config);
+    archivio = new ArchivioFile(config);
   });
 
   afterEach(async () => {

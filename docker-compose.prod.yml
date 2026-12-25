@@ -28,6 +28,7 @@ x-api: &api
     CARTELLA_FILE: /dati/file # scansioni dei moduli di consenso: volume condiviso da API e worker
     JWT_SEGRETO: ${JWT_SEGRETO:?}
     TOTP_CHIAVE: ${TOTP_CHIAVE:?}
+    CHIAVE_LINK_FIRMATI: ${CHIAVE_LINK_FIRMATI:?}
     INFORMATIVA_VERSIONE: ${INFORMATIVA_VERSIONE:-2026-1}
     OSPITE_DURATA_GIORNI: ${OSPITE_DURATA_GIORNI:-7}
     # Primo amministratore (FR-REG-06): creato solo se non esiste ancora, alla prima accensione.

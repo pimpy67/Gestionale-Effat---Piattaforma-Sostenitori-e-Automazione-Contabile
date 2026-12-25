@@ -500,6 +500,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/media/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Link firmato a una foto, valido 10 minuti (NFR-08). */
+        get: operations["MediaController_link"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/media/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Il file della foto, con un link firmato non scaduto. Solo visualizzazione, mai download. */
+        get: operations["MediaController_file"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/salute": {
         parameters: {
             query?: never;
@@ -732,6 +766,12 @@ export interface components {
              * @enum {string}
              */
             scopo: "padrino" | "pubblicazione" | "compleanno" | "salute";
+        };
+        LinkMediaRisposta: {
+            /** @description Indirizzo da mettere nell'immagine. Vale 10 minuti. */
+            url: string;
+            /** Format: date-time */
+            scadeAlle: string;
         };
         StatoSalute: Record<string, never>;
     };
@@ -1557,6 +1597,53 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["FamigliaRisposta"];
                 };
+            };
+        };
+    };
+    MediaController_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkMediaRisposta"];
+                };
+            };
+        };
+    };
+    MediaController_file: {
+        parameters: {
+            query: {
+                /** @description Chi ha chiesto il link. */
+                chi: string;
+                /** @description Scadenza in millisecondi dall'epoca Unix. */
+                scadenza: number;
+                /** @description Firma HMAC-SHA256 del link, in base64url. */
+                firma: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -5,10 +5,10 @@ import path from "node:path";
 
 // Il volume dei file (PRD cap. 10 e 15): sul server è /dati/file, in sviluppo la cartella dati/file della radice.
 // Nessuna route lo serve come file statico: si legge solo dal servizio, con i controlli di accesso.
-const CARTELLA_PREDEFINITA = path.resolve(__dirname, "../../../../../../dati/file");
+const CARTELLA_PREDEFINITA = path.resolve(__dirname, "../../../../../dati/file");
 
 @Injectable()
-export class ArchivioScansioni {
+export class ArchivioFile {
   private readonly cartella: string;
 
   constructor(config: ConfigService) {

@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { consensiEffettivi, moduloCorrente, type Scopo } from "../dominio/consensi";
 import { percorsoArchiviato, riconosciTipoScansione, tipoDaPercorso } from "../dominio/scansione";
-import { ArchivioScansioni } from "../dati/archivio-scansioni";
+import { ArchivioFile } from "../../../comune/archivio/archivio-file";
 import { comeModulo, DatiBambino, DatiFamiglia, DatiModulo, FamigliaConModuli, RepositoryFamiglie } from "../dati/repository-famiglie";
 
 // Il consenso effettivo della famiglia: si calcola ogni volta dal modulo più recente, mai salvato a parte.
@@ -17,7 +17,7 @@ export interface DatiModuloCaricato extends Omit<DatiModulo, "percorsoFile"> {
 export class ServizioFamiglie {
   constructor(
     private readonly repository: RepositoryFamiglie,
-    private readonly archivio: ArchivioScansioni,
+    private readonly archivio: ArchivioFile,
   ) {}
 
   async crea(dati: DatiFamiglia, autoreId: string) {

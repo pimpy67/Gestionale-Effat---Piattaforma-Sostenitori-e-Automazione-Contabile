@@ -1,0 +1,36 @@
+// Chi può vedere una foto (FR-FOTO-01, FR-CON-01, NFR-08). Regola pura: i dati arrivano già letti dal database.
+
+export interface ChiGuarda {
+  ruoli: string[];
+  // Il volontario vede le foto pubbliche solo con il permesso di aggiornare le schede.
+  aggiornaSchede: boolean;
+  // Il padrino ha un'adozione attiva per il bambino della foto.
+  padrinoDelBambino: boolean;
+}
+
+export interface FotoDaVedere {
+  visibilita: "pubblica" | "riservata";
+  nascosta: boolean;
+}
+
+export interface ConsensiFamiglia {
+  padrino: boolean;
+  pubblicazione: boolean;
+}
+
+// Senza consenso della famiglia nessuno vede la foto, nemmeno l'amministratore (FR-CON-01).
+// Le foto nascoste le vede solo l'amministratore. Le riservate solo il padrino e l'amministratore.
+export function puoVedere(chi: ChiGuarda, foto: FotoDaVedere, consensi: ConsensiFamiglia): boolean {
+  const amministratore = chi.ruoli.includes("amministratore");
+  const volontario = chi.ruoli.includes("volontario");
+
+  if (foto.nascosta && !amministratore) return false;
+
+  if (foto.visibilita === "riservata") {
+    return consensi.padrino && (amministratore || chi.padrinoDelBambino);
+  }
+
+  if (!consensi.pubblicazione) return false;
+  if (volontario && !amministratore && !chi.aggiornaSchede) return false;
+  return true;
+}
