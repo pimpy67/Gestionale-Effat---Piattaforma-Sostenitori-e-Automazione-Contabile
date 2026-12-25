@@ -96,8 +96,8 @@ export class FamiglieController {
 
   @Get("moduli-consenso/:moduloId/scansione")
   @ApiOperation({ summary: "Scansione del modulo firmato: solo amministratore (dato sensibile)" })
-  async scansione(@Param("moduloId", ID) moduloId: string): Promise<StreamableFile> {
-    const { contenuto, tipo } = await this.famiglie.scansioneModulo(moduloId);
+  async scansione(@IdentitaCorrente() autore: Identita, @Param("moduloId", ID) moduloId: string): Promise<StreamableFile> {
+    const { contenuto, tipo } = await this.famiglie.scansioneModulo(moduloId, autore.id);
     return new StreamableFile(contenuto, { type: tipo.mime, disposition: `inline; filename="modulo-consenso.${tipo.estensione}"` });
   }
 

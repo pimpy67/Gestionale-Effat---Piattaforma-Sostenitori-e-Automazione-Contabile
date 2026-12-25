@@ -110,7 +110,8 @@ describe("famiglie: scansione del modulo di consenso (FR-CON-01, FR-RUO-02)", ()
   }
 
   it("accetta un PDF, registra le caselle e l'amministratore rilegge la scansione", async () => {
-    const bearer = `Bearer ${await accedi(await creaUtente("admin-scansione", "amministratore"))}`;
+    const emailAmministratore = await creaUtente("admin-scansione", "amministratore");
+    const bearer = `Bearer ${await accedi(emailAmministratore)}`;
     const famigliaId = await nuovaFamiglia(bearer);
 
     const caricato = await campiModulo(
@@ -125,6 +126,12 @@ describe("famiglie: scansione del modulo di consenso (FR-CON-01, FR-RUO-02)", ()
     const letta = await request(http).get(`/api/v1/famiglie/moduli-consenso/${moduloId}/scansione`).set("Authorization", bearer).expect(200);
     expect(letta.headers["content-type"]).toContain("application/pdf");
     expect(Buffer.from(letta.body).equals(PDF_VALIDO)).toBe(true);
+
+    // La lettura resta nel registro: chi, quale modulo, quale azione (NFR-08).
+    const amministratore = await prisma.utente.findUniqueOrThrow({ where: { email: emailAmministratore } });
+    const traccia = await prisma.registroModifiche.findMany({ where: { record_id: moduloId, campo: "accesso" } });
+    expect(traccia).toHaveLength(1);
+    expect(traccia[0]).toMatchObject({ utente_id: amministratore.id, tabella: "modulo_consenso", valore_nuovo: "scansione letta" });
   });
 
   it("rifiuta un file che non è un PDF, JPG o PNG, anche con il nome .pdf", async () => {
@@ -161,6 +168,7 @@ describe("famiglie: scansione del modulo di consenso (FR-CON-01, FR-RUO-02)", ()
 
     const volontario = `Bearer ${await accedi(await creaUtente("volontario-scansioni", "volontario"))}`;
     await request(http).get(`/api/v1/famiglie/moduli-consenso/${moduloId}/scansione`).set("Authorization", volontario).expect(403);
+    expect(await prisma.registroModifiche.count({ where: { record_id: moduloId, campo: "accesso" } })).toBe(0);
     await request(http).post(`/api/v1/famiglie/${famigliaId}/moduli-consenso`).set("Authorization", volontario).expect(403);
   });
 });

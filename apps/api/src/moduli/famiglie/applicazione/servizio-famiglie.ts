@@ -64,12 +64,13 @@ export class ServizioFamiglie {
     return this.dettaglio(famigliaId);
   }
 
-  // La scansione si legge solo qui: la route è riservata all'amministratore.
-  async scansioneModulo(moduloId: string) {
+  // La scansione si legge solo qui: la route è riservata all'amministratore, e ogni lettura va nel registro.
+  async scansioneModulo(moduloId: string, autoreId: string) {
     const modulo = await this.repository.trovaModulo(moduloId);
     if (!modulo) throw new NotFoundException("Modulo non trovato.");
     const tipo = tipoDaPercorso(modulo.percorso_file);
     if (!tipo) throw new NotFoundException("Scansione non disponibile.");
+    await this.repository.registraLetturaScansione(moduloId, autoreId);
     return { contenuto: await this.archivio.leggi(modulo.percorso_file), tipo };
   }
 

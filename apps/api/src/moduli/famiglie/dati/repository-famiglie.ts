@@ -149,6 +149,13 @@ export class RepositoryFamiglie {
     return this.prisma.moduloConsenso.findUnique({ where: { id: moduloId } });
   }
 
+  // Ogni lettura di una scansione lascia traccia: chi, quando, quale modulo (NFR-08; registro_modifiche copre anche gli accessi).
+  async registraLetturaScansione(moduloId: string, autoreId: string) {
+    await this.prisma.registroModifiche.create({
+      data: { utente_id: autoreId, tabella: "modulo_consenso", record_id: moduloId, campo: "accesso", valore_nuovo: "scansione letta" },
+    });
+  }
+
   // La revoca va sul modulo più recente, con effetto immediato (FR-CON-01).
   async revoca(famigliaId: string, scopo: Scopo, adesso: Date, autoreId: string) {
     return this.prisma.$transaction(async (tx) => {
