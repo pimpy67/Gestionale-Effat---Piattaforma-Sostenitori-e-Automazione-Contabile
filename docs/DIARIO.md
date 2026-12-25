@@ -742,3 +742,27 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - M2, passo 2: caricamento dei contenuti per bambino (`/bambini/{codice}/contenuti`).
 - Nella web, mostrare le foto con i link firmati.
 - M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
+
+## 25/12/2026 (sesta parte) – Caricamento e elenco dei contenuti per bambino (M2, passo 2)
+
+**Fatto**
+- `GET /api/v1/bambini/{codice}/contenuti`: elenco paginato delle foto che chi chiama può vedere. Il filtro di visibilità va nel database, così il totale conta solo le foto visibili. Lo vedono amministratore, volontario con il permesso di aggiornare le schede e padrino del bambino.
+- `POST /api/v1/bambini/{codice}/contenuti`: caricamento di una foto JPG o PNG fino a 10 MB, con visibilità pubblica o riservata. Serve il permesso di aggiornare le schede. Il caricamento finisce nel registro.
+- Il filtro del database e la regola `puoVedere` danno lo stesso esito in tutte le 268 combinazioni di ruolo, consenso, visibilità e permesso (test unitario).
+
+**Verifica**
+- Test unitari API: 332 su 332. Test end-to-end: `contenuti` 9 su 9, `media` 11 su 11; l'unico fallimento resta il test delle email, già rotto prima di questo passo.
+- Web: controllo dei tipi pulito, 45 test verdi; specifica OpenAPI e tipi rigenerati.
+
+**Scelte da confermare**
+- Si caricano solo foto: pagelle, notizie e documenti restano al passo successivo.
+- Il caricamento è permesso anche senza consenso della famiglia: la foto non si vede finché il consenso non c'è.
+- L'elenco ignora il parametro `sort`: l'ordine è quello assegnato, poi la data.
+
+**Prossimi passi**
+- Nella web, mostrare le foto con i link firmati.
+- Pagelle, notizie e documenti come tipi di contenuto.
+- Categorie con listino e checklist, richieste e voci fisse; vetrina con notizie e newsletter, accesso ospite, carrello e preferiti.
+- Da sistemare: il test delle email (tentativi dopo 1, 5 e 30 minuti), che fallisce anche prima di questi cambiamenti.
+- Sul server, prima del primo avvio: `CHIAVE_LINK_FIRMATI` nel `.env`.
+- M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
