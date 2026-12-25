@@ -25,6 +25,9 @@ describe("Coda delle email (end-to-end, PRD cap. 13.3)", () => {
     modulo.useLogger(false);
     app = await modulo.init();
     prisma = app.get(PrismaService);
+    // La coda è condivisa con il database di sviluppo: i lavori lasciati da prove precedenti
+    // verrebbero consegnati o riprovati dal worker di questo test, e i conteggi sarebbero sbagliati.
+    await prisma.$executeRaw`delete from pgboss.job where name = 'email'`;
   });
   afterAll(() => app.close());
 
