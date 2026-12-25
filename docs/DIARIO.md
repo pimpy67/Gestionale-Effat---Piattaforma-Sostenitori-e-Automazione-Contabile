@@ -678,3 +678,17 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - Registro degli accessi per le letture di famiglie e bambini (dati sensibili).
 - M2: foto con link firmati che scadono dopo 10 minuti (NFR-08).
 - M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
+
+## 25/12/2026 (seconda parte) – Registro degli accessi alla scheda (M2)
+
+**Fatto**
+- Ogni lettura della scheda di una famiglia scrive in `registro_modifiche` (commit `0500c33`): chi e quando, con l'azione "accesso". Se la famiglia non esiste, nessuna riga. Il tentativo di un volontario, respinto con 403, non lascia traccia.
+- Test end-to-end: 6 su 6 per le famiglie; 64 unitari.
+
+**Decisioni**
+- L'elenco delle famiglie non viene registrato: una riga per famiglia a ogni apertura riempirebbe il registro senza dare molto in più. Da riconsiderare se Andrea lo chiede.
+
+**Prossimi passi**
+- Prova nel browser dell'interfaccia famiglie, con un account amministratore di prova.
+- M2: foto con link firmati che scadono dopo 10 minuti (NFR-08).
+- M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
