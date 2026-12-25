@@ -101,8 +101,8 @@ Piattaforma Sostenitori e Automazione Contabile
 | Autori | Andrea Pavan |
 | Cliente reale | Effatà Italia ODV |
 | Contesto | Progetto ITS – 2° anno. Progetto personale che segue la metodologia della traccia “ScuolaChill”. |
-| Versione | 3.4 |
-| Data | 24/12/2026 |
+| Versione | 3.5 |
+| Data | 26/12/2026 |
 | Stato | Validato dal docente (v3.0); in sviluppo (M1) |
 
 ## Storico delle versioni
@@ -135,6 +135,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | 3.2 | 21/12/2026 | Andrea Pavan | Nuovo piano dei tempi (cap. 17): M1 in ritardo di cinque settimane e consegna del progetto ITS il 15/04/2027. Consegna ITS (M6) separata dall’apertura all’associazione (M7); vista d’insieme unita alla contabilità (M5). Tagli applicati (cap. 17.2): riepilogo mensile su Instagram, nome del padrino nei post, riepilogo annuale in PDF, import automatico del calendario solidale, chiusura annuale, obiettivi e andamento, esportazione in Excel passano in fase 2; importazione iniziale da VERIF!CO e fine della raccolta di dati personali nel bot passano a dopo la consegna |
 | 3.3 | 24/12/2026 | Andrea Pavan | Reverse proxy per M1: Nginx, già presente sul server, con certificati Certbot (cap. 9, 10.1, 16); Traefik rinviato a dopo M1. Il PRD lo dava per presente sul server, ma non c'è. |
 | 3.4 | 24/12/2026 | Andrea Pavan | Primo amministratore (FR-REG-06): alla prima accensione, con la variabile ADMIN_EMAIL, il sistema crea l'account amministratore se non esiste ancora; la password si imposta dal link “Password dimenticata”. Serve per il primo rilascio di M1. |
+| 3.5 | 26/12/2026 | Andrea Pavan | Gestione delle categorie (FR-CAT-01, cap. 11.1): amministratore e volontario abilitato gestiscono categorie e checklist; una categoria si nasconde e si cancella solo se non è mai stata usata; una modifica alla checklist vale solo per gli interventi nuovi |
 
 Lo storico completo, con il dettaglio di ogni versione, è nell’Allegato E; la regola di gestione delle modifiche nell’Allegato A.
 
@@ -835,7 +836,7 @@ Ogni scelta che le storie lasciano aperta è decisa qui, in modo verificabile, c
 - **Richieste personali**, per un beneficiario preciso (bambino o famiglia): adozione scolastica, adozione in casa famiglia, operazione chirurgica, carrozzina, costruzione casa, affitto terreno agricolo, acquisto terreno edificabile. Ognuna ha foto pubbliche, storia, costo, codice (RIC-0042) e stato (bozza, aperta, sostenuta, chiusa). Nasce dal bot (🆘 Richiesta di aiuto) o dal gestionale, preparata da un volontario abilitato; l’amministratore la approva. Una richiesta aperta da più di 30 giorni senza sostenitori viene segnalata. Per le operazioni la storia descrive il bisogno in modo generico, mai la diagnosi, anche nei testi social.
 - **Voci fisse**, bisogni sempre presenti e non legati a un beneficiario al momento della donazione: materassi, scarpe, animali (il sostenitore sceglie la specie, ognuna con il suo prezzo: ogni specie è una categoria del gruppo “Animali”, mostrate insieme in vetrina), opere della casa famiglia (importo libero) e sostegno della casa famiglia, che rimanda al calendario solidale (FR-CAN-03). Il sostenitore può indicare “quanti” (es. 3 materassi × 10 € = 30 €) solo per calcolare l’importo: il gestionale registra importo e categoria, non le unità. Il beneficiario si decide alla consegna (FR-INT-08). Un post di richiesta di aiuto per una voce fissa non crea una richiesta nuova, ma rimanda alla voce.
 
-L’amministratore aggiunge o toglie dalla vetrina, dalla dashboard, sia le richieste sia le voci fisse. Le categorie sono un’unica lista gestita nel gestionale e usata anche dal bot (FR-BOT-03).
+L’amministratore aggiunge o toglie dalla vetrina, dalla dashboard, sia le richieste sia le voci fisse. Le categorie sono un’unica lista gestita nel gestionale e usata anche dal bot (FR-BOT-03). L’amministratore e il volontario abilitato le aggiungono e le modificano, con la loro checklist (FR-INT-03). Una categoria si nasconde dalla vetrina e dal bot per le nuove richieste (`in_vetrina`); si cancella solo se non è mai stata usata da richieste, interventi, donazioni, crediti o carrelli. Ogni modifica a una categoria o alla sua checklist è registrata con chi, quando, valore precedente e nuovo (FR-IMP-01). La checklist di un intervento si copia nell’intervento quando viene creato: una modifica alla checklist vale solo per gli interventi nuovi, come il costo (FR-INT-04).
 
 **FR-SOS-01 · Causale standard** (SOS-05). Al momento del bonifico il sostenitore trova la causale già compilata da copiare (es. `EROGAZIONE LIBERALE – CF … – ADOZIONE BAM-0102`, `EROGAZIONE LIBERALE – CF … – MATERASSI`), secondo FR-FIS-01.
 
@@ -1255,6 +1256,8 @@ Le API seguono lo stile REST, rispondono in JSON su HTTPS e hanno un prefisso co
 | `/media/{id}` | GET, PATCH, DELETE | Chi può vedere il contenuto; PATCH (nascondi) e DELETE solo Amministratore | Restituisce un link firmato che scade dopo 10 minuti (NFR-08) |
 | `/famiglie/{codice}/consenso` | GET, POST | Amministratore | Caricamento del modulo di consenso (FR-CON-01) |
 | `/notizie` | GET, POST, PATCH, DELETE | Tutti in lettura, ospiti compresi; Amministratore in scrittura | Avvisi e collegamenti alle newsletter (FR-INF-01) |
+| `/categorie` | GET, POST, PATCH | Tutti in lettura, ospiti compresi; Amministratore e Volontario abilitato in scrittura | Tipo, gruppo, costo di listino, capitolo e visibilità in vetrina (FR-CAT-01, FR-INT-04). Una categoria si nasconde (`in_vetrina`); si cancella solo se non è mai stata usata |
+| `/categorie/{id}/voci-checklist` | POST, PATCH, DELETE | Amministratore e Volontario abilitato | Le prove richieste per ogni tipo di intervento (FR-INT-03); una modifica vale solo per gli interventi nuovi |
 | `/richieste`, `/voci-fisse` | GET, POST, PATCH, DELETE | Ospite, Simpatizzante e Sostenitore in lettura; Amministratore e Volontario abilitato in scrittura | DELETE solo sulle bozze; `POST /richieste/{id}/approvazione` |
 | `/adozioni` | GET, POST | Amministratore | `POST /adozioni/{id}/chiusura`; `GET /adozioni/{id}/annualita` (anni pagati, in attesa, non rinnovati) |
 | `/checkout` | POST | Simpatizzante e Sostenitore | Crea il pagamento su Stripe (carta o Satispay) o l’impegno con bonifico |

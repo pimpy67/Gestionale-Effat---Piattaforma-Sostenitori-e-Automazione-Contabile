@@ -2,7 +2,7 @@
 
 Piattaforma Sostenitori e Automazione Contabile
 
-*Versione 3.4 – file di accompagnamento a `docs/PRD.md`*
+*Versione 3.5 – file di accompagnamento a `docs/PRD.md`*
 
 Questo file raccoglie le sezioni aggiunte da noi al template del docente e il materiale di lavoro. I riferimenti “cap.” rimandano ai capitoli del PRD.
 
@@ -193,6 +193,7 @@ Le domande che un cliente o un valutatore potrebbe porre sul PRD, con la rispost
 | 3.2 | 21/12/2026 | Andrea Pavan | Nuovo piano dei tempi, deciso con Andrea. **Perché:** M1 doveva chiudersi il 15/11/2026 ed è in ritardo di cinque settimane (backend degli accessi pronto, mancano l’app web e il rilascio sul server); la consegna del progetto ITS è il 15/04/2027, prima del 30/04 previsto per l’apertura. Il lavoro rimasto con le durate della v3.1 era di circa 24 settimane, contro 13,5 disponibili. **Traguardi:** la consegna ITS (M6, 15/04/2027) è il gestionale della fase 1 online con accesso limitato e collaudato con dati di fantasia e Stripe in modalità di prova; l’apertura all’associazione (M7, obiettivo maggio 2027) porta importazione iniziale, Stripe live e primi sostenitori. **Milestone:** M1 17/01, M2 07/02, M3 28/02, M4 21/03, M5 04/04 (contabilità e vista d’insieme insieme), M6 15/04/2027; pausa dal 24/12 al 6/1. **Tagli in fase 2 (cap. 17.2):** riepilogo mensile su Instagram (FR-BOT-08); nome del padrino nei post, con la casella del consenso nascosta (FR-COM-02); riepilogo annuale in PDF (SOS-08 AC-02); import automatico del calendario solidale, sostituito dal caricamento mensile del file CSV (FR-CAN-03, DIP-18); chiusura annuale, che servirà a gennaio 2028 (FR-VER-03); obiettivi e andamento (FR-DASH-02); esportazione in formato Excel, sostituita dal CSV (FR-REP-01). **Dopo la consegna, prima dell’apertura:** importazione da VERIF!CO e degli elenchi per villaggio (AMM-09, DIP-16), fine della raccolta di dati personali nel bot (FR-BOT-07); il consenso a usare dati reali e i moduli di consenso servono ora prima dell’apertura (DIP-07, DIP-14, DIP-17). Resta come prossimo taglio l’accesso ospite (FR-REG-05). Rischi RIS-01, RIS-12 e RIS-16 aggiornati. |
 | 3.3 | 24/12/2026 | Andrea Pavan | Reverse proxy per M1: Nginx già presente sul server, con Certbot; Traefik rinviato a dopo M1. Il PRD lo dava per presente sul server, ma il controllo del 24/12 ha trovato solo Nginx. Modifica ai cap. 9, 10.1 e 16. |
 | 3.4 | 24/12/2026 | Andrea Pavan | Primo amministratore (FR-REG-06): creato alla prima accensione con `ADMIN_EMAIL`, password impostata dal link “Password dimenticata”. Serve per il primo rilascio di M1. |
+| 3.5 | 26/12/2026 | Andrea Pavan | Gestione delle categorie (FR-CAT-01): amministratore e volontario abilitato gestiscono categorie e checklist; una categoria si nasconde e si cancella solo se non è mai stata usata; una modifica alla checklist vale solo per gli interventi nuovi. |
 
 
 # Allegato F – Domande da fare all’associazione
