@@ -36,6 +36,13 @@ export class ServizioFamiglie {
     return { ...famiglia, consensi: consensiDi(famiglia) };
   }
 
+  // La scheda contiene bambini e consensi: la lettura va nel registro, dopo che la famiglia esiste.
+  async scheda(id: string, autoreId: string) {
+    const famiglia = await this.dettaglio(id);
+    await this.repository.registraLetturaScheda(id, autoreId);
+    return famiglia;
+  }
+
   async aggiungiBambino(famigliaId: string, dati: DatiBambino, autoreId: string) {
     await this.trovaOFallisci(famigliaId);
     return this.repository.aggiungiBambino(famigliaId, dati, autoreId);

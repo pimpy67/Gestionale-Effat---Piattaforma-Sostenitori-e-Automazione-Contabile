@@ -149,6 +149,13 @@ export class RepositoryFamiglie {
     return this.prisma.moduloConsenso.findUnique({ where: { id: moduloId } });
   }
 
+  // Ogni lettura della scheda di una famiglia (bambini, consensi, storie) lascia traccia (NFR-08).
+  async registraLetturaScheda(famigliaId: string, autoreId: string) {
+    await this.prisma.registroModifiche.create({
+      data: { utente_id: autoreId, tabella: "famiglia", record_id: famigliaId, campo: "accesso", valore_nuovo: "scheda letta" },
+    });
+  }
+
   // Ogni lettura di una scansione lascia traccia: chi, quando, quale modulo (NFR-08; registro_modifiche copre anche gli accessi).
   async registraLetturaScansione(moduloId: string, autoreId: string) {
     await this.prisma.registroModifiche.create({

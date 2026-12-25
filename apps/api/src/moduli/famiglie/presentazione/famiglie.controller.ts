@@ -47,8 +47,8 @@ export class FamiglieController {
   @Get(":id")
   @ApiOperation({ summary: "Scheda della famiglia: bambini e consensi effettivi" })
   @ApiOkResponse({ type: FamigliaRisposta })
-  async dettaglio(@Param("id", ID) id: string): Promise<FamigliaRisposta> {
-    return famigliaRisposta(await this.famiglie.dettaglio(id));
+  async dettaglio(@IdentitaCorrente() autore: Identita, @Param("id", ID) id: string): Promise<FamigliaRisposta> {
+    return famigliaRisposta(await this.famiglie.scheda(id, autore.id));
   }
 
   @Post(":id/bambini")

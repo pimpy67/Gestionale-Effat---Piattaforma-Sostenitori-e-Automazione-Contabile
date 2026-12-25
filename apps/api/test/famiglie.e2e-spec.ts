@@ -171,6 +171,8 @@ describe("famiglie: scansione del modulo di consenso (FR-CON-01, FR-RUO-02)", ()
     await request(http).get(`/api/v1/famiglie/moduli-consenso/${moduloId}/scansione`).set("Authorization", volontario).expect(403);
     expect(await prisma.registroModifiche.count({ where: { record_id: moduloId, campo: "accesso" } })).toBe(0);
     await request(http).post(`/api/v1/famiglie/${famigliaId}/moduli-consenso`).set("Authorization", volontario).expect(403);
+    await request(http).get(`/api/v1/famiglie/${famigliaId}`).set("Authorization", volontario).expect(403);
+    expect(await prisma.registroModifiche.count({ where: { record_id: famigliaId, campo: "accesso" } })).toBe(0);
   });
 
   it("risposte in camelCase: codice FAM alla creazione, BAM alla conferma del bambino", async () => {
@@ -198,5 +200,10 @@ describe("famiglie: scansione del modulo di consenso (FR-CON-01, FR-RUO-02)", ()
 
     const { body: scheda } = await request(http).get(`/api/v1/famiglie/${famiglia.id}`).set("Authorization", bearer).expect(200);
     expect(scheda.bambini).toHaveLength(1);
+
+    // La lettura della scheda resta nel registro: chi, quale famiglia (NFR-08).
+    const letture = await prisma.registroModifiche.findMany({ where: { record_id: famiglia.id, campo: "accesso" } });
+    expect(letture).toHaveLength(1);
+    expect(letture[0]).toMatchObject({ tabella: "famiglia", valore_nuovo: "scheda letta" });
   });
 });
