@@ -1,0 +1,162 @@
+import { Injectable } from "@nestjs/common";
+import { Prisma } from "@prisma/client";
+import { PrismaService } from "../../../comune/database/prisma.service";
+import { ModuloConsenso, Scopo } from "../dominio/consensi";
+
+const CON_MODULI = { moduli_consenso: true } satisfies Prisma.FamigliaInclude;
+export type FamigliaConModuli = Prisma.FamigliaGetPayload<{ include: typeof CON_MODULI }>;
+
+// Le sequenze di codice sono nel database (schema iniziale): così i numeri non si riusano mai (FR-COD-01).
+function codice(prefisso: "FAM" | "BAM", numero: bigint): string {
+  return `${prefisso}-${numero.toString().padStart(4, "0")}`;
+}
+
+// Registro delle modifiche (cap. 13): chi, quando, quale campo, prima e dopo. Stessa transazione della scrittura.
+async function registra(
+  tx: Prisma.TransactionClient,
+  autoreId: string,
+  tabella: string,
+  recordId: string,
+  campo: string,
+  prima: string | null,
+  dopo: string | null,
+): Promise<void> {
+  await tx.registroModifiche.create({
+    data: { utente_id: autoreId, tabella, record_id: recordId, campo, valore_precedente: prima, valore_nuovo: dopo },
+  });
+}
+
+// Converte le colonne del database nel modello di dominio.
+export function comeModulo(riga: FamigliaConModuli["moduli_consenso"][number]): ModuloConsenso {
+  const scopi = {
+    padrino: riga.consenso_padrino,
+    pubblicazione: riga.consenso_pubblicazione,
+    compleanno: riga.consenso_compleanno,
+    salute: riga.consenso_salute,
+  };
+  const revocati = {
+    padrino: riga.revoca_padrino_il,
+    pubblicazione: riga.revoca_pubblicazione_il,
+    compleanno: riga.revoca_compleanno_il,
+    salute: riga.revoca_salute_il,
+  } satisfies Record<Scopo, Date | null>;
+  return { firmatoIl: riga.firmato_il, scopi, revocatiIl: revocati };
+}
+
+export interface DatiFamiglia {
+  genitoreTutore: string;
+  villaggio: string;
+  distretto: string;
+}
+
+export interface DatiBambino {
+  nome: string;
+  cognome?: string;
+  dataNascita: Date;
+  villaggio: string;
+  scuola?: string;
+  classe?: string;
+  storia?: string;
+}
+
+export interface DatiModulo {
+  firmatoIl: Date;
+  raccoltoDa: string;
+  percorsoFile: string;
+  scopi: Record<Scopo, boolean>;
+}
+
+@Injectable()
+export class RepositoryFamiglie {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async creaFamiglia(dati: DatiFamiglia, autoreId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const [{ n }] = await tx.$queryRaw<{ n: bigint }[]>`SELECT nextval('seq_codice_famiglia') AS n`;
+      const famiglia = await tx.famiglia.create({
+        data: {
+          codice: codice("FAM", n),
+          genitore_tutore: dati.genitoreTutore,
+          villaggio: dati.villaggio,
+          distretto: dati.distretto,
+        },
+        include: CON_MODULI,
+      });
+      await registra(tx, autoreId, "famiglia", famiglia.id, "creazione", null, famiglia.codice);
+      return famiglia;
+    });
+  }
+
+  elenco() {
+    return this.prisma.famiglia.findMany({ include: CON_MODULI, orderBy: { creato_il: "desc" } });
+  }
+
+  dettaglio(id: string) {
+    return this.prisma.famiglia.findUnique({ where: { id }, include: { ...CON_MODULI, bambini: true } });
+  }
+
+  // Il codice BAM si assegna alla conferma della scheda, una volta sola (FR-COD-01).
+  async confermaBambino(bambinoId: string, autoreId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const bambino = await tx.bambino.findUnique({ where: { id: bambinoId } });
+      if (!bambino || bambino.codice !== null) return bambino;
+      const [{ n }] = await tx.$queryRaw<{ n: bigint }[]>`SELECT nextval('seq_codice_bambino') AS n`;
+      const confermato = await tx.bambino.update({ where: { id: bambinoId }, data: { codice: codice("BAM", n) } });
+      await registra(tx, autoreId, "bambino", bambinoId, "codice", null, confermato.codice);
+      return confermato;
+    });
+  }
+
+  aggiungiBambino(famigliaId: string, dati: DatiBambino, autoreId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const bambino = await tx.bambino.create({
+        data: {
+          famiglia_id: famigliaId,
+          nome: dati.nome,
+          cognome: dati.cognome,
+          data_nascita: dati.dataNascita,
+          villaggio: dati.villaggio,
+          scuola: dati.scuola,
+          classe: dati.classe,
+          storia: dati.storia,
+        },
+      });
+      await registra(tx, autoreId, "bambino", bambino.id, "creazione", null, null);
+      return bambino;
+    });
+  }
+
+  registraModulo(famigliaId: string, dati: DatiModulo, autoreId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const modulo = await tx.moduloConsenso.create({
+        data: {
+          famiglia_id: famigliaId,
+          firmato_il: dati.firmatoIl,
+          raccolto_da: dati.raccoltoDa,
+          percorso_file: dati.percorsoFile,
+          consenso_padrino: dati.scopi.padrino,
+          consenso_pubblicazione: dati.scopi.pubblicazione,
+          consenso_compleanno: dati.scopi.compleanno,
+          consenso_salute: dati.scopi.salute,
+        },
+      });
+      await registra(tx, autoreId, "modulo_consenso", modulo.id, "creazione", null, null);
+      return modulo;
+    });
+  }
+
+  // La revoca va sul modulo più recente, con effetto immediato (FR-CON-01).
+  async revoca(famigliaId: string, scopo: Scopo, adesso: Date, autoreId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const ultimo = await tx.moduloConsenso.findFirst({
+        where: { famiglia_id: famigliaId },
+        orderBy: { firmato_il: "desc" },
+      });
+      if (!ultimo) return null;
+      const colonna = { padrino: "revoca_padrino_il", pubblicazione: "revoca_pubblicazione_il", compleanno: "revoca_compleanno_il", salute: "revoca_salute_il" } as const;
+      const revocato = await tx.moduloConsenso.update({ where: { id: ultimo.id }, data: { [colonna[scopo]]: adesso } });
+      await registra(tx, autoreId, "modulo_consenso", ultimo.id, colonna[scopo], null, adesso.toISOString());
+      return revocato;
+    });
+  }
+}
