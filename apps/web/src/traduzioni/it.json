@@ -244,6 +244,19 @@
       "scansioneMancante": "Scegli il file della scansione.",
       "scansioneTipo": "La scansione deve essere un PDF, un JPG o un PNG.",
       "scansioneGrande": "La scansione è più grande di 10 MB."
+    },
+    "foto": {
+      "titolo": "Foto",
+      "nessuna": "Nessuna foto visibile per questo bambino.",
+      "caricaTitolo": "Carica una foto",
+      "file": "Foto (JPG o PNG, fino a 10 MB)",
+      "visibilita": "Visibilità",
+      "pubblica": "Pubblica (social e vetrina)",
+      "riservata": "Riservata al padrino",
+      "carica": "Carica la foto",
+      "caricata": "Foto caricata.",
+      "scadenza": "I link alle foto scadono dopo 10 minuti: la pagina li rinnova da sola.",
+      "alt": "Foto del bambino"
     }
   }
 }

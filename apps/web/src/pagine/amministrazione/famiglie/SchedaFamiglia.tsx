@@ -8,6 +8,7 @@ import { PaginaGestione } from "../../../componenti/PaginaGestione";
 import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
 import { FormBambino } from "./FormBambino";
+import { FotoBambino } from "./FotoBambino";
 import { FormModulo } from "./FormModulo";
 
 type Famiglia = Schemi["FamigliaRisposta"];
@@ -138,6 +139,9 @@ export default function SchedaFamiglia() {
         )}
         <h3>{t("famiglie.bambini.aggiungi")}</h3>
         <FormBambino famigliaId={famiglia.id} aggiunto={() => void carica().then(() => setMessaggio(t("famiglie.bambini.aggiunto")))} />
+        {(famiglia.bambini ?? []).flatMap((b) => (b.codice ? [{ codice: b.codice, id: b.id }] : [])).map((b) => (
+          <FotoBambino key={b.id} codice={b.codice} />
+        ))}
       </section>
 
       <section aria-labelledby="titolo-consensi">
