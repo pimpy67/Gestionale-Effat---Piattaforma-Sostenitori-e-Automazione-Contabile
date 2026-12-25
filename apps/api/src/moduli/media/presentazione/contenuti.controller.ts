@@ -14,9 +14,8 @@ import { ApiBody, ApiConsumes, ApiCreatedResponse, ApiBearerAuth, ApiOkResponse,
 import { DIMENSIONE_MASSIMA_SCANSIONE } from "../../famiglie/dominio/scansione";
 import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
-import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
 import { ServizioMedia } from "../applicazione/servizio-media";
-import { CaricaFotoDto, ContenutoRisposta, ElencoContenutiRisposta } from "./dto";
+import { CaricaFotoDto, ContenutoRisposta, ElencoContenutiDto, ElencoContenutiRisposta, ScriviNotiziaDto } from "./dto";
 
 // Foto e contenuti di un bambino, con il codice BAM- (PRD cap. 13, FR-FOTO-01).
 @ApiTags("contenuti")
@@ -27,16 +26,27 @@ export class ContenutiController {
 
   @Get(":codice/contenuti")
   @Ruoli("amministratore", "volontario", "sostenitore")
-  @ApiOperation({ summary: "Foto del bambino che chi chiama può vedere, paginate. L'ordine è quello assegnato, poi la data." })
+  @ApiOperation({ summary: "Foto (o notizie, con tipo=notizia) del bambino che chi chiama può vedere, paginate." })
   @ApiOkResponse({ type: ElencoContenutiRisposta })
   async elenca(
     @Param("codice") codice: string,
-    @Query() parametri: ParametriPaginazione,
+    @Query() parametri: ElencoContenutiDto,
     @IdentitaCorrente() identita: Identita,
   ): Promise<ElencoContenutiRisposta> {
-    // Il campo sort non è ancora supportato su questo elenco: l'ordine è fisso.
-    const pagina = await this.servizio.elencaFoto(codice, identita.id, parametri.page, parametri.pageSize);
+    const pagina = await this.servizio.elencaContenuti(codice, identita.id, parametri.tipo, parametri.page, parametri.pageSize);
     return { ...pagina, items: pagina.items.map(contenutoRisposta) };
+  }
+
+  @Post(":codice/notizie")
+  @Ruoli("amministratore", "volontario")
+  @ApiOperation({ summary: "Scrive una notizia per il padrino: è sempre riservata. Serve il permesso di aggiornare le schede." })
+  @ApiCreatedResponse({ type: ContenutoRisposta })
+  async scriviNotizia(
+    @Param("codice") codice: string,
+    @Body() dati: ScriviNotiziaDto,
+    @IdentitaCorrente() identita: Identita,
+  ): Promise<ContenutoRisposta> {
+    return contenutoRisposta(await this.servizio.scriviNotizia(codice, dati.testo, identita.id));
   }
 
   @Post(":codice/contenuti")
@@ -66,13 +76,22 @@ export class ContenutiController {
   }
 }
 
-function contenutoRisposta(riga: { id: string; tipo: string; visibilita: string; nascosto: boolean; ordine: number; creato_il: Date }): ContenutoRisposta {
+function contenutoRisposta(riga: {
+  id: string;
+  tipo: string;
+  visibilita: string;
+  nascosto: boolean;
+  ordine: number;
+  creato_il: Date;
+  testo_referente: string | null;
+}): ContenutoRisposta {
   return {
     id: riga.id,
     tipo: riga.tipo,
     visibilita: riga.visibilita,
     nascosto: riga.nascosto,
     ordine: riga.ordine,
+    testo: riga.testo_referente,
     creatoIl: riga.creato_il.toISOString(),
   };
 }

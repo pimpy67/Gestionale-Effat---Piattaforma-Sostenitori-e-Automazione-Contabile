@@ -4,6 +4,8 @@ import { comeModulo } from "../../famiglie/dati/repository-famiglie";
 import { consensiEffettivi, moduloCorrente } from "../../famiglie/dominio/consensi";
 import { ChiGuarda, ConsensiFamiglia, FotoDaVedere, LivelloVisibile } from "../dominio/visibilita";
 
+export type TipoContenuto = "foto" | "notizia";
+
 export interface FotoLetta {
   percorso: string;
   bambinoId: string;
@@ -62,10 +64,10 @@ export class RepositoryMedia {
   }
 
   // Il filtro di visibilità va nel database, così la paginazione conta solo le foto che si vedono.
-  async elencaContenuti(bambinoId: string, livelli: LivelloVisibile[], pagina: number, dimensione: number) {
+  async elencaContenuti(bambinoId: string, tipo: TipoContenuto, livelli: LivelloVisibile[], pagina: number, dimensione: number) {
     const where = {
       bambino_id: bambinoId,
-      tipo: "foto" as const,
+      tipo,
       OR: livelli.map((l) => (l.nascosta === "qualsiasi" ? { visibilita: l.visibilita } : { visibilita: l.visibilita, nascosto: l.nascosta })),
     };
     const [righe, totale] = await Promise.all([
@@ -78,6 +80,19 @@ export class RepositoryMedia {
       this.prisma.contenuto.count({ where }),
     ]);
     return { righe, totale };
+  }
+
+  // Una notizia non ha file: il testo della referente va nel campo riservato, e la notizia è sempre riservata al padrino.
+  async creaNotizia(dati: { bambinoId: string; testo: string; autoreId: string }) {
+    return this.prisma.contenuto.create({
+      data: {
+        bambino_id: dati.bambinoId,
+        tipo: "notizia",
+        visibilita: "riservata",
+        testo_referente: dati.testo,
+        autore_id: dati.autoreId,
+      },
+    });
   }
 
   async creaFoto(dati: { bambinoId: string; visibilita: "pubblica" | "riservata"; percorso: string; autoreId: string }) {

@@ -541,11 +541,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Foto del bambino che chi chiama può vedere, paginate. L'ordine è quello assegnato, poi la data. */
+        /** Foto (o notizie, con tipo=notizia) del bambino che chi chiama può vedere, paginate. */
         get: operations["ContenutiController_elenca"];
         put?: never;
         /** Carica una foto del bambino (JPG o PNG, fino a 10 MB). Serve il permesso di aggiornare le schede. */
         post: operations["ContenutiController_carica"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bambini/{codice}/notizie": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Scrive una notizia per il padrino: è sempre riservata. Serve il permesso di aggiornare le schede. */
+        post: operations["ContenutiController_scriviNotizia"];
         delete?: never;
         options?: never;
         head?: never;
@@ -799,6 +816,8 @@ export interface components {
             /** @enum {string} */
             visibilita: "pubblica" | "riservata";
             nascosto: boolean;
+            /** @description Il testo della notizia; null per le foto. */
+            testo: string | null;
             ordine: number;
             /** Format: date-time */
             creatoIl: string;
@@ -808,6 +827,10 @@ export interface components {
             page: number;
             pageSize: number;
             totalItems: number;
+        };
+        ScriviNotiziaDto: {
+            /** @description Il testo della referente. Le informazioni sanitarie vanno nel campo riservato, non qui. */
+            testo: string;
         };
         StatoSalute: Record<string, never>;
     };
@@ -1690,6 +1713,7 @@ export interface operations {
                 pageSize?: number;
                 /** @description Campo di ordinamento; con "-" davanti è decrescente */
                 sort?: string;
+                tipo?: "foto" | "notizia";
             };
             header?: never;
             path: {
@@ -1729,6 +1753,31 @@ export interface operations {
                     /** @enum {string} */
                     visibilita: "pubblica" | "riservata";
                 };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContenutoRisposta"];
+                };
+            };
+        };
+    };
+    ContenutiController_scriviNotizia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codice: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScriviNotiziaDto"];
             };
         };
         responses: {

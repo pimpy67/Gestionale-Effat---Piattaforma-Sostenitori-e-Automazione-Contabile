@@ -232,4 +232,40 @@ describe("contenuti: foto di un bambino, caricamento ed elenco (FR-FOTO-01)", ()
   it("un codice inesistente non trova nulla", async () => {
     await request(http).get("/api/v1/bambini/BAM-NON-ESISTE/contenuti").set("Authorization", bearers.get("admin")!).expect(404);
   });
+
+  it("la notizia la scrive chi può aggiornare le schede, è riservata e il testo torna nella risposta", async () => {
+    const { body } = await request(http)
+      .post(`/api/v1/bambini/${codice}/notizie`)
+      .set("Authorization", bearers.get("volontario-abilitato")!)
+      .send({ testo: "Grace ha imparato a leggere." })
+      .expect(201);
+    expect(body.tipo).toBe("notizia");
+    expect(body.visibilita).toBe("riservata");
+    expect(body.testo).toBe("Grace ha imparato a leggere.");
+    id.notizia = body.id;
+  });
+
+  it("la notizia senza testo o troppo lunga è rifiutata, e il volontario senza permesso non la scrive", async () => {
+    await request(http).post(`/api/v1/bambini/${codice}/notizie`).set("Authorization", bearers.get("admin")!).send({ testo: "" }).expect(400);
+    await request(http).post(`/api/v1/bambini/${codice}/notizie`).set("Authorization", bearers.get("admin")!).send({ testo: "x".repeat(2001) }).expect(400);
+    await request(http).post(`/api/v1/bambini/${codice}/notizie`).set("Authorization", bearers.get("volontario")!).send({ testo: "Ciao" }).expect(403);
+  });
+
+  it("l'elenco delle notizie è separato da quello delle foto, e lo vede il padrino", async () => {
+    const notizie = await request(http).get(`/api/v1/bambini/${codice}/contenuti?tipo=notizia`).set("Authorization", bearers.get("padrino")!).expect(200);
+    expect(notizie.body.totalItems).toBe(1);
+    expect(notizie.body.items[0].testo).toBe("Grace ha imparato a leggere.");
+    const foto = await request(http).get(`/api/v1/bambini/${codice}/contenuti`).set("Authorization", bearers.get("padrino")!).expect(200);
+    expect(foto.body.totalItems).toBe(3);
+    expect(foto.body.items.every((i: { tipo: string }) => i.tipo === "foto")).toBe(true);
+  });
+
+  it("l'altro sostenitore non vede le notizie del bambino, né l'ospite", async () => {
+    await request(http).get(`/api/v1/bambini/${codice}/contenuti?tipo=notizia`).set("Authorization", bearers.get("altro-sostenitore")!).expect(404);
+    await request(http).get(`/api/v1/bambini/${codice}/contenuti?tipo=notizia`).set("Authorization", bearers.get("ospite")!).expect(403);
+  });
+
+  it("un tipo di contenuto non previsto è rifiutato", async () => {
+    await request(http).get(`/api/v1/bambini/${codice}/contenuti?tipo=pagella`).set("Authorization", bearers.get("admin")!).expect(400);
+  });
 });

@@ -1326,6 +1326,19 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "tipo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "foto",
+              "type": "string",
+              "enum": [
+                "foto",
+                "notizia"
+              ]
+            }
           }
         ],
         "responses": {
@@ -1345,7 +1358,7 @@
             "bearer": []
           }
         ],
-        "summary": "Foto del bambino che chi chiama può vedere, paginate. L'ordine è quello assegnato, poi la data.",
+        "summary": "Foto (o notizie, con tipo=notizia) del bambino che chi chiama può vedere, paginate.",
         "tags": [
           "contenuti"
         ]
@@ -1408,6 +1421,52 @@
           }
         ],
         "summary": "Carica una foto del bambino (JPG o PNG, fino a 10 MB). Serve il permesso di aggiornare le schede.",
+        "tags": [
+          "contenuti"
+        ]
+      }
+    },
+    "/api/v1/bambini/{codice}/notizie": {
+      "post": {
+        "operationId": "ContenutiController_scriviNotizia",
+        "parameters": [
+          {
+            "name": "codice",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScriviNotiziaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContenutoRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Scrive una notizia per il padrino: è sempre riservata. Serve il permesso di aggiornare le schede.",
         "tags": [
           "contenuti"
         ]
@@ -2177,6 +2236,11 @@
           "nascosto": {
             "type": "boolean"
           },
+          "testo": {
+            "type": "string",
+            "nullable": true,
+            "description": "Il testo della notizia; null per le foto."
+          },
           "ordine": {
             "type": "number"
           },
@@ -2190,6 +2254,7 @@
           "tipo",
           "visibilita",
           "nascosto",
+          "testo",
           "ordine",
           "creatoIl"
         ]
@@ -2218,6 +2283,19 @@
           "page",
           "pageSize",
           "totalItems"
+        ]
+      },
+      "ScriviNotiziaDto": {
+        "type": "object",
+        "properties": {
+          "testo": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Il testo della referente. Le informazioni sanitarie vanno nel campo riservato, non qui."
+          }
+        },
+        "required": [
+          "testo"
         ]
       },
       "StatoSalute": {

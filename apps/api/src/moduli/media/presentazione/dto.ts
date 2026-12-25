@@ -1,6 +1,7 @@
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Type } from "class-transformer";
-import { IsIn, IsInt, IsString, IsUUID, Length } from "class-validator";
+import { IsIn, IsInt, IsOptional, IsString, IsUUID, Length } from "class-validator";
+import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
 
 // Parametri del link firmato: sono gli stessi che la firma ha coperto (chi, scadenza, firma).
 export class FileMediaDto {
@@ -46,6 +47,9 @@ export class ContenutoRisposta {
   @ApiProperty()
   nascosto!: boolean;
 
+  @ApiProperty({ type: String, nullable: true, description: "Il testo della notizia; null per le foto." })
+  testo!: string | null;
+
   @ApiProperty()
   ordine!: number;
 
@@ -65,4 +69,19 @@ export class ElencoContenutiRisposta {
 
   @ApiProperty()
   totalItems!: number;
+}
+
+export class ScriviNotiziaDto {
+  @ApiProperty({ maxLength: 2000, description: "Il testo della referente. Le informazioni sanitarie vanno nel campo riservato, non qui." })
+  @IsString()
+  @Length(1, 2000, { message: "La notizia deve avere da 1 a 2000 caratteri." })
+  testo!: string;
+}
+
+// L'elenco può essere di foto (predefinito) o di notizie. Il campo sort non è supportato.
+export class ElencoContenutiDto extends ParametriPaginazione {
+  @ApiPropertyOptional({ enum: ["foto", "notizia"], default: "foto" })
+  @IsOptional()
+  @IsIn(["foto", "notizia"], { message: "Il tipo deve essere foto o notizia." })
+  tipo: "foto" | "notizia" = "foto";
 }

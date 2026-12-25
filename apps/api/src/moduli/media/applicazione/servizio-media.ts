@@ -3,7 +3,7 @@ import { BadRequestException, ForbiddenException, Injectable, NotFoundException 
 import { ConfigService } from "@nestjs/config";
 import { ArchivioFile } from "../../../comune/archivio/archivio-file";
 import { riconosciTipoScansione, tipoDaPercorso, TipoScansione } from "../../famiglie/dominio/scansione";
-import { RepositoryMedia } from "../dati/repository-media";
+import { RepositoryMedia, TipoContenuto } from "../dati/repository-media";
 import { DURATA_LINK_MS, firma, verificaFirma } from "../dominio/firma";
 import { livelliVisibili, puoVedere } from "../dominio/visibilita";
 
@@ -55,16 +55,17 @@ export class ServizioMedia {
     return { contenuto, tipo };
   }
 
-  // Elenco delle foto di un bambino: lo vedono l'amministratore, il volontario abilitato e il padrino.
-  // Chi non può vedere il bambino riceve "non trovato", come per le singole foto.
-  async elencaFoto(codice: string, chiId: string, pagina: number, dimensione: number) {
+  // Elenco dei contenuti di un bambino (foto o notizie): lo vedono l'amministratore, il volontario abilitato e il padrino.
+  // Le notizie sono sempre riservate: le vede solo chi vede le foto riservate. Chi non può vedere il bambino riceve "non trovato".
+  async elencaContenuti(codice: string, chiId: string, tipo: TipoContenuto, pagina: number, dimensione: number) {
     const bambino = await this.trovaBambinoOFallisci(codice);
     const chi = await this.repository.caricaChi(chiId, bambino.id);
     const puoLeggere = chi.ruoli.includes("amministratore") || chi.padrinoDelBambino || (chi.ruoli.includes("volontario") && chi.aggiornaSchede);
     if (!puoLeggere) throw new NotFoundException("Bambino non trovato.");
-    const livelli = livelliVisibili(chi, bambino.consensi);
+    const tutti = livelliVisibili(chi, bambino.consensi);
+    const livelli = tipo === "notizia" ? tutti.filter((l) => l.visibilita === "riservata") : tutti;
     if (livelli.length === 0) return { items: [], page: pagina, pageSize: dimensione, totalItems: 0 };
-    const { righe, totale } = await this.repository.elencaContenuti(bambino.id, livelli, pagina, dimensione);
+    const { righe, totale } = await this.repository.elencaContenuti(bambino.id, tipo, livelli, pagina, dimensione);
     return { items: righe, page: pagina, pageSize: dimensione, totalItems: totale };
   }
 
@@ -86,6 +87,17 @@ export class ServizioMedia {
       await this.archivio.elimina(percorso);
       throw errore;
     }
+  }
+
+  // Una notizia della referente, scritta da chi può aggiornare le schede (VOL-02).
+  async scriviNotizia(codice: string, testo: string, autoreId: string) {
+    const bambino = await this.trovaBambinoOFallisci(codice);
+    const chi = await this.repository.caricaChi(autoreId, bambino.id);
+    const puoScrivere = chi.ruoli.includes("amministratore") || (chi.ruoli.includes("volontario") && chi.aggiornaSchede);
+    if (!puoScrivere) throw new ForbiddenException("Non hai il permesso di aggiornare le schede.");
+    const riga = await this.repository.creaNotizia({ bambinoId: bambino.id, testo, autoreId });
+    await this.repository.registra(autoreId, riga.id, "creazione", "notizia scritta");
+    return riga;
   }
 
   private async trovaBambinoOFallisci(codice: string) {
