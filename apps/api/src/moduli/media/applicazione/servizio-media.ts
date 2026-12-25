@@ -63,7 +63,8 @@ export class ServizioMedia {
     const puoLeggere = chi.ruoli.includes("amministratore") || chi.padrinoDelBambino || (chi.ruoli.includes("volontario") && chi.aggiornaSchede);
     if (!puoLeggere) throw new NotFoundException("Bambino non trovato.");
     const tutti = livelliVisibili(chi, bambino.consensi);
-    const livelli = tipo === "notizia" ? tutti.filter((l) => l.visibilita === "riservata") : tutti;
+    // Notizie e pagelle sono sempre riservate al padrino: a loro si applica solo il livello riservato.
+    const livelli = tipo === "foto" ? tutti : tutti.filter((l) => l.visibilita === "riservata");
     if (livelli.length === 0) return { items: [], page: pagina, pageSize: dimensione, totalItems: 0 };
     const { righe, totale } = await this.repository.elencaContenuti(bambino.id, tipo, livelli, pagina, dimensione);
     return { items: righe, page: pagina, pageSize: dimensione, totalItems: totale };
@@ -71,17 +72,22 @@ export class ServizioMedia {
 
   // Caricamento di una foto: l'amministratore, o il volontario con il permesso di aggiornare le schede.
   // Come per le scansioni: il tipo si riconosce dal contenuto, non dal nome; qui solo JPG e PNG.
-  async caricaFoto(codice: string, contenuto: Buffer, visibilita: VisibilitaFoto, autoreId: string) {
+  // Foto (JPG o PNG) o pagella (PDF, JPG o PNG): stessi controlli per il tipo, il permesso e l'archivio.
+  async caricaFile(codice: string, contenuto: Buffer, tipoContenuto: "foto" | "pagella", visibilita: VisibilitaFoto, autoreId: string) {
     const bambino = await this.trovaBambinoOFallisci(codice);
     const chi = await this.repository.caricaChi(autoreId, bambino.id);
     const puoCaricare = chi.ruoli.includes("amministratore") || (chi.ruoli.includes("volontario") && chi.aggiornaSchede);
-    if (!puoCaricare) throw new ForbiddenException("Non hai il permesso di caricare foto.");
+    if (!puoCaricare) throw new ForbiddenException("Non hai il permesso di caricare contenuti.");
     const tipo = riconosciTipoScansione(contenuto);
-    if (!tipo || tipo.estensione === "pdf") throw new BadRequestException("La foto deve essere un JPG o un PNG.");
-    const percorso = await this.archivio.salva(`foto/${randomUUID()}.${tipo.estensione}`, contenuto);
+    const ammessi = tipoContenuto === "foto" ? tipo?.estensione !== "pdf" : true;
+    if (!tipo || !ammessi) {
+      throw new BadRequestException(tipoContenuto === "foto" ? "La foto deve essere un JPG o un PNG." : "La pagella deve essere un PDF, un JPG o un PNG.");
+    }
+    const cartella = tipoContenuto === "foto" ? "foto" : "pagelle";
+    const percorso = await this.archivio.salva(`${cartella}/${randomUUID()}.${tipo.estensione}`, contenuto);
     try {
-      const riga = await this.repository.creaFoto({ bambinoId: bambino.id, visibilita, percorso, autoreId });
-      await this.repository.registra(autoreId, riga.id, "creazione", "foto caricata");
+      const riga = await this.repository.creaFile({ tipo: tipoContenuto, bambinoId: bambino.id, visibilita, percorso, autoreId });
+      await this.repository.registra(autoreId, riga.id, "creazione", `${tipoContenuto} caricata`);
       return riga;
     } catch (errore) {
       await this.archivio.elimina(percorso);

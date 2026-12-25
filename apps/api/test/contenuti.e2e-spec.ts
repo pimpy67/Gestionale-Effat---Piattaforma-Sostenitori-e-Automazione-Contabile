@@ -266,6 +266,41 @@ describe("contenuti: foto di un bambino, caricamento ed elenco (FR-FOTO-01)", ()
   });
 
   it("un tipo di contenuto non previsto è rifiutato", async () => {
-    await request(http).get(`/api/v1/bambini/${codice}/contenuti?tipo=pagella`).set("Authorization", bearers.get("admin")!).expect(400);
+    await request(http).get(`/api/v1/bambini/${codice}/contenuti?tipo=video`).set("Authorization", bearers.get("admin")!).expect(400);
+  });
+
+  it("la pagella, anche in PDF, la carica chi può aggiornare le schede ed è sempre riservata", async () => {
+    const { body } = await request(http)
+      .post(`/api/v1/bambini/${codice}/pagelle`)
+      .set("Authorization", bearers.get("volontario-abilitato")!)
+      .attach("file", PDF, { filename: "pagella.pdf", contentType: "application/pdf" })
+      .expect(201);
+    expect(body.tipo).toBe("pagella");
+    expect(body.visibilita).toBe("riservata");
+    id.pagella = body.id;
+  });
+
+  it("il volontario senza permesso non carica pagelle, e senza file si ha un errore chiaro", async () => {
+    await request(http)
+      .post(`/api/v1/bambini/${codice}/pagelle`)
+      .set("Authorization", bearers.get("volontario")!)
+      .attach("file", PDF, { filename: "pagella.pdf", contentType: "application/pdf" })
+      .expect(403);
+    await request(http).post(`/api/v1/bambini/${codice}/pagelle`).set("Authorization", bearers.get("admin")!).expect(400);
+  });
+
+  it("la pagella si elenca a parte e la vede il padrino, non l'altro sostenitore", async () => {
+    const padrino = await request(http).get(`/api/v1/bambini/${codice}/contenuti?tipo=pagella`).set("Authorization", bearers.get("padrino")!).expect(200);
+    expect(padrino.body.totalItems).toBe(1);
+    expect(padrino.body.items[0].tipo).toBe("pagella");
+    await request(http).get(`/api/v1/bambini/${codice}/contenuti?tipo=pagella`).set("Authorization", bearers.get("altro-sostenitore")!).expect(404);
+    const foto = await request(http).get(`/api/v1/bambini/${codice}/contenuti`).set("Authorization", bearers.get("admin")!).expect(200);
+    expect(foto.body.totalItems).toBe(3);
+  });
+
+  it("il padrino ottiene il link firmato alla pagella, che è un PDF", async () => {
+    const { body } = await request(http).get(`/api/v1/media/${id.pagella}`).set("Authorization", bearers.get("padrino")!).expect(200);
+    const file = await request(http).get(body.url).expect(200);
+    expect(file.headers["content-type"]).toContain("application/pdf");
   });
 });

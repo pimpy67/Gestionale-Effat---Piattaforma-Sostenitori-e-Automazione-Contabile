@@ -569,6 +569,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bambini/{codice}/pagelle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Carica la pagella del bambino (PDF, JPG o PNG, fino a 10 MB). È sempre riservata al padrino. */
+        post: operations["ContenutiController_caricaPagella"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/salute": {
         parameters: {
             query?: never;
@@ -812,7 +829,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            tipo: "foto";
+            tipo: "foto" | "notizia" | "pagella";
             /** @enum {string} */
             visibilita: "pubblica" | "riservata";
             nascosto: boolean;
@@ -1713,7 +1730,7 @@ export interface operations {
                 pageSize?: number;
                 /** @description Campo di ordinamento; con "-" davanti è decrescente */
                 sort?: string;
-                tipo?: "foto" | "notizia";
+                tipo?: "foto" | "notizia" | "pagella";
             };
             header?: never;
             path: {
@@ -1778,6 +1795,37 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ScriviNotiziaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContenutoRisposta"];
+                };
+            };
+        };
+    };
+    ContenutiController_caricaPagella: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codice: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Pagella: PDF, JPG o PNG, fino a 10 MB
+                     */
+                    file: string;
+                };
             };
         };
         responses: {

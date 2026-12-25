@@ -4,7 +4,7 @@ import { comeModulo } from "../../famiglie/dati/repository-famiglie";
 import { consensiEffettivi, moduloCorrente } from "../../famiglie/dominio/consensi";
 import { ChiGuarda, ConsensiFamiglia, FotoDaVedere, LivelloVisibile } from "../dominio/visibilita";
 
-export type TipoContenuto = "foto" | "notizia";
+export type TipoContenuto = "foto" | "notizia" | "pagella";
 
 export interface FotoLetta {
   percorso: string;
@@ -95,11 +95,12 @@ export class RepositoryMedia {
     });
   }
 
-  async creaFoto(dati: { bambinoId: string; visibilita: "pubblica" | "riservata"; percorso: string; autoreId: string }) {
+  // Foto o pagella: un file sul volume, con il suo livello di visibilità.
+  async creaFile(dati: { tipo: "foto" | "pagella"; bambinoId: string; visibilita: "pubblica" | "riservata"; percorso: string; autoreId: string }) {
     return this.prisma.contenuto.create({
       data: {
         bambino_id: dati.bambinoId,
-        tipo: "foto",
+        tipo: dati.tipo,
         visibilita: dati.visibilita,
         percorso_file: dati.percorso,
         autore_id: dati.autoreId,

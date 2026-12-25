@@ -38,7 +38,7 @@ export class ContenutoRisposta {
   @ApiProperty({ format: "uuid" })
   id!: string;
 
-  @ApiProperty({ enum: ["foto"] })
+  @ApiProperty({ enum: ["foto", "notizia", "pagella"] })
   tipo!: string;
 
   @ApiProperty({ enum: ["pubblica", "riservata"] })
@@ -80,8 +80,8 @@ export class ScriviNotiziaDto {
 
 // L'elenco può essere di foto (predefinito) o di notizie. Il campo sort non è supportato.
 export class ElencoContenutiDto extends ParametriPaginazione {
-  @ApiPropertyOptional({ enum: ["foto", "notizia"], default: "foto" })
+  @ApiPropertyOptional({ enum: ["foto", "notizia", "pagella"], default: "foto" })
   @IsOptional()
-  @IsIn(["foto", "notizia"], { message: "Il tipo deve essere foto o notizia." })
-  tipo: "foto" | "notizia" = "foto";
+  @IsIn(["foto", "notizia", "pagella"], { message: "Il tipo deve essere foto, notizia o pagella." })
+  tipo: "foto" | "notizia" | "pagella" = "foto";
 }

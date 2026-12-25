@@ -1336,7 +1336,8 @@
               "type": "string",
               "enum": [
                 "foto",
-                "notizia"
+                "notizia",
+                "pagella"
               ]
             }
           }
@@ -1467,6 +1468,62 @@
           }
         ],
         "summary": "Scrive una notizia per il padrino: è sempre riservata. Serve il permesso di aggiornare le schede.",
+        "tags": [
+          "contenuti"
+        ]
+      }
+    },
+    "/api/v1/bambini/{codice}/pagelle": {
+      "post": {
+        "operationId": "ContenutiController_caricaPagella",
+        "parameters": [
+          {
+            "name": "codice",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Pagella: PDF, JPG o PNG, fino a 10 MB"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContenutoRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Carica la pagella del bambino (PDF, JPG o PNG, fino a 10 MB). È sempre riservata al padrino.",
         "tags": [
           "contenuti"
         ]
@@ -2223,7 +2280,9 @@
           "tipo": {
             "type": "string",
             "enum": [
-              "foto"
+              "foto",
+              "notizia",
+              "pagella"
             ]
           },
           "visibilita": {

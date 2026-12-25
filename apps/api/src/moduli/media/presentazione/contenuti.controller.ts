@@ -72,7 +72,29 @@ export class ContenutiController {
     @IdentitaCorrente() identita: Identita,
   ): Promise<ContenutoRisposta> {
     if (!file) throw new BadRequestException("Manca la foto.");
-    return contenutoRisposta(await this.servizio.caricaFoto(codice, file.buffer, dati.visibilita, identita.id));
+    return contenutoRisposta(await this.servizio.caricaFile(codice, file.buffer, "foto", dati.visibilita, identita.id));
+  }
+
+  @Post(":codice/pagelle")
+  @Ruoli("amministratore", "volontario")
+  @ApiOperation({ summary: "Carica la pagella del bambino (PDF, JPG o PNG, fino a 10 MB). È sempre riservata al padrino." })
+  @ApiConsumes("multipart/form-data")
+  @ApiBody({
+    schema: {
+      type: "object",
+      required: ["file"],
+      properties: { file: { type: "string", format: "binary", description: "Pagella: PDF, JPG o PNG, fino a 10 MB" } },
+    },
+  })
+  @ApiCreatedResponse({ type: ContenutoRisposta })
+  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: DIMENSIONE_MASSIMA_SCANSIONE, files: 1 } }))
+  async caricaPagella(
+    @Param("codice") codice: string,
+    @UploadedFile() file: { buffer: Buffer } | undefined,
+    @IdentitaCorrente() identita: Identita,
+  ): Promise<ContenutoRisposta> {
+    if (!file) throw new BadRequestException("Manca la pagella.");
+    return contenutoRisposta(await this.servizio.caricaFile(codice, file.buffer, "pagella", "riservata", identita.id));
   }
 }
 
