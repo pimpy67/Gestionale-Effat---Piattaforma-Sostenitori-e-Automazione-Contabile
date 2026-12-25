@@ -823,3 +823,19 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - Categorie con listino e checklist, richieste e voci fisse; vetrina con avvisi, accesso ospite, carrello e preferiti.
 - Sul server, prima del primo avvio: `CHIAVE_LINK_FIRMATI` nel `.env`.
 - M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
+
+## 25/12/2026 (decima parte) – Notizie del bambino nella scheda famiglia (M2)
+
+**Fatto**
+- Nella scheda famiglia, sotto le foto di ogni bambino con codice BAM: elenco delle notizie con la data, area di testo per scriverne una nuova (massimo 2000 caratteri), avviso di non inserire informazioni sanitarie.
+- Il pulsante resta disattivato con il testo vuoto; gli spazi attorno al testo vengono tolti prima dell'invio.
+
+**Verifica**
+- Test del nuovo componente 3 su 3; suite web completa 51 su 51; controllo dei tipi pulito.
+- Non rifatta la prova nel browser per questo passo.
+
+**Prossimi passi**
+- Pagelle e documenti come altri tipi di contenuto.
+- Categorie con listino e checklist, richieste e voci fisse; vetrina con avvisi, accesso ospite, carrello e preferiti.
+- Sul server, prima del primo avvio: `CHIAVE_LINK_FIRMATI` nel `.env`.
+- M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
