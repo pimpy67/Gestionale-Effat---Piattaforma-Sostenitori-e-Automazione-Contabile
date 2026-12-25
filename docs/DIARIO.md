@@ -719,3 +719,26 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 **Prossimi passi**
 - M2: foto con link firmati che scadono dopo 10 minuti (NFR-08).
 - M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
+
+## 25/12/2026 (quinta parte) – Foto con link firmati, passo 1 (M2, NFR-08)
+
+**Fatto**
+- Link firmati alle foto: `GET /api/v1/media/{id}` restituisce un link che scade dopo 10 minuti, firmato con HMAC-SHA256 con la chiave `CHIAVE_LINK_FIRMATI` (obbligatoria all'avvio, nel `.env` e nel compose di produzione).
+- File della foto: `GET /api/v1/media/{id}/file`, pubblica solo con il link firmato, `inline` e `no-store`. Ricontrolla la visibilità a ogni lettura, così una revoca vale subito.
+- Regola di visibilità (FR-FOTO-01, FR-CON-01): senza consenso della famiglia nessuno vede la foto; le riservate solo al padrino con adozione attiva e all'amministratore; le nascoste solo all'amministratore; le pubbliche agli utenti registrati, al volontario con il permesso di aggiornare le schede e all'ospite.
+- Ogni link richiesto e ogni lettura finiscono nel registro, con chi, quando e cosa.
+- Archivio dei file spostato da `famiglie` a `comune/archivio`, con un modulo condiviso.
+
+**Verifica**
+- Test unitari API: 76 su 76. Test end-to-end delle foto: 11 su 11. Web: controllo dei tipi pulito e 45 test verdi.
+- Il test end-to-end delle email (tentativi dopo 1, 5 e 30 minuti) fallisce anche sul commit precedente: problema preesistente, da sistemare a parte.
+- Il compose di produzione è valido come YAML; la validazione con Docker Compose non è stata eseguita.
+
+**Scelte da confermare**
+- L'id dell'utente è nell'URL del link: compare nei log del server.
+- Il consenso della famiglia vale anche per l'amministratore, come dice il PRD.
+
+**Prossimi passi**
+- M2, passo 2: caricamento dei contenuti per bambino (`/bambini/{codice}/contenuti`).
+- Nella web, mostrare le foto con i link firmati.
+- M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
