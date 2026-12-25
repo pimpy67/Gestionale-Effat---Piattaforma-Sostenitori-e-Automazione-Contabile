@@ -802,3 +802,24 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - Categorie con listino e checklist, richieste e voci fisse; vetrina con notizie e newsletter, accesso ospite, carrello e preferiti.
 - Sul server, prima del primo avvio: `CHIAVE_LINK_FIRMATI` nel `.env`.
 - M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
+
+## 25/12/2026 (nona parte) – Notizie del bambino (M2)
+
+**Fatto**
+- `POST /api/v1/bambini/{codice}/notizie`: la referente scrive una notizia di 1–2000 caratteri, sempre riservata al padrino. La scrivono amministratore e volontario con il permesso di aggiornare le schede.
+- `GET /api/v1/bambini/{codice}/contenuti?tipo=notizia`: elenco paginato delle notizie. Il tipo predefinito resta `foto`.
+- La risposta dei contenuti ha il campo `testo`, `null` per le foto.
+
+**Verifica**
+- E2e: contenuti e media 25 su 25. Unit API: 332 su 332. Web: controllo dei tipi pulito, 48 test verdi.
+
+**Scelte da confermare**
+- "Notizie" intese come contenuto del bambino (PRD cap. 13, AC-04), non come avviso della vetrina (`/notizie`, FR-INF-01).
+- Il testo non controlla le informazioni sanitarie: il PRD le vuole in un campo separato, per ora c'è solo un avviso.
+
+**Prossimi passi**
+- Interfaccia web per scrivere e leggere le notizie nella scheda famiglia.
+- Pagelle e documenti come altri tipi di contenuto.
+- Categorie con listino e checklist, richieste e voci fisse; vetrina con avvisi, accesso ospite, carrello e preferiti.
+- Sul server, prima del primo avvio: `CHIAVE_LINK_FIRMATI` nel `.env`.
+- M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
