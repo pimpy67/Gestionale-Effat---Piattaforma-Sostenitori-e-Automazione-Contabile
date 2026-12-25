@@ -145,6 +145,10 @@ export class RepositoryFamiglie {
     });
   }
 
+  trovaModulo(moduloId: string) {
+    return this.prisma.moduloConsenso.findUnique({ where: { id: moduloId } });
+  }
+
   // La revoca va sul modulo più recente, con effetto immediato (FR-CON-01).
   async revoca(famigliaId: string, scopo: Scopo, adesso: Date, autoreId: string) {
     return this.prisma.$transaction(async (tx) => {

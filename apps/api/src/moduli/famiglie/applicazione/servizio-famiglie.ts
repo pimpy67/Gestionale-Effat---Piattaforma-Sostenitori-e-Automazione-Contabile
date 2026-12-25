@@ -1,5 +1,7 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { consensiEffettivi, moduloCorrente, type Scopo } from "../dominio/consensi";
+import { percorsoArchiviato, riconosciTipoScansione, tipoDaPercorso } from "../dominio/scansione";
+import { ArchivioScansioni } from "../dati/archivio-scansioni";
 import { comeModulo, DatiBambino, DatiFamiglia, DatiModulo, FamigliaConModuli, RepositoryFamiglie } from "../dati/repository-famiglie";
 
 // Il consenso effettivo della famiglia: si calcola ogni volta dal modulo più recente, mai salvato a parte.
@@ -7,9 +9,16 @@ function consensiDi(famiglia: FamigliaConModuli) {
   return consensiEffettivi(moduloCorrente(famiglia.moduli_consenso.map(comeModulo)));
 }
 
+export interface DatiModuloCaricato extends Omit<DatiModulo, "percorsoFile"> {
+  scansione: Buffer;
+}
+
 @Injectable()
 export class ServizioFamiglie {
-  constructor(private readonly repository: RepositoryFamiglie) {}
+  constructor(
+    private readonly repository: RepositoryFamiglie,
+    private readonly archivio: ArchivioScansioni,
+  ) {}
 
   async crea(dati: DatiFamiglia, autoreId: string) {
     const famiglia = await this.repository.creaFamiglia(dati, autoreId);
@@ -39,10 +48,29 @@ export class ServizioFamiglie {
     return bambino;
   }
 
-  async registraModulo(famigliaId: string, dati: DatiModulo, autoreId: string) {
+  // Il file si controlla dal contenuto, si salva nel volume e solo dopo si scrive la riga: se la riga fallisce, il file si cancella.
+  async registraModulo(famigliaId: string, dati: DatiModuloCaricato, autoreId: string) {
     await this.trovaOFallisci(famigliaId);
-    await this.repository.registraModulo(famigliaId, dati, autoreId);
+    const tipo = riconosciTipoScansione(dati.scansione);
+    if (!tipo) throw new BadRequestException("La scansione deve essere un PDF, un JPG o un PNG.");
+
+    const percorso = await this.archivio.salva(percorsoArchiviato(tipo), dati.scansione);
+    try {
+      await this.repository.registraModulo(famigliaId, { ...dati, percorsoFile: percorso }, autoreId);
+    } catch (errore) {
+      await this.archivio.elimina(percorso);
+      throw errore;
+    }
     return this.dettaglio(famigliaId);
+  }
+
+  // La scansione si legge solo qui: la route è riservata all'amministratore.
+  async scansioneModulo(moduloId: string) {
+    const modulo = await this.repository.trovaModulo(moduloId);
+    if (!modulo) throw new NotFoundException("Modulo non trovato.");
+    const tipo = tipoDaPercorso(modulo.percorso_file);
+    if (!tipo) throw new NotFoundException("Scansione non disponibile.");
+    return { contenuto: await this.archivio.leggi(modulo.percorso_file), tipo };
   }
 
   async revoca(famigliaId: string, scopo: Scopo, adesso: Date, autoreId: string) {

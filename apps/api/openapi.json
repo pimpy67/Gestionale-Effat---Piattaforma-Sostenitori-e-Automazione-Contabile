@@ -856,6 +856,258 @@
         ]
       }
     },
+    "/api/v1/famiglie": {
+      "get": {
+        "operationId": "FamiglieController_elenco",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Elenco delle famiglie con il consenso effettivo",
+        "tags": [
+          "famiglie"
+        ]
+      },
+      "post": {
+        "operationId": "FamiglieController_crea",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreaFamigliaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Nuova famiglia; riceve il codice FAM-… (FR-COD-01)",
+        "tags": [
+          "famiglie"
+        ]
+      }
+    },
+    "/api/v1/famiglie/{id}": {
+      "get": {
+        "operationId": "FamiglieController_dettaglio",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Scheda della famiglia: bambini e consensi effettivi",
+        "tags": [
+          "famiglie"
+        ]
+      }
+    },
+    "/api/v1/famiglie/{id}/bambini": {
+      "post": {
+        "operationId": "FamiglieController_aggiungiBambino",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreaBambinoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Aggiunge un bambino alla famiglia (ancora senza codice BAM)",
+        "tags": [
+          "famiglie"
+        ]
+      }
+    },
+    "/api/v1/famiglie/bambini/{bambinoId}/conferma": {
+      "post": {
+        "operationId": "FamiglieController_confermaBambino",
+        "parameters": [
+          {
+            "name": "bambinoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Conferma la scheda del bambino e assegna il codice BAM (FR-COD-01)",
+        "tags": [
+          "famiglie"
+        ]
+      }
+    },
+    "/api/v1/famiglie/{id}/moduli-consenso": {
+      "post": {
+        "operationId": "FamiglieController_registraModulo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistraModuloDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registra il modulo firmato con la scansione (PDF, JPG o PNG, fino a 10 MB) e le quattro caselle (FR-CON-01)",
+        "tags": [
+          "famiglie"
+        ]
+      }
+    },
+    "/api/v1/famiglie/moduli-consenso/{moduloId}/scansione": {
+      "get": {
+        "operationId": "FamiglieController_scansione",
+        "parameters": [
+          {
+            "name": "moduloId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Scansione del modulo firmato: solo amministratore (dato sensibile)",
+        "tags": [
+          "famiglie"
+        ]
+      }
+    },
+    "/api/v1/famiglie/{id}/revoche": {
+      "post": {
+        "operationId": "FamiglieController_revoca",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevocaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "La famiglia revoca uno scopo: effetto immediato (FR-CON-01)",
+        "tags": [
+          "famiglie"
+        ]
+      }
+    },
     "/api/v1/salute": {
       "get": {
         "operationId": "SaluteController_controlla",
@@ -1323,6 +1575,68 @@
             }
           }
         }
+      },
+      "CreaFamigliaDto": {
+        "type": "object",
+        "properties": {
+          "genitoreTutore": {
+            "type": "string",
+            "example": "Mariam Akello"
+          },
+          "villaggio": {
+            "type": "string",
+            "example": "Lira"
+          },
+          "distretto": {
+            "type": "string",
+            "example": "Lira"
+          }
+        },
+        "required": [
+          "genitoreTutore",
+          "villaggio",
+          "distretto"
+        ]
+      },
+      "CreaBambinoDto": {
+        "type": "object",
+        "properties": {
+          "dataNascita": {
+            "type": "string",
+            "example": "2016-03-14"
+          }
+        },
+        "required": [
+          "dataNascita"
+        ]
+      },
+      "RegistraModuloDto": {
+        "type": "object",
+        "properties": {
+          "firmatoIl": {
+            "type": "string",
+            "example": "2026-12-20"
+          },
+          "padrino": {
+            "type": "boolean"
+          },
+          "pubblicazione": {
+            "type": "boolean"
+          },
+          "compleanno": {
+            "type": "boolean"
+          },
+          "salute": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "firmatoIl"
+        ]
+      },
+      "RevocaDto": {
+        "type": "object",
+        "properties": {}
       },
       "StatoSalute": {
         "type": "object",

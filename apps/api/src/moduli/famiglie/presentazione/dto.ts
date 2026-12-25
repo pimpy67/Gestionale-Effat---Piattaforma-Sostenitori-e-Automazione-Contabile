@@ -1,5 +1,6 @@
+import { Transform } from "class-transformer";
 import { ApiProperty } from "@nestjs/swagger";
-import { IsBoolean, IsDateString, IsIn, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from "class-validator";
+import { IsBoolean, IsDateString, IsIn, IsOptional, IsString, Matches, MaxLength } from "class-validator";
 import { SCOPI, type Scopo } from "../dominio/consensi";
 
 const OBBLIGATORIO = (campo: string) => ({ message: `${campo} è obbligatorio.` });
@@ -60,12 +61,10 @@ export class CreaBambinoDto {
   storia?: string;
 }
 
-class CaselleDto {
-  @IsBoolean({ message: "Ogni casella è sì o no." }) padrino: boolean;
-  @IsBoolean({ message: "Ogni casella è sì o no." }) pubblicazione: boolean;
-  @IsBoolean({ message: "Ogni casella è sì o no." }) compleanno: boolean;
-  @IsBoolean({ message: "Ogni casella è sì o no." }) salute: boolean;
-}
+
+// Il modulo arriva come multipart: le caselle sono testo ("true" o "false"). Una casella non inviata vale no (FR-CON-01).
+const CASELLA = () => Transform(({ value }) => value === true || value === "true");
+const MESSAGGIO_CASELLA = { message: "Ogni casella è sì o no." };
 
 export class RegistraModuloDto {
   @ApiProperty({ example: "2026-12-20" })
@@ -77,13 +76,25 @@ export class RegistraModuloDto {
   @MaxLength(150)
   raccoltoDa: string;
 
-  // Riferimento al file della scansione; l'upload del file arriverà in un passo successivo.
-  @IsString(OBBLIGATORIO("Il riferimento alla scansione"))
-  @IsNotEmpty(OBBLIGATORIO("Il riferimento alla scansione"))
-  @MaxLength(500)
-  percorsoFile: string;
+  @ApiProperty({ type: Boolean, required: false })
+  @CASELLA()
+  @IsBoolean(MESSAGGIO_CASELLA)
+  padrino: boolean;
 
-  scopi: CaselleDto;
+  @ApiProperty({ type: Boolean, required: false })
+  @CASELLA()
+  @IsBoolean(MESSAGGIO_CASELLA)
+  pubblicazione: boolean;
+
+  @ApiProperty({ type: Boolean, required: false })
+  @CASELLA()
+  @IsBoolean(MESSAGGIO_CASELLA)
+  compleanno: boolean;
+
+  @ApiProperty({ type: Boolean, required: false })
+  @CASELLA()
+  @IsBoolean(MESSAGGIO_CASELLA)
+  salute: boolean;
 }
 
 export class RevocaDto {

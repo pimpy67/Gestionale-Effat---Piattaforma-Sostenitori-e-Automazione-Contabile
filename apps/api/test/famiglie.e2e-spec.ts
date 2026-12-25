@@ -1,0 +1,166 @@
+import { randomBytes } from "node:crypto";
+import type { Server } from "node:http";
+import { mkdtemp, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { INestApplication } from "@nestjs/common";
+import { Test } from "@nestjs/testing";
+import request from "supertest";
+import { AppModule } from "../src/app.module";
+import { configuraApp } from "../src/comune/configura-app";
+import { PrismaService } from "../src/comune/database/prisma.service";
+import { ElencoPasswordViolate } from "../src/moduli/accessi/applicazione/porte";
+import { codiceTotp } from "../src/moduli/accessi/applicazione/totp";
+import { CifraturaArgon2 } from "../src/moduli/accessi/infrastruttura/cifratura-argon2";
+import { EmailDaInviare, InvioEmail } from "../src/moduli/notifiche/applicazione/invio-email";
+
+// Richiede un PostgreSQL raggiungibile con DATABASE_URL e le migrazioni applicate.
+// Le scansioni finiscono in una cartella temporanea, mai in quella di sviluppo.
+
+class PostinoFinto extends InvioEmail {
+  async invia(_email: EmailDaInviare): Promise<void> {}
+}
+
+const PASSWORD = "una-frase-lunga-e-sicura";
+const corsa = randomBytes(4).toString("hex");
+const indirizzo = (nome: string) => `${nome}.${corsa}@esempio.invalid`;
+const PDF_VALIDO = Buffer.from("%PDF-1.4\n% scansione di prova\n%%EOF\n");
+
+describe("famiglie: scansione del modulo di consenso (FR-CON-01, FR-RUO-02)", () => {
+  let app: INestApplication;
+  let http: Server;
+  let prisma: PrismaService;
+  let cartellaFile: string;
+  const segreti = new Map<string, string>();
+
+  beforeAll(async () => {
+    cartellaFile = await mkdtemp(path.join(os.tmpdir(), "effata-e2e-scansioni-"));
+    process.env.CARTELLA_FILE = cartellaFile;
+    process.env.LIMITE_TENTATIVI_IP = "1000";
+    process.env.LIMITE_TENTATIVI_EMAIL = "1000";
+    const modulo = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(InvioEmail)
+      .useValue(new PostinoFinto())
+      .overrideProvider(ElencoPasswordViolate)
+      .useValue({ contiene: async () => false })
+      .compile();
+    app = modulo.createNestApplication();
+    configuraApp(app);
+    await app.init();
+    http = app.getHttpServer();
+    prisma = app.get(PrismaService);
+  });
+
+  afterAll(async () => {
+    await app.close();
+    await rm(cartellaFile, { recursive: true, force: true });
+  });
+
+  async function creaUtente(nome: string, ruolo: "amministratore" | "volontario"): Promise<string> {
+    const email = indirizzo(nome);
+    await prisma.utente.create({
+      data: {
+        nome: "Anna",
+        cognome: nome,
+        email,
+        email_confermata_il: new Date(),
+        hash_password: await new CifraturaArgon2().calcola(PASSWORD),
+        ruoli: { create: [{ ruolo }] },
+      },
+    });
+    return email;
+  }
+
+  // Accesso completo: al primo accesso attiva la verifica in due passaggi, poi chiede il codice.
+  async function accedi(email: string): Promise<string> {
+    const primo = await request(http).post("/api/v1/auth/accesso").send({ email, password: PASSWORD }).expect(200);
+    if (primo.body.passaggio === "attivazione") {
+      const { body } = await request(http).post("/api/v1/auth/due-passaggi/attivazione").send({ tokenVerifica: primo.body.tokenVerifica }).expect(200);
+      const fine = await request(http)
+        .post("/api/v1/auth/due-passaggi/conferma")
+        .send({ tokenVerifica: primo.body.tokenVerifica, codice: codiceTotp(body.segreto, new Date()) })
+        .expect(200);
+      segreti.set(email, body.segreto);
+      return fine.body.tokenAccesso;
+    }
+    const fine = await request(http)
+      .post("/api/v1/auth/due-passaggi/verifica")
+      .send({ tokenVerifica: primo.body.tokenVerifica, codice: codiceTotp(segreti.get(email)!, new Date()) })
+      .expect(200);
+    return fine.body.tokenAccesso;
+  }
+
+  async function nuovaFamiglia(bearer: string): Promise<string> {
+    const { body } = await request(http)
+      .post("/api/v1/famiglie")
+      .set("Authorization", bearer)
+      .send({ genitoreTutore: "Mariam Akello", villaggio: "Lira", distretto: "Lira" })
+      .expect(201);
+    return body.id;
+  }
+
+  function campiModulo(richiesta: request.Test, caselle: Record<string, string>) {
+    return richiesta
+      .field("firmatoIl", "2026-12-20")
+      .field("raccoltoDa", "Silvia")
+      .field("padrino", caselle.padrino ?? "false")
+      .field("pubblicazione", caselle.pubblicazione ?? "false")
+      .field("compleanno", caselle.compleanno ?? "false")
+      .field("salute", caselle.salute ?? "false");
+  }
+
+  it("accetta un PDF, registra le caselle e l'amministratore rilegge la scansione", async () => {
+    const bearer = `Bearer ${await accedi(await creaUtente("admin-scansione", "amministratore"))}`;
+    const famigliaId = await nuovaFamiglia(bearer);
+
+    const caricato = await campiModulo(
+      request(http).post(`/api/v1/famiglie/${famigliaId}/moduli-consenso`).set("Authorization", bearer),
+      { padrino: "true", pubblicazione: "false" },
+    )
+      .attach("scansione", PDF_VALIDO, { filename: "modulo.pdf", contentType: "application/pdf" })
+      .expect(201);
+    expect(caricato.body.consensi).toMatchObject({ padrino: true, pubblicazione: false });
+
+    const moduloId = (await prisma.moduloConsenso.findFirst({ where: { famiglia_id: famigliaId } }))!.id;
+    const letta = await request(http).get(`/api/v1/famiglie/moduli-consenso/${moduloId}/scansione`).set("Authorization", bearer).expect(200);
+    expect(letta.headers["content-type"]).toContain("application/pdf");
+    expect(Buffer.from(letta.body).equals(PDF_VALIDO)).toBe(true);
+  });
+
+  it("rifiuta un file che non è un PDF, JPG o PNG, anche con il nome .pdf", async () => {
+    const bearer = `Bearer ${await accedi(await creaUtente("admin-falso", "amministratore"))}`;
+    const famigliaId = await nuovaFamiglia(bearer);
+    await campiModulo(request(http).post(`/api/v1/famiglie/${famigliaId}/moduli-consenso`).set("Authorization", bearer), {})
+      .attach("scansione", Buffer.from("<html>non è un modulo</html>"), { filename: "modulo.pdf", contentType: "application/pdf" })
+      .expect(400);
+    expect(await prisma.moduloConsenso.count({ where: { famiglia_id: famigliaId } })).toBe(0);
+  });
+
+  it("chiede la scansione e rifiuta un file oltre 10 MB", async () => {
+    const bearer = `Bearer ${await accedi(await creaUtente("admin-grande", "amministratore"))}`;
+    const famigliaId = await nuovaFamiglia(bearer);
+    const troppoGrande = Buffer.concat([PDF_VALIDO, Buffer.alloc(10 * 1024 * 1024)]);
+    await campiModulo(request(http).post(`/api/v1/famiglie/${famigliaId}/moduli-consenso`).set("Authorization", bearer), {})
+      .attach("scansione", troppoGrande, { filename: "grande.pdf", contentType: "application/pdf" })
+      .expect(413);
+  });
+
+  it("chiede la scansione se manca il file", async () => {
+    const bearer = `Bearer ${await accedi(await creaUtente("admin-senza-file", "amministratore"))}`;
+    const famigliaId = await nuovaFamiglia(bearer);
+    await campiModulo(request(http).post(`/api/v1/famiglie/${famigliaId}/moduli-consenso`).set("Authorization", bearer), {}).expect(400);
+  });
+
+  it("il volontario non vede né carica le scansioni (403)", async () => {
+    const amministratore = `Bearer ${await accedi(await creaUtente("admin-per-volontario", "amministratore"))}`;
+    const famigliaId = await nuovaFamiglia(amministratore);
+    await campiModulo(request(http).post(`/api/v1/famiglie/${famigliaId}/moduli-consenso`).set("Authorization", amministratore), {})
+      .attach("scansione", PDF_VALIDO, { filename: "modulo.pdf", contentType: "application/pdf" })
+      .expect(201);
+    const moduloId = (await prisma.moduloConsenso.findFirst({ where: { famiglia_id: famigliaId } }))!.id;
+
+    const volontario = `Bearer ${await accedi(await creaUtente("volontario-scansioni", "volontario"))}`;
+    await request(http).get(`/api/v1/famiglie/moduli-consenso/${moduloId}/scansione`).set("Authorization", volontario).expect(403);
+    await request(http).post(`/api/v1/famiglie/${famigliaId}/moduli-consenso`).set("Authorization", volontario).expect(403);
+  });
+});

@@ -380,6 +380,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/famiglie": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Elenco delle famiglie con il consenso effettivo */
+        get: operations["FamiglieController_elenco"];
+        put?: never;
+        /** Nuova famiglia; riceve il codice FAM-… (FR-COD-01) */
+        post: operations["FamiglieController_crea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/famiglie/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Scheda della famiglia: bambini e consensi effettivi */
+        get: operations["FamiglieController_dettaglio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/famiglie/{id}/bambini": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aggiunge un bambino alla famiglia (ancora senza codice BAM) */
+        post: operations["FamiglieController_aggiungiBambino"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/famiglie/bambini/{bambinoId}/conferma": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Conferma la scheda del bambino e assegna il codice BAM (FR-COD-01) */
+        post: operations["FamiglieController_confermaBambino"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/famiglie/{id}/moduli-consenso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registra il modulo firmato con la scansione (PDF, JPG o PNG, fino a 10 MB) e le quattro caselle (FR-CON-01) */
+        post: operations["FamiglieController_registraModulo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/famiglie/moduli-consenso/{moduloId}/scansione": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Scansione del modulo firmato: solo amministratore (dato sensibile) */
+        get: operations["FamiglieController_scansione"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/famiglie/{id}/revoche": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** La famiglia revoca uno scopo: effetto immediato (FR-CON-01) */
+        post: operations["FamiglieController_revoca"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/salute": {
         parameters: {
             query?: never;
@@ -525,6 +645,27 @@ export interface components {
             /** @description Le azioni abilitate al volontario: sostituiscono quelle attuali */
             permessi?: ("prepara_richieste" | "carica_prove" | "aggiorna_schede" | "pubblica_social")[];
         };
+        CreaFamigliaDto: {
+            /** @example Mariam Akello */
+            genitoreTutore: string;
+            /** @example Lira */
+            villaggio: string;
+            /** @example Lira */
+            distretto: string;
+        };
+        CreaBambinoDto: {
+            /** @example 2016-03-14 */
+            dataNascita: string;
+        };
+        RegistraModuloDto: {
+            /** @example 2026-12-20 */
+            firmatoIl: string;
+            padrino?: boolean;
+            pubblicazione?: boolean;
+            compleanno?: boolean;
+            salute?: boolean;
+        };
+        RevocaDto: Record<string, never>;
         StatoSalute: Record<string, never>;
     };
     responses: never;
@@ -1152,6 +1293,170 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UtenteRisposta"];
                 };
+            };
+        };
+    };
+    FamiglieController_elenco: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FamiglieController_crea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreaFamigliaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FamiglieController_dettaglio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FamiglieController_aggiungiBambino: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreaBambinoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FamiglieController_confermaBambino: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bambinoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FamiglieController_registraModulo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["RegistraModuloDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FamiglieController_scansione: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                moduloId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FamiglieController_revoca: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevocaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

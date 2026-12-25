@@ -6,3 +6,6 @@ node_modules/
 dist/
 *.tsbuildinfo
 coverage/
+
+# Scansioni dei moduli di consenso in sviluppo (PRD cap. 10): mai nella repository
+/dati/

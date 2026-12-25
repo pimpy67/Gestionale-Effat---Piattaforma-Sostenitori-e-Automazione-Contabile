@@ -25,6 +25,7 @@ x-api: &api
     # La password va generata senza simboli speciali (vedi .env.example): fa parte di un indirizzo.
     DATABASE_URL: postgresql://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@db-gestionale:5432/${POSTGRES_DB:?}?schema=public
     APP_URL: https://${DOMINIO:?manca il sottodominio}
+    CARTELLA_FILE: /dati/file # scansioni dei moduli di consenso: volume condiviso da API e worker
     JWT_SEGRETO: ${JWT_SEGRETO:?}
     TOTP_CHIAVE: ${TOTP_CHIAVE:?}
     INFORMATIVA_VERSIONE: ${INFORMATIVA_VERSIONE:-2026-1}
@@ -73,6 +74,7 @@ services:
   api:
     <<: *api
     ports: ["127.0.0.1:3300:3000"] # solo Nginx del server lo raggiunge
+    volumes: [file-dati:/dati/file]
     networks: [dati, default] # default: uscita su internet (Brevo)
     mem_limit: 512m
     healthcheck: # API, database e coda rispondono (cap. 16)
@@ -86,6 +88,7 @@ services:
   worker:
     <<: *api
     command: ["node", "dist/worker.js"]
+    volumes: [file-dati:/dati/file] # stesso volume dell'API (PRD cap. 10)
     stop_grace_period: 20s # il tempo di finire l'email in consegna
     networks: [dati, default] # default: serve per uscire su internet (Brevo, Stripe, copie)
     mem_limit: 384m
@@ -112,3 +115,4 @@ networks:
 
 volumes:
   dati-db:
+  file-dati: # scansioni dei moduli di consenso (PRD cap. 10 e 15)

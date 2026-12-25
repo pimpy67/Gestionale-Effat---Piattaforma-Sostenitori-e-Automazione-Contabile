@@ -1,8 +1,22 @@
-import { Body, Controller, Get, NotFoundException, Param, ParseUUIDPipe, Post } from "@nestjs/common";
-import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  NotFoundException,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  StreamableFile,
+  UploadedFile,
+  UseInterceptors,
+} from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
+import { ApiBearerAuth, ApiConsumes, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { ServizioFamiglie } from "../applicazione/servizio-famiglie";
+import { DIMENSIONE_MASSIMA_SCANSIONE } from "../dominio/scansione";
 import { CreaBambinoDto, CreaFamigliaDto, RegistraModuloDto, RevocaDto } from "./dto";
 
 const ID = new ParseUUIDPipe({ exceptionFactory: () => new NotFoundException("Non trovato.") });
@@ -53,18 +67,38 @@ export class FamiglieController {
   }
 
   @Post(":id/moduli-consenso")
-  @ApiOperation({ summary: "Registra il modulo firmato con le quattro caselle (FR-CON-01)" })
-  registraModulo(@IdentitaCorrente() autore: Identita, @Param("id", ID) id: string, @Body() dati: RegistraModuloDto) {
+  @ApiOperation({ summary: "Registra il modulo firmato con la scansione (PDF, JPG o PNG, fino a 10 MB) e le quattro caselle (FR-CON-01)" })
+  @ApiConsumes("multipart/form-data")
+  // Senza opzione di archiviazione il file arriva in memoria (default di NestJS): poi lo scrive ServizioFamiglie.
+  @UseInterceptors(
+    FileInterceptor("scansione", {
+      limits: { fileSize: DIMENSIONE_MASSIMA_SCANSIONE, files: 1 },
+    }),
+  )
+  registraModulo(
+    @IdentitaCorrente() autore: Identita,
+    @Param("id", ID) id: string,
+    @UploadedFile() scansione: { buffer: Buffer } | undefined,
+    @Body() dati: RegistraModuloDto,
+  ) {
+    if (!scansione) throw new BadRequestException("Manca la scansione del modulo.");
     return this.famiglie.registraModulo(
       id,
       {
         firmatoIl: new Date(dati.firmatoIl),
         raccoltoDa: dati.raccoltoDa,
-        percorsoFile: dati.percorsoFile,
-        scopi: dati.scopi,
+        scopi: { padrino: dati.padrino, pubblicazione: dati.pubblicazione, compleanno: dati.compleanno, salute: dati.salute },
+        scansione: scansione.buffer,
       },
       autore.id,
     );
+  }
+
+  @Get("moduli-consenso/:moduloId/scansione")
+  @ApiOperation({ summary: "Scansione del modulo firmato: solo amministratore (dato sensibile)" })
+  async scansione(@Param("moduloId", ID) moduloId: string): Promise<StreamableFile> {
+    const { contenuto, tipo } = await this.famiglie.scansioneModulo(moduloId);
+    return new StreamableFile(contenuto, { type: tipo.mime, disposition: `inline; filename="modulo-consenso.${tipo.estensione}"` });
   }
 
   @Post(":id/revoche")
