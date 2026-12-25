@@ -38,7 +38,6 @@
         "Hostinger, che ospita il gestionale su un server a Parigi;",
         "Stripe, per i pagamenti: i dati della carta li raccoglie Stripe e a noi non arrivano;",
         "Brevo, in Francia, per spedire le email;",
-        "Backblaze, in una sede europea, per le copie di sicurezza, che mandiamo già cifrate;",
         "VERIF!CO, il programma con cui l'associazione tiene la contabilità."
       ],
       "chiusura": "Comunichiamo i dati delle donazioni all'Agenzia delle Entrate quando la legge lo prevede; puoi opporti all'invio."
