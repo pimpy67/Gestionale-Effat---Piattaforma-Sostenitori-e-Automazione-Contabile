@@ -647,3 +647,34 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - Sicurezza del server (Allegato C): firewall, SSH, utente `deploy`, aggiornamenti.
 - M2: caricamento della scansione del modulo, registro delle modifiche, interfaccia web per famiglie e bambini, test HTTP con un volontario (403 atteso).
 - Commit di M2 e di questa sessione, quando Andrea lo chiede.
+
+## 25/12/2026 – M2: scansioni, registro degli accessi e interfaccia famiglie
+
+**Fatto**
+- Registro delle modifiche per famiglie, bambini, moduli e revoche (commit `85999a5`): chi, tabella, campo, prima e dopo, nella stessa transazione.
+- Caricamento della scansione del modulo (commit `c15aa0e`): PDF, JPG o PNG, fino a 10 MB, tipo riconosciuto dai primi byte, nome del file casuale, file cancellato se la riga non si scrive.
+- Registro degli accessi alle scansioni (commit `c3fb153`): ogni lettura di una scansione scrive in `registro_modifiche` (azione "accesso").
+- Interfaccia web per famiglie e bambini (commit `dc74469`): elenco, nuova famiglia, scheda con bambini (conferma del codice BAM), consensi con revoca, caricamento del modulo e apertura della scansione. Le risposte dell'API ora sono in camelCase e tipizzate.
+- Informativa privacy: tolta la riga su Backblaze, che non è un fornitore in uso (commit `acf2f67`).
+- Video `avvento-2026-12-24-video (1).mp4` spostato fuori dalla repository, in `materiali-effata-privati/`; non è stato aperto.
+- Avviati Colima e il database di sviluppo con `npm run db:avvia`.
+
+**Decisioni**
+- Le scansioni stanno nel volume dei file: `dati/file` in sviluppo, `/dati/file` sul server, condiviso da API e worker (PRD cap. 10 e 15).
+- Le scansioni si leggono solo dall'API, con il ruolo amministratore; niente link pubblici.
+- Il registro degli accessi usa la tabella `registro_modifiche`, come prevede il PRD: nessuna tabella nuova.
+- Nessuna dipendenza nuova: il file arriva in memoria, come da default di NestJS.
+
+**Da sapere**
+- Il registro degli accessi copre solo le scansioni. Le letture delle schede di famiglie e bambini non sono ancora registrate.
+- La scheda mostra solo la scansione dell'ultimo modulo.
+- L'interfaccia famiglie è provata con test di componente e controllo dei tipi, non ancora nel browser.
+- Nell'informativa, la durata delle copie di sicurezza dice 30 giorni, mentre lo script sul server ne conserva 14. Da correggere quando si decide.
+- Il PRD prevede Backblaze B2 per la copia esterna, ma non è ancora attiva.
+- Il `.gitignore` ha la regola `/dati/`, ancorata alla radice: una versione precedente nascondeva anche il sorgente in `famiglie/dati/`, corretto prima del commit.
+
+**Prossimi passi**
+- Prova nel browser dell'interfaccia famiglie, con un account amministratore di prova.
+- Registro degli accessi per le letture di famiglie e bambini (dati sensibili).
+- M2: foto con link firmati che scadono dopo 10 minuti (NFR-08).
+- M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
