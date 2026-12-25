@@ -789,3 +789,16 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - Da sistemare: il test delle email (tentativi dopo 1, 5 e 30 minuti), che fallisce anche prima di questi cambiamenti.
 - Sul server, prima del primo avvio: `CHIAVE_LINK_FIRMATI` nel `.env`.
 - M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
+
+## 25/12/2026 (ottava parte) – Test delle email sistemato
+
+**Fatto**
+- Il test della coda delle email (tentativi dopo 1, 5 e 30 minuti) ora parte da una coda vuota. La coda è nel database di sviluppo, condiviso: i lavori lasciati da prove precedenti venivano presi dal worker del test e i conteggi non tornavano.
+- Verifica: test email 5 su 5 (tre esecuzioni), suite e2e completa 50 su 50.
+- La causa è la più probabile, ma il fallimento preciso non l'ho riprodotto a comando.
+
+**Prossimi passi**
+- Pagelle, notizie e documenti come tipi di contenuto.
+- Categorie con listino e checklist, richieste e voci fisse; vetrina con notizie e newsletter, accesso ospite, carrello e preferiti.
+- Sul server, prima del primo avvio: `CHIAVE_LINK_FIRMATI` nel `.env`.
+- M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
