@@ -172,6 +172,27 @@ ion-content {
 .nota {
   color: #595959;
 }
+/* Caricamento di un file: etichetta sopra, campo a tutta larghezza. */
+.campo-file {
+  margin: 1rem 0;
+}
+.campo-file label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.campo-file input[type="file"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+/* Caselle del consenso una sotto l'altra, con spazio: le etichette non si toccano. */
+.caselle-modulo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+}
 @media (max-width: 48rem) {
   .filtri {
     grid-template-columns: 1fr;

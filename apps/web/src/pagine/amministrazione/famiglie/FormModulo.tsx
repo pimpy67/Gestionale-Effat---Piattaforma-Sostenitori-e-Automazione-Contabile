@@ -67,18 +67,20 @@ export function FormModulo({ famigliaId, salvato }: { famigliaId: string; salvat
         />
       </div>
 
-      <fieldset>
+      <fieldset className="gruppo">
         <legend>{t("famiglie.caselle")}</legend>
-        {SCOPI.map((scopo) => (
-          <IonCheckbox
-            key={scopo}
-            labelPlacement="end"
-            checked={caselle[scopo]}
-            onIonChange={(evento) => setCaselle((attuali) => ({ ...attuali, [scopo]: evento.detail.checked }))}
-          >
-            {t(`famiglie.scopi.${scopo}`)}
-          </IonCheckbox>
-        ))}
+        <div className="caselle-modulo">
+          {SCOPI.map((scopo) => (
+            <IonCheckbox
+              key={scopo}
+              labelPlacement="end"
+              checked={caselle[scopo]}
+              onIonChange={(evento) => setCaselle((attuali) => ({ ...attuali, [scopo]: evento.detail.checked }))}
+            >
+              {t(`famiglie.scopi.${scopo}`)}
+            </IonCheckbox>
+          ))}
+        </div>
       </fieldset>
 
       {erroreLocale && <Avviso tipo="errore">{erroreLocale}</Avviso>}
