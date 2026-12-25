@@ -265,6 +265,14 @@
       "avviso": "Non scrivere informazioni sanitarie: vanno nel campo riservato.",
       "salva": "Salva la notizia",
       "salvata": "Notizia salvata."
+    },
+    "pagelle": {
+      "titolo": "Pagelle",
+      "nessuna": "Nessuna pagella per questo bambino.",
+      "apri": "Apri la pagella",
+      "file": "Pagella (PDF, JPG o PNG, fino a 10 MB)",
+      "carica": "Carica la pagella",
+      "caricata": "Pagella caricata."
     }
   }
 }

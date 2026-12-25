@@ -10,6 +10,7 @@ import { useInvio } from "../../../servizi/useInvio";
 import { FormBambino } from "./FormBambino";
 import { FotoBambino } from "./FotoBambino";
 import { NotizieBambino } from "./NotizieBambino";
+import { PagelleBambino } from "./PagelleBambino";
 import { FormModulo } from "./FormModulo";
 
 type Famiglia = Schemi["FamigliaRisposta"];
@@ -144,6 +145,7 @@ export default function SchedaFamiglia() {
           <div key={b.id}>
             <FotoBambino codice={b.codice} />
             <NotizieBambino codice={b.codice} />
+            <PagelleBambino codice={b.codice} />
           </div>
         ))}
       </section>
