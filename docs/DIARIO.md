@@ -839,3 +839,20 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - Categorie con listino e checklist, richieste e voci fisse; vetrina con avvisi, accesso ospite, carrello e preferiti.
 - Sul server, prima del primo avvio: `CHIAVE_LINK_FIRMATI` nel `.env`.
 - M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
+
+## 26/12/2026 – Pagelle del bambino (M2)
+
+**Fatto**
+- Backend: `POST /api/v1/bambini/{codice}/pagelle` carica una pagella in PDF, JPG o PNG fino a 10 MB, sempre riservata al padrino. `GET /api/v1/bambini/{codice}/contenuti?tipo=pagella` elenca le pagelle. Caricamento di foto e pagelle condivide lo stesso metodo di servizio.
+- Web: nella scheda famiglia, sotto notizie e foto di ogni bambino, elenco delle pagelle con "Apri la pagella" (link firmato chiesto al momento dell'apertura) e caricamento di un file.
+
+**Verifica**
+- E2e: contenuti e media 29 su 29. Unit API: 332 su 332.
+- Web: 53 test su 53, controllo dei tipi pulito.
+- Prova nel browser non ancora fatta per le pagelle.
+
+**Prossimi passi**
+- Documenti come altro tipo di contenuto.
+- Categorie con listino e checklist, richieste e voci fisse; vetrina con avvisi, accesso ospite, carrello e preferiti.
+- Sul server, prima del primo avvio: `CHIAVE_LINK_FIRMATI` nel `.env`.
+- M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
