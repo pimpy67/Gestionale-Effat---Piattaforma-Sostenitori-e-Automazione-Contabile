@@ -766,3 +766,26 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - Da sistemare: il test delle email (tentativi dopo 1, 5 e 30 minuti), che fallisce anche prima di questi cambiamenti.
 - Sul server, prima del primo avvio: `CHIAVE_LINK_FIRMATI` nel `.env`.
 - M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
+
+## 25/12/2026 (settima parte) – Foto dei bambini nella scheda famiglia (M2, passo 3)
+
+**Fatto**
+- Nella scheda famiglia, sotto ogni bambino con codice BAM: elenco delle foto che l'amministratore vede, con un link firmato per foto che scade dopo 10 minuti. La pagina rinnova i link un minuto prima della scadenza.
+- Caricamento di una foto JPG o PNG, con visibilità pubblica o riservata.
+- Le etichette del form sono collegate ai campi con `htmlFor`/`id`: prima il nome accessibile includeva il testo delle opzioni.
+
+**Verifica**
+- Web: 48 test su 48 passano, con tre test nuovi; controllo dei tipi pulito.
+- Prova nel browser (Chrome): accesso, famiglia, bambino, conferma del codice, modulo, foto riservata caricata e mostrata tramite link firmato, apertura della scansione, revoca del consenso. Passa tutto.
+- Durante la prova: una vecchia istanza dell'API occupava la porta 3000, e il limite di tentativi in memoria ha bloccato il rinnovo della sessione dopo molti accessi di prova. Riavviando l'API si azzerano entrambi.
+
+**Da fare**
+- Nell'interfaccia non c'è ancora la paginazione: le foto mostrate sono le prime 20.
+- Non ho controllato con l'occhio la disposizione delle foto: la foto di prova è troppo piccola per vederla.
+
+**Prossimi passi**
+- Pagelle, notizie e documenti come tipi di contenuto.
+- Categorie con listino e checklist, richieste e voci fisse; vetrina con notizie e newsletter, accesso ospite, carrello e preferiti.
+- Da sistemare: il test delle email (tentativi dopo 1, 5 e 30 minuti), che fallisce anche prima di questi cambiamenti.
+- Sul server, prima del primo avvio: `CHIAVE_LINK_FIRMATI` nel `.env`.
+- M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
