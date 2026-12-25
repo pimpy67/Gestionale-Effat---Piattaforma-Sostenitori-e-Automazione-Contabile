@@ -586,6 +586,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/categorie": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Categorie con la loro checklist. Le nascoste le vede solo l'amministratore. */
+        get: operations["CategorieController_elenca"];
+        put?: never;
+        /** Crea una categoria. Il costo di listino vale per le richieste nuove. */
+        post: operations["CategorieController_crea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/categorie/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancella una categoria, solo se non è mai stata usata. */
+        delete: operations["CategorieController_elimina"];
+        options?: never;
+        head?: never;
+        /** Modifica una categoria; ogni campo cambiato va nel registro delle modifiche. */
+        patch: operations["CategorieController_aggiorna"];
+        trace?: never;
+    };
+    "/api/v1/categorie/{id}/voci-checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aggiunge una prova alla checklist della categoria; vale per gli interventi nuovi. */
+        post: operations["CategorieController_creaVoce"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/categorie/{id}/voci-checklist/{voceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancella una voce della checklist, solo se nessuna prova la usa. */
+        delete: operations["CategorieController_eliminaVoce"];
+        options?: never;
+        head?: never;
+        /** Modifica una voce della checklist; vale per gli interventi nuovi. */
+        patch: operations["CategorieController_aggiornaVoce"];
+        trace?: never;
+    };
     "/api/v1/salute": {
         parameters: {
             query?: never;
@@ -848,6 +919,56 @@ export interface components {
         ScriviNotiziaDto: {
             /** @description Il testo della referente. Le informazioni sanitarie vanno nel campo riservato, non qui. */
             testo: string;
+        };
+        VoceChecklistRisposta: {
+            id: string;
+            nome: string;
+            ordine: number;
+        };
+        CategoriaRisposta: {
+            id: string;
+            nome: string;
+            /** @enum {string} */
+            tipo: "richiesta_personale" | "voce_fissa" | "solo_social";
+            gruppo: string | null;
+            costoListinoCentesimi: number | null;
+            capitoloId: string;
+            inVetrina: boolean;
+            vociChecklist: components["schemas"]["VoceChecklistRisposta"][];
+        };
+        CreaCategoriaDto: {
+            /** @example Materassi */
+            nome: string;
+            /** @enum {string} */
+            tipo: "richiesta_personale" | "voce_fissa" | "solo_social";
+            /** @example Animali */
+            gruppo?: string | null;
+            /** @description Costo di listino in centesimi; vuoto vuol dire importo libero. */
+            costoListinoCentesimi?: number | null;
+            /** @description Capitolo di imputazione (id). */
+            capitoloId: string;
+            /** @default true */
+            inVetrina: boolean;
+        };
+        AggiornaCategoriaDto: {
+            nome?: string;
+            /** @enum {string} */
+            tipo?: "richiesta_personale" | "voce_fissa" | "solo_social";
+            gruppo?: string | null;
+            costoListinoCentesimi?: number | null;
+            capitoloId?: string;
+            /** @description false nasconde la categoria dalla vetrina e dal bot. */
+            inVetrina?: boolean;
+        };
+        VoceChecklistDto: {
+            /** @example Foto della consegna */
+            nome: string;
+            /** @default 0 */
+            ordine: number;
+        };
+        AggiornaVoceChecklistDto: {
+            nome?: string;
+            ordine?: number;
         };
         StatoSalute: Record<string, never>;
     };
@@ -1836,6 +1957,162 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ContenutoRisposta"];
                 };
+            };
+        };
+    };
+    CategorieController_elenca: {
+        parameters: {
+            query?: {
+                /** @description Solo l'amministratore: mostra anche le categorie nascoste. */
+                nascoste?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoriaRisposta"][];
+                };
+            };
+        };
+    };
+    CategorieController_crea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreaCategoriaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoriaRisposta"];
+                };
+            };
+        };
+    };
+    CategorieController_elimina: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CategorieController_aggiorna: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AggiornaCategoriaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoriaRisposta"];
+                };
+            };
+        };
+    };
+    CategorieController_creaVoce: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoceChecklistDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CategorieController_eliminaVoce: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                voceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CategorieController_aggiornaVoce: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                voceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AggiornaVoceChecklistDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -1529,6 +1529,275 @@
         ]
       }
     },
+    "/api/v1/categorie": {
+      "get": {
+        "operationId": "CategorieController_elenca",
+        "parameters": [
+          {
+            "name": "nascoste",
+            "required": false,
+            "in": "query",
+            "description": "Solo l'amministratore: mostra anche le categorie nascoste.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoriaRisposta"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Categorie con la loro checklist. Le nascoste le vede solo l'amministratore.",
+        "tags": [
+          "categorie"
+        ]
+      },
+      "post": {
+        "operationId": "CategorieController_crea",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreaCategoriaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Crea una categoria. Il costo di listino vale per le richieste nuove.",
+        "tags": [
+          "categorie"
+        ]
+      }
+    },
+    "/api/v1/categorie/{id}": {
+      "patch": {
+        "operationId": "CategorieController_aggiorna",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AggiornaCategoriaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Modifica una categoria; ogni campo cambiato va nel registro delle modifiche.",
+        "tags": [
+          "categorie"
+        ]
+      },
+      "delete": {
+        "operationId": "CategorieController_elimina",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancella una categoria, solo se non è mai stata usata.",
+        "tags": [
+          "categorie"
+        ]
+      }
+    },
+    "/api/v1/categorie/{id}/voci-checklist": {
+      "post": {
+        "operationId": "CategorieController_creaVoce",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoceChecklistDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Aggiunge una prova alla checklist della categoria; vale per gli interventi nuovi.",
+        "tags": [
+          "categorie"
+        ]
+      }
+    },
+    "/api/v1/categorie/{id}/voci-checklist/{voceId}": {
+      "patch": {
+        "operationId": "CategorieController_aggiornaVoce",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "voceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AggiornaVoceChecklistDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Modifica una voce della checklist; vale per gli interventi nuovi.",
+        "tags": [
+          "categorie"
+        ]
+      },
+      "delete": {
+        "operationId": "CategorieController_eliminaVoce",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "voceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancella una voce della checklist, solo se nessuna prova la usa.",
+        "tags": [
+          "categorie"
+        ]
+      }
+    },
     "/api/v1/salute": {
       "get": {
         "operationId": "SaluteController_controlla",
@@ -2356,6 +2625,172 @@
         "required": [
           "testo"
         ]
+      },
+      "VoceChecklistRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "ordine": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "ordine"
+        ]
+      },
+      "CategoriaRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "richiesta_personale",
+              "voce_fissa",
+              "solo_social"
+            ]
+          },
+          "gruppo": {
+            "type": "string",
+            "nullable": true
+          },
+          "costoListinoCentesimi": {
+            "type": "number",
+            "nullable": true
+          },
+          "capitoloId": {
+            "type": "string"
+          },
+          "inVetrina": {
+            "type": "boolean"
+          },
+          "vociChecklist": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoceChecklistRisposta"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "tipo",
+          "gruppo",
+          "costoListinoCentesimi",
+          "capitoloId",
+          "inVetrina",
+          "vociChecklist"
+        ]
+      },
+      "CreaCategoriaDto": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "example": "Materassi"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "richiesta_personale",
+              "voce_fissa",
+              "solo_social"
+            ]
+          },
+          "gruppo": {
+            "type": "string",
+            "nullable": true,
+            "example": "Animali"
+          },
+          "costoListinoCentesimi": {
+            "type": "number",
+            "nullable": true,
+            "description": "Costo di listino in centesimi; vuoto vuol dire importo libero."
+          },
+          "capitoloId": {
+            "type": "string",
+            "description": "Capitolo di imputazione (id)."
+          },
+          "inVetrina": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "nome",
+          "tipo",
+          "capitoloId"
+        ]
+      },
+      "AggiornaCategoriaDto": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "richiesta_personale",
+              "voce_fissa",
+              "solo_social"
+            ]
+          },
+          "gruppo": {
+            "type": "string",
+            "nullable": true
+          },
+          "costoListinoCentesimi": {
+            "type": "number",
+            "nullable": true
+          },
+          "capitoloId": {
+            "type": "string"
+          },
+          "inVetrina": {
+            "type": "boolean",
+            "description": "false nasconde la categoria dalla vetrina e dal bot."
+          }
+        }
+      },
+      "VoceChecklistDto": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "example": "Foto della consegna"
+          },
+          "ordine": {
+            "type": "number",
+            "default": 0
+          }
+        },
+        "required": [
+          "nome"
+        ]
+      },
+      "AggiornaVoceChecklistDto": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "ordine": {
+            "type": "number"
+          }
+        }
       },
       "StatoSalute": {
         "type": "object",
