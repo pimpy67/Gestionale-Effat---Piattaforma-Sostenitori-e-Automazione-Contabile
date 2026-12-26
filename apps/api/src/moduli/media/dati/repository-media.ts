@@ -36,18 +36,17 @@ export class RepositoryMedia {
 
   // Ruoli e permessi si leggono dal database a ogni richiesta, così una revoca vale subito.
   async caricaChi(utenteId: string, bambinoId: string): Promise<ChiGuarda> {
-    const [ruoli, permesso, adozioni] = await Promise.all([
+    const [ruoli, permessi, adozioni] = await Promise.all([
       this.prisma.ruoloUtente.findMany({ where: { utente_id: utenteId }, select: { ruolo: true } }),
-      this.prisma.permessoVolontario.findUnique({
-        where: { utente_id_azione: { utente_id: utenteId, azione: "aggiorna_schede" } },
-      }),
+      this.prisma.permessoVolontario.findMany({ where: { utente_id: utenteId }, select: { azione: true } }),
       this.prisma.adozione.count({
         where: { bambino_id: bambinoId, stato: "attiva", sostenitore: { utente_id: utenteId } },
       }),
     ]);
     return {
       ruoli: ruoli.map((riga) => riga.ruolo),
-      aggiornaSchede: permesso !== null,
+      aggiornaSchede: permessi.some((p) => p.azione === "aggiorna_schede"),
+      preparaRichieste: permessi.some((p) => p.azione === "prepara_richieste"),
       padrinoDelBambino: adozioni > 0,
     };
   }

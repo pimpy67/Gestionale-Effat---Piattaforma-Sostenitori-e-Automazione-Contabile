@@ -52,23 +52,24 @@ export class RepositoryRichieste {
     return (await this.prisma.famiglia.count({ where: { id } })) > 0;
   }
 
-  // Ogni parola deve comparire nel nome, nel cognome, nel codice o nel villaggio.
-  cercaBambini(parole: string[]) {
+  // Ogni parola deve comparire nel nome, nel codice o nel villaggio. Cognome e genitore o tutore si cercano solo
+  // con "riservati": altrimenti il volontario li scoprirebbe provando i nomi (Allegato B).
+  cercaBambini(parole: string[], riservati: boolean) {
     const contiene = (contains: string) => ({ contains, mode: "insensitive" as const });
     return this.prisma.bambino.findMany({
-      where: { stato: "attivo", AND: parole.map((p) => ({ OR: [{ nome: contiene(p) }, { cognome: contiene(p) }, { codice: contiene(p) }, { villaggio: contiene(p) }] })) },
+      where: { stato: "attivo", AND: parole.map((p) => ({ OR: [{ nome: contiene(p) }, ...(riservati ? [{ cognome: contiene(p) }] : []), { codice: contiene(p) }, { villaggio: contiene(p) }] })) },
       select: { id: true, codice: true, nome: true, cognome: true, data_nascita: true, villaggio: true },
       orderBy: [{ nome: "asc" }, { id: "asc" }],
       take: MASSIMO_CANDIDATI,
     });
   }
 
-  cercaFamiglie(parole: string[]) {
+  cercaFamiglie(parole: string[], riservati: boolean) {
     const contiene = (contains: string) => ({ contains, mode: "insensitive" as const });
     return this.prisma.famiglia.findMany({
-      where: { AND: parole.map((p) => ({ OR: [{ genitore_tutore: contiene(p) }, { codice: contiene(p) }, { villaggio: contiene(p) }] })) },
+      where: { AND: parole.map((p) => ({ OR: [...(riservati ? [{ genitore_tutore: contiene(p) }] : []), { codice: contiene(p) }, { villaggio: contiene(p) }] })) },
       select: { id: true, codice: true, genitore_tutore: true, villaggio: true },
-      orderBy: [{ genitore_tutore: "asc" }, { id: "asc" }],
+      orderBy: [riservati ? { genitore_tutore: "asc" } : { codice: "asc" }, { id: "asc" }],
       take: MASSIMO_CANDIDATI,
     });
   }

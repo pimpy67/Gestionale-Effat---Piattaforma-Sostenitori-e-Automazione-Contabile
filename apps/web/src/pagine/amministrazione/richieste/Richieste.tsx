@@ -78,7 +78,7 @@ export default function Richieste() {
                     <td>
                       <Link to={`${ELENCO}/${r.id}`}>{r.titolo}</Link>
                     </td>
-                    <td>{r.beneficiario.nome}</td>
+                    <td>{r.beneficiario.nome ?? `${t("richieste.tipi.famiglia")} ${r.beneficiario.codice}`}</td>
                     <td>{r.categoria.nome}</td>
                     <td>{inEuro(r.costoCentesimi)}</td>
                     <td>{[t(`richieste.stati.${r.stato}`), r.codice].filter(Boolean).join(" · ")}</td>

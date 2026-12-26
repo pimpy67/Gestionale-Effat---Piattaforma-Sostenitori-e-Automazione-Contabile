@@ -102,7 +102,7 @@ export default function App() {
             <Route
               path="/amministrazione/richieste"
               element={
-                <PaginaAmministratore>
+                <PaginaAmministratore permesso="prepara_richieste">
                   <Richieste />
                 </PaginaAmministratore>
               }
@@ -110,7 +110,7 @@ export default function App() {
             <Route
               path="/amministrazione/richieste/:id"
               element={
-                <PaginaAmministratore>
+                <PaginaAmministratore permesso="prepara_richieste">
                   <SchedaRichiesta />
                 </PaginaAmministratore>
               }

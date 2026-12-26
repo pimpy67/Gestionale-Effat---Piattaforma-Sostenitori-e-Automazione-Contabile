@@ -61,12 +61,13 @@ export class BeneficiarioRisposta {
   @ApiProperty({ enum: TIPI_BENEFICIARIO }) tipo!: (typeof TIPI_BENEFICIARIO)[number];
   @ApiProperty({ type: String }) id!: string;
   @ApiProperty({ type: String, nullable: true, example: "BAM-0215" }) codice!: string | null;
-  @ApiProperty({ type: String, description: "Nome del bambino, oppure genitore o tutore della famiglia" }) nome!: string;
+  @ApiProperty({ type: String, nullable: true, description: "Nome del bambino, oppure genitore o tutore della famiglia. Il volontario non vede il cognome, né il genitore o tutore (null)" }) nome!: string | null;
 }
 
 export class CandidatoRisposta extends BeneficiarioRisposta {
   @ApiProperty({ type: String }) villaggio!: string;
-  @ApiProperty({ type: String, nullable: true, example: "2016-03-14", description: "Solo per i bambini: distingue chi ha lo stesso nome" }) dataNascita!: string | null;
+  @ApiProperty({ type: String, nullable: true, example: "2016-03-14", description: "Solo per i bambini, e solo per l'amministratore" }) dataNascita!: string | null;
+  @ApiProperty({ type: Number, nullable: true, example: 10, description: "Solo per i bambini: con codice e villaggio distingue chi ha lo stesso nome" }) eta!: number | null;
 }
 
 export class CategoriaBreveRisposta {

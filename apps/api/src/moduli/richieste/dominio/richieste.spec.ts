@@ -1,4 +1,4 @@
-import { erroreBambino, erroreCategoria, parole, unSoloBeneficiario, erroreFoto, erroreModifica, mancaPerApprovare } from "./richieste";
+import { anniCompiuti, erroreBambino, erroreCategoria, parole, unSoloBeneficiario, erroreFoto, erroreModifica, mancaPerApprovare } from "./richieste";
 
 describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
   it("vanno bene solo le categorie delle richieste personali", () => {
@@ -67,5 +67,12 @@ describe("modifica di una richiesta (AMM-01 AC-04, FR-INT-04)", () => {
     expect(erroreModifica("bozza", { storiaVuota: true, costoOCategoria: true })).toBeNull();
     expect(erroreModifica("aperta", { storiaVuota: true })).toMatch("storia non può restare vuota");
     expect(erroreModifica("chiusa")).toMatch("chiusa");
+  });
+});
+
+describe("età (il volontario non vede la data di nascita)", () => {
+  it("conta gli anni compiuti, dal giorno del compleanno", () => {
+    expect(anniCompiuti("2016-03-14", "2026-03-13")).toBe(9);
+    expect(anniCompiuti("2016-03-14", "2026-03-14")).toBe(10);
   });
 });

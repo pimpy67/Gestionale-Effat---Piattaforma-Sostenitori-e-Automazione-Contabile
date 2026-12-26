@@ -1207,8 +1207,8 @@ export interface components {
             id: string;
             /** @example BAM-0215 */
             codice: string | null;
-            /** @description Nome del bambino, oppure genitore o tutore della famiglia */
-            nome: string;
+            /** @description Nome del bambino, oppure genitore o tutore della famiglia. Il volontario non vede il cognome, né il genitore o tutore (null) */
+            nome: string | null;
         };
         RichiestaRisposta: {
             id: string;
@@ -1240,14 +1240,19 @@ export interface components {
             id: string;
             /** @example BAM-0215 */
             codice: string | null;
-            /** @description Nome del bambino, oppure genitore o tutore della famiglia */
-            nome: string;
+            /** @description Nome del bambino, oppure genitore o tutore della famiglia. Il volontario non vede il cognome, né il genitore o tutore (null) */
+            nome: string | null;
             villaggio: string;
             /**
-             * @description Solo per i bambini: distingue chi ha lo stesso nome
+             * @description Solo per i bambini, e solo per l'amministratore
              * @example 2016-03-14
              */
             dataNascita: string | null;
+            /**
+             * @description Solo per i bambini: con codice e villaggio distingue chi ha lo stesso nome
+             * @example 10
+             */
+            eta: number | null;
         };
         CreaRichiestaDto: {
             /** @description Il bambino che riceve l'aiuto; in alternativa famigliaId */

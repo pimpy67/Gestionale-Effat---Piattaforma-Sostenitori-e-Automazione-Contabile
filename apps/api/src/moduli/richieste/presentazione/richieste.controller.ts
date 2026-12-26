@@ -1,18 +1,20 @@
 import { Body, Controller, Delete, Get, HttpCode, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query } from "@nestjs/common";
 import { ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags, ApiUnprocessableEntityResponse } from "@nestjs/swagger";
-import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
+import { IdentitaCorrente, Permesso, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
-import { ServizioRichieste } from "../applicazione/servizio-richieste";
+import { oggiInItalia } from "../../famiglie/dominio/uscita";
+import { ServizioRichieste, type Autore } from "../applicazione/servizio-richieste";
 import type { RichiestaCompleta } from "../dati/repository-richieste";
+import { anniCompiuti } from "../dominio/richieste";
 import { AggiornaRichiestaDto, CandidatoRisposta, CercaBeneficiariDto, CreaRichiestaDto, ElencoRichiesteDto, ElencoRichiesteRisposta, FotoRichiestaRisposta, RichiestaRisposta, ScegliFotoDto } from "./dto";
 
 const ID = new ParseUUIDPipe({ exceptionFactory: () => new NotFoundException("Richiesta non trovata.") });
 
-// Richieste di sostegno (AMM-01). Per ora solo l'amministratore: il volontario abilitato e la lettura
-// per la vetrina (cap. 11.1) arrivano con i loro passi, con i soli dati che possono vedere.
+// Richieste di sostegno (AMM-01): l'amministratore e il volontario abilitato, che prepara le bozze e vede solo i dati
+// non sensibili (Allegato B). Approvare e cancellare spetta all'amministratore. La lettura per la vetrina arriva con il suo passo.
 @ApiTags("richieste")
 @ApiBearerAuth()
-@Ruoli("amministratore")
+@Permesso("prepara_richieste")
 @Controller("richieste")
 export class RichiesteController {
   constructor(private readonly richieste: ServizioRichieste) {}
@@ -20,28 +22,33 @@ export class RichiesteController {
   @Get()
   @ApiOperation({ summary: "Richieste di sostegno, dalla più recente, anche in bozza" })
   @ApiOkResponse({ type: ElencoRichiesteRisposta })
-  async elenca(@Query() parametri: ElencoRichiesteDto): Promise<ElencoRichiesteRisposta> {
+  async elenca(@IdentitaCorrente() chi: Identita, @Query() parametri: ElencoRichiesteDto): Promise<ElencoRichiesteRisposta> {
     const { righe, totale } = await this.richieste.elenca(parametri.stato, parametri.page, parametri.pageSize);
-    return { items: righe.map(richiestaRisposta), page: parametri.page, pageSize: parametri.pageSize, totalItems: totale };
+    return { items: righe.map((r) => richiestaRisposta(r, eAmministratore(chi))), page: parametri.page, pageSize: parametri.pageSize, totalItems: totale };
   }
 
   // Prima di ":id", altrimenti "beneficiari" verrebbe letto come un id.
   @Get("beneficiari")
   @ApiOperation({ summary: "Bambini nel programma e famiglie a cui si può intestare una richiesta" })
   @ApiOkResponse({ type: [CandidatoRisposta] })
-  async cercaBeneficiari(@Query() { testo }: CercaBeneficiariDto): Promise<CandidatoRisposta[]> {
-    const { bambini, famiglie } = await this.richieste.cercaBeneficiari(testo);
+  async cercaBeneficiari(@IdentitaCorrente() chi: Identita, @Query() { testo }: CercaBeneficiariDto): Promise<CandidatoRisposta[]> {
+    const riservati = eAmministratore(chi);
+    const oggi = oggiInItalia(new Date());
+    const { bambini, famiglie } = await this.richieste.cercaBeneficiari(testo, riservati);
     return [
-      ...bambini.map((b) => ({ tipo: "bambino" as const, id: b.id, codice: b.codice, nome: nomeCompleto(b), villaggio: b.villaggio, dataNascita: b.data_nascita.toISOString().slice(0, 10) })),
-      ...famiglie.map((f) => ({ tipo: "famiglia" as const, id: f.id, codice: f.codice, nome: f.genitore_tutore, villaggio: f.villaggio, dataNascita: null })),
+      ...bambini.map((b) => {
+        const nascita = b.data_nascita.toISOString().slice(0, 10);
+        return { ...beneficiarioBambino(b, riservati), villaggio: b.villaggio, dataNascita: riservati ? nascita : null, eta: anniCompiuti(nascita, oggi) };
+      }),
+      ...famiglie.map((f) => ({ ...beneficiarioFamiglia(f, riservati), villaggio: f.villaggio, dataNascita: null, eta: null })),
     ];
   }
 
   @Get(":id")
   @ApiOperation({ summary: "Una richiesta di sostegno" })
   @ApiOkResponse({ type: RichiestaRisposta })
-  async trova(@Param("id", ID) id: string): Promise<RichiestaRisposta> {
-    return richiestaRisposta(await this.richieste.trova(id));
+  async trova(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string): Promise<RichiestaRisposta> {
+    return richiestaRisposta(await this.richieste.trova(id), eAmministratore(chi));
   }
 
   @Post()
@@ -49,7 +56,7 @@ export class RichiesteController {
   @ApiCreatedResponse({ type: RichiestaRisposta })
   @ApiUnprocessableEntityResponse({ description: "Categoria non adatta, o bambino non più nel programma" })
   async crea(@IdentitaCorrente() autore: Identita, @Body() dati: CreaRichiestaDto): Promise<RichiestaRisposta> {
-    return richiestaRisposta(await this.richieste.crea({ ...dati, titolo: dati.titolo.trim(), storia: dati.storia.trim() }, autore.id));
+    return richiestaRisposta(await this.richieste.crea({ ...dati, titolo: dati.titolo.trim(), storia: dati.storia.trim() }, autore.id), eAmministratore(autore));
   }
 
   @Patch(":id")
@@ -57,7 +64,7 @@ export class RichiesteController {
   @ApiOkResponse({ type: RichiestaRisposta })
   @ApiConflictResponse({ description: "Costo o categoria dopo il primo pagamento, storia vuota dopo l'approvazione, oppure richiesta chiusa" })
   async aggiorna(@IdentitaCorrente() autore: Identita, @Param("id", ID) id: string, @Body() dati: AggiornaRichiestaDto): Promise<RichiestaRisposta> {
-    return richiestaRisposta(await this.richieste.aggiorna(id, { ...dati, titolo: dati.titolo?.trim(), storia: dati.storia?.trim() }, autore.id));
+    return richiestaRisposta(await this.richieste.aggiorna(id, { ...dati, titolo: dati.titolo?.trim(), storia: dati.storia?.trim() }, comeAutore(autore)), eAmministratore(autore));
   }
 
   @Get(":id/foto")
@@ -73,20 +80,22 @@ export class RichiesteController {
   @ApiConflictResponse({ description: "La richiesta è chiusa" })
   @ApiUnprocessableEntityResponse({ description: "Foto non pubblica o di un altro beneficiario, oppure manca il consenso" })
   scegliFoto(@IdentitaCorrente() autore: Identita, @Param("id", ID) id: string, @Body() { contenutoIds }: ScegliFotoDto): Promise<FotoRichiestaRisposta> {
-    return this.richieste.scegliFoto(id, contenutoIds, autore.id);
+    return this.richieste.scegliFoto(id, contenutoIds, comeAutore(autore));
   }
 
   @Post(":id/approvazione")
+  @Ruoli("amministratore")
   @HttpCode(200)
   @ApiOperation({ summary: "Approva una bozza: riceve il codice RIC e diventa aperta (AMM-01 AC-01)" })
   @ApiOkResponse({ type: RichiestaRisposta })
   @ApiConflictResponse({ description: "La richiesta non è più in bozza" })
   @ApiUnprocessableEntityResponse({ description: "Mancano il modulo di consenso, la storia o la conferma del bambino" })
   async approva(@IdentitaCorrente() autore: Identita, @Param("id", ID) id: string): Promise<RichiestaRisposta> {
-    return richiestaRisposta(await this.richieste.approva(id, autore.id));
+    return richiestaRisposta(await this.richieste.approva(id, autore.id), true);
   }
 
   @Delete(":id")
+  @Ruoli("amministratore")
   @HttpCode(204)
   @ApiOperation({ summary: "Cancella una bozza" })
   @ApiNoContentResponse()
@@ -96,13 +105,27 @@ export class RichiesteController {
   }
 }
 
+const eAmministratore = (chi: Identita) => chi.ruoli.includes("amministratore");
+const comeAutore = (chi: Identita): Autore => ({ id: chi.id, amministratore: eAmministratore(chi) });
+
+// Al volontario niente cognome né genitore o tutore (Allegato B): restano il nome del bambino e i codici.
+const beneficiarioBambino = (b: { id: string; codice: string | null; nome: string; cognome: string | null }, riservati: boolean) => ({
+  tipo: "bambino" as const,
+  id: b.id,
+  codice: b.codice,
+  nome: riservati ? nomeCompleto(b) : b.nome,
+});
+const beneficiarioFamiglia = (f: { id: string; codice: string | null; genitore_tutore: string }, riservati: boolean) => ({
+  tipo: "famiglia" as const,
+  id: f.id,
+  codice: f.codice,
+  nome: riservati ? f.genitore_tutore : null,
+});
 const nomeCompleto = (b: { nome: string; cognome: string | null }) => (b.cognome ? `${b.nome} ${b.cognome}` : b.nome);
 
-function richiestaRisposta(r: RichiestaCompleta): RichiestaRisposta {
+function richiestaRisposta(r: RichiestaCompleta, riservati: boolean): RichiestaRisposta {
   // Il database garantisce un beneficiario, uno solo (richiesta_un_beneficiario).
-  const beneficiario = r.bambino
-    ? { tipo: "bambino" as const, id: r.bambino.id, codice: r.bambino.codice, nome: nomeCompleto(r.bambino) }
-    : { tipo: "famiglia" as const, id: r.famiglia!.id, codice: r.famiglia!.codice, nome: r.famiglia!.genitore_tutore };
+  const beneficiario = r.bambino ? beneficiarioBambino(r.bambino, riservati) : beneficiarioFamiglia(r.famiglia!, riservati);
   return {
     id: r.id,
     codice: r.codice,

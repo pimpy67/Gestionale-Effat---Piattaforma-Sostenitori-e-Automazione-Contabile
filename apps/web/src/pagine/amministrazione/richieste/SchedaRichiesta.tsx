@@ -8,6 +8,8 @@ import { PaginaGestione } from "../../../componenti/PaginaGestione";
 import { api, type Schemi } from "../../../servizi/api";
 import { inEuro } from "../../../servizi/importi";
 import { useInvio } from "../../../servizi/useInvio";
+import { useSessione } from "../../../sessione/ContestoSessione";
+import { puoGestire } from "../../../sessione/PaginaAmministratore";
 import { FotoRichiesta } from "./FotoRichiesta";
 import { FormRichiesta, type DatiRichiesta } from "./FormRichiesta";
 
@@ -15,10 +17,13 @@ const ELENCO = "/amministrazione/richieste";
 
 // Scheda di una richiesta (AMM-01 AC-06): la bozza si corregge, si approva o si cancella; dopo si correggono testi e foto,
 // e il costo fino al primo pagamento (AC-04). Una richiesta chiusa si legge soltanto.
+// Il volontario abilitato corregge solo le bozze: approvare e cancellare spetta all'amministratore (AC-03).
 export default function SchedaRichiesta() {
   const { t } = useTranslation();
   const { id = "" } = useParams();
   const naviga = useNavigate();
+  const { stato } = useSessione();
+  const amministratore = stato.fase === "autenticato" && puoGestire(stato.profilo);
   const [richiesta, setRichiesta] = useState<Schemi["RichiestaRisposta"] | null>(null);
   const [salvata, setSalvata] = useState(false);
   const [chiediCancella, setChiediCancella] = useState(false);
@@ -78,17 +83,22 @@ export default function SchedaRichiesta() {
             <dd>{richiesta.codice ?? t("richieste.senzaCodice")}</dd>
             <dt>{t("richieste.per")}</dt>
             <dd>
-              <Link to={`/amministrazione/famiglie/${richiesta.famigliaId}`}>{richiesta.beneficiario.nome}</Link> {richiesta.beneficiario.codice}
+              {amministratore ? (
+                <Link to={`/amministrazione/famiglie/${richiesta.famigliaId}`}>{richiesta.beneficiario.nome}</Link>
+              ) : (
+                (richiesta.beneficiario.nome ?? t("richieste.tipi.famiglia"))
+              )}{" "}
+              {richiesta.beneficiario.codice}
             </dd>
           </dl>
-          {richiesta.stato !== "chiusa" ? (
+          {(amministratore ? richiesta.stato !== "chiusa" : richiesta.stato === "bozza") ? (
             <>
               <p className="nota">{t(`richieste.note.${richiesta.stato}`)}</p>
               <FormRichiesta key={richiesta.id} titolo={t("richieste.scheda")} iniziale={richiesta} invio={modifica} testoSalva={t("richieste.salva")} salva={(dati) => void salva(dati)} segnalaModifiche={setDaSalvare}>
                 {salvata && <Avviso tipo="successo">{t("richieste.salvata")}</Avviso>}
               </FormRichiesta>
               <FotoRichiesta richiestaId={richiesta.id} modificabile perFamiglia={richiesta.beneficiario.tipo === "famiglia"} />
-              {richiesta.stato === "bozza" && (
+              {amministratore && richiesta.stato === "bozza" && (
                 <>
                   <section className="pagina-modulo" aria-labelledby="titolo-approvazione">
                     <h2 id="titolo-approvazione">{t("richieste.approvazione")}</h2>
@@ -128,6 +138,7 @@ export default function SchedaRichiesta() {
             </>
           ) : (
             <>
+              {richiesta.stato !== "chiusa" && <p className="nota">{t("richieste.note.soloAmministratore")}</p>}
               <dl className="dati">
                 <dt>{t("richieste.categoria")}</dt>
                 <dd>{richiesta.categoria.nome}</dd>

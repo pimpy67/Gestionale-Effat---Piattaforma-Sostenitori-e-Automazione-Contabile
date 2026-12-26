@@ -1098,3 +1098,20 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Prossimi passi**
 - Rimando della bozza al volontario con una nota (AMM-01 AC-06): serve una colonna nuova, e prima che il volontario abilitato possa preparare le bozze.
+
+## 26/12/2026 (quattordicesima parte) – Bozze preparate dal volontario abilitato (M2)
+
+**Deciso**
+- Andrea autorizza a proseguire in autonomia durante la notte: un commit locale per ogni pezzo finito, senza push e senza modifiche al PRD.
+
+**Fatto**
+- Il volontario con il permesso "preparare richieste" crea e corregge le bozze e sceglie le foto (AMM-01 AC-01). Approvare e cancellare restano all'amministratore (AC-03); una richiesta approvata il volontario la legge soltanto.
+- Vede solo i dati ammessi dall'allegato B del PRD: nome, codice, villaggio ed età del bambino; per una famiglia codice e villaggio. Cognome, data di nascita e genitore o tutore non escono dall'API e non si trovano nemmeno cercandoli.
+- Chi prepara le richieste vede le foto pubbliche dei bambini (cap. 13.2), mai le riservate o le nascoste.
+
+**Verifica**
+- Unit API: 606 su 606 (il test di visibilità prova anche il nuovo permesso in ogni combinazione). E2e: 85 su 85. Web: 110 su 110, controllo dei tipi pulito.
+- Prova nel browser (Chrome automatico, database temporaneo) entrando come volontario.
+
+**Da decidere**
+- Il volontario può cancellare una bozza? Il cap. 11.1 lo lascia intendere, ma per ora è solo dell'amministratore.

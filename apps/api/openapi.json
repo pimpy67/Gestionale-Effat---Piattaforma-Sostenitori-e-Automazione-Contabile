@@ -3651,7 +3651,8 @@
           },
           "nome": {
             "type": "string",
-            "description": "Nome del bambino, oppure genitore o tutore della famiglia"
+            "nullable": true,
+            "description": "Nome del bambino, oppure genitore o tutore della famiglia. Il volontario non vede il cognome, né il genitore o tutore (null)"
           }
         },
         "required": [
@@ -3764,7 +3765,8 @@
           },
           "nome": {
             "type": "string",
-            "description": "Nome del bambino, oppure genitore o tutore della famiglia"
+            "nullable": true,
+            "description": "Nome del bambino, oppure genitore o tutore della famiglia. Il volontario non vede il cognome, né il genitore o tutore (null)"
           },
           "villaggio": {
             "type": "string"
@@ -3773,7 +3775,13 @@
             "type": "string",
             "nullable": true,
             "example": "2016-03-14",
-            "description": "Solo per i bambini: distingue chi ha lo stesso nome"
+            "description": "Solo per i bambini, e solo per l'amministratore"
+          },
+          "eta": {
+            "type": "number",
+            "nullable": true,
+            "example": 10,
+            "description": "Solo per i bambini: con codice e villaggio distingue chi ha lo stesso nome"
           }
         },
         "required": [
@@ -3782,7 +3790,8 @@
           "codice",
           "nome",
           "villaggio",
-          "dataNascita"
+          "dataNascita",
+          "eta"
         ]
       },
       "CreaRichiestaDto": {

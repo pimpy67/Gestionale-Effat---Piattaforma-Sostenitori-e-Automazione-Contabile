@@ -214,7 +214,6 @@ describe("richieste di sostegno in bozza (AMM-01, FR-CAT-01)", () => {
     expect(await leggi()).toEqual({ consensoPubblicazione: false, foto: [] });
     await prisma.moduloConsenso.update({ where: { id: modulo.id }, data: { revoca_pubblicazione_il: null } });
 
-    await chiama("patch", `/${bozza.id}/foto`, "volontario-abilitato").send({ contenutoIds: [] }).expect(403);
     await prisma.richiesta.update({ where: { id: bozza.id }, data: { stato: "aperta" } });
     await scegli([b], 200);
     await prisma.richiesta.update({ where: { id: bozza.id }, data: { stato: "chiusa" } });
@@ -280,8 +279,48 @@ describe("richieste di sostegno in bozza (AMM-01, FR-CAT-01)", () => {
     }
   });
 
-  it("solo l'amministratore, per ora", async () => {
-    for (const chi of ["volontario-abilitato", "volontario", "ospite"]) {
+  it("il volontario abilitato prepara e corregge le bozze, ma non approva, non cancella e non tocca le approvate", async () => {
+    const v = "volontario-abilitato";
+    const { body: bozza } = await chiama("post", "", v).send(valida()).expect(201);
+    await chiama("patch", `/${bozza.id}`, v).send({ storia: "Vuole studiare." }).expect(200);
+    await chiama("patch", `/${bozza.id}/foto`, v).send({ contenutoIds: [] }).expect(200);
+    await chiama("post", `/${bozza.id}/approvazione`, v).expect(403);
+    await chiama("delete", `/${bozza.id}`, v).expect(403);
+    expect((await prisma.registroModifiche.findFirstOrThrow({ where: { record_id: bozza.id, campo: "creazione" } })).utente_id).toBe(id[v]);
+
+    await prisma.richiesta.update({ where: { id: bozza.id }, data: { stato: "aperta" } });
+    await chiama("get", `/${bozza.id}`, v).expect(200);
+    await chiama("patch", `/${bozza.id}`, v).send({ storia: "Altro" }).expect(403);
+    await chiama("patch", `/${bozza.id}/foto`, v).send({ contenutoIds: [] }).expect(403);
+
+    // Revocato il permesso, si ferma subito.
+    await prisma.permessoVolontario.deleteMany({ where: { utente_id: id[v] } });
+    await chiama("get", "", v).expect(403);
+    await prisma.permessoVolontario.create({ data: { utente_id: id[v]!, azione: "prepara_richieste" } });
+  });
+
+  it("il volontario non vede cognome, data di nascita e genitore, e non li scopre cercando (Allegato B)", async () => {
+    const v = "volontario-abilitato";
+    const cognome = `Okello${corsa}`;
+    const bambino = await prisma.bambino.create({ data: { famiglia_id: id.famiglia!, nome: `Anna ${corsa}`, cognome, data_nascita: new Date("2016-03-14"), villaggio: "Lira" } });
+    const cerca = async (testo: string, chi: string) => (await chiama("get", `/beneficiari?testo=${encodeURIComponent(testo)}`, chi).expect(200)).body;
+
+    expect(await cerca(`anna ${corsa}`, v)).toEqual([{ tipo: "bambino", id: bambino.id, codice: null, nome: `Anna ${corsa}`, villaggio: "Lira", dataNascita: null, eta: expect.any(Number) }]);
+    expect(await cerca(cognome, v)).toEqual([]);
+    expect(await cerca(`Mary ${corsa}`, v)).toEqual([]);
+    expect(await cerca(cognome, "admin")).toEqual([expect.objectContaining({ nome: `Anna ${corsa} ${cognome}`, dataNascita: "2016-03-14" })]);
+
+    const delBambino = await chiama("post", "", v).send({ ...valida(), bambinoId: bambino.id }).expect(201);
+    const dellaFamiglia = await chiama("post", "", v).send({ ...valida(), bambinoId: undefined, famigliaId: id.famiglia }).expect(201);
+    const elenco = await chiama("get", "?pageSize=100", v).expect(200);
+    expect(dellaFamiglia.body.beneficiario).toMatchObject({ tipo: "famiglia", nome: null });
+    for (const risposta of [delBambino, dellaFamiglia, elenco]) {
+      for (const riservato of [cognome, `Mary ${corsa}`, "2016-03-14"]) expect(JSON.stringify(risposta.body)).not.toContain(riservato);
+    }
+  });
+
+  it("chi non è abilitato resta fuori", async () => {
+    for (const chi of ["volontario", "ospite"]) {
       await chiama("get", "", chi).expect(403);
       await chiama("get", "/beneficiari?testo=joseph", chi).expect(403);
       await chiama("post", "", chi).send(valida()).expect(403);

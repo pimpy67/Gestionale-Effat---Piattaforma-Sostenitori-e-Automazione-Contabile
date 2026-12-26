@@ -17,9 +17,10 @@ export function SceltaBeneficiario({ scelto, scegli, errore }: { scelto: Benefic
 
   const descrivi = (b: Beneficiario) =>
     [
-      t(`richieste.tipi.${b.tipo}`),
+      b.nome && t(`richieste.tipi.${b.tipo}`), // senza nome il tipo è già in evidenza
       b.codice ?? t("famiglie.bambini.daConfermare"),
       b.dataNascita && t("richieste.nato", { data: new Date(b.dataNascita).toLocaleDateString("it-IT") }),
+      !b.dataNascita && b.eta !== null && t("richieste.eta", { count: b.eta }), // il volontario vede solo l'età
       b.villaggio,
     ]
       .filter(Boolean)
@@ -34,7 +35,7 @@ export function SceltaBeneficiario({ scelto, scegli, errore }: { scelto: Benefic
     return (
       <div className="gruppo">
         <p>
-          <strong>{scelto.nome}</strong>
+          <strong>{scelto.nome ?? t("richieste.tipi.famiglia")}</strong>
           <br />
           {descrivi(scelto)}
         </p>
@@ -65,8 +66,8 @@ export function SceltaBeneficiario({ scelto, scegli, errore }: { scelto: Benefic
         <ul className="notizie-bambino" aria-label={t("richieste.trovati")}>
           {trovati.map((b) => (
             <li key={b.id}>
-              <strong>{b.nome}</strong> <small>{descrivi(b)}</small>{" "}
-              <IonButton size="small" fill="clear" aria-label={t("richieste.scegliPersona", { nome: `${b.nome}, ${descrivi(b)}` })} onClick={() => scegli(b)}>
+              <strong>{b.nome ?? t("richieste.tipi.famiglia")}</strong> <small>{descrivi(b)}</small>{" "}
+              <IonButton size="small" fill="clear" aria-label={t("richieste.scegliPersona", { nome: [b.nome, descrivi(b)].filter(Boolean).join(", ") })} onClick={() => scegli(b)}>
                 {t("richieste.scegli")}
               </IonButton>
             </li>

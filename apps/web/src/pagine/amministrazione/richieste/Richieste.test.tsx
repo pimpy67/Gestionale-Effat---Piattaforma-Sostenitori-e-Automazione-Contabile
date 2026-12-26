@@ -30,6 +30,11 @@ vi.mock("@ionic/react", async (originale) => ({
 }));
 vi.mock("../../../servizi/api", () => ({ api: { GET: vi.fn(), POST: vi.fn(), PATCH: vi.fn(), DELETE: vi.fn() } }));
 
+const chi = vi.hoisted(() => ({ ruoli: ["amministratore"] }));
+vi.mock("../../../sessione/ContestoSessione", () => ({
+  useSessione: () => ({ stato: { fase: "autenticato", profilo: { ruoli: chi.ruoli, permessi: ["prepara_richieste"] } } }),
+}));
+
 const categoria = { gruppo: null, capitoloId: "cap1", vociChecklist: [], tipo: "richiesta_personale", inVetrina: true };
 const categorie = [
   { ...categoria, id: "c1", nome: "Adozione scolastica", costoListinoCentesimi: 18000 },
@@ -68,6 +73,7 @@ const scrivi = (campo: string, value: string) => fireEvent.change(screen.getByLa
 
 beforeEach(() => {
   vi.resetAllMocks();
+  chi.ruoli = ["amministratore"];
 });
 afterEach(cleanup);
 
@@ -151,6 +157,23 @@ describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
     scrivi("Titolo", "Joseph a scuola");
     fireEvent.submit(screen.getByRole("form"));
     expect(await screen.findByText("Modifiche salvate.")).toBeInTheDocument();
+  });
+
+  it("il volontario corregge la bozza, ma non approva, non cancella e non apre la scheda della famiglia", async () => {
+    chi.ruoli = ["volontario"];
+    mostra("/amministrazione/richieste/r1");
+    expect(await screen.findByRole("form")).toBeInTheDocument();
+    expect(screen.queryByText("Approva la richiesta")).not.toBeInTheDocument();
+    expect(screen.queryByText("Cancella la bozza")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("il volontario legge soltanto una richiesta approvata; di una famiglia vede il codice", async () => {
+    chi.ruoli = ["volontario"];
+    mostra("/amministrazione/richieste/r1", { ...bozza, stato: "aperta", codice: "RIC-0042", beneficiario: { tipo: "famiglia", id: "f1", codice: "FAM-0045", nome: null } });
+    expect(await screen.findByText(/solo l'amministratore/)).toBeInTheDocument();
+    expect(screen.getByText("Famiglia FAM-0045")).toBeInTheDocument();
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
   });
 
   it("una richiesta chiusa si legge soltanto", async () => {

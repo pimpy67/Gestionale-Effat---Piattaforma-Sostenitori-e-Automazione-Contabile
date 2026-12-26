@@ -1,10 +1,16 @@
-import { ConflictException, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
+import { ConflictException, ForbiddenException, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
 import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
 import { DatiRichiesta, RepositoryRichieste, RichiestaCompleta } from "../dati/repository-richieste";
 import { erroreBambino, erroreCategoria, erroreFoto, erroreModifica, mancaPerApprovare, parole, statiModificabili, unSoloBeneficiario, type StatoRichiesta } from "../dominio/richieste";
 
 const SOLO_BOZZE = "Si può fare solo finché la richiesta è in bozza.";
 const CAMBIATA = "Nel frattempo la richiesta è cambiata: ricarica la pagina e riprova.";
+
+// Chi lavora sulle richieste. Il volontario abilitato prepara solo le bozze (AMM-01 AC-01 e AC-03).
+export interface Autore {
+  id: string;
+  amministratore: boolean;
+}
 
 // Le richieste di sostegno (AMM-01). Bozze, foto e approvazione.
 @Injectable()
@@ -21,10 +27,10 @@ export class ServizioRichieste {
     return richiesta;
   }
 
-  async cercaBeneficiari(testo: string) {
+  async cercaBeneficiari(testo: string, riservati: boolean) {
     const cercate = parole(testo);
     if (cercate.length === 0) return { bambini: [], famiglie: [] };
-    const [bambini, famiglie] = await Promise.all([this.repository.cercaBambini(cercate), this.repository.cercaFamiglie(cercate)]);
+    const [bambini, famiglie] = await Promise.all([this.repository.cercaBambini(cercate, riservati), this.repository.cercaFamiglie(cercate, riservati)]);
     return { bambini, famiglie };
   }
 
@@ -40,8 +46,9 @@ export class ServizioRichieste {
     return this.repository.crea(dati, autoreId);
   }
 
-  async aggiorna(id: string, dati: Partial<DatiRichiesta>, autoreId: string): Promise<RichiestaCompleta> {
+  async aggiorna(id: string, dati: Partial<DatiRichiesta>, autore: Autore): Promise<RichiestaCompleta> {
     const { stato, costo_centesimi, categoria } = await this.trova(id);
+    verificaAutore(stato, autore);
     // Rimandare lo stesso costo o la stessa categoria non è una modifica: il modulo li invia sempre.
     const categoriaCambia = dati.categoriaId !== undefined && dati.categoriaId !== categoria.id;
     const costoCambia = dati.costoCentesimi !== undefined && dati.costoCentesimi !== costo_centesimi;
@@ -49,7 +56,7 @@ export class ServizioRichieste {
     const errore = erroreModifica(stato, cambi);
     if (errore) throw new ConflictException(errore);
     if (categoriaCambia) await this.verificaCategoria(dati.categoriaId!);
-    const aggiornata = await this.repository.aggiorna(id, dati, statiModificabili(cambi), autoreId);
+    const aggiornata = await this.repository.aggiorna(id, dati, statiPer(autore, cambi), autore.id);
     if (!aggiornata) throw new ConflictException(CAMBIATA);
     return aggiornata;
   }
@@ -63,14 +70,15 @@ export class ServizioRichieste {
     return this.leggiFoto(await this.trova(id));
   }
 
-  async scegliFoto(id: string, contenutoIds: string[], autoreId: string) {
+  async scegliFoto(id: string, contenutoIds: string[], autore: Autore) {
     const richiesta = await this.trova(id);
+    verificaAutore(richiesta.stato, autore);
     const erroreStato = erroreModifica(richiesta.stato);
     if (erroreStato) throw new ConflictException(erroreStato);
     const { consensoPubblicazione, foto } = await this.leggiFoto(richiesta);
     const errore = erroreFoto(contenutoIds, foto.map((f) => f.id), consensoPubblicazione);
     if (errore) throw new UnprocessableEntityException(errore);
-    if (!(await this.repository.salvaFoto(id, contenutoIds, statiModificabili(), autoreId))) throw new ConflictException(CAMBIATA);
+    if (!(await this.repository.salvaFoto(id, contenutoIds, statiPer(autore), autore.id))) throw new ConflictException(CAMBIATA);
     return this.leggiFoto(richiesta);
   }
 
@@ -99,3 +107,10 @@ export class ServizioRichieste {
     if (errore) throw new UnprocessableEntityException(errore);
   }
 }
+
+function verificaAutore(stato: StatoRichiesta, autore: Autore): void {
+  if (!autore.amministratore && stato !== "bozza") throw new ForbiddenException("La richiesta è già approvata: la può correggere solo l'amministratore.");
+}
+
+// Gli stati ammessi nella scrittura: così il volontario non tocca una bozza approvata un attimo prima.
+const statiPer = (autore: Autore, cambi?: Parameters<typeof statiModificabili>[0]): StatoRichiesta[] => (autore.amministratore ? statiModificabili(cambi) : ["bozza"]);

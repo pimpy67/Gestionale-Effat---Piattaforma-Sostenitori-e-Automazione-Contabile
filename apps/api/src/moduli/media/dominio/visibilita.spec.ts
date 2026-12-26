@@ -6,12 +6,12 @@ const PUBBLICA: FotoDaVedere = { visibilita: "pubblica", nascosta: false };
 const RISERVATA: FotoDaVedere = { visibilita: "riservata", nascosta: false };
 const NASCOSTA: FotoDaVedere = { visibilita: "pubblica", nascosta: true };
 
-const sostenitore: ChiGuarda = { ruoli: ["sostenitore"], aggiornaSchede: false, padrinoDelBambino: false };
-const padrino: ChiGuarda = { ruoli: ["sostenitore"], aggiornaSchede: false, padrinoDelBambino: true };
-const ospite: ChiGuarda = { ruoli: ["ospite"], aggiornaSchede: false, padrinoDelBambino: false };
-const volontario: ChiGuarda = { ruoli: ["volontario"], aggiornaSchede: false, padrinoDelBambino: false };
-const volontarioAbilitato: ChiGuarda = { ruoli: ["volontario"], aggiornaSchede: true, padrinoDelBambino: false };
-const amministratore: ChiGuarda = { ruoli: ["amministratore"], aggiornaSchede: false, padrinoDelBambino: false };
+const sostenitore: ChiGuarda = { ruoli: ["sostenitore"], aggiornaSchede: false, preparaRichieste: false, padrinoDelBambino: false };
+const padrino: ChiGuarda = { ruoli: ["sostenitore"], aggiornaSchede: false, preparaRichieste: false, padrinoDelBambino: true };
+const ospite: ChiGuarda = { ruoli: ["ospite"], aggiornaSchede: false, preparaRichieste: false, padrinoDelBambino: false };
+const volontario: ChiGuarda = { ruoli: ["volontario"], aggiornaSchede: false, preparaRichieste: false, padrinoDelBambino: false };
+const volontarioAbilitato: ChiGuarda = { ruoli: ["volontario"], aggiornaSchede: true, preparaRichieste: false, padrinoDelBambino: false };
+const amministratore: ChiGuarda = { ruoli: ["amministratore"], aggiornaSchede: false, preparaRichieste: false, padrinoDelBambino: false };
 
 describe("visibilità delle foto (FR-FOTO-01, FR-CON-01)", () => {
   it("senza consenso della famiglia nessuno vede la foto, nemmeno l'amministratore", () => {
@@ -29,6 +29,14 @@ describe("visibilità delle foto (FR-FOTO-01, FR-CON-01)", () => {
   it("il volontario vede la foto pubblica solo con il permesso di aggiornare le schede", () => {
     expect(puoVedere(volontario, PUBBLICA, TUTTI_I_CONSENSI)).toBe(false);
     expect(puoVedere(volontarioAbilitato, PUBBLICA, TUTTI_I_CONSENSI)).toBe(true);
+  });
+
+  it("chi prepara le richieste vede le foto pubbliche, mai le riservate o le nascoste", () => {
+    const prepara = { ...volontario, preparaRichieste: true };
+    expect(puoVedere(prepara, PUBBLICA, TUTTI_I_CONSENSI)).toBe(true);
+    expect(puoVedere(prepara, PUBBLICA, NESSUN_CONSENSO)).toBe(false);
+    expect(puoVedere(prepara, RISERVATA, TUTTI_I_CONSENSI)).toBe(false);
+    expect(puoVedere(prepara, NASCOSTA, TUTTI_I_CONSENSI)).toBe(false);
   });
 
   it("una foto riservata la vedono solo il padrino del bambino e l'amministratore", () => {
@@ -58,13 +66,14 @@ describe("livelli visibili coerenti con puoVedere", () => {
   const consensiPossibili: ConsensiFamiglia[] = [NESSUN_CONSENSO, TUTTI_I_CONSENSI, { padrino: true, pubblicazione: false }, { padrino: false, pubblicazione: true }];
   for (const r of ruoli)
     for (const aggiorna of [false, true])
+     for (const preparaRichieste of [false, true])
       for (const padrinoDelBambino of [false, true])
         for (const consensi of consensiPossibili)
           for (const visibilita of ["pubblica", "riservata"] as const)
             for (const nascosta of [false, true]) {
-              const chi: ChiGuarda = { ruoli: r, aggiornaSchede: aggiorna, padrinoDelBambino };
+              const chi: ChiGuarda = { ruoli: r, aggiornaSchede: aggiorna, preparaRichieste, padrinoDelBambino };
               const foto = { visibilita, nascosta };
-              it(`${r.join(",")} aggiorna=${aggiorna} padrino=${padrinoDelBambino} ${JSON.stringify(consensi)} ${visibilita} nascosta=${nascosta}`, () => {
+              it(`${r.join(",")} aggiorna=${aggiorna} prepara=${preparaRichieste} padrino=${padrinoDelBambino} ${JSON.stringify(consensi)} ${visibilita} nascosta=${nascosta}`, () => {
                 const livelli = livelliVisibili(chi, consensi);
                 const dalDatabase = livelli.some((l) => l.visibilita === visibilita && (l.nascosta === "qualsiasi" || l.nascosta === nascosta));
                 expect(dalDatabase).toBe(puoVedere(chi, foto, consensi));

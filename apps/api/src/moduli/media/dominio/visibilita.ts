@@ -4,6 +4,8 @@ export interface ChiGuarda {
   ruoli: string[];
   // Il volontario vede le foto pubbliche solo con il permesso di aggiornare le schede.
   aggiornaSchede: boolean;
+  // Oppure con quello di preparare le richieste, per scegliere le foto della vetrina (AMM-01).
+  preparaRichieste: boolean;
   // Il padrino ha un'adozione attiva per il bambino della foto.
   padrinoDelBambino: boolean;
 }
@@ -31,7 +33,7 @@ export function puoVedere(chi: ChiGuarda, foto: FotoDaVedere, consensi: Consensi
   }
 
   if (!consensi.pubblicazione) return false;
-  if (volontario && !amministratore && !chi.aggiornaSchede) return false;
+  if (volontario && !amministratore && !chi.aggiornaSchede && !chi.preparaRichieste) return false;
   return true;
 }
 
@@ -47,7 +49,7 @@ export function livelliVisibili(chi: ChiGuarda, consensi: ConsensiFamiglia): Liv
   const volontario = chi.ruoli.includes("volontario");
   const livelli: LivelloVisibile[] = [];
   const nascostaPer = (): boolean | "qualsiasi" => (amministratore ? "qualsiasi" : false);
-  if (consensi.pubblicazione && (amministratore || !volontario || chi.aggiornaSchede)) {
+  if (consensi.pubblicazione && (amministratore || !volontario || chi.aggiornaSchede || chi.preparaRichieste)) {
     livelli.push({ visibilita: "pubblica", nascosta: nascostaPer() });
   }
   if (consensi.padrino && (amministratore || chi.padrinoDelBambino)) {
