@@ -164,16 +164,28 @@ describe("richieste di sostegno in bozza (AMM-01, FR-CAT-01)", () => {
     await chiama("get", "/beneficiari?testo=a").expect(400);
   });
 
-  it("una richiesta già aperta non si cambia e non si cancella da qui", async () => {
+  it("costo e categoria si cambiano fino al primo pagamento, i testi anche dopo; si cancella solo la bozza", async () => {
     const { body } = await chiama("post", "").send({ ...valida(), bambinoId: undefined, famigliaId: id.famiglia }).expect(201);
     expect(body.beneficiario).toMatchObject({ tipo: "famiglia", nome: `Mary ${corsa}` });
     await prisma.richiesta.update({ where: { id: body.id }, data: { stato: "aperta" } });
-    await chiama("patch", `/${body.id}`).send({ costoCentesimi: 1 }).expect(409);
+    const altra = await prisma.categoria.create({ data: { nome: `Casa ${corsa}`, tipo: "richiesta_personale", capitolo_id: id.capitolo! } });
+    const correggi = (dati: object, stato: number) => chiama("patch", `/${body.id}`).send(dati).expect(stato);
+    await correggi({ costoCentesimi: 19000, storia: "Serve una casa." }, 200);
+    expect((await correggi({ storia: " " }, 409)).body.detail).toMatch("non può restare vuota");
     await chiama("delete", `/${body.id}`).expect(409);
-    expect((await chiama("get", `/${body.id}`).expect(200)).body.costoCentesimi).toBe(18000);
+
+    await prisma.richiesta.update({ where: { id: body.id }, data: { stato: "sostenuta", sostenuta_il: new Date() } });
+    expect((await correggi({ costoCentesimi: 1, titolo: "Non salvato" }, 409)).body.detail).toMatch("già ricevuto un pagamento");
+    await correggi({ categoriaId: altra.id }, 409);
+    // Il modulo rimanda anche costo e categoria: se sono uguali va bene.
+    const { body: corretta } = await correggi({ storia: "La casa è in costruzione.", costoCentesimi: 19000, categoriaId: id.scuola }, 200);
+    expect(corretta).toMatchObject({ titolo: "La scuola di Joseph", costoCentesimi: 19000, storia: "La casa è in costruzione." });
+
+    await prisma.richiesta.update({ where: { id: body.id }, data: { stato: "chiusa" } });
+    await correggi({ titolo: "Altro" }, 409);
   });
 
-  it("le foto: solo quelle pubbliche del bambino, nell'ordine scelto, finché è una bozza e c'è il consenso", async () => {
+  it("le foto: solo quelle pubbliche del bambino, nell'ordine scelto, finché non è chiusa e c'è il consenso", async () => {
     const { body: bozza } = await chiama("post", "").send(valida()).expect(201);
     const foto = async (dati: object = {}) =>
       (await prisma.contenuto.create({ data: { bambino_id: id.joseph, autore_id: id.admin!, tipo: "foto", visibilita: "pubblica", percorso_file: `foto/${randomBytes(4).toString("hex")}.jpg`, ...dati } })).id;
@@ -204,7 +216,9 @@ describe("richieste di sostegno in bozza (AMM-01, FR-CAT-01)", () => {
 
     await chiama("patch", `/${bozza.id}/foto`, "volontario-abilitato").send({ contenutoIds: [] }).expect(403);
     await prisma.richiesta.update({ where: { id: bozza.id }, data: { stato: "aperta" } });
-    await scegli([b], 409);
+    await scegli([b], 200);
+    await prisma.richiesta.update({ where: { id: bozza.id }, data: { stato: "chiusa" } });
+    await scegli([c], 409);
     await prisma.richiesta.update({ where: { id: bozza.id }, data: { stato: "bozza" } });
     await chiama("delete", `/${bozza.id}`).expect(204); // si cancella anche con le foto scelte
     expect(await prisma.contenuto.count({ where: { id: { in: [a, b, c] } } })).toBe(3);

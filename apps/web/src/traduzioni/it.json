@@ -286,7 +286,7 @@
     },
     "salvaBozza": "Salva la bozza",
     "salva": "Salva le modifiche",
-    "salvata": "Bozza salvata.",
+    "salvata": "Modifiche salvate.",
     "stato": "Stato",
     "stati": {
       "bozza": "Bozza",
@@ -296,13 +296,17 @@
     },
     "codice": "Codice",
     "senzaCodice": "Arriva con l'approvazione",
-    "notaBozza": "La vedi solo tu come amministratore: nessun sostenitore la vede finché non è approvata.",
+    "note": {
+      "bozza": "La vedi solo tu come amministratore: nessun sostenitore la vede finché non è approvata.",
+      "aperta": "È approvata: le modifiche valgono subito. Costo e categoria si cambiano solo fino al primo pagamento.",
+      "sostenuta": "Ha già ricevuto un pagamento: costo e categoria non si cambiano più. Testi e foto sì."
+    },
     "approvazione": "Approvazione",
     "notaApprovazione": "Servono la storia, il modulo di consenso della famiglia e, per un bambino, la scheda confermata.",
     "salvaPrima": "Hai modifiche non salvate: salvale prima di approvare.",
     "approva": "Approva la richiesta",
     "approvaTitolo": "Approvare la richiesta?",
-    "approvaDomanda": "{{titolo}}, {{costo}}. Riceve il codice e diventa aperta ai sostenitori. Per ora, dopo l'approvazione non si può più correggere da qui.",
+    "approvaDomanda": "{{titolo}}, {{costo}}. Riceve il codice e diventa aperta ai sostenitori. Dopo potrai ancora correggere testi e foto, e il costo fino al primo pagamento.",
     "approvata": "Richiesta approvata con il codice {{codice}}.",
     "cancella": "Cancella la bozza",
     "cancellaTitolo": "Cancellare la bozza?",

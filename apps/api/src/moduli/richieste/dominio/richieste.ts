@@ -26,6 +26,22 @@ export function erroreFoto(scelte: string[], pubblicabili: string[], consensoPub
   return scelte.every((id) => pubblicabili.includes(id)) ? null : "Si possono scegliere solo le foto pubbliche di chi riceve l'aiuto.";
 }
 
+// In quali stati si può salvare una modifica (AMM-01 AC-04, FR-INT-04). Il primo pagamento porta la richiesta a "sostenuta":
+// da lì costo e categoria (che decide il capitolo) restano congelati, testi e foto no. Una richiesta approvata non resta senza storia.
+export function statiModificabili(cambi: { costoOCategoria?: boolean; storiaVuota?: boolean } = {}): StatoRichiesta[] {
+  if (cambi.storiaVuota) return ["bozza"];
+  if (cambi.costoOCategoria) return ["bozza", "aperta"];
+  return ["bozza", "aperta", "sostenuta"];
+}
+
+// Perché la modifica non si può fare in questo stato, oppure null.
+export function erroreModifica(stato: StatoRichiesta, cambi: { costoOCategoria?: boolean; storiaVuota?: boolean } = {}): string | null {
+  if (statiModificabili(cambi).includes(stato)) return null;
+  if (stato === "chiusa") return "La richiesta è chiusa: non si modifica più.";
+  if (cambi.storiaVuota) return "La richiesta è già approvata: la storia non può restare vuota.";
+  return "La richiesta ha già ricevuto un pagamento: costo e categoria non si cambiano più.";
+}
+
 // Che cosa manca per approvare una bozza (AMM-01 AC-01 e AC-02). Tutto insieme, così si sistema in una volta sola.
 export function mancaPerApprovare(richiesta: { storia: string; moduloCaricato: boolean; bambino: { stato: string; codice: string | null } | null }): string[] {
   const manca: string[] = [];

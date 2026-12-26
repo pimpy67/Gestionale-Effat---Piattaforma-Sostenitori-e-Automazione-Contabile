@@ -53,9 +53,9 @@ export class RichiesteController {
   }
 
   @Patch(":id")
-  @ApiOperation({ summary: "Corregge una bozza; ogni campo cambiato va nel registro" })
+  @ApiOperation({ summary: "Corregge una richiesta; ogni campo cambiato va nel registro (AMM-01 AC-04)" })
   @ApiOkResponse({ type: RichiestaRisposta })
-  @ApiConflictResponse({ description: "La richiesta non è più in bozza" })
+  @ApiConflictResponse({ description: "Costo o categoria dopo il primo pagamento, storia vuota dopo l'approvazione, oppure richiesta chiusa" })
   async aggiorna(@IdentitaCorrente() autore: Identita, @Param("id", ID) id: string, @Body() dati: AggiornaRichiestaDto): Promise<RichiestaRisposta> {
     return richiestaRisposta(await this.richieste.aggiorna(id, { ...dati, titolo: dati.titolo?.trim(), storia: dati.storia?.trim() }, autore.id));
   }
@@ -68,9 +68,9 @@ export class RichiesteController {
   }
 
   @Patch(":id/foto")
-  @ApiOperation({ summary: "Sceglie le foto di una bozza, nell'ordine: la prima è la copertina (AMM-01 AC-06)" })
+  @ApiOperation({ summary: "Sceglie le foto di una richiesta, nell'ordine: la prima è la copertina (AMM-01 AC-06)" })
   @ApiOkResponse({ type: FotoRichiestaRisposta })
-  @ApiConflictResponse({ description: "La richiesta non è più in bozza" })
+  @ApiConflictResponse({ description: "La richiesta è chiusa" })
   @ApiUnprocessableEntityResponse({ description: "Foto non pubblica o di un altro beneficiario, oppure manca il consenso" })
   scegliFoto(@IdentitaCorrente() autore: Identita, @Param("id", ID) id: string, @Body() { contenutoIds }: ScegliFotoDto): Promise<FotoRichiestaRisposta> {
     return this.richieste.scegliFoto(id, contenutoIds, autore.id);

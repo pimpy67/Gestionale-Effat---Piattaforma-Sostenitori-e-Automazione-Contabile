@@ -2310,7 +2310,7 @@
             }
           },
           "409": {
-            "description": "La richiesta non è più in bozza"
+            "description": "Costo o categoria dopo il primo pagamento, storia vuota dopo l'approvazione, oppure richiesta chiusa"
           }
         },
         "security": [
@@ -2318,7 +2318,7 @@
             "bearer": []
           }
         ],
-        "summary": "Corregge una bozza; ogni campo cambiato va nel registro",
+        "summary": "Corregge una richiesta; ogni campo cambiato va nel registro (AMM-01 AC-04)",
         "tags": [
           "richieste"
         ]
@@ -2423,7 +2423,7 @@
             }
           },
           "409": {
-            "description": "La richiesta non è più in bozza"
+            "description": "La richiesta è chiusa"
           },
           "422": {
             "description": "Foto non pubblica o di un altro beneficiario, oppure manca il consenso"
@@ -2434,7 +2434,7 @@
             "bearer": []
           }
         ],
-        "summary": "Sceglie le foto di una bozza, nell'ordine: la prima è la copertina (AMM-01 AC-06)",
+        "summary": "Sceglie le foto di una richiesta, nell'ordine: la prima è la copertina (AMM-01 AC-06)",
         "tags": [
           "richieste"
         ]

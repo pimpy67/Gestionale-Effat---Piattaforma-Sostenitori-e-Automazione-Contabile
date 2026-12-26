@@ -794,7 +794,7 @@ export interface paths {
         delete: operations["RichiesteController_elimina"];
         options?: never;
         head?: never;
-        /** Corregge una bozza; ogni campo cambiato va nel registro */
+        /** Corregge una richiesta; ogni campo cambiato va nel registro (AMM-01 AC-04) */
         patch: operations["RichiesteController_aggiorna"];
         trace?: never;
     };
@@ -812,7 +812,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Sceglie le foto di una bozza, nell'ordine: la prima è la copertina (AMM-01 AC-06) */
+        /** Sceglie le foto di una richiesta, nell'ordine: la prima è la copertina (AMM-01 AC-06) */
         patch: operations["RichiesteController_scegliFoto"];
         trace?: never;
     };
@@ -2769,7 +2769,7 @@ export interface operations {
                     "application/json": components["schemas"]["RichiestaRisposta"];
                 };
             };
-            /** @description La richiesta non è più in bozza */
+            /** @description Costo o categoria dopo il primo pagamento, storia vuota dopo l'approvazione, oppure richiesta chiusa */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2822,7 +2822,7 @@ export interface operations {
                     "application/json": components["schemas"]["FotoRichiestaRisposta"];
                 };
             };
-            /** @description La richiesta non è più in bozza */
+            /** @description La richiesta è chiusa */
             409: {
                 headers: {
                     [name: string]: unknown;

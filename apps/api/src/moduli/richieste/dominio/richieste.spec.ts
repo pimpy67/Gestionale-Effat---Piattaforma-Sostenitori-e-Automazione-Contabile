@@ -1,4 +1,4 @@
-import { erroreBambino, erroreCategoria, parole, unSoloBeneficiario, erroreFoto, mancaPerApprovare } from "./richieste";
+import { erroreBambino, erroreCategoria, parole, unSoloBeneficiario, erroreFoto, erroreModifica, mancaPerApprovare } from "./richieste";
 
 describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
   it("vanno bene solo le categorie delle richieste personali", () => {
@@ -53,5 +53,19 @@ describe("approvazione di una richiesta (AMM-01 AC-01, AC-02)", () => {
       expect.stringMatching("da confermare"),
     ]);
     expect(mancaPerApprovare({ ...pronta, bambino: { stato: "uscito", codice: "BAM-0215" } })).toEqual(["Il bambino non è più nel programma."]);
+  });
+});
+
+describe("modifica di una richiesta (AMM-01 AC-04, FR-INT-04)", () => {
+  it("costo e categoria fino al primo pagamento, testi e foto anche dopo", () => {
+    for (const stato of ["bozza", "aperta"] as const) expect(erroreModifica(stato, { costoOCategoria: true })).toBeNull();
+    expect(erroreModifica("sostenuta", { costoOCategoria: true })).toMatch("già ricevuto un pagamento");
+    expect(erroreModifica("sostenuta")).toBeNull();
+  });
+
+  it("la storia può essere vuota solo in bozza; una richiesta chiusa non si tocca", () => {
+    expect(erroreModifica("bozza", { storiaVuota: true, costoOCategoria: true })).toBeNull();
+    expect(erroreModifica("aperta", { storiaVuota: true })).toMatch("storia non può restare vuota");
+    expect(erroreModifica("chiusa")).toMatch("chiusa");
   });
 });

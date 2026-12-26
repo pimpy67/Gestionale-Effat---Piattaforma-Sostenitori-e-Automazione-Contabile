@@ -91,12 +91,12 @@ export class RepositoryRichieste {
     });
   }
 
-  // null se non è più una bozza: la condizione è nella scrittura, così un'approvazione nel frattempo non viene scavalcata.
-  aggiornaBozza(id: string, dati: Partial<DatiRichiesta>, autoreId: string): Promise<RichiestaCompleta | null> {
+  // null se lo stato non è tra quelli ammessi: la condizione è nella scrittura, così un'approvazione o un pagamento nel frattempo non vengono scavalcati.
+  aggiorna(id: string, dati: Partial<DatiRichiesta>, stati: StatoRichiesta[], autoreId: string): Promise<RichiestaCompleta | null> {
     return this.prisma.$transaction(async (tx) => {
       const prima = await tx.richiesta.findUnique({ where: { id } });
       const data = colonne(dati);
-      const { count } = await tx.richiesta.updateMany({ where: { id, stato: "bozza" }, data });
+      const { count } = await tx.richiesta.updateMany({ where: { id, stato: { in: stati } }, data });
       if (!prima || count === 0) return null;
       await registraCambi(tx, autoreId, "richiesta", prima, data);
       return tx.richiesta.findUniqueOrThrow({ where: { id }, include: COMPLETA });
@@ -142,11 +142,11 @@ export class RepositoryRichieste {
     return righe.map((r) => ({ id: r.id, posizione: r.in_vetrina[0]?.ordine ?? null }));
   }
 
-  // Sostituisce le foto scelte: la prima è la copertina. false se non è più una bozza.
-  salvaFoto(id: string, contenutoIds: string[], autoreId: string): Promise<boolean> {
+  // Sostituisce le foto scelte: la prima è la copertina. false se lo stato non è tra quelli ammessi.
+  salvaFoto(id: string, contenutoIds: string[], stati: StatoRichiesta[], autoreId: string): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
       // La scrittura sulla richiesta la blocca fino alla fine: due salvataggi insieme, o un'approvazione, si mettono in fila.
-      const { count } = await tx.richiesta.updateMany({ where: { id, stato: "bozza" }, data: { aggiornato_il: new Date() } });
+      const { count } = await tx.richiesta.updateMany({ where: { id, stato: { in: stati } }, data: { aggiornato_il: new Date() } });
       if (count === 0) return false;
       const prima = await tx.fotoRichiesta.findMany({ where: { richiesta_id: id }, orderBy: { ordine: "asc" }, select: { contenuto_id: true } });
       const elenco = (ids: string[]) => ids.join(", ") || null;

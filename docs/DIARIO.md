@@ -1064,3 +1064,20 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Prossimi passi**
 - Correggere una richiesta aperta (AC-04), poi il rimando al volontario con una nota.
+
+## 26/12/2026 (dodicesima parte) – Correzione delle richieste dopo l'approvazione (M2)
+
+**Fatto**
+- Una richiesta aperta si corregge: testi, foto, costo e categoria. Dopo il primo pagamento costo e categoria restano congelati, testi e foto no (AMM-01 AC-04, FR-INT-04). La categoria segue la regola del costo perché decide il capitolo del pagamento.
+- Una richiesta approvata non può restare senza storia. Una richiesta chiusa si legge soltanto. Si cancella solo la bozza.
+- Il primo pagamento si riconosce dallo stato "sostenuta" (FR-CAR-01): in M3 il pagamento dovrà cambiare lo stato nella stessa transazione.
+
+**Verifica**
+- Unit API: 348 su 348. E2e: 81 su 81. Web: 108 su 108, controllo dei tipi pulito.
+- Prova nel browser (Chrome automatico, database temporaneo): correzione da aperta e da sostenuta, con costo e categoria bloccati.
+
+**Da decidere**
+- Che cosa succede a una richiesta aperta quando il bambino esce dal programma: proposta di riga per il PRD ad Andrea.
+
+**Prossimi passi**
+- Chiusura della richiesta all'uscita del bambino, se la riga del PRD è confermata. Poi il rimando al volontario con una nota.

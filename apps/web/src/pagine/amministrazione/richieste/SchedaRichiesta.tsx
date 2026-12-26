@@ -13,7 +13,8 @@ import { FormRichiesta, type DatiRichiesta } from "./FormRichiesta";
 
 const ELENCO = "/amministrazione/richieste";
 
-// Scheda di una richiesta (AMM-01 AC-06): finché è in bozza si corregge, si approva o si cancella, poi si legge soltanto.
+// Scheda di una richiesta (AMM-01 AC-06): la bozza si corregge, si approva o si cancella; dopo si correggono testi e foto,
+// e il costo fino al primo pagamento (AC-04). Una richiesta chiusa si legge soltanto.
 export default function SchedaRichiesta() {
   const { t } = useTranslation();
   const { id = "" } = useParams();
@@ -41,6 +42,7 @@ export default function SchedaRichiesta() {
 
   async function salva(dati: DatiRichiesta) {
     setSalvata(false);
+    setApprovata(false);
     const esito = await modifica.invia(() => api.PATCH("/api/v1/richieste/{id}", { ...percorso, body: dati }));
     if (!esito.ok || !esito.data) return;
     setRichiesta(esito.data);
@@ -79,46 +81,50 @@ export default function SchedaRichiesta() {
               <Link to={`/amministrazione/famiglie/${richiesta.famigliaId}`}>{richiesta.beneficiario.nome}</Link> {richiesta.beneficiario.codice}
             </dd>
           </dl>
-          {richiesta.stato === "bozza" ? (
+          {richiesta.stato !== "chiusa" ? (
             <>
-              <p className="nota">{t("richieste.notaBozza")}</p>
+              <p className="nota">{t(`richieste.note.${richiesta.stato}`)}</p>
               <FormRichiesta key={richiesta.id} titolo={t("richieste.scheda")} iniziale={richiesta} invio={modifica} testoSalva={t("richieste.salva")} salva={(dati) => void salva(dati)} segnalaModifiche={setDaSalvare}>
                 {salvata && <Avviso tipo="successo">{t("richieste.salvata")}</Avviso>}
               </FormRichiesta>
               <FotoRichiesta richiestaId={richiesta.id} modificabile perFamiglia={richiesta.beneficiario.tipo === "famiglia"} />
-              <section className="pagina-modulo" aria-labelledby="titolo-approvazione">
-                <h2 id="titolo-approvazione">{t("richieste.approvazione")}</h2>
-                <p className="nota">{t(daSalvare ? "richieste.salvaPrima" : "richieste.notaApprovazione")}</p>
-                {approvazione.errore && <Avviso tipo="errore">{approvazione.errore}</Avviso>}
-                <IonButton disabled={daSalvare || modifica.inCorso || approvazione.inCorso} onClick={() => setChiediApprova(true)}>
-                  {t("richieste.approva")}
-                </IonButton>
-              </section>
-              <IonAlert
-                isOpen={chiediApprova}
-                header={t("richieste.approvaTitolo")}
-                message={t("richieste.approvaDomanda", { titolo: richiesta.titolo, costo: inEuro(richiesta.costoCentesimi) })}
-                buttons={[
-                  { text: t("comune.annulla"), role: "cancel" },
-                  { text: t("richieste.approva"), handler: () => void approva() },
-                ]}
-                onDidDismiss={() => setChiediApprova(false)}
-              />
-              <div className="pagina-modulo">
-                <IonButton color="danger" fill="outline" disabled={modifica.inCorso} onClick={() => setChiediCancella(true)}>
-                  {t("richieste.cancella")}
-                </IonButton>
-              </div>
-              <IonAlert
-                isOpen={chiediCancella}
-                header={t("richieste.cancellaTitolo")}
-                message={t("richieste.cancellaDomanda", { titolo: richiesta.titolo })}
-                buttons={[
-                  { text: t("comune.annulla"), role: "cancel" },
-                  { text: t("richieste.cancella"), role: "destructive", handler: () => void cancella() },
-                ]}
-                onDidDismiss={() => setChiediCancella(false)}
-              />
+              {richiesta.stato === "bozza" && (
+                <>
+                  <section className="pagina-modulo" aria-labelledby="titolo-approvazione">
+                    <h2 id="titolo-approvazione">{t("richieste.approvazione")}</h2>
+                    <p className="nota">{t(daSalvare ? "richieste.salvaPrima" : "richieste.notaApprovazione")}</p>
+                    {approvazione.errore && <Avviso tipo="errore">{approvazione.errore}</Avviso>}
+                    <IonButton disabled={daSalvare || modifica.inCorso || approvazione.inCorso} onClick={() => setChiediApprova(true)}>
+                      {t("richieste.approva")}
+                    </IonButton>
+                  </section>
+                  <IonAlert
+                    isOpen={chiediApprova}
+                    header={t("richieste.approvaTitolo")}
+                    message={t("richieste.approvaDomanda", { titolo: richiesta.titolo, costo: inEuro(richiesta.costoCentesimi) })}
+                    buttons={[
+                      { text: t("comune.annulla"), role: "cancel" },
+                      { text: t("richieste.approva"), handler: () => void approva() },
+                    ]}
+                    onDidDismiss={() => setChiediApprova(false)}
+                  />
+                  <div className="pagina-modulo">
+                    <IonButton color="danger" fill="outline" disabled={modifica.inCorso} onClick={() => setChiediCancella(true)}>
+                      {t("richieste.cancella")}
+                    </IonButton>
+                  </div>
+                  <IonAlert
+                    isOpen={chiediCancella}
+                    header={t("richieste.cancellaTitolo")}
+                    message={t("richieste.cancellaDomanda", { titolo: richiesta.titolo })}
+                    buttons={[
+                      { text: t("comune.annulla"), role: "cancel" },
+                      { text: t("richieste.cancella"), role: "destructive", handler: () => void cancella() },
+                    ]}
+                    onDidDismiss={() => setChiediCancella(false)}
+                  />
+                </>
+              )}
             </>
           ) : (
             <>

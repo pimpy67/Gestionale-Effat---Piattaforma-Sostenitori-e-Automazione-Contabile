@@ -1,9 +1,10 @@
 import { ConflictException, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
 import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
 import { DatiRichiesta, RepositoryRichieste, RichiestaCompleta } from "../dati/repository-richieste";
-import { erroreBambino, erroreCategoria, erroreFoto, mancaPerApprovare, parole, unSoloBeneficiario, type StatoRichiesta } from "../dominio/richieste";
+import { erroreBambino, erroreCategoria, erroreFoto, erroreModifica, mancaPerApprovare, parole, statiModificabili, unSoloBeneficiario, type StatoRichiesta } from "../dominio/richieste";
 
 const SOLO_BOZZE = "Si può fare solo finché la richiesta è in bozza.";
+const CAMBIATA = "Nel frattempo la richiesta è cambiata: ricarica la pagina e riprova.";
 
 // Le richieste di sostegno (AMM-01). Bozze, foto e approvazione.
 @Injectable()
@@ -40,10 +41,16 @@ export class ServizioRichieste {
   }
 
   async aggiorna(id: string, dati: Partial<DatiRichiesta>, autoreId: string): Promise<RichiestaCompleta> {
-    await this.trova(id);
-    if (dati.categoriaId) await this.verificaCategoria(dati.categoriaId);
-    const aggiornata = await this.repository.aggiornaBozza(id, dati, autoreId);
-    if (!aggiornata) throw new ConflictException(SOLO_BOZZE);
+    const { stato, costo_centesimi, categoria } = await this.trova(id);
+    // Rimandare lo stesso costo o la stessa categoria non è una modifica: il modulo li invia sempre.
+    const categoriaCambia = dati.categoriaId !== undefined && dati.categoriaId !== categoria.id;
+    const costoCambia = dati.costoCentesimi !== undefined && dati.costoCentesimi !== costo_centesimi;
+    const cambi = { costoOCategoria: categoriaCambia || costoCambia, storiaVuota: dati.storia === "" };
+    const errore = erroreModifica(stato, cambi);
+    if (errore) throw new ConflictException(errore);
+    if (categoriaCambia) await this.verificaCategoria(dati.categoriaId!);
+    const aggiornata = await this.repository.aggiorna(id, dati, statiModificabili(cambi), autoreId);
+    if (!aggiornata) throw new ConflictException(CAMBIATA);
     return aggiornata;
   }
 
@@ -58,10 +65,12 @@ export class ServizioRichieste {
 
   async scegliFoto(id: string, contenutoIds: string[], autoreId: string) {
     const richiesta = await this.trova(id);
+    const erroreStato = erroreModifica(richiesta.stato);
+    if (erroreStato) throw new ConflictException(erroreStato);
     const { consensoPubblicazione, foto } = await this.leggiFoto(richiesta);
     const errore = erroreFoto(contenutoIds, foto.map((f) => f.id), consensoPubblicazione);
     if (errore) throw new UnprocessableEntityException(errore);
-    if (!(await this.repository.salvaFoto(id, contenutoIds, autoreId))) throw new ConflictException(SOLO_BOZZE);
+    if (!(await this.repository.salvaFoto(id, contenutoIds, statiModificabili(), autoreId))) throw new ConflictException(CAMBIATA);
     return this.leggiFoto(richiesta);
   }
 

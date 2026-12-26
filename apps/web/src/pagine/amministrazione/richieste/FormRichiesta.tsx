@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Avviso } from "../../../componenti/Avviso";
 import { CampoTesto } from "../../../componenti/CampoTesto";
 import { api, type Schemi } from "../../../servizi/api";
-import { inCentesimi, perCampo } from "../../../servizi/importi";
+import { inCentesimi, inEuro, perCampo } from "../../../servizi/importi";
 import { useInvio } from "../../../servizi/useInvio";
 import { SceltaBeneficiario, type Beneficiario } from "./SceltaBeneficiario";
 
@@ -21,7 +21,7 @@ interface Proprieta {
   children?: ReactNode;
 }
 
-// I campi di una richiesta di sostegno (AMM-01, FR-CAT-01), per crearla e per correggere la bozza.
+// I campi di una richiesta di sostegno (AMM-01, FR-CAT-01), per crearla e per correggerla.
 export function FormRichiesta({ titolo: titoloModulo, iniziale, invio, testoSalva, salva, segnalaModifiche, children }: Proprieta) {
   const { t } = useTranslation();
   const [beneficiario, setBeneficiario] = useState<Beneficiario | null>(null);
@@ -32,6 +32,7 @@ export function FormRichiesta({ titolo: titoloModulo, iniziale, invio, testoSalv
   const [categorie, setCategorie] = useState<Categoria[]>([]);
   const [errori, setErrori] = useState<{ beneficiario?: string; categoria?: string; titolo?: string; costo?: string }>({});
   const { invia: leggi, errore: erroreCategorie } = useInvio();
+  const congelata = iniziale?.stato === "sostenuta"; // dopo il primo pagamento costo e categoria non si cambiano (FR-INT-04)
   const idCategoria = useId();
   const idStoria = useId();
   const categoriaIniziale = iniziale?.categoria.id;
@@ -83,6 +84,7 @@ export function FormRichiesta({ titolo: titoloModulo, iniziale, invio, testoSalv
           id={idCategoria}
           value={categoriaId}
           onChange={(e) => cambiaCategoria(e.target.value)}
+          disabled={congelata}
           aria-invalid={errori.categoria !== undefined}
           aria-describedby={errori.categoria ? `${idCategoria}-errore` : undefined}
         >
@@ -100,7 +102,13 @@ export function FormRichiesta({ titolo: titoloModulo, iniziale, invio, testoSalv
         )}
       </div>
       {erroreCategorie && <Avviso tipo="errore">{erroreCategorie}</Avviso>}
-      <CampoTesto etichetta={t("richieste.costoEuro")} valore={costo} cambia={setCosto} name="costoCentesimi" inputmode="decimal" aiuto={t("richieste.aiutoCosto")} errore={errori.costo ?? invio.campi.costoCentesimi} />
+      {congelata ? (
+        <p>
+          {t("richieste.costo")}: <strong>{inEuro(iniziale.costoCentesimi)}</strong>
+        </p>
+      ) : (
+        <CampoTesto etichetta={t("richieste.costoEuro")} valore={costo} cambia={setCosto} name="costoCentesimi" inputmode="decimal" aiuto={t("richieste.aiutoCosto")} errore={errori.costo ?? invio.campi.costoCentesimi} />
+      )}
       <CampoTesto etichetta={t("richieste.nomeTitolo")} valore={titolo} cambia={setTitolo} name="titolo" maxlength={150} aiuto={t("richieste.aiutoTitolo")} errore={errori.titolo ?? invio.campi.titolo} />
       <div className="campo-file">
         <label htmlFor={idStoria}>{t("richieste.storia")}</label>

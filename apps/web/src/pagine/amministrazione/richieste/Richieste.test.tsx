@@ -116,7 +116,7 @@ describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
     await screen.findByRole("option", { name: "Adozione scolastica" });
     scrivi("Storia", "Vuole studiare.");
     fireEvent.submit(screen.getByRole("form"));
-    expect(await screen.findByText("Bozza salvata.")).toBeInTheDocument();
+    expect(await screen.findByText("Modifiche salvate.")).toBeInTheDocument();
     expect(api.PATCH).toHaveBeenCalledWith("/api/v1/richieste/{id}", {
       params: { path: { id: "r1" } },
       body: { categoriaId: "c1", titolo: "La scuola di Joseph", storia: "Vuole studiare.", costoCentesimi: 18000 },
@@ -136,11 +136,25 @@ describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
     fireEvent.click(await screen.findByText("conferma: Approva la richiesta"));
     expect(await screen.findByText("Richiesta approvata con il codice RIC-0042.")).toBeInTheDocument();
     expect(api.POST).toHaveBeenCalledWith("/api/v1/richieste/{id}/approvazione", { params: { path: { id: "r1" } } });
-    expect(screen.queryByRole("form")).not.toBeInTheDocument();
+    expect(screen.queryByText("Approva la richiesta")).not.toBeInTheDocument();
+    expect(screen.queryByText("Cancella la bozza")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Costo in euro")).toBeInTheDocument(); // aperta: il costo si cambia ancora
   });
 
-  it("una richiesta già aperta si legge soltanto", async () => {
-    mostra("/amministrazione/richieste/r1", { ...bozza, stato: "aperta", codice: "RIC-0042" });
+  it("dopo il primo pagamento si correggono i testi, non il costo e la categoria", async () => {
+    mostra("/amministrazione/richieste/r1", { ...bozza, stato: "sostenuta", codice: "RIC-0042", storia: "Vuole studiare." });
+    expect(await screen.findByText(/costo e categoria non si cambiano più/)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Costo in euro")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Categoria")).toBeDisabled();
+    vi.mocked(api.PATCH).mockResolvedValue(ok({ ...bozza, stato: "sostenuta", titolo: "Joseph a scuola" }));
+    await screen.findByRole("option", { name: "Adozione scolastica" });
+    scrivi("Titolo", "Joseph a scuola");
+    fireEvent.submit(screen.getByRole("form"));
+    expect(await screen.findByText("Modifiche salvate.")).toBeInTheDocument();
+  });
+
+  it("una richiesta chiusa si legge soltanto", async () => {
+    mostra("/amministrazione/richieste/r1", { ...bozza, stato: "chiusa", codice: "RIC-0042" });
     expect(await screen.findByText("RIC-0042")).toBeInTheDocument();
     expect(screen.queryByRole("form")).not.toBeInTheDocument();
     expect(screen.queryByText("Cancella la bozza")).not.toBeInTheDocument();
