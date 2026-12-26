@@ -1181,3 +1181,17 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 **Da decidere**
 - Il passaggio nei preferiti avviene quando si preme "Esci". Se la sessione scade da sola il carrello resta com'è: spostarlo toglierebbe il carrello a chi si è appena registrato da ospite.
 - L'avviso "una richiesta salvata è stata sostenuta da altri" (FR-SOS-02) si farà con i pagamenti (M3), quando una richiesta diventa sostenuta.
+
+## 27/12/2026 – Voci fisse, carrello e preferiti: le pagine (M2)
+
+**Fatto**
+- Nella vetrina "Aiuti sempre disponibili": le voci fisse, con le specie degli animali insieme. "Quanti" calcola l'importo; senza prezzo di listino l'importo è libero (SOS-03 AC-08, FR-CAT-01).
+- Pagina "Il tuo carrello" con totale e preferiti. Una richiesta sostenuta da altri mostra "Sostenuto ✓" e "Vedi richieste simili", che apre la vetrina sulla stessa categoria (AC-05).
+- L'ospite vede "Registrati per donare" (AC-09). Il solo volontario guarda la vetrina ma non ha il carrello.
+
+**Verifica**
+- Web: 123 su 123, controllo dei tipi pulito. Prova nel browser: richiesta e galline nel carrello, richiesta sostenuta da altri, uscita con il passaggio nei preferiti.
+
+**Da sapere**
+- Il pagamento non c'è ancora (M3): la pagina lo dice.
+- La voce "sostegno della casa famiglia" dovrebbe rimandare al calendario solidale (FR-CAT-01): per ora c'è solo il riquadro "Adotta un giorno". Le categorie non hanno un modo per indicarlo.

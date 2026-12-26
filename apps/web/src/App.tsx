@@ -16,6 +16,7 @@ import EntraOspite from "./pagine/area-riservata/accesso/EntraOspite";
 import NuovaPassword from "./pagine/area-riservata/accesso/NuovaPassword";
 import PasswordDimenticata from "./pagine/area-riservata/accesso/PasswordDimenticata";
 import Registrazione from "./pagine/area-riservata/accesso/Registrazione";
+import Carrello from "./pagine/vetrina/Carrello";
 import RichiestaInVetrina from "./pagine/vetrina/RichiestaInVetrina";
 import Vetrina from "./pagine/vetrina/Vetrina";
 import Benvenuto from "./pagine/vetrina/Benvenuto";
@@ -51,6 +52,14 @@ export default function App() {
               element={
                 <PaginaProtetta ingresso="/benvenuto">
                   <RichiestaInVetrina />
+                </PaginaProtetta>
+              }
+            />
+            <Route
+              path="/carrello"
+              element={
+                <PaginaProtetta ingresso="/benvenuto">
+                  <Carrello />
                 </PaginaProtetta>
               }
             />

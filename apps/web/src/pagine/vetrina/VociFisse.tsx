@@ -1,0 +1,80 @@
+import { IonButton } from "@ionic/react";
+import { useId, useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import type { Schemi } from "../../servizi/api";
+import { inCentesimi, inEuro } from "../../servizi/importi";
+import type { UsoSelezione } from "./useSelezione";
+
+type Categoria = Schemi["CategoriaRisposta"];
+const QUANTI_MASSIMO = 100;
+
+// I bisogni sempre presenti, che non si esauriscono (FR-CAT-01): materassi, scarpe, animali…
+// Le categorie dello stesso gruppo, come le specie degli animali, stanno insieme.
+export function VociFisse({ categorie, uso }: { categorie: Categoria[]; uso: UsoSelezione }) {
+  const { t } = useTranslation();
+  const gruppi = new Map<string | null, Categoria[]>();
+  for (const c of categorie) gruppi.set(c.gruppo, [...(gruppi.get(c.gruppo) ?? []), c]);
+  if (categorie.length === 0) return null;
+
+  return (
+    <section>
+      <h2>{t("vociFisse.titolo")}</h2>
+      <p>{t("vociFisse.spiegazione")}</p>
+      {[...gruppi].map(([gruppo, voci]) => (
+        <div key={gruppo ?? ""}>
+          {gruppo && <h3>{gruppo}</h3>}
+          <ul className="schede-vetrina">
+            {voci.map((c) => (
+              <li key={c.id}>
+                <VoceFissa categoria={c} uso={uso} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function VoceFissa({ categoria, uso }: { categoria: Categoria; uso: UsoSelezione }) {
+  const { t } = useTranslation();
+  const id = useId();
+  const listino = categoria.costoListinoCentesimi;
+  const [testo, setTesto] = useState(listino === null ? "" : "1");
+  const nelCarrello = uso.selezione?.carrello.voci.find((v) => v.voce === categoria.id)?.importoCentesimi;
+
+  // "Quanti" serve solo a calcolare l'importo: le unità non si salvano (SOS-03 AC-08).
+  const quanti = /^\d{1,3}$/.test(testo.trim()) ? Number(testo) : 0;
+  const importo = listino === null ? inCentesimi(testo) || null : quanti >= 1 && quanti <= QUANTI_MASSIMO ? quanti * listino : null;
+
+  function invia(evento: FormEvent) {
+    evento.preventDefault();
+    if (importo !== null) void uso.metti(categoria.id, importo);
+  }
+
+  return (
+    <form onSubmit={invia} noValidate aria-label={categoria.nome}>
+      <strong>{categoria.nome}</strong>
+      <p>{listino === null ? t("vociFisse.libero") : t("vociFisse.prezzo", { importo: inEuro(listino) })}</p>
+      {uso.attiva && (
+        <>
+          <div className="campo-file">
+            <label htmlFor={id}>{t(listino === null ? "vociFisse.importo" : "vociFisse.quanti")}</label>
+            <input id={id} type="text" inputMode={listino === null ? "decimal" : "numeric"} autoComplete="off" value={testo} onChange={(e) => setTesto(e.target.value)} />
+          </div>
+          <IonButton type="submit" size="small" disabled={uso.inCorso || importo === null}>
+            {importo === null ? t("carrello.metti") : t("vociFisse.metti", { importo: inEuro(importo) })}
+          </IonButton>
+          <p role="status">
+            {nelCarrello && (
+              <>
+                {t("vociFisse.nelCarrello", { importo: inEuro(nelCarrello) })} <Link to="/carrello">{t("carrello.vai")}</Link>
+              </>
+            )}
+          </p>
+        </>
+      )}
+    </form>
+  );
+}

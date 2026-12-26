@@ -4,7 +4,7 @@ import type { Schemi } from "../../servizi/api";
 export type RichiestaVetrina = Schemi["RichiestaVetrinaRisposta"];
 
 // Senza il consenso alla pubblicazione il titolo non c'è: resta "Un aiuto per Grace" (SOS-03 AC-04).
-export function titoloRichiesta(t: TFunction, r: RichiestaVetrina): string {
+export function titoloRichiesta(t: TFunction, r: Pick<RichiestaVetrina, "titolo" | "nome">): string {
   return r.titolo ?? (r.nome ? t("vetrina.aiutoPer", { nome: r.nome }) : t("vetrina.aiutoFamiglia"));
 }
 

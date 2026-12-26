@@ -1,7 +1,7 @@
 import { useIonViewWillEnter } from "@ionic/react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Avviso } from "../../componenti/Avviso";
 import { Caricamento } from "../../componenti/Caricamento";
 import { PaginaGestione } from "../../componenti/PaginaGestione";
@@ -13,6 +13,8 @@ import { useLinkFoto } from "../../servizi/useLinkFoto";
 import { FotoVetrina } from "./FotoVetrina";
 import { InvitoOspite } from "./InvitoOspite";
 import { perChi, titoloRichiesta } from "./testi";
+import { useSelezione } from "./useSelezione";
+import { VociFisse } from "./VociFisse";
 
 const COSTI = [50, 100, 200, 500];
 const CALENDARIO = "https://calendario.effataitalia.it";
@@ -22,11 +24,20 @@ export default function Vetrina() {
   const { t } = useTranslation();
   const [categorie, setCategorie] = useState<Schemi["CategoriaRisposta"][]>([]);
   const [elenco, setElenco] = useState<Schemi["ElencoVetrinaRisposta"] | null>(null);
+  const { pathname, search } = useLocation();
   const [filtri, setFiltri] = useState({ categoriaId: "", costoMax: "", page: 1 });
+  const uso = useSelezione();
+  const inCarrello = uso.selezione?.carrello.voci.length ?? 0;
   const { invia: leggi, errore } = useInvio();
   const { invia: leggiCategorie } = useInvio();
   const id = useId();
   const link = useLinkFoto(elenco?.items.flatMap((r) => r.fotoIds.slice(0, 1)) ?? []);
+
+  // "Vedi richieste simili" porta qui con la categoria già scelta (AC-05). La pagina può essere già viva.
+  const simili = pathname === "/vetrina" ? new URLSearchParams(search).get("categoria") : null;
+  useEffect(() => {
+    if (simili) setFiltri({ categoriaId: simili, costoMax: "", page: 1 });
+  }, [simili]);
 
   // Cambiando filtro in fretta, vale solo l'ultima risposta.
   const ultima = useRef(0);
@@ -43,7 +54,7 @@ export default function Vetrina() {
 
   useEffect(() => {
     void leggiCategorie(() => api.GET("/api/v1/categorie")).then((esito) => {
-      if (esito.ok && esito.data) setCategorie(esito.data.filter((c) => c.tipo === "richiesta_personale"));
+      if (esito.ok && esito.data) setCategorie(esito.data);
     });
   }, [leggiCategorie]);
 
@@ -59,12 +70,18 @@ export default function Vetrina() {
       <h1>{t("vetrina.titolo")}</h1>
       <p>{t("vetrina.spiegazione")}</p>
       <InvitoOspite />
+      {uso.attiva && (
+        <p>
+          <Link to="/carrello">{t("carrello.collegamento", { count: inCarrello })}</Link>
+        </p>
+      )}
+      {uso.errore && <Avviso tipo="errore">{uso.errore}</Avviso>}
       <div className="filtri-vetrina">
         <div className="campo-file">
           <label htmlFor={`${id}-tipo`}>{t("vetrina.tipo")}</label>
           <select id={`${id}-tipo`} value={filtri.categoriaId} onChange={(e) => setFiltri({ ...filtri, categoriaId: e.target.value, page: 1 })}>
             <option value="">{t("vetrina.tutti")}</option>
-            {categorie.map((c) => (
+            {categorie.filter((c) => c.tipo === "richiesta_personale").map((c) => (
               <option key={c.id} value={c.id}>
                 {c.nome}
               </option>
@@ -104,6 +121,7 @@ export default function Vetrina() {
           {elenco.totalItems > elenco.pageSize && <Paginazione pagina={elenco.page} dimensione={elenco.pageSize} totale={elenco.totalItems} vai={(page) => setFiltri({ ...filtri, page })} />}
         </>
       )}
+      <VociFisse categorie={categorie.filter((c) => c.tipo === "voce_fissa" && c.inVetrina)} uso={uso} />
       <section className="gruppo" aria-labelledby={`${id}-giorno`}>
         <h2 id={`${id}-giorno`}>{t("vetrina.giorno.titolo")}</h2>
         <p>{t("vetrina.giorno.testo")}</p>

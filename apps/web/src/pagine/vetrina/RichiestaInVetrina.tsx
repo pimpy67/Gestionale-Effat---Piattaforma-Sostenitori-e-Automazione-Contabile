@@ -9,6 +9,7 @@ import { api } from "../../servizi/api";
 import { inEuro } from "../../servizi/importi";
 import { useInvio } from "../../servizi/useInvio";
 import { useLinkFoto } from "../../servizi/useLinkFoto";
+import { AzioniRichiesta } from "./AzioniRichiesta";
 import { FotoVetrina } from "./FotoVetrina";
 import { InvitoOspite } from "./InvitoOspite";
 import { perChi, titoloRichiesta, type RichiestaVetrina } from "./testi";
@@ -62,6 +63,7 @@ export default function RichiestaInVetrina() {
             </ul>
           )}
           {richiesta.storia && <p style={{ whiteSpace: "pre-line" }}>{richiesta.storia}</p>}
+          <AzioniRichiesta codice={richiesta.codice} sostenuta={richiesta.sostenuta} />
           <InvitoOspite />
           <IonButton href={`https://wa.me/?text=${encodeURIComponent(messaggio)}`} target="_blank" rel="noopener noreferrer" fill="outline">
             {t("vetrina.condividi")}
@@ -69,7 +71,7 @@ export default function RichiestaInVetrina() {
         </>
       )}
       <p>
-        <Link to="/vetrina">{t("vetrina.altre")}</Link>
+        {richiesta?.sostenuta ? <Link to={`/vetrina?categoria=${richiesta.categoria.id}`}>{t("vetrina.simili")}</Link> : <Link to="/vetrina">{t("vetrina.altre")}</Link>}
       </p>
     </PaginaGestione>
   );

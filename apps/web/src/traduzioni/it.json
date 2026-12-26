@@ -29,6 +29,7 @@
     "condividi": "Condividi su WhatsApp",
     "messaggio": "Guarda questa richiesta di sostegno di Effatà: {{indirizzo}}",
     "altre": "Vedi le altre richieste",
+    "simili": "Vedi richieste simili",
     "giorno": {
       "titolo": "Adotta un giorno",
       "testo": "Scegli un giorno del calendario solidale e sostieni i progetti di Effatà.",
@@ -42,6 +43,37 @@
     "ospiteFinoAl": "Stai visitando la vetrina come ospite fino al {{data}}.",
     "registratiPerDonare": "Registrati per donare",
     "haiAccount": "Ho già un account"
+  },
+  "vociFisse": {
+    "titolo": "Aiuti sempre disponibili",
+    "spiegazione": "Servono tutto l'anno: li consegniamo alla famiglia che ne ha più bisogno.",
+    "prezzo": "{{importo}}",
+    "libero": "Importo a tua scelta",
+    "quanti": "Quanti",
+    "importo": "Importo in euro",
+    "metti": "Metti nel carrello: {{importo}}",
+    "nelCarrello": "Nel carrello: {{importo}}."
+  },
+  "carrello": {
+    "titolo": "Il tuo carrello",
+    "collegamento_one": "Il tuo carrello: {{count}} voce",
+    "collegamento_other": "Il tuo carrello: {{count}} voci",
+    "collegamento_many": "Il tuo carrello: {{count}} voci",
+    "metti": "Metti nel carrello",
+    "salva": "Salva nei preferiti",
+    "togliPreferito": "Togli dai preferiti",
+    "nelCarrello": "È nel tuo carrello.",
+    "vai": "Vai al carrello",
+    "nonPrenota": "Il carrello non prenota la richiesta: la sostiene chi dona per primo.",
+    "vuoto": "Il carrello è vuoto.",
+    "togli": "Togli",
+    "totale": "Totale: {{importo}}",
+    "nonDisponibile": "Non più disponibile",
+    "pagamentoInArrivo": "Il pagamento non è ancora attivo: il carrello resta salvato.",
+    "preferiti": "Preferiti",
+    "nessunPreferito": "Nessun preferito. Quando esci, quello che hai nel carrello passa qui.",
+    "scegliQuanti": "Scegli quanti",
+    "nonPerVolontari": "Il carrello è per chi sostiene. Il tuo account è solo da volontario."
   },
   "benvenuto": {
     "titolo": "Scopri come aiutare",
