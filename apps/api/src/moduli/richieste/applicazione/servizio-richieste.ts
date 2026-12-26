@@ -1,11 +1,11 @@
 import { ConflictException, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
 import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
 import { DatiRichiesta, RepositoryRichieste, RichiestaCompleta } from "../dati/repository-richieste";
-import { erroreBambino, erroreCategoria, erroreFoto, parole, unSoloBeneficiario, type StatoRichiesta } from "../dominio/richieste";
+import { erroreBambino, erroreCategoria, erroreFoto, mancaPerApprovare, parole, unSoloBeneficiario, type StatoRichiesta } from "../dominio/richieste";
 
 const SOLO_BOZZE = "Si può fare solo finché la richiesta è in bozza.";
 
-// Le richieste di sostegno (AMM-01). Per ora solo le bozze con le loro foto: l'approvazione è il passo successivo.
+// Le richieste di sostegno (AMM-01). Bozze, foto e approvazione.
 @Injectable()
 export class ServizioRichieste {
   constructor(private readonly repository: RepositoryRichieste) {}
@@ -63,6 +63,20 @@ export class ServizioRichieste {
     if (errore) throw new UnprocessableEntityException(errore);
     if (!(await this.repository.salvaFoto(id, contenutoIds, autoreId))) throw new ConflictException(SOLO_BOZZE);
     return this.leggiFoto(richiesta);
+  }
+
+  async approva(id: string, autoreId: string): Promise<RichiestaCompleta> {
+    const richiesta = await this.trova(id);
+    if (richiesta.stato !== "bozza") throw new ConflictException(SOLO_BOZZE);
+    const manca = mancaPerApprovare({
+      storia: richiesta.storia,
+      moduloCaricato: await this.repository.haModulo(richiesta.bambino?.famiglia_id ?? richiesta.famiglia!.id),
+      bambino: richiesta.bambino,
+    });
+    if (manca.length > 0) throw new UnprocessableEntityException(manca.join(" "));
+    const approvata = await this.repository.approva(id, autoreId);
+    if (!approvata) throw new ConflictException(SOLO_BOZZE);
+    return approvata;
   }
 
   // Senza consenso alla pubblicazione non si propone nessuna foto, nemmeno quelle scelte prima della revoca (FR-CON-01).

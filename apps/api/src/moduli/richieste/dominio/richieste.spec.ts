@@ -1,4 +1,4 @@
-import { erroreBambino, erroreCategoria, parole, unSoloBeneficiario, erroreFoto } from "./richieste";
+import { erroreBambino, erroreCategoria, parole, unSoloBeneficiario, erroreFoto, mancaPerApprovare } from "./richieste";
 
 describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
   it("vanno bene solo le categorie delle richieste personali", () => {
@@ -35,5 +35,23 @@ describe("foto di una richiesta (FR-FOTO-01, FR-CON-01)", () => {
 
   it("le foto si possono sempre togliere tutte", () => {
     expect(erroreFoto([], [], false)).toBeNull();
+  });
+});
+
+describe("approvazione di una richiesta (AMM-01 AC-01, AC-02)", () => {
+  const pronta = { storia: "Vuole studiare.", moduloCaricato: true, bambino: { stato: "attivo", codice: "BAM-0215" } };
+
+  it("con modulo, storia e scheda confermata non manca niente; per una famiglia il bambino non serve", () => {
+    expect(mancaPerApprovare(pronta)).toEqual([]);
+    expect(mancaPerApprovare({ ...pronta, bambino: null })).toEqual([]);
+  });
+
+  it("dice tutto quello che manca, insieme", () => {
+    expect(mancaPerApprovare({ storia: " ", moduloCaricato: false, bambino: { stato: "attivo", codice: null } })).toEqual([
+      expect.stringMatching("modulo di consenso"),
+      expect.stringMatching("storia"),
+      expect.stringMatching("da confermare"),
+    ]);
+    expect(mancaPerApprovare({ ...pronta, bambino: { stato: "uscito", codice: "BAM-0215" } })).toEqual(["Il bambino non è più nel programma."]);
   });
 });

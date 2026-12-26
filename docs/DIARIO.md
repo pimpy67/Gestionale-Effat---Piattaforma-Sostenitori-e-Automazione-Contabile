@@ -1040,3 +1040,27 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Prossimi passi**
 - Decidere sul limite del rinnovo. Richieste, passo 3: approvazione.
+
+## 26/12/2026 (undicesima parte) – Approvazione delle richieste (M2)
+
+**Deciso**
+- Per approvare serve anche la storia.
+- Il rinnovo automatico della sessione non ha più il limite di 10 volte ogni 15 minuti; resta quello di 20 al minuto per indirizzo IP. Accesso, registrazione e recupero password tengono tutti e due i limiti.
+
+**Fatto**
+- API: `POST /api/v1/richieste/{id}/approvazione` (AMM-01 AC-01, AC-02, AC-03). Servono il modulo di consenso, la storia, il bambino ancora nel programma e la sua scheda confermata, perché il codice BAM va nella causale. Se manca qualcosa l'API lo dice tutto insieme.
+- Con l'approvazione la richiesta riceve il codice RIC e diventa "aperta". Due approvazioni nello stesso momento danno un codice solo.
+- Web: riquadro "Approvazione" nella bozza, con conferma. Con modifiche non salvate non si approva.
+- I codici FAM, BAM e RIC si assegnano da un punto solo (`comune/database/codici.ts`).
+
+**Verifica**
+- Unit API: 346 su 346. E2e: 81 su 81. Web: 107 su 107, controllo dei tipi pulito.
+- Prova nel browser (Chrome automatico, database temporaneo): approvazione rifiutata, poi riuscita con RIC-0001.
+
+**Da sapere**
+- Dopo l'approvazione la richiesta si legge soltanto. Il PRD (AC-04) vuole storia e foto sempre modificabili, e il costo fino al primo pagamento: da fare.
+- Senza il consenso alla pubblicazione la vetrina dovrà mostrare solo nome ed età, senza foto né storia (FR-CON-01).
+- Da decidere: che cosa succede a una richiesta aperta quando il bambino esce dal programma.
+
+**Prossimi passi**
+- Correggere una richiesta aperta (AC-04), poi il rimando al volontario con una nota.

@@ -21,7 +21,13 @@ vi.mock("../../../componenti/CampoTesto", () => ({
     </div>
   ),
 }));
-vi.mock("@ionic/react", async (originale) => ({ ...(await originale<object>()), useIonViewWillEnter: vi.fn() }));
+// Le finestre di conferma di Ionic non si aprono in jsdom: qui i loro pulsanti sono normali.
+vi.mock("@ionic/react", async (originale) => ({
+  ...(await originale<object>()),
+  useIonViewWillEnter: vi.fn(),
+  IonAlert: ({ isOpen, buttons }: { isOpen: boolean; buttons: { text: string; handler?: () => void }[] }) =>
+    isOpen ? <>{buttons.map((b) => <button key={b.text} onClick={b.handler}>{`conferma: ${b.text}`}</button>)}</> : null,
+}));
 vi.mock("../../../servizi/api", () => ({ api: { GET: vi.fn(), POST: vi.fn(), PATCH: vi.fn(), DELETE: vi.fn() } }));
 
 const categoria = { gruppo: null, capitoloId: "cap1", vociChecklist: [], tipo: "richiesta_personale", inVetrina: true };
@@ -115,6 +121,22 @@ describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
       params: { path: { id: "r1" } },
       body: { categoriaId: "c1", titolo: "La scuola di Joseph", storia: "Vuole studiare.", costoCentesimi: 18000 },
     });
+  });
+
+  it("approva solo dopo la conferma, e non con modifiche da salvare", async () => {
+    mostra("/amministrazione/richieste/r1");
+    vi.mocked(api.POST).mockResolvedValue(ok({ ...bozza, stato: "aperta", codice: "RIC-0042" }));
+    await screen.findByRole("option", { name: "Adozione scolastica" });
+    scrivi("Storia", "Vuole studiare.");
+    expect(await screen.findByText(/Hai modifiche non salvate/)).toBeInTheDocument();
+    scrivi("Storia", "");
+    expect(await screen.findByText(/Servono la storia/)).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Approva la richiesta"));
+    expect(api.POST).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByText("conferma: Approva la richiesta"));
+    expect(await screen.findByText("Richiesta approvata con il codice RIC-0042.")).toBeInTheDocument();
+    expect(api.POST).toHaveBeenCalledWith("/api/v1/richieste/{id}/approvazione", { params: { path: { id: "r1" } } });
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
   });
 
   it("una richiesta già aperta si legge soltanto", async () => {

@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { PrismaService } from "../../../comune/database/prisma.service";
+import { prossimoCodice } from "../../../comune/database/codici";
 import { registra, registraCambi } from "../../../comune/database/registro-modifiche";
 import { comeModulo } from "../../famiglie/dati/repository-famiglie";
 import { consensiEffettivi, moduloCorrente } from "../../famiglie/dominio/consensi";
@@ -106,6 +107,23 @@ export class RepositoryRichieste {
   async consensoPubblicazione(famigliaId: string): Promise<boolean> {
     const moduli = await this.prisma.moduloConsenso.findMany({ where: { famiglia_id: famigliaId } });
     return consensiEffettivi(moduloCorrente(moduli.map(comeModulo))).pubblicazione;
+  }
+
+  async haModulo(famigliaId: string): Promise<boolean> {
+    return (await this.prisma.moduloConsenso.count({ where: { famiglia_id: famigliaId } })) > 0;
+  }
+
+  // null se non è più una bozza. Prima si cambia lo stato, poi si prende il numero: due approvazioni insieme danno un codice solo.
+  approva(id: string, autoreId: string): Promise<RichiestaCompleta | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.richiesta.updateMany({ where: { id, stato: "bozza", storia: { not: "" } }, data: { stato: "aperta", approvata_il: new Date() } });
+      if (count === 0) return null;
+      const codice = await prossimoCodice(tx, "RIC");
+      const approvata = await tx.richiesta.update({ where: { id }, data: { codice }, include: COMPLETA });
+      await registra(tx, autoreId, "richiesta", id, "stato", "bozza", "aperta");
+      await registra(tx, autoreId, "richiesta", id, "codice", null, codice);
+      return approvata;
+    });
   }
 
   // Le foto pubbliche e non nascoste del beneficiario; "posizione" è quella in vetrina, null se non scelta.

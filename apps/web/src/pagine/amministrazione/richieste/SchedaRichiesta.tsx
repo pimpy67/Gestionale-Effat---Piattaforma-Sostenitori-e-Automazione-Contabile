@@ -13,7 +13,7 @@ import { FormRichiesta, type DatiRichiesta } from "./FormRichiesta";
 
 const ELENCO = "/amministrazione/richieste";
 
-// Scheda di una richiesta (AMM-01 AC-06): finché è in bozza si corregge o si cancella, poi si legge soltanto.
+// Scheda di una richiesta (AMM-01 AC-06): finché è in bozza si corregge, si approva o si cancella, poi si legge soltanto.
 export default function SchedaRichiesta() {
   const { t } = useTranslation();
   const { id = "" } = useParams();
@@ -21,8 +21,12 @@ export default function SchedaRichiesta() {
   const [richiesta, setRichiesta] = useState<Schemi["RichiestaRisposta"] | null>(null);
   const [salvata, setSalvata] = useState(false);
   const [chiediCancella, setChiediCancella] = useState(false);
+  const [daSalvare, setDaSalvare] = useState(false);
+  const [chiediApprova, setChiediApprova] = useState(false);
+  const [approvata, setApprovata] = useState(false);
   const { invia: leggi, errore: erroreLettura } = useInvio();
   const modifica = useInvio();
+  const approvazione = useInvio();
   const percorso = { params: { path: { id } } };
 
   useEffect(() => {
@@ -43,6 +47,14 @@ export default function SchedaRichiesta() {
     setSalvata(true);
   }
 
+  async function approva() {
+    setSalvata(false);
+    const esito = await approvazione.invia(() => api.POST("/api/v1/richieste/{id}/approvazione", percorso));
+    if (!esito.ok || !esito.data) return;
+    setRichiesta(esito.data);
+    setApprovata(true);
+  }
+
   async function cancella() {
     setSalvata(false);
     const esito = await modifica.invia(() => api.DELETE("/api/v1/richieste/{id}", percorso));
@@ -56,6 +68,7 @@ export default function SchedaRichiesta() {
       {richiesta && (
         <>
           <h1>{richiesta.titolo}</h1>
+          {approvata && <Avviso tipo="successo">{t("richieste.approvata", { codice: richiesta.codice })}</Avviso>}
           <dl className="dati">
             <dt>{t("richieste.stato")}</dt>
             <dd>{t(`richieste.stati.${richiesta.stato}`)}</dd>
@@ -69,10 +82,28 @@ export default function SchedaRichiesta() {
           {richiesta.stato === "bozza" ? (
             <>
               <p className="nota">{t("richieste.notaBozza")}</p>
-              <FormRichiesta key={richiesta.id} titolo={t("richieste.scheda")} iniziale={richiesta} invio={modifica} testoSalva={t("richieste.salva")} salva={(dati) => void salva(dati)}>
+              <FormRichiesta key={richiesta.id} titolo={t("richieste.scheda")} iniziale={richiesta} invio={modifica} testoSalva={t("richieste.salva")} salva={(dati) => void salva(dati)} segnalaModifiche={setDaSalvare}>
                 {salvata && <Avviso tipo="successo">{t("richieste.salvata")}</Avviso>}
               </FormRichiesta>
               <FotoRichiesta richiestaId={richiesta.id} modificabile perFamiglia={richiesta.beneficiario.tipo === "famiglia"} />
+              <section className="pagina-modulo" aria-labelledby="titolo-approvazione">
+                <h2 id="titolo-approvazione">{t("richieste.approvazione")}</h2>
+                <p className="nota">{t(daSalvare ? "richieste.salvaPrima" : "richieste.notaApprovazione")}</p>
+                {approvazione.errore && <Avviso tipo="errore">{approvazione.errore}</Avviso>}
+                <IonButton disabled={daSalvare || modifica.inCorso || approvazione.inCorso} onClick={() => setChiediApprova(true)}>
+                  {t("richieste.approva")}
+                </IonButton>
+              </section>
+              <IonAlert
+                isOpen={chiediApprova}
+                header={t("richieste.approvaTitolo")}
+                message={t("richieste.approvaDomanda", { titolo: richiesta.titolo, costo: inEuro(richiesta.costoCentesimi) })}
+                buttons={[
+                  { text: t("comune.annulla"), role: "cancel" },
+                  { text: t("richieste.approva"), handler: () => void approva() },
+                ]}
+                onDidDismiss={() => setChiediApprova(false)}
+              />
               <div className="pagina-modulo">
                 <IonButton color="danger" fill="outline" disabled={modifica.inCorso} onClick={() => setChiediCancella(true)}>
                   {t("richieste.cancella")}

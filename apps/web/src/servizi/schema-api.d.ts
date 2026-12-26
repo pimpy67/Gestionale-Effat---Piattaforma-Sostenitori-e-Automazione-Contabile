@@ -816,6 +816,23 @@ export interface paths {
         patch: operations["RichiesteController_scegliFoto"];
         trace?: never;
     };
+    "/api/v1/richieste/{id}/approvazione": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approva una bozza: riceve il codice RIC e diventa aperta (AMM-01 AC-01) */
+        post: operations["RichiesteController_approva"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/salute": {
         parameters: {
             query?: never;
@@ -2813,6 +2830,41 @@ export interface operations {
                 content?: never;
             };
             /** @description Foto non pubblica o di un altro beneficiario, oppure manca il consenso */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RichiesteController_approva: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RichiestaRisposta"];
+                };
+            };
+            /** @description La richiesta non è più in bozza */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Mancano il modulo di consenso, la storia o la conferma del bambino */
             422: {
                 headers: {
                     [name: string]: unknown;

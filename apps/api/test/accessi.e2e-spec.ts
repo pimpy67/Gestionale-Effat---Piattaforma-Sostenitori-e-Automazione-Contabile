@@ -231,6 +231,26 @@ describe("Accessi (end-to-end, PRD cap. 13.1)", () => {
     });
   });
 
+  describe("limiti ai tentativi (cap. 13.1)", () => {
+    it("il limite per email vale per l'accesso, non per il rinnovo automatico della sessione", async () => {
+      const prima = process.env.LIMITE_TENTATIVI_EMAIL;
+      process.env.LIMITE_TENTATIVI_EMAIL = "2";
+      const modulo = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(InvioEmail).useValue(postino).compile();
+      process.env.LIMITE_TENTATIVI_EMAIL = prima;
+      const altra = modulo.createNestApplication();
+      configuraApp(altra);
+      await altra.init();
+      try {
+        const server = altra.getHttpServer();
+        const accedi = () => request(server).post("/api/v1/auth/accesso").send({ email: indirizzo("limite"), password: PASSWORD });
+        for (const atteso of [401, 401, 429]) await accedi().expect(atteso);
+        for (let i = 0; i < 4; i++) await request(server).post("/api/v1/auth/rinnovo").expect(401); // senza cookie: rifiutato, ma non per il limite
+      } finally {
+        await altra.close();
+      }
+    });
+  });
+
   describe("recupero della password (FR-SEC-01)", () => {
     it("manda un link monouso; la nuova password chiude le sessioni aperte", async () => {
       const { email, cookie } = await registraEConferma("recupero");

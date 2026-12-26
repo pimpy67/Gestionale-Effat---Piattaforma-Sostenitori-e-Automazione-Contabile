@@ -26,6 +26,17 @@ export function erroreFoto(scelte: string[], pubblicabili: string[], consensoPub
   return scelte.every((id) => pubblicabili.includes(id)) ? null : "Si possono scegliere solo le foto pubbliche di chi riceve l'aiuto.";
 }
 
+// Che cosa manca per approvare una bozza (AMM-01 AC-01 e AC-02). Tutto insieme, così si sistema in una volta sola.
+export function mancaPerApprovare(richiesta: { storia: string; moduloCaricato: boolean; bambino: { stato: string; codice: string | null } | null }): string[] {
+  const manca: string[] = [];
+  if (!richiesta.moduloCaricato) manca.push("Manca il modulo di consenso della famiglia: caricalo nella sua scheda.");
+  if (!richiesta.storia.trim()) manca.push("Manca la storia.");
+  if (richiesta.bambino && richiesta.bambino.stato !== "attivo") manca.push("Il bambino non è più nel programma.");
+  // Il codice BAM serve nella causale del bonifico (FR-COD-01, FR-SOS-01).
+  else if (richiesta.bambino && !richiesta.bambino.codice) manca.push("La scheda del bambino è da confermare: riceve il codice alla conferma.");
+  return manca;
+}
+
 // Il testo cercato, parola per parola: "grace lira" trova Grace del villaggio Lira.
 export function parole(testo: string): string[] {
   return testo.trim().split(/\s+/).filter(Boolean).slice(0, 5);

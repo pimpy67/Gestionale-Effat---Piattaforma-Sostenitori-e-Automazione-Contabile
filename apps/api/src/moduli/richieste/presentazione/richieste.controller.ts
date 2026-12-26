@@ -76,6 +76,16 @@ export class RichiesteController {
     return this.richieste.scegliFoto(id, contenutoIds, autore.id);
   }
 
+  @Post(":id/approvazione")
+  @HttpCode(200)
+  @ApiOperation({ summary: "Approva una bozza: riceve il codice RIC e diventa aperta (AMM-01 AC-01)" })
+  @ApiOkResponse({ type: RichiestaRisposta })
+  @ApiConflictResponse({ description: "La richiesta non è più in bozza" })
+  @ApiUnprocessableEntityResponse({ description: "Mancano il modulo di consenso, la storia o la conferma del bambino" })
+  async approva(@IdentitaCorrente() autore: Identita, @Param("id", ID) id: string): Promise<RichiestaRisposta> {
+    return richiestaRisposta(await this.richieste.approva(id, autore.id));
+  }
+
   @Delete(":id")
   @HttpCode(204)
   @ApiOperation({ summary: "Cancella una bozza" })

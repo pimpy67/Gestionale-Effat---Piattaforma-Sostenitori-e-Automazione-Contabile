@@ -2440,6 +2440,48 @@
         ]
       }
     },
+    "/api/v1/richieste/{id}/approvazione": {
+      "post": {
+        "operationId": "RichiesteController_approva",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RichiestaRisposta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "La richiesta non è più in bozza"
+          },
+          "422": {
+            "description": "Mancano il modulo di consenso, la storia o la conferma del bambino"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approva una bozza: riceve il codice RIC e diventa aperta (AMM-01 AC-01)",
+        "tags": [
+          "richieste"
+        ]
+      }
+    },
     "/api/v1/salute": {
       "get": {
         "operationId": "SaluteController_controlla",

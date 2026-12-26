@@ -282,7 +282,7 @@
       "nessunaScelta": "Nessuna foto scelta.",
       "nessuna": "Questo bambino non ha ancora foto pubbliche: si caricano dalla scheda della sua famiglia, scegliendo Pubblica.",
       "nessunaFamiglia": "Per ora si possono caricare solo le foto dei bambini, non quelle di una famiglia.",
-      "senzaConsenso": "La famiglia non ha dato il consenso alla pubblicazione: la richiesta va in vetrina senza foto."
+      "senzaConsenso": "La famiglia non ha dato il consenso alla pubblicazione: in vetrina la richiesta mostra solo nome ed età, senza foto né storia."
     },
     "salvaBozza": "Salva la bozza",
     "salva": "Salva le modifiche",
@@ -297,6 +297,13 @@
     "codice": "Codice",
     "senzaCodice": "Arriva con l'approvazione",
     "notaBozza": "La vedi solo tu come amministratore: nessun sostenitore la vede finché non è approvata.",
+    "approvazione": "Approvazione",
+    "notaApprovazione": "Servono la storia, il modulo di consenso della famiglia e, per un bambino, la scheda confermata.",
+    "salvaPrima": "Hai modifiche non salvate: salvale prima di approvare.",
+    "approva": "Approva la richiesta",
+    "approvaTitolo": "Approvare la richiesta?",
+    "approvaDomanda": "{{titolo}}, {{costo}}. Riceve il codice e diventa aperta ai sostenitori. Per ora, dopo l'approvazione non si può più correggere da qui.",
+    "approvata": "Richiesta approvata con il codice {{codice}}.",
     "cancella": "Cancella la bozza",
     "cancellaTitolo": "Cancellare la bozza?",
     "cancellaDomanda": "{{titolo}} verrà cancellata. Il bambino o la famiglia e le loro foto restano."

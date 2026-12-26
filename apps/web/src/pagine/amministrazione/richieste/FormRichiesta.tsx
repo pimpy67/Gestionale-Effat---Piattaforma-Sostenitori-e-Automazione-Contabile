@@ -17,11 +17,12 @@ interface Proprieta {
   invio: Pick<ReturnType<typeof useInvio>, "inCorso" | "errore" | "campi">;
   testoSalva: string;
   salva: (dati: DatiRichiesta, beneficiario: Beneficiario | null) => void;
+  segnalaModifiche?: (daSalvare: boolean) => void; // true finché ci sono modifiche non salvate
   children?: ReactNode;
 }
 
 // I campi di una richiesta di sostegno (AMM-01, FR-CAT-01), per crearla e per correggere la bozza.
-export function FormRichiesta({ titolo: titoloModulo, iniziale, invio, testoSalva, salva, children }: Proprieta) {
+export function FormRichiesta({ titolo: titoloModulo, iniziale, invio, testoSalva, salva, segnalaModifiche, children }: Proprieta) {
   const { t } = useTranslation();
   const [beneficiario, setBeneficiario] = useState<Beneficiario | null>(null);
   const [categoriaId, setCategoriaId] = useState(iniziale?.categoria.id ?? "");
@@ -45,6 +46,11 @@ export function FormRichiesta({ titolo: titoloModulo, iniziale, invio, testoSalv
       attuale = false;
     };
   }, [leggi, categoriaIniziale]);
+
+  const daSalvare =
+    iniziale !== undefined &&
+    (categoriaId !== iniziale.categoria.id || titolo.trim() !== iniziale.titolo || storia.trim() !== iniziale.storia || inCentesimi(costo) !== iniziale.costoCentesimi);
+  useEffect(() => segnalaModifiche?.(daSalvare), [segnalaModifiche, daSalvare]);
 
   const listinoDi = (id: string) => perCampo(categorie.find((c) => c.id === id)?.costoListinoCentesimi ?? null);
 

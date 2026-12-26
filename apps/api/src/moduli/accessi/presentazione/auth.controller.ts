@@ -1,6 +1,6 @@
 import { Body, Controller, HttpCode, HttpStatus, Post, Req, Res, UseGuards } from "@nestjs/common";
 import { ApiAcceptedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags, ApiTooManyRequestsResponse } from "@nestjs/swagger";
-import { ThrottlerGuard } from "@nestjs/throttler";
+import { SkipThrottle, ThrottlerGuard } from "@nestjs/throttler";
 import type { Request, Response } from "express";
 import { IdentitaFacoltativa, Pubblica } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
@@ -106,7 +106,9 @@ export class AuthController {
     return this.consegna(risposta, await this.accessi.confermaAttivazione(dati.tokenVerifica, dati.codice));
   }
 
+  // Parte da solo a ogni ricarica della pagina e non contiene un'email: resta il solo limite al minuto per indirizzo IP.
   @Post("rinnovo")
+  @SkipThrottle({ email: true })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Nuovo token di accesso con il token di rinnovo del cookie, che viene sostituito" })
   @ApiOkResponse({ type: SessioneRisposta })

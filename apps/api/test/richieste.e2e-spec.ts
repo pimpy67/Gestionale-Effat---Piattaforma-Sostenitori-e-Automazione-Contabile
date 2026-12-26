@@ -210,6 +210,31 @@ describe("richieste di sostegno in bozza (AMM-01, FR-CAT-01)", () => {
     expect(await prisma.contenuto.count({ where: { id: { in: [a, b, c] } } })).toBe(3);
   });
 
+  it("approva: serve tutto quello che chiede il PRD, poi codice RIC e stato aperta, una volta sola", async () => {
+    const famiglia = await prisma.famiglia.create({ data: { genitore_tutore: `Ruth ${corsa}`, villaggio: "Gulu", distretto: "Gulu" } });
+    const sara = await prisma.bambino.create({ data: { famiglia_id: famiglia.id, nome: `Sara ${corsa}`, data_nascita: new Date("2017-05-01"), villaggio: "Gulu" } });
+    const { body: bozza } = await chiama("post", "").send({ ...valida(), bambinoId: sara.id }).expect(201);
+    const approva = (chi = "admin") => chiama("post", `/${bozza.id}/approvazione`, chi);
+
+    const { body: rifiuto } = await approva().expect(422);
+    for (const manca of ["modulo di consenso", "storia", "da confermare"]) expect(rifiuto.detail).toMatch(manca);
+    expect((await chiama("get", `/${bozza.id}`).expect(200)).body).toMatchObject({ stato: "bozza", codice: null });
+
+    // Tutte le caselle "no": la richiesta si approva lo stesso, dire no non toglie l'aiuto (FR-CON-01).
+    await prisma.moduloConsenso.create({ data: { famiglia_id: famiglia.id, firmato_il: new Date("2026-12-01"), raccolto_da: "Prova", percorso_file: "moduli/prova.pdf" } });
+    await chiama("patch", `/${bozza.id}`).send({ storia: "Vuole studiare." }).expect(200);
+    await prisma.bambino.update({ where: { id: sara.id }, data: { codice: `BAM-9${parseInt(corsa, 16)}` } });
+    await approva("volontario-abilitato").expect(403);
+
+    const esiti = await Promise.all([approva(), approva()]);
+    expect(esiti.map((e) => e.status).sort()).toEqual([200, 409]);
+    const { body: aperta } = await chiama("get", `/${bozza.id}`).expect(200);
+    expect(aperta).toMatchObject({ stato: "aperta", codice: expect.stringMatching(/^RIC-\d{4,}$/) });
+    expect((await prisma.richiesta.findUniqueOrThrow({ where: { id: bozza.id } })).approvata_il).not.toBeNull();
+    const righe = await prisma.registroModifiche.findMany({ where: { record_id: bozza.id, campo: { in: ["stato", "codice"] } } });
+    expect(righe.map((r) => [r.campo, r.valore_precedente, r.valore_nuovo]).sort()).toEqual([["codice", null, aperta.codice], ["stato", "bozza", "aperta"]]);
+  });
+
   it("solo l'amministratore, per ora", async () => {
     for (const chi of ["volontario-abilitato", "volontario", "ospite"]) {
       await chiama("get", "", chi).expect(403);

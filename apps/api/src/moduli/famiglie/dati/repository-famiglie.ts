@@ -1,16 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { PrismaService } from "../../../comune/database/prisma.service";
+import { prossimoCodice } from "../../../comune/database/codici";
 import { registra, registraCambi } from "../../../comune/database/registro-modifiche";
 import { ModuloConsenso, Scopo } from "../dominio/consensi";
 
 const CON_MODULI = { moduli_consenso: true } satisfies Prisma.FamigliaInclude;
 export type FamigliaConModuli = Prisma.FamigliaGetPayload<{ include: typeof CON_MODULI }>;
-
-// Le sequenze di codice sono nel database (schema iniziale): così i numeri non si riusano mai (FR-COD-01).
-function codice(prefisso: "FAM" | "BAM", numero: bigint): string {
-  return `${prefisso}-${numero.toString().padStart(4, "0")}`;
-}
 
 // Converte le colonne del database nel modello di dominio.
 export function comeModulo(riga: FamigliaConModuli["moduli_consenso"][number]): ModuloConsenso {
@@ -63,10 +59,9 @@ export class RepositoryFamiglie {
 
   async creaFamiglia(dati: DatiFamiglia, autoreId: string) {
     return this.prisma.$transaction(async (tx) => {
-      const [{ n }] = await tx.$queryRaw<{ n: bigint }[]>`SELECT nextval('seq_codice_famiglia') AS n`;
       const famiglia = await tx.famiglia.create({
         data: {
-          codice: codice("FAM", n),
+          codice: await prossimoCodice(tx, "FAM"),
           genitore_tutore: dati.genitoreTutore,
           villaggio: dati.villaggio,
           distretto: dati.distretto,
@@ -137,8 +132,7 @@ export class RepositoryFamiglie {
     return this.prisma.$transaction(async (tx) => {
       const bambino = await tx.bambino.findUnique({ where: { id: bambinoId } });
       if (!bambino || bambino.codice !== null) return bambino;
-      const [{ n }] = await tx.$queryRaw<{ n: bigint }[]>`SELECT nextval('seq_codice_bambino') AS n`;
-      const confermato = await tx.bambino.update({ where: { id: bambinoId }, data: { codice: codice("BAM", n) } });
+      const confermato = await tx.bambino.update({ where: { id: bambinoId }, data: { codice: await prossimoCodice(tx, "BAM") } });
       await registra(tx, autoreId, "bambino", bambinoId, "codice", null, confermato.codice);
       return confermato;
     });
