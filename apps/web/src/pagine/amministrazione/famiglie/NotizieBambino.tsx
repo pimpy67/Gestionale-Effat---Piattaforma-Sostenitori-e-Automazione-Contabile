@@ -46,7 +46,7 @@ export function NotizieBambino({ codice }: { codice: string }) {
 
   return (
     <section aria-labelledby={`notizie-${codice}`}>
-      <h3 id={`notizie-${codice}`}>{t("famiglie.notizie.titolo")}</h3>
+      <h4 id={`notizie-${codice}`}>{t("famiglie.notizie.titolo")}</h4>
       {lettura.errore && <Avviso tipo="errore">{lettura.errore}</Avviso>}
       {messaggio && <Avviso tipo="successo">{messaggio}</Avviso>}
       {scrittura.errore && <Avviso tipo="errore">{scrittura.errore}</Avviso>}

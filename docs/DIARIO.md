@@ -856,3 +856,53 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - Categorie con listino e checklist, richieste e voci fisse; vetrina con avvisi, accesso ospite, carrello e preferiti.
 - Sul server, prima del primo avvio: `CHIAVE_LINK_FIRMATI` nel `.env`.
 - M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), QR code per la verifica in due passaggi, validazione dell'informativa.
+
+## 26/12/2026 (seconda parte) – Categorie con listino e checklist, lato API (M2)
+
+**Fatto**
+- **PRD v3.5** (commit `8a89a8d`, tag `prd-v3.5`): gestione delle categorie (FR-CAT-01, cap. 11.1).
+- Modulo `apps/api/src/moduli/catalogo/` (commit `b4bd5d7`): `/api/v1/categorie` per leggere, creare, modificare e cancellare; `/api/v1/categorie/{id}/voci-checklist` per le prove richieste (FR-INT-03, FR-INT-04). Ogni modifica va nel registro.
+- Specifica OpenAPI e tipi del web rigenerati. La pagina web non c'è ancora.
+- PC Windows allineato a GitHub: dipendenze installate e `CHIAVE_LINK_FIRMATI` aggiunta al `.env` locale.
+
+**Decisioni (PRD v3.5)**
+- Le categorie le gestiscono l'amministratore e il volontario abilitato.
+- Una categoria si nasconde; si cancella solo se non è mai stata usata.
+- Una modifica alla checklist vale solo per gli interventi nuovi.
+
+**Verifica (sul PC Windows)**
+- Unit API: 334 su 334. Web: 53 su 53. E2e: 68 su 68, divisi in tre gruppi su database temporanei, poi eliminati.
+
+**Da sapere**
+- Nelle famiglie mancano ancora: modifica dei dati, avviso di possibile doppione, uscita dal programma, dati sanitari separati.
+- `npm audit` segnala 14 avvisi (11 alti, 3 moderati) in dipendenze indirette di Prisma, Ionic e Nest CLI. Da affrontare a parte, senza `npm audit fix --force`.
+
+**Prossimi passi**
+- Pagina "Categorie" nell'amministrazione.
+- Richieste e voci fisse; vetrina con avvisi, accesso ospite, carrello e preferiti.
+- Documenti come altro tipo di contenuto.
+- Sul server, prima del primo avvio: `CHIAVE_LINK_FIRMATI` nel `.env`.
+- M1, bloccanti per il primo rilascio: sottodominio DIP-06, sicurezza del server (Allegato C), validazione dell'informativa.
+
+## 26/12/2026 (terza parte) – Pagina "Categorie" nell'amministrazione (M2)
+
+**Fatto**
+- Web: elenco delle categorie con il listino, "Nuova categoria" e scheda per modificarla, nasconderla dalla vetrina o cancellarla. Creazione e modifica usano lo stesso modulo (`FormCategoria`).
+- API: `GET /api/v1/capitoli`, solo id e nome, per scegliere il capitolo di una categoria. Riga aggiunta al PRD (cap. 11.1), correzione minore senza cambio di versione.
+- Il volontario abilitato a preparare richieste apre la pagina e vede anche le categorie nascoste; gli altri volontari no.
+- `servizi/importi.ts`: gli importi viaggiano in centesimi e si convertono in euro solo per mostrarli o leggerli da un campo.
+- Scheda famiglia: nome e codice del bambino sopra le sue foto, notizie e pagelle, per non caricarle nella scheda sbagliata.
+
+**Decisioni**
+- Una foto nuova parte come "Riservata al padrino": pubblica solo se la si sceglie, ogni volta.
+- Il trascinamento di foto e pagelle da WhatsApp resta solo nel bot; nel gestionale non si aggiunge.
+- Il collegamento tra bot e gestionale si prova per intero in M4, con dati fittizi.
+
+**Verifica**
+- Unit API: 334 su 334. E2e: 69 su 69. Web: 81 su 81, controllo dei tipi pulito.
+- Prova nel browser non ancora fatta.
+
+**Prossimi passi**
+- Checklist delle prove nella scheda della categoria.
+- Famiglie: modifica dei dati, avviso di possibile doppione, uscita dal programma, dati sanitari separati.
+- Richieste e voci fisse, poi la vetrina.

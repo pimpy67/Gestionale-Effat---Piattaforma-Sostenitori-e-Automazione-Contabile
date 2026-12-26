@@ -1,7 +1,7 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../../../servizi/api";
 import SchedaFamiglia from "./SchedaFamiglia";
 
@@ -54,7 +54,26 @@ beforeEach(() => {
   vi.mocked(api.GET).mockResolvedValue({ data: famiglia, response: new Response(null, { status: 200 }) } as never);
 });
 
+afterEach(cleanup);
+
 describe("scheda della famiglia (AMM-02)", () => {
+  it("mette il nome del bambino sopra le sue foto, notizie e pagelle", async () => {
+    const [grace] = famiglia.bambini;
+    const bambini = [
+      { ...grace, codice: "BAM-0001" },
+      { ...grace, id: "b2", codice: "BAM-0002", nome: "Joseph" },
+    ];
+    vi.mocked(api.GET).mockImplementation((async (rotta: string) => ({
+      data: rotta === "/api/v1/famiglie/{id}" ? { ...famiglia, bambini } : { items: [], page: 1, pageSize: 20, totalItems: 0 },
+      response: new Response(null, { status: 200 }),
+    })) as never);
+    mostra();
+    for (const nome of ["Grace · BAM-0001", "Joseph · BAM-0002"]) {
+      const gruppo = within(await screen.findByRole("region", { name: nome }));
+      for (const titolo of ["Foto", "Notizie", "Pagelle"]) expect(gruppo.getByRole("heading", { name: titolo })).toBeInTheDocument();
+    }
+  });
+
   it("mostra i bambini da confermare e il modulo con le sue caselle", async () => {
     mostra();
     expect(await screen.findByText("Mariam Akello")).toBeInTheDocument();

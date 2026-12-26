@@ -2,6 +2,7 @@ import { IonButton, IonButtons, IonContent, IonHeader, IonPage, IonTitle, IonToo
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useSessione } from "../../sessione/ContestoSessione";
+import { puoGestire } from "../../sessione/PaginaAmministratore";
 
 // Pagina provvisoria dell'area riservata: mostra chi è entrato e permette di uscire.
 // Le sezioni vere (SOS-07, SOS-08, profilo) arriveranno con i loro moduli.
@@ -36,6 +37,9 @@ export default function AreaRiservata() {
         )}
         {profilo.ruoli.includes("amministratore") && (
           <IonButton routerLink="/amministrazione/famiglie">{t("famiglie.titolo")}</IonButton>
+        )}
+        {puoGestire(profilo, "prepara_richieste") && (
+          <IonButton routerLink="/amministrazione/categorie">{t("categorie.titolo")}</IonButton>
         )}
         <p>{t("areaRiservata.inCostruzione")}</p>
       </IonContent>

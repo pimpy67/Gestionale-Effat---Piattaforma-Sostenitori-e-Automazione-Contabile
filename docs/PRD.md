@@ -1258,6 +1258,7 @@ Le API seguono lo stile REST, rispondono in JSON su HTTPS e hanno un prefisso co
 | `/notizie` | GET, POST, PATCH, DELETE | Tutti in lettura, ospiti compresi; Amministratore in scrittura | Avvisi e collegamenti alle newsletter (FR-INF-01) |
 | `/categorie` | GET, POST, PATCH | Tutti in lettura, ospiti compresi; Amministratore e Volontario abilitato in scrittura | Tipo, gruppo, costo di listino, capitolo e visibilità in vetrina (FR-CAT-01, FR-INT-04). Una categoria si nasconde (`in_vetrina`); si cancella solo se non è mai stata usata |
 | `/categorie/{id}/voci-checklist` | POST, PATCH, DELETE | Amministratore e Volontario abilitato | Le prove richieste per ogni tipo di intervento (FR-INT-03); una modifica vale solo per gli interventi nuovi |
+| `/capitoli` | GET | Amministratore e Volontario abilitato | Elenco dei capitoli di imputazione (solo nome), per scegliere quello di una categoria (FR-INT-02, FR-CAT-01) |
 | `/richieste`, `/voci-fisse` | GET, POST, PATCH, DELETE | Ospite, Simpatizzante e Sostenitore in lettura; Amministratore e Volontario abilitato in scrittura | DELETE solo sulle bozze; `POST /richieste/{id}/approvazione` |
 | `/adozioni` | GET, POST | Amministratore | `POST /adozioni/{id}/chiusura`; `GET /adozioni/{id}/annualita` (anni pagati, in attesa, non rinnovati) |
 | `/checkout` | POST | Simpatizzante e Sostenitore | Crea il pagamento su Stripe (carta o Satispay) o l’impegno con bonifico |

@@ -141,12 +141,16 @@ export default function SchedaFamiglia() {
         )}
         <h3>{t("famiglie.bambini.aggiungi")}</h3>
         <FormBambino famigliaId={famiglia.id} aggiunto={() => void carica().then(() => setMessaggio(t("famiglie.bambini.aggiunto")))} />
-        {(famiglia.bambini ?? []).flatMap((b) => (b.codice ? [{ codice: b.codice, id: b.id }] : [])).map((b) => (
-          <div key={b.id}>
+        {(famiglia.bambini ?? []).flatMap((b) => (b.codice ? [{ codice: b.codice, id: b.id, nome: b.nome }] : [])).map((b) => (
+          // Il nome sopra ogni gruppo: così foto e pagelle non finiscono nella scheda del bambino sbagliato.
+          <section key={b.id} className="gruppo" aria-labelledby={`contenuti-${b.codice}`}>
+            <h3 id={`contenuti-${b.codice}`}>
+              {b.nome} · {b.codice}
+            </h3>
             <FotoBambino codice={b.codice} />
             <NotizieBambino codice={b.codice} />
             <PagelleBambino codice={b.codice} />
-          </div>
+          </section>
         ))}
       </section>
 

@@ -23,7 +23,7 @@ export function FotoBambino({ codice }: { codice: string }) {
   const caricamento = useInvio();
   const [foto, setFoto] = useState<FotoVista[]>([]);
   const [prossimoAggiornamento, setProssimoAggiornamento] = useState<number | null>(null);
-  const [visibilita, setVisibilita] = useState<Visibilita>("pubblica");
+  const [visibilita, setVisibilita] = useState<Visibilita>("riservata");
   const [file, setFile] = useState<File | null>(null);
   const [messaggio, setMessaggio] = useState<string | null>(null);
   const { invia: leggi } = lettura;
@@ -70,6 +70,7 @@ export function FotoBambino({ codice }: { codice: string }) {
     );
     if (esito.ok) {
       setFile(null);
+      setVisibilita("riservata"); // ogni foto pubblica va scelta: la scelta non vale per la foto dopo
       setMessaggio(t("famiglie.foto.caricata"));
       await carica();
     }
@@ -77,7 +78,7 @@ export function FotoBambino({ codice }: { codice: string }) {
 
   return (
     <section aria-labelledby={`foto-${codice}`}>
-      <h3 id={`foto-${codice}`}>{t("famiglie.foto.titolo")}</h3>
+      <h4 id={`foto-${codice}`}>{t("famiglie.foto.titolo")}</h4>
       {lettura.errore && <Avviso tipo="errore">{lettura.errore}</Avviso>}
       {messaggio && <Avviso tipo="successo">{messaggio}</Avviso>}
       {caricamento.errore && <Avviso tipo="errore">{caricamento.errore}</Avviso>}
@@ -96,7 +97,7 @@ export function FotoBambino({ codice }: { codice: string }) {
       <p className="nota">{t("famiglie.foto.scadenza")}</p>
 
       <div>
-        <h4>{t("famiglie.foto.caricaTitolo")}</h4>
+        <h5>{t("famiglie.foto.caricaTitolo")}</h5>
         <div className="campo-file">
           <label htmlFor={idFile}>{t("famiglie.foto.file")}</label>
           <input id={idFile} type="file" accept="image/jpeg,image/png" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
@@ -104,8 +105,8 @@ export function FotoBambino({ codice }: { codice: string }) {
         <div className="campo-file">
           <label htmlFor={idVisibilita}>{t("famiglie.foto.visibilita")}</label>
           <select id={idVisibilita} value={visibilita} onChange={(e) => setVisibilita(e.target.value as Visibilita)}>
-            <option value="pubblica">{t("famiglie.foto.pubblica")}</option>
             <option value="riservata">{t("famiglie.foto.riservata")}</option>
+            <option value="pubblica">{t("famiglie.foto.pubblica")}</option>
           </select>
         </div>
         <IonButton size="small" onClick={() => void caricaFoto()} disabled={!file || caricamento.inCorso}>

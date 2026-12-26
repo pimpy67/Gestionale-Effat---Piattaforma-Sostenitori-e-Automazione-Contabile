@@ -134,6 +134,17 @@ describe("catalogo: categorie e checklist (PRD FR-CAT-01, FR-INT-03, FR-INT-04, 
       .expect(400);
   });
 
+  it("i capitoli li legge chi gestisce le categorie, solo con id e nome", async () => {
+    for (const nome of ["admin", "volontario-abilitato"]) {
+      const { body } = await request(http).get("/api/v1/capitoli").set("Authorization", bearers.get(nome)!).expect(200);
+      expect(body).toContainEqual({ id: id.capitolo, nome: `Animali ${corsa}` });
+    }
+    for (const nome of ["volontario", "ospite"]) {
+      await request(http).get("/api/v1/capitoli").set("Authorization", bearers.get(nome)!).expect(403);
+    }
+    await request(http).get("/api/v1/capitoli").expect(401);
+  });
+
   it("un capitolo che non esiste è rifiutato", async () => {
     await request(http)
       .post("/api/v1/categorie")
@@ -151,7 +162,7 @@ describe("catalogo: categorie e checklist (PRD FR-CAT-01, FR-INT-03, FR-INT-04, 
       .expect(409);
   });
 
-  it("la vetrina non mostra le categorie nascoste agli ospiti, ma l'amministratore sì", async () => {
+  it("la vetrina non mostra le categorie nascoste agli ospiti, ma l'amministratore e il volontario abilitato sì", async () => {
     const nascosta = await nuovaCategoria("Nascosta", { inVetrina: false });
     const ospite = await request(http).get("/api/v1/categorie").set("Authorization", bearers.get("ospite")!).expect(200);
     expect(ospite.body.map((c: { id: string }) => c.id)).not.toContain(nascosta.id);
@@ -159,6 +170,11 @@ describe("catalogo: categorie e checklist (PRD FR-CAT-01, FR-INT-03, FR-INT-04, 
     expect(adminSenza.body.map((c: { id: string }) => c.id)).not.toContain(nascosta.id);
     const adminCon = await request(http).get("/api/v1/categorie?nascoste=true").set("Authorization", admin()).expect(200);
     expect(adminCon.body.map((c: { id: string }) => c.id)).toContain(nascosta.id);
+    const abilitatoCon = await request(http)
+      .get("/api/v1/categorie?nascoste=true")
+      .set("Authorization", bearers.get("volontario-abilitato")!)
+      .expect(200);
+    expect(abilitatoCon.body.map((c: { id: string }) => c.id)).toContain(nascosta.id);
     const volontarioCon = await request(http)
       .get("/api/v1/categorie?nascoste=true")
       .set("Authorization", bearers.get("volontario")!)

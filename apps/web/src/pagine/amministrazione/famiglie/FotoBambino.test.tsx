@@ -42,15 +42,18 @@ describe("foto di un bambino (FR-FOTO-01, NFR-08)", () => {
 
     const file = new File([new Uint8Array([0xff, 0xd8, 0xff])], "foto.jpg", { type: "image/jpeg" });
     fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [file] } });
-    fireEvent.change(screen.getByLabelText("Visibilità"), { target: { value: "riservata" } });
+    // Parte da riservata: pubblica solo se la si sceglie.
+    expect(screen.getByLabelText("Visibilità")).toHaveValue("riservata");
+    fireEvent.change(screen.getByLabelText("Visibilità"), { target: { value: "pubblica" } });
     fireEvent.click(screen.getByText("Carica la foto"));
 
     await waitFor(() => expect(api.POST).toHaveBeenCalledTimes(1));
     const [percorso, opzioni] = vi.mocked(api.POST).mock.calls[0] as unknown as [string, { params: { path: { codice: string } }; body: FormData }];
     expect(percorso).toBe("/api/v1/bambini/{codice}/contenuti");
     expect(opzioni.params.path.codice).toBe("BAM-0215");
-    expect(opzioni.body.get("visibilita")).toBe("riservata");
+    expect(opzioni.body.get("visibilita")).toBe("pubblica");
     expect(opzioni.body.get("file")).toBeInstanceOf(File);
     expect(await screen.findByText("Foto caricata.")).toBeTruthy();
+    expect(screen.getByLabelText("Visibilità")).toHaveValue("riservata");
   });
 });

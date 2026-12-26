@@ -49,7 +49,7 @@ export function PagelleBambino({ codice }: { codice: string }) {
 
   return (
     <section aria-labelledby={`pagelle-${codice}`}>
-      <h3 id={`pagelle-${codice}`}>{t("famiglie.pagelle.titolo")}</h3>
+      <h4 id={`pagelle-${codice}`}>{t("famiglie.pagelle.titolo")}</h4>
       {lettura.errore && <Avviso tipo="errore">{lettura.errore}</Avviso>}
       {apertura.errore && <Avviso tipo="errore">{apertura.errore}</Avviso>}
       {messaggio && <Avviso tipo="successo">{messaggio}</Avviso>}

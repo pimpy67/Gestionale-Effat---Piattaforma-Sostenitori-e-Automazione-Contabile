@@ -1537,7 +1537,7 @@
             "name": "nascoste",
             "required": false,
             "in": "query",
-            "description": "Solo l'amministratore: mostra anche le categorie nascoste.",
+            "description": "Solo per chi gestisce le categorie: mostra anche le categorie nascoste.",
             "schema": {
               "type": "boolean"
             }
@@ -1563,7 +1563,7 @@
             "bearer": []
           }
         ],
-        "summary": "Categorie con la loro checklist. Le nascoste le vede solo l'amministratore.",
+        "summary": "Categorie con la loro checklist. Le nascoste le vede solo chi le gestisce.",
         "tags": [
           "categorie"
         ]
@@ -1795,6 +1795,36 @@
         "summary": "Cancella una voce della checklist, solo se nessuna prova la usa.",
         "tags": [
           "categorie"
+        ]
+      }
+    },
+    "/api/v1/capitoli": {
+      "get": {
+        "operationId": "CapitoliController_elenca",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CapitoloRisposta"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Capitoli di imputazione, in ordine di nome.",
+        "tags": [
+          "capitoli"
         ]
       }
     },
@@ -2791,6 +2821,21 @@
             "type": "number"
           }
         }
+      },
+      "CapitoloRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ]
       },
       "StatoSalute": {
         "type": "object",

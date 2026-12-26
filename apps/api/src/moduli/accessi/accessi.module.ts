@@ -77,5 +77,6 @@ function perEmail(richiesta: Record<string, unknown>): string {
     { provide: APP_GUARD, useClass: RuoliGuard },
     { provide: APP_GUARD, useClass: PermessoGuard },
   ],
+  exports: [FontePermessi],
 })
 export class AccessiModule {}

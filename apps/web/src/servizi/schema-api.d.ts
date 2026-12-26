@@ -593,7 +593,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Categorie con la loro checklist. Le nascoste le vede solo l'amministratore. */
+        /** Categorie con la loro checklist. Le nascoste le vede solo chi le gestisce. */
         get: operations["CategorieController_elenca"];
         put?: never;
         /** Crea una categoria. Il costo di listino vale per le richieste nuove. */
@@ -655,6 +655,23 @@ export interface paths {
         head?: never;
         /** Modifica una voce della checklist; vale per gli interventi nuovi. */
         patch: operations["CategorieController_aggiornaVoce"];
+        trace?: never;
+    };
+    "/api/v1/capitoli": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Capitoli di imputazione, in ordine di nome. */
+        get: operations["CapitoliController_elenca"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/salute": {
@@ -969,6 +986,10 @@ export interface components {
         AggiornaVoceChecklistDto: {
             nome?: string;
             ordine?: number;
+        };
+        CapitoloRisposta: {
+            id: string;
+            nome: string;
         };
         StatoSalute: Record<string, never>;
     };
@@ -1963,7 +1984,7 @@ export interface operations {
     CategorieController_elenca: {
         parameters: {
             query?: {
-                /** @description Solo l'amministratore: mostra anche le categorie nascoste. */
+                /** @description Solo per chi gestisce le categorie: mostra anche le categorie nascoste. */
                 nascoste?: boolean;
             };
             header?: never;
@@ -2113,6 +2134,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    CapitoliController_elenca: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapitoloRisposta"][];
+                };
             };
         };
     };

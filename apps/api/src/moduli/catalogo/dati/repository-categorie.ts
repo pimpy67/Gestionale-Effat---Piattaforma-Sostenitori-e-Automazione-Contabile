@@ -36,6 +36,10 @@ export class RepositoryCategorie {
     return this.prisma.categoria.findUnique({ where: { id }, include: CON_VOCI });
   }
 
+  async elencaCapitoli(): Promise<{ id: string; nome: string }[]> {
+    return this.prisma.capitolo.findMany({ select: { id: true, nome: true }, orderBy: { nome: "asc" } });
+  }
+
   async trovaCapitolo(id: string): Promise<boolean> {
     return (await this.prisma.capitolo.count({ where: { id } })) > 0;
   }

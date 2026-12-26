@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, HttpCode, HttpStatus } from "@nestjs/common";
 import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { IdentitaCorrente, Permesso, Ruoli } from "../../../comune/sicurezza/decoratori";
-import type { Identita } from "../../../comune/sicurezza/identita";
+import { FontePermessi, type Identita } from "../../../comune/sicurezza/identita";
 import { CategoriaConVoci } from "../dati/repository-categorie";
 import { ServizioCategorie } from "../applicazione/servizio-categorie";
 import { AggiornaCategoriaDto, AggiornaVoceChecklistDto, CategoriaRisposta, CreaCategoriaDto, ElencoCategorieDto, VoceChecklistDto } from "./dto";
@@ -12,15 +12,24 @@ import { AggiornaCategoriaDto, AggiornaVoceChecklistDto, CategoriaRisposta, Crea
 @ApiBearerAuth()
 @Controller("categorie")
 export class CategorieController {
-  constructor(private readonly servizio: ServizioCategorie) {}
+  constructor(
+    private readonly servizio: ServizioCategorie,
+    private readonly permessi: FontePermessi,
+  ) {}
 
   @Get()
-  @ApiOperation({ summary: "Categorie con la loro checklist. Le nascoste le vede solo l'amministratore." })
+  @ApiOperation({ summary: "Categorie con la loro checklist. Le nascoste le vede solo chi le gestisce." })
   @ApiOkResponse({ type: [CategoriaRisposta] })
   async elenca(@Query() parametri: ElencoCategorieDto, @IdentitaCorrente() identita: Identita): Promise<CategoriaRisposta[]> {
-    const amministratore = identita.ruoli.includes("amministratore");
-    const righe = await this.servizio.elenca(amministratore, parametri.nascoste === true);
+    const nascoste = parametri.nascoste === true && (await this.gestisce(identita));
+    const righe = await this.servizio.elenca(nascoste);
     return righe.map(categoriaRisposta);
+  }
+
+  // Come PermessoGuard, ma qui la rotta è aperta a tutti: cambia solo cosa si vede.
+  private async gestisce(identita: Identita): Promise<boolean> {
+    if (identita.ruoli.includes("amministratore")) return true;
+    return identita.tipo === "utente" && identita.ruoli.includes("volontario") && this.permessi.haPermesso(identita.id, "prepara_richieste");
   }
 
   @Post()

@@ -98,11 +98,16 @@ export class AggiornaVoceChecklistDto {
 }
 
 export class ElencoCategorieDto {
-  @ApiPropertyOptional({ description: "Solo l'amministratore: mostra anche le categorie nascoste." })
+  @ApiPropertyOptional({ description: "Solo per chi gestisce le categorie: mostra anche le categorie nascoste." })
   @IsOptional()
   @Transform(({ value }) => value === true || value === "true")
   @IsBoolean()
   nascoste?: boolean;
+}
+
+export class CapitoloRisposta {
+  @ApiProperty() id!: string;
+  @ApiProperty() nome!: string;
 }
 
 export class VoceChecklistRisposta {

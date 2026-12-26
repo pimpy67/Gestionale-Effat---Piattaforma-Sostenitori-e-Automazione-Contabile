@@ -13,9 +13,13 @@ type Cambiamento = { campo: string; precedente: string | null; nuovo: string | n
 export class ServizioCategorie {
   constructor(private readonly repository: RepositoryCategorie) {}
 
-  // Chi non è amministratore vede solo le categorie in vetrina; le nascoste le vede solo l'amministratore.
-  elenca(amministratore: boolean, nascoste: boolean): Promise<CategoriaConVoci[]> {
-    return this.repository.elenca(!(amministratore && nascoste));
+  // Le nascoste le chiede solo chi gestisce le categorie: lo controlla il controller.
+  elenca(nascoste: boolean): Promise<CategoriaConVoci[]> {
+    return this.repository.elenca(!nascoste);
+  }
+
+  elencaCapitoli(): Promise<{ id: string; nome: string }[]> {
+    return this.repository.elencaCapitoli();
   }
 
   async crea(dati: { nome: string; tipo: TipoCategoria; gruppo?: string | null; costoListinoCentesimi?: number | null; capitoloId: string; inVetrina?: boolean }, autoreId: string) {

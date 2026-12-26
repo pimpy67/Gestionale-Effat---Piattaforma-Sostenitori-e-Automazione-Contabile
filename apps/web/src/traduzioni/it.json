@@ -139,7 +139,8 @@
   },
   "amministrazione": {
     "titolo": "Amministrazione",
-    "negato": "Questa pagina è riservata agli amministratori."
+    "negato": "Questa pagina è riservata agli amministratori.",
+    "nonAbilitato": "Questa pagina non è abilitata per il tuo account."
   },
   "utenti": {
     "titolo": "Utenti e permessi",
@@ -184,6 +185,42 @@
       "togliAmministratoreASe": "Stai togliendo a te il ruolo di amministratore: uscirai subito e non potrai più aprire questa pagina.",
       "disattiva": "{{nome}} non potrà più entrare finché non riattivi l'account.",
       "disattivaSe": "Stai disattivando il tuo account: uscirai subito e solo un altro amministratore potrà riattivarlo."
+    }
+  },
+  "categorie": {
+    "titolo": "Categorie",
+    "trovate": "Categorie: {{count}}",
+    "nome": "Nome",
+    "gruppo": "Gruppo",
+    "tipo": "Tipo",
+    "costo": "Costo di listino",
+    "importoLibero": "Importo libero",
+    "vetrina": "Vetrina",
+    "visibile": "Visibile",
+    "nascosta": "Nascosta",
+    "scheda": "Scheda categoria",
+    "nuova": "Nuova categoria",
+    "crea": "Crea la categoria",
+    "capitolo": "Capitolo di imputazione",
+    "scegliCapitolo": "Scegli un capitolo",
+    "capitoloMancante": "Scegli il capitolo della categoria.",
+    "nomeMancante": "Scrivi il nome della categoria.",
+    "nonTrovata": "Questa categoria non esiste più.",
+    "aiutoGruppo": "Facoltativo, per esempio Animali.",
+    "costoEuro": "Costo di listino in euro",
+    "aiutoCosto": "Lascia vuoto per un importo libero.",
+    "costoNonValido": "Scrivi un importo valido, per esempio 30 oppure 30,50.",
+    "inVetrina": "Visibile in vetrina",
+    "notaVetrina": "Una categoria nascosta non si propone per le nuove richieste, ma resta nello storico.",
+    "salva": "Salva le modifiche",
+    "salvata": "Modifiche salvate.",
+    "cancella": "Cancella",
+    "cancellaTitolo": "Cancellare la categoria?",
+    "cancellaDomanda": "{{nome}} verrà cancellata con la sua checklist. Si può fare solo se non è mai stata usata.",
+    "tipi": {
+      "richiesta_personale": "Richiesta personale",
+      "voce_fissa": "Voce fissa",
+      "solo_social": "Solo social"
     }
   },
   "famiglie": {
