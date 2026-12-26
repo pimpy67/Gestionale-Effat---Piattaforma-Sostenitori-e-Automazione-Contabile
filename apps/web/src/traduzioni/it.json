@@ -267,6 +267,7 @@
       "aggiungi": "Aggiungi il bambino",
       "modifica": "Modifica {{nome}}",
       "modificaBreve": "Modifica",
+      "confermaDoppione": "È un altro bambino: aggiungi",
       "aggiunto": "Bambino aggiunto. Il codice BAM arriva alla conferma.",
       "conferma": "Conferma la scheda",
       "confermato": "Scheda confermata: il codice è {{codice}}."

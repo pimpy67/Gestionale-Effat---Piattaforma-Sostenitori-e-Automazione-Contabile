@@ -154,6 +154,15 @@ export class RepositoryFamiglie {
     });
   }
 
+  // Anche i bambini usciti dal programma: restano in archivio, quindi possono essere doppioni.
+  natiIl(dataNascita: Date) {
+    return this.prisma.bambino.findMany({
+      where: { data_nascita: dataNascita },
+      select: { nome: true, cognome: true, codice: true, famiglia: { select: { codice: true, genitore_tutore: true } } },
+      orderBy: { creato_il: "asc" },
+    });
+  }
+
   aggiungiBambino(famigliaId: string, dati: DatiBambino, autoreId: string) {
     return this.prisma.$transaction(async (tx) => {
       const bambino = await tx.bambino.create({

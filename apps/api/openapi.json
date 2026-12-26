@@ -1080,6 +1080,9 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Possibile doppione: per proseguire si ripete l'invio con confermaDoppione"
           }
         },
         "security": [
@@ -2667,6 +2670,10 @@
           "storia": {
             "type": "string",
             "description": "Storia del bambino: solo per l'amministratore"
+          },
+          "confermaDoppione": {
+            "type": "boolean",
+            "description": "Vero per aggiungere il bambino anche se è un possibile doppione (AMM-02 AC-03)"
           }
         },
         "required": [

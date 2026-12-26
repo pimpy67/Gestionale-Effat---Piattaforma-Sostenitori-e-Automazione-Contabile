@@ -945,3 +945,20 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 **Prossimi passi**
 - Famiglie: avviso di possibile doppione, uscita dal programma, dati sanitari separati.
 - Richieste e voci fisse, poi la vetrina.
+
+## 26/12/2026 (sesta parte) – Avviso di possibile doppione (M2)
+
+**Fatto**
+- Se si aggiunge un bambino con lo stesso nome e la stessa data di nascita di uno già in archivio, in qualunque famiglia, l'API risponde 409 e dice chi è (AMM-02 AC-03). Maiuscole, accenti e spazi non contano.
+- Web: avviso con il pulsante "È un altro bambino: aggiungi", che ripete l'invio con `confermaDoppione`. Se cambiano nome o data, il controllo si rifà.
+
+**Verifica**
+- Unit API: 336 su 336. E2e: 71 su 71. Web: 93 su 93, controllo dei tipi pulito.
+- Prova nel browser (Chrome automatico, database temporaneo): avviso, conferma e aggiunta riusciti.
+
+**Da sapere**
+- Il controllo vale quando si aggiunge un bambino, come dice il PRD, non quando se ne modifica uno.
+
+**Prossimi passi**
+- Famiglie: uscita dal programma, dati sanitari separati.
+- Richieste e voci fisse, poi la vetrina.

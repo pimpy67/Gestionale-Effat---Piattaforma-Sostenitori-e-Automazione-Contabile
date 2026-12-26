@@ -67,6 +67,11 @@ export class CreaBambinoDto {
   @IsString()
   @MaxLength(5000)
   storia?: string;
+
+  @ApiProperty({ type: Boolean, required: false, description: "Vero per aggiungere il bambino anche se è un possibile doppione (AMM-02 AC-03)" })
+  @IsOptional()
+  @IsBoolean({ message: "La conferma è sì o no." })
+  confermaDoppione?: boolean;
 }
 
 // Nelle modifiche ogni campo si può omettere (resta com'è). I dati obbligatori non si possono svuotare:

@@ -1,5 +1,6 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { consensiEffettivi, moduloCorrente, type Scopo } from "../dominio/consensi";
+import { messaggioDoppione, possibiliDoppioni } from "../dominio/doppioni";
 import { percorsoArchiviato, riconosciTipoScansione, tipoDaPercorso } from "../dominio/scansione";
 import { ArchivioFile } from "../../../comune/archivio/archivio-file";
 import { comeModulo, DatiBambino, DatiFamiglia, DatiModulo, FamigliaConModuli, ModificheBambino, RepositoryFamiglie } from "../dati/repository-famiglie";
@@ -54,8 +55,13 @@ export class ServizioFamiglie {
     return bambino;
   }
 
-  async aggiungiBambino(famigliaId: string, dati: DatiBambino, autoreId: string) {
+  // Stesso nome e stessa data di nascita: si avvisa con un 409, e decide l'amministratore (AMM-02 AC-03).
+  async aggiungiBambino(famigliaId: string, dati: DatiBambino, confermaDoppione: boolean, autoreId: string) {
     await this.trovaOFallisci(famigliaId);
+    if (!confermaDoppione) {
+      const doppioni = possibiliDoppioni(dati.nome, await this.repository.natiIl(dati.dataNascita));
+      if (doppioni.length > 0) throw new ConflictException(messaggioDoppione(doppioni));
+    }
     return this.repository.aggiungiBambino(famigliaId, dati, autoreId);
   }
 

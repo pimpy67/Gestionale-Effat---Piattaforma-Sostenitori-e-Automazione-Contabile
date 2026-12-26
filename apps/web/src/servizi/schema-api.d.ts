@@ -938,6 +938,8 @@ export interface components {
             classe?: string;
             /** @description Storia del bambino: solo per l'amministratore */
             storia?: string;
+            /** @description Vero per aggiungere il bambino anche se è un possibile doppione (AMM-02 AC-03) */
+            confermaDoppione?: boolean;
         };
         RevocaDto: {
             /**
@@ -1795,6 +1797,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BambinoRisposta"];
                 };
+            };
+            /** @description Possibile doppione: per proseguire si ripete l'invio con confermaDoppione */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -191,9 +191,9 @@ describe("famiglie: scansione del modulo di consenso (FR-CON-01, FR-RUO-02)", ()
     const { body: bambino } = await request(http)
       .post(`/api/v1/famiglie/${famiglia.id}/bambini`)
       .set("Authorization", bearer)
-      .send({ nome: "Akello", dataNascita: "2016-03-14", villaggio: "Lira" })
+      .send({ nome: `Akello ${corsa}`, dataNascita: "2016-03-14", villaggio: "Lira" }) // nome unico: niente avviso di doppione se si ripete la prova
       .expect(201);
-    expect(bambino).toMatchObject({ nome: "Akello", dataNascita: "2016-03-14", codice: null });
+    expect(bambino).toMatchObject({ nome: `Akello ${corsa}`, dataNascita: "2016-03-14", codice: null });
 
     const { body: confermato } = await request(http).post(`/api/v1/famiglie/bambini/${bambino.id}/conferma`).set("Authorization", bearer).expect(201);
     expect(confermato.codice).toMatch(/^BAM-\d{4}$/);
@@ -247,5 +247,23 @@ describe("famiglie: scansione del modulo di consenso (FR-CON-01, FR-RUO-02)", ()
     await request(http).patch(`/api/v1/famiglie/${id}`).set("Authorization", volontario).send({ villaggio: "Altro" }).expect(403);
     await request(http).patch("/api/v1/famiglie/bambini/00000000-0000-4000-8000-000000000000").set("Authorization", bearer).send({ nome: "Altro" }).expect(404);
     expect(await cambi(bambino.id)).toEqual(attesi);
+  });
+
+  it("avvisa del possibile doppione, anche in un'altra famiglia, e aggiunge solo con la conferma", async () => {
+    const bearer = `Bearer ${await accedi(await creaUtente("admin-doppioni", "amministratore"))}`;
+    const [prima, seconda] = [await nuovaFamiglia(bearer), await nuovaFamiglia(bearer)];
+    const nome = `Grace ${corsa}`;
+    const aggiungi = (id: string, dati: object) =>
+      request(http).post(`/api/v1/famiglie/${id}/bambini`).set("Authorization", bearer).send({ nome, dataNascita: "2015-05-20", villaggio: "Lira", ...dati });
+    const quanti = () => prisma.bambino.count({ where: { famiglia_id: { in: [prima, seconda] } } });
+
+    await aggiungi(prima, {}).expect(201);
+    const { body: avviso } = await aggiungi(seconda, { nome: ` ${nome.toUpperCase()}` }).expect(409);
+    expect(avviso.detail).toContain(`${nome} (da confermare), famiglia FAM-`);
+    expect(await quanti()).toBe(1);
+
+    await aggiungi(seconda, { dataNascita: "2015-05-21" }).expect(201); // altra data: nessun avviso
+    await aggiungi(seconda, { confermaDoppione: true }).expect(201);
+    expect(await quanti()).toBe(3);
   });
 });

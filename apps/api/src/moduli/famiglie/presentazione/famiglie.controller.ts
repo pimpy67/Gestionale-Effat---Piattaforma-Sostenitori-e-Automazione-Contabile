@@ -13,7 +13,7 @@ import {
   UseInterceptors,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
-import { ApiBearerAuth, ApiBody, ApiConsumes, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { ApiBearerAuth, ApiBody, ApiConflictResponse, ApiConsumes, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { ServizioFamiglie } from "../applicazione/servizio-famiglie";
@@ -72,17 +72,10 @@ export class FamiglieController {
   @Post(":id/bambini")
   @ApiOperation({ summary: "Aggiunge un bambino alla famiglia (ancora senza codice BAM)" })
   @ApiCreatedResponse({ type: BambinoRisposta })
+  @ApiConflictResponse({ description: "Possibile doppione: per proseguire si ripete l'invio con confermaDoppione" })
   async aggiungiBambino(@IdentitaCorrente() autore: Identita, @Param("id", ID) id: string, @Body() dati: CreaBambinoDto): Promise<BambinoRisposta> {
-    return bambinoRisposta(
-      await this.famiglie.aggiungiBambino(
-        id,
-        {
-          ...dati,
-          dataNascita: new Date(dati.dataNascita),
-        },
-        autore.id,
-      ),
-    );
+    const { confermaDoppione = false, dataNascita, ...altri } = dati;
+    return bambinoRisposta(await this.famiglie.aggiungiBambino(id, { ...altri, dataNascita: new Date(dataNascita) }, confermaDoppione, autore.id));
   }
 
   @Post("bambini/:bambinoId/conferma")

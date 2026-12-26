@@ -24,9 +24,13 @@ export function FormBambino({ famigliaId, bambino, salvato, annulla }: Proprieta
   const [classe, setClasse] = useState(bambino?.classe ?? "");
   const [storia, setStoria] = useState(bambino?.storia ?? "");
   const invio = useInvio();
+  // Il nome e la data per cui l'API ha avvisato: se cambiano, la conferma non vale più.
+  const [avvisato, setAvvisato] = useState<string | null>(null);
+  const chiave = `${dataNascita} ${nome.trim()}`;
+  const doppione = avvisato === chiave;
 
-  async function invia(evento: FormEvent) {
-    evento.preventDefault();
+  async function salva(confermaDoppione?: true) {
+    setAvvisato(null);
     const obbligatori = { nome: nome.trim(), dataNascita, villaggio: villaggio.trim() };
     if (bambino) {
       // null svuota il campo: così un dato facoltativo sbagliato si può anche togliere.
@@ -43,9 +47,14 @@ export function FormBambino({ famigliaId, bambino, salvato, annulla }: Proprieta
       classe: classe.trim() || undefined,
       storia: storia.trim() || undefined,
     };
-    const esito = await invio.invia(() =>
-      api.POST("/api/v1/famiglie/{id}/bambini", { params: { path: { id: famigliaId } }, body: { ...obbligatori, ...facoltativi } }),
-    );
+    const esito = await invio.invia(async () => {
+      const risposta = await api.POST("/api/v1/famiglie/{id}/bambini", {
+        params: { path: { id: famigliaId } },
+        body: { ...obbligatori, ...facoltativi, confermaDoppione },
+      });
+      if (risposta.response.status === 409) setAvvisato(chiave); // possibile doppione (AMM-02 AC-03)
+      return risposta;
+    });
     if (!esito.ok) return;
     setNome("");
     setCognome("");
@@ -55,6 +64,11 @@ export function FormBambino({ famigliaId, bambino, salvato, annulla }: Proprieta
     setClasse("");
     setStoria("");
     salvato();
+  }
+
+  function invia(evento: FormEvent) {
+    evento.preventDefault();
+    void salva();
   }
 
   const errori = invio.campi;
@@ -67,7 +81,15 @@ export function FormBambino({ famigliaId, bambino, salvato, annulla }: Proprieta
       <CampoTesto etichetta={t("famiglie.bambini.scuola")} valore={scuola} cambia={setScuola} name="scuola" maxlength={150} errore={errori.scuola} />
       <CampoTesto etichetta={t("famiglie.bambini.classe")} valore={classe} cambia={setClasse} name="classe" maxlength={50} errore={errori.classe} />
       <CampoTesto etichetta={t("famiglie.bambini.storia")} valore={storia} cambia={setStoria} name="storia" maxlength={5000} errore={errori.storia} />
-      {invio.errore && <Avviso tipo="errore">{invio.errore}</Avviso>}
+      {invio.errore && avvisato === null && <Avviso tipo="errore">{invio.errore}</Avviso>}
+      {invio.errore && doppione && (
+        <>
+          <Avviso tipo="attenzione">{invio.errore}</Avviso>
+          <IonButton fill="outline" disabled={invio.inCorso} onClick={() => void salva(true)}>
+            {t("famiglie.bambini.confermaDoppione")}
+          </IonButton>
+        </>
+      )}
       <IonButton type="submit" disabled={invio.inCorso}>
         {t(bambino ? "famiglie.salvaModifiche" : "famiglie.bambini.aggiungi")}
       </IonButton>
