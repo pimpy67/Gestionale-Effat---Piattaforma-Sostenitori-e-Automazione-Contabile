@@ -2090,6 +2090,122 @@
         ]
       }
     },
+    "/api/v1/richieste/vetrina": {
+      "get": {
+        "operationId": "VetrinaController_elenca",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoriaId",
+            "required": false,
+            "in": "query",
+            "description": "Solo le richieste di questa categoria",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "costoMax",
+            "required": false,
+            "in": "query",
+            "description": "Costo massimo, in euro",
+            "schema": {
+              "example": 200,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ElencoVetrinaRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Richieste aperte, e sostenute negli ultimi 30 giorni, filtrate per tipo e costo",
+        "tags": [
+          "vetrina"
+        ]
+      }
+    },
+    "/api/v1/richieste/vetrina/{codice}": {
+      "get": {
+        "operationId": "VetrinaController_trova",
+        "parameters": [
+          {
+            "name": "codice",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RichiestaVetrinaRisposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Non esiste, oppure non è (più) in vetrina"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Una richiesta in vetrina, dal suo codice",
+        "tags": [
+          "vetrina"
+        ]
+      }
+    },
     "/api/v1/richieste": {
       "get": {
         "operationId": "RichiesteController_elenca",
@@ -3715,6 +3831,90 @@
         "required": [
           "id",
           "nome"
+        ]
+      },
+      "RichiestaVetrinaRisposta": {
+        "type": "object",
+        "properties": {
+          "codice": {
+            "type": "string",
+            "example": "RIC-0042"
+          },
+          "sostenuta": {
+            "type": "boolean",
+            "description": "Già sostenuta da qualcuno: non si può più scegliere (FR-CAR-01)"
+          },
+          "nome": {
+            "type": "string",
+            "nullable": true,
+            "example": "Grace",
+            "description": "Nome del bambino; null se la richiesta è per una famiglia"
+          },
+          "eta": {
+            "type": "number",
+            "nullable": true,
+            "example": 7
+          },
+          "titolo": {
+            "type": "string",
+            "nullable": true,
+            "description": "null senza il consenso alla pubblicazione (FR-CON-01)"
+          },
+          "storia": {
+            "type": "string",
+            "nullable": true,
+            "description": "null senza il consenso alla pubblicazione (FR-CON-01)"
+          },
+          "costoCentesimi": {
+            "type": "number"
+          },
+          "categoria": {
+            "$ref": "#/components/schemas/CategoriaBreveRisposta"
+          },
+          "fotoIds": {
+            "description": "Id delle foto, la prima è la copertina; si aprono con /media/{id}",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "codice",
+          "sostenuta",
+          "nome",
+          "eta",
+          "titolo",
+          "storia",
+          "costoCentesimi",
+          "categoria",
+          "fotoIds"
+        ]
+      },
+      "ElencoVetrinaRisposta": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RichiestaVetrinaRisposta"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "totalItems": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
         ]
       },
       "BeneficiarioRisposta": {

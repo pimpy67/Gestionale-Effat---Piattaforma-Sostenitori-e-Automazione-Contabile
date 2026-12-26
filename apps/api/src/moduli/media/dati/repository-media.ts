@@ -108,9 +108,11 @@ export class RepositoryMedia {
   }
 
   // Ogni link richiesto, ogni lettura del file e ogni caricamento finiscono nel registro (NFR-08: chi, quando, cosa).
-  async registra(utenteId: string, fotoId: string, campo: "accesso" | "creazione", valore: string): Promise<void> {
+  // Chi guarda può essere un ospite, che sta in un'altra tabella.
+  async registra(chiId: string, fotoId: string, campo: "accesso" | "creazione", valore: string): Promise<void> {
+    const ospite = (await this.prisma.ospite.count({ where: { id: chiId } })) > 0;
     await this.prisma.registroModifiche.create({
-      data: { utente_id: utenteId, tabella: "contenuto", record_id: fotoId, campo, valore_nuovo: valore },
+      data: { ...(ospite ? { ospite_id: chiId } : { utente_id: chiId }), tabella: "contenuto", record_id: fotoId, campo, valore_nuovo: valore },
     });
   }
 }

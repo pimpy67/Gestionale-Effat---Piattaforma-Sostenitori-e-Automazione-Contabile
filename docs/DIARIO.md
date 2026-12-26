@@ -1130,3 +1130,19 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Da decidere**
 - Riga del cap. 11.1 del PRD: aggiungere `…/foto` e `…/rimando` accanto a `POST /richieste/{id}/approvazione`.
+
+## 27/12/2026 (seconda parte) – La vetrina: dati per ospiti e registrati (M2)
+
+**Fatto**
+- API `GET /api/v1/richieste/vetrina` (elenco con filtri per categoria e costo massimo) e `/vetrina/{codice}`: richieste aperte e sostenute negli ultimi 30 giorni (SOS-03 AC-01 e AC-03, FR-SOS-02). La vede chi è entrato, ospiti compresi.
+- Escono solo nome, età, titolo, storia, costo, categoria e foto pubbliche. Mai cognome, genitore o tutore, villaggio, data di nascita, né chi ha sostenuto. Senza consenso alla pubblicazione, o dopo la revoca, restano nome, età, categoria e costo (AC-04).
+
+**Errore trovato e corretto**
+- Un ospite vero non poteva aprire nessuna foto: il registro degli accessi (NFR-08) accettava solo gli utenti. I test precedenti non lo vedevano perché usavano un utente con il ruolo di ospite. Migrazione `registro_ospiti`: il registro ora indica anche l'ospite.
+
+**Verifica**
+- Unit API: 608 su 608. E2e: 91 su 91, con un ospite entrato dal link dell'email. Migrazioni e schema coincidono.
+
+**Da decidere**
+- I 30 giorni sono fissi nel codice finché non ci sono le impostazioni (FR-IMP-01).
+- Cap. 11: la vetrina usa `/richieste/vetrina`, separata dalla gestione, così i dati interni non possono uscire per errore. Proporre la riga nel PRD.

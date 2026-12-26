@@ -744,6 +744,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/richieste/vetrina": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Richieste aperte, e sostenute negli ultimi 30 giorni, filtrate per tipo e costo */
+        get: operations["VetrinaController_elenca"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/richieste/vetrina/{codice}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Una richiesta in vetrina, dal suo codice */
+        get: operations["VetrinaController_trova"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/richieste": {
         parameters: {
             query?: never;
@@ -1218,6 +1252,33 @@ export interface components {
         CategoriaBreveRisposta: {
             id: string;
             nome: string;
+        };
+        RichiestaVetrinaRisposta: {
+            /** @example RIC-0042 */
+            codice: string;
+            /** @description Già sostenuta da qualcuno: non si può più scegliere (FR-CAR-01) */
+            sostenuta: boolean;
+            /**
+             * @description Nome del bambino; null se la richiesta è per una famiglia
+             * @example Grace
+             */
+            nome: string | null;
+            /** @example 7 */
+            eta: number | null;
+            /** @description null senza il consenso alla pubblicazione (FR-CON-01) */
+            titolo: string | null;
+            /** @description null senza il consenso alla pubblicazione (FR-CON-01) */
+            storia: string | null;
+            costoCentesimi: number;
+            categoria: components["schemas"]["CategoriaBreveRisposta"];
+            /** @description Id delle foto, la prima è la copertina; si aprono con /media/{id} */
+            fotoIds: string[];
+        };
+        ElencoVetrinaRisposta: {
+            items: components["schemas"]["RichiestaVetrinaRisposta"][];
+            page: number;
+            pageSize: number;
+            totalItems: number;
         };
         BeneficiarioRisposta: {
             /** @enum {string} */
@@ -2651,6 +2712,62 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CapitoloRisposta"][];
                 };
+            };
+        };
+    };
+    VetrinaController_elenca: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Campo di ordinamento; con "-" davanti è decrescente */
+                sort?: string;
+                /** @description Solo le richieste di questa categoria */
+                categoriaId?: string;
+                /** @description Costo massimo, in euro */
+                costoMax?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ElencoVetrinaRisposta"];
+                };
+            };
+        };
+    };
+    VetrinaController_trova: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codice: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RichiestaVetrinaRisposta"];
+                };
+            };
+            /** @description Non esiste, oppure non è (più) in vetrina */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

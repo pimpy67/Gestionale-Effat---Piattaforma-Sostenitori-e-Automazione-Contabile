@@ -255,6 +255,7 @@ model Ospite {
   email_ricevute EmailInviata[]
   sessioni  Sessione[]
   token_monouso TokenMonouso[]
+  accessi_registrati RegistroModifiche[]
 
   @@index([email])
   @@map("ospite")
@@ -909,7 +910,8 @@ model InvioBot {
 // Riferimento generico al dato (tabella + record_id), senza chiave esterna (cap. 12.2).
 model RegistroModifiche {
   id                String   @id @default(uuid(7)) @db.Uuid
-  utente_id         String   @db.Uuid
+  utente_id         String?  @db.Uuid
+  ospite_id         String?  @db.Uuid // un ospite che apre una foto (NFR-08); al massimo uno dei due (CHECK in SQL)
   tabella           String
   record_id         String   @db.Uuid
   campo             String?
@@ -918,7 +920,8 @@ model RegistroModifiche {
   creato_il         DateTime @default(now()) @db.Timestamptz(6)
   aggiornato_il     DateTime @updatedAt @db.Timestamptz(6)
 
-  utente Utente @relation(fields: [utente_id], references: [id])
+  utente Utente? @relation(fields: [utente_id], references: [id], onDelete: Restrict)
+  ospite Ospite? @relation(fields: [ospite_id], references: [id])
 
   @@index([tabella, record_id])
   @@map("registro_modifiche")
