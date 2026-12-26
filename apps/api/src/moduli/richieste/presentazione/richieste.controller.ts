@@ -6,7 +6,7 @@ import { oggiInItalia } from "../../famiglie/dominio/uscita";
 import { ServizioRichieste, type Autore } from "../applicazione/servizio-richieste";
 import type { RichiestaCompleta } from "../dati/repository-richieste";
 import { anniCompiuti } from "../dominio/richieste";
-import { AggiornaRichiestaDto, CandidatoRisposta, CercaBeneficiariDto, CreaRichiestaDto, ElencoRichiesteDto, ElencoRichiesteRisposta, FotoRichiestaRisposta, RichiestaRisposta, ScegliFotoDto } from "./dto";
+import { AggiornaRichiestaDto, CandidatoRisposta, CercaBeneficiariDto, CreaRichiestaDto, ElencoRichiesteDto, ElencoRichiesteRisposta, FotoRichiestaRisposta, RichiestaRisposta, RimandoDto, ScegliFotoDto } from "./dto";
 
 const ID = new ParseUUIDPipe({ exceptionFactory: () => new NotFoundException("Richiesta non trovata.") });
 
@@ -94,6 +94,24 @@ export class RichiesteController {
     return richiestaRisposta(await this.richieste.approva(id, autore.id), true);
   }
 
+  @Post(":id/rimando")
+  @Ruoli("amministratore")
+  @HttpCode(200)
+  @ApiOperation({ summary: "Rimanda la bozza al volontario con una nota (AMM-01 AC-06)" })
+  @ApiOkResponse({ type: RichiestaRisposta })
+  @ApiConflictResponse({ description: "La richiesta non è più in bozza" })
+  async rimanda(@IdentitaCorrente() autore: Identita, @Param("id", ID) id: string, @Body() { nota }: RimandoDto): Promise<RichiestaRisposta> {
+    return richiestaRisposta(await this.richieste.segnaRimando(id, nota.trim(), autore.id), true);
+  }
+
+  @Delete(":id/rimando")
+  @ApiOperation({ summary: "La bozza è corretta: torna tra quelle da approvare (AMM-01 AC-06)" })
+  @ApiOkResponse({ type: RichiestaRisposta })
+  @ApiConflictResponse({ description: "La richiesta non è più in bozza" })
+  async correzioneFinita(@IdentitaCorrente() autore: Identita, @Param("id", ID) id: string): Promise<RichiestaRisposta> {
+    return richiestaRisposta(await this.richieste.segnaRimando(id, null, autore.id), eAmministratore(autore));
+  }
+
   @Delete(":id")
   @Ruoli("amministratore")
   @HttpCode(204)
@@ -133,6 +151,7 @@ function richiestaRisposta(r: RichiestaCompleta, riservati: boolean): RichiestaR
     titolo: r.titolo,
     storia: r.storia,
     costoCentesimi: r.costo_centesimi,
+    notaRimando: r.nota_rimando,
     categoria: r.categoria,
     beneficiario,
     famigliaId: r.bambino?.famiglia_id ?? r.famiglia!.id,

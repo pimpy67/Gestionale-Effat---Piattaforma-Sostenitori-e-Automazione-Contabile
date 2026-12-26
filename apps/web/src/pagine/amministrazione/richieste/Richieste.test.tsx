@@ -44,7 +44,7 @@ const categorie = [
 ];
 const joseph = { tipo: "bambino", id: "b1", codice: "BAM-0002", nome: "Joseph", villaggio: "Lira", dataNascita: "2016-03-14" };
 const bozza = {
-  id: "r1", codice: null, stato: "bozza", titolo: "La scuola di Joseph", storia: "", costoCentesimi: 18000,
+  id: "r1", codice: null, stato: "bozza", titolo: "La scuola di Joseph", storia: "", costoCentesimi: 18000, notaRimando: null as string | null,
   categoria: { id: "c1", nome: "Adozione scolastica" }, beneficiario: joseph, famigliaId: "f1", creatoIl: "2026-12-26T10:00:00.000Z",
 };
 const ok = (data: unknown, status = 200) => ({ data, response: new Response(null, { status }) }) as never;
@@ -121,7 +121,7 @@ describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
     vi.mocked(api.PATCH).mockResolvedValue(ok({ ...bozza, storia: "Vuole studiare." }));
     await screen.findByRole("option", { name: "Adozione scolastica" });
     scrivi("Storia", "Vuole studiare.");
-    fireEvent.submit(screen.getByRole("form"));
+    fireEvent.submit(screen.getByRole("form", { name: "Richiesta di sostegno" }));
     expect(await screen.findByText("Modifiche salvate.")).toBeInTheDocument();
     expect(api.PATCH).toHaveBeenCalledWith("/api/v1/richieste/{id}", {
       params: { path: { id: "r1" } },
@@ -155,7 +155,7 @@ describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
     vi.mocked(api.PATCH).mockResolvedValue(ok({ ...bozza, stato: "sostenuta", titolo: "Joseph a scuola" }));
     await screen.findByRole("option", { name: "Adozione scolastica" });
     scrivi("Titolo", "Joseph a scuola");
-    fireEvent.submit(screen.getByRole("form"));
+    fireEvent.submit(screen.getByRole("form", { name: "Richiesta di sostegno" }));
     expect(await screen.findByText("Modifiche salvate.")).toBeInTheDocument();
   });
 
@@ -166,6 +166,27 @@ describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
     expect(screen.queryByText("Approva la richiesta")).not.toBeInTheDocument();
     expect(screen.queryByText("Cancella la bozza")).not.toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("l'amministratore rimanda la bozza con una nota", async () => {
+    mostra("/amministrazione/richieste/r1");
+    vi.mocked(api.POST).mockResolvedValue(ok({ ...bozza, notaRimando: "Aggiungi la scuola." }));
+    await screen.findByRole("form", { name: "Rimanda al volontario" });
+    scrivi("Che cosa va corretto?", " Aggiungi la scuola. ");
+    fireEvent.submit(screen.getByRole("form", { name: "Rimanda al volontario" }));
+    expect(await screen.findByText("Togli la nota")).toBeInTheDocument(); // il modulo ha lasciato il posto alla nota
+    expect(screen.getByText("Aggiungi la scuola.")).toBeInTheDocument();
+    expect(api.POST).toHaveBeenCalledWith("/api/v1/richieste/{id}/rimando", { params: { path: { id: "r1" } }, body: { nota: "Aggiungi la scuola." } });
+  });
+
+  it("il volontario legge la nota e segna la bozza come corretta", async () => {
+    chi.ruoli = ["volontario"];
+    mostra("/amministrazione/richieste/r1", { ...bozza, notaRimando: "Aggiungi la scuola." });
+    vi.mocked(api.DELETE).mockResolvedValue(ok(bozza));
+    expect(await screen.findByText("Aggiungi la scuola.")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Ho corretto: rimanda all'amministratore"));
+    await vi.waitFor(() => expect(screen.queryByText("Aggiungi la scuola.")).not.toBeInTheDocument());
+    expect(api.DELETE).toHaveBeenCalledWith("/api/v1/richieste/{id}/rimando", { params: { path: { id: "r1" } } });
   });
 
   it("il volontario legge soltanto una richiesta approvata; di una famiglia vede il codice", async () => {

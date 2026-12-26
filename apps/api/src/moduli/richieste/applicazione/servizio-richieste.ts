@@ -96,6 +96,14 @@ export class ServizioRichieste {
     return approvata;
   }
 
+  // Rimando al volontario con una nota, oppure (nota null) correzione finita (AC-06).
+  async segnaRimando(id: string, nota: string | null, autoreId: string): Promise<RichiestaCompleta> {
+    await this.trova(id);
+    const richiesta = await this.repository.segnaRimando(id, nota, autoreId);
+    if (!richiesta) throw new ConflictException(SOLO_BOZZE);
+    return richiesta;
+  }
+
   // Senza consenso alla pubblicazione non si propone nessuna foto, nemmeno quelle scelte prima della revoca (FR-CON-01).
   private async leggiFoto(richiesta: RichiestaCompleta) {
     const consensoPubblicazione = await this.repository.consensoPubblicazione(richiesta.bambino?.famiglia_id ?? richiesta.famiglia!.id);

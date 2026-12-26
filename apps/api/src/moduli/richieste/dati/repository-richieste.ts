@@ -120,13 +120,25 @@ export class RepositoryRichieste {
       // Blocca la riga del bambino: un'uscita nello stesso momento aspetta, e poi chiude anche questa richiesta.
       const [bambino] = await tx.$queryRaw<{ stato: string }[]>`SELECT b.stato::text AS stato FROM bambino b JOIN richiesta r ON r.bambino_id = b.id WHERE r.id = ${id}::uuid FOR SHARE OF b`;
       if (bambino && bambino.stato !== "attivo") return null;
-      const { count } = await tx.richiesta.updateMany({ where: { id, stato: "bozza", storia: { not: "" } }, data: { stato: "aperta", approvata_il: new Date() } });
+      const { count } = await tx.richiesta.updateMany({ where: { id, stato: "bozza", storia: { not: "" } }, data: { stato: "aperta", approvata_il: new Date(), nota_rimando: null } });
       if (count === 0) return null;
       const codice = await prossimoCodice(tx, "RIC");
       const approvata = await tx.richiesta.update({ where: { id }, data: { codice }, include: COMPLETA });
       await registra(tx, autoreId, "richiesta", id, "stato", "bozza", "aperta");
       await registra(tx, autoreId, "richiesta", id, "codice", null, codice);
       return approvata;
+    });
+  }
+
+  // Con una nota la bozza torna al volontario; con null torna all'amministratore, corretta. null se non è più una bozza.
+  segnaRimando(id: string, nota: string | null, autoreId: string): Promise<RichiestaCompleta | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const prima = await tx.richiesta.findUnique({ where: { id } });
+      const data = { nota_rimando: nota };
+      const { count } = await tx.richiesta.updateMany({ where: { id, stato: "bozza" }, data });
+      if (!prima || count === 0) return null;
+      await registraCambi(tx, autoreId, "richiesta", prima, data);
+      return tx.richiesta.findUniqueOrThrow({ where: { id }, include: COMPLETA });
     });
   }
 

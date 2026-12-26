@@ -833,6 +833,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/richieste/{id}/rimando": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rimanda la bozza al volontario con una nota (AMM-01 AC-06) */
+        post: operations["RichiesteController_rimanda"];
+        /** La bozza è corretta: torna tra quelle da approvare (AMM-01 AC-06) */
+        delete: operations["RichiesteController_correzioneFinita"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/salute": {
         parameters: {
             query?: never;
@@ -1222,6 +1240,8 @@ export interface components {
             titolo: string;
             storia: string;
             costoCentesimi: number;
+            /** @description La bozza è da correggere, con questa nota dell'amministratore; null = da approvare */
+            notaRimando: string | null;
             categoria: components["schemas"]["CategoriaBreveRisposta"];
             beneficiario: components["schemas"]["BeneficiarioRisposta"];
             /** @description La famiglia del beneficiario, per aprirne la scheda */
@@ -1299,6 +1319,13 @@ export interface components {
         ScegliFotoDto: {
             /** @description Id delle foto nell'ordine della vetrina: la prima è la copertina. Vuoto = nessuna foto */
             contenutoIds: string[];
+        };
+        RimandoDto: {
+            /**
+             * @description Che cosa deve correggere il volontario
+             * @example Aggiungi quanto manca per la divisa.
+             */
+            nota: string;
         };
         StatoSalute: Record<string, never>;
     };
@@ -2871,6 +2898,66 @@ export interface operations {
             };
             /** @description Mancano il modulo di consenso, la storia o la conferma del bambino */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RichiesteController_rimanda: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RimandoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RichiestaRisposta"];
+                };
+            };
+            /** @description La richiesta non è più in bozza */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RichiesteController_correzioneFinita: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RichiestaRisposta"];
+                };
+            };
+            /** @description La richiesta non è più in bozza */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

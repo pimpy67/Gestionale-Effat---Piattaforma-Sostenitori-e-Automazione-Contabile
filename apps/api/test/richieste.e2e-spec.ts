@@ -239,10 +239,11 @@ describe("richieste di sostegno in bozza (AMM-01, FR-CAT-01)", () => {
     await prisma.bambino.update({ where: { id: sara.id }, data: { codice: `BAM-9${parseInt(corsa, 16)}` } });
     await approva("volontario-abilitato").expect(403);
 
+    await chiama("post", `/${bozza.id}/rimando`).send({ nota: "Da rivedere" }).expect(200); // l'approvazione toglie anche la nota
     const esiti = await Promise.all([approva(), approva()]);
     expect(esiti.map((e) => e.status).sort()).toEqual([200, 409]);
     const { body: aperta } = await chiama("get", `/${bozza.id}`).expect(200);
-    expect(aperta).toMatchObject({ stato: "aperta", codice: expect.stringMatching(/^RIC-\d{4,}$/) });
+    expect(aperta).toMatchObject({ stato: "aperta", notaRimando: null, codice: expect.stringMatching(/^RIC-\d{4,}$/) });
     expect((await prisma.richiesta.findUniqueOrThrow({ where: { id: bozza.id } })).approvata_il).not.toBeNull();
     const righe = await prisma.registroModifiche.findMany({ where: { record_id: bozza.id, campo: { in: ["stato", "codice"] } } });
     expect(righe.map((r) => [r.campo, r.valore_precedente, r.valore_nuovo]).sort()).toEqual([["codice", null, aperta.codice], ["stato", "bozza", "aperta"]]);
@@ -317,6 +318,25 @@ describe("richieste di sostegno in bozza (AMM-01, FR-CAT-01)", () => {
     for (const risposta of [delBambino, dellaFamiglia, elenco]) {
       for (const riservato of [cognome, `Mary ${corsa}`, "2016-03-14"]) expect(JSON.stringify(risposta.body)).not.toContain(riservato);
     }
+  });
+
+  it("l'amministratore rimanda la bozza con una nota, il volontario la corregge e la rimanda indietro (AC-06)", async () => {
+    const v = "volontario-abilitato";
+    const { body: bozza } = await chiama("post", "", v).send(valida()).expect(201);
+    expect(bozza.notaRimando).toBeNull();
+    const rimanda = (nota: unknown, chi = "admin") => chiama("post", `/${bozza.id}/rimando`, chi).send({ nota });
+    await rimanda(" ").expect(400);
+    await rimanda("Prova", v).expect(403);
+    await rimanda(" Aggiungi la scuola. ").expect(200);
+    expect((await chiama("get", `/${bozza.id}`, v).expect(200)).body.notaRimando).toBe("Aggiungi la scuola.");
+    await chiama("patch", `/${bozza.id}`, v).send({ storia: "Va alla scuola di Lira." }).expect(200);
+    expect((await chiama("delete", `/${bozza.id}/rimando`, v).expect(200)).body).toMatchObject({ notaRimando: null, storia: "Va alla scuola di Lira." });
+    const righe = await prisma.registroModifiche.findMany({ where: { record_id: bozza.id, campo: "nota_rimando" }, orderBy: { creato_il: "asc" } });
+    expect(righe.map((r) => [r.valore_precedente, r.valore_nuovo, r.utente_id])).toEqual([[null, "Aggiungi la scuola.", id.admin], ["Aggiungi la scuola.", null, id[v]]]);
+
+    await prisma.richiesta.update({ where: { id: bozza.id }, data: { stato: "aperta" } });
+    await rimanda("Tardi").expect(409);
+    await chiama("delete", `/${bozza.id}/rimando`, v).expect(409);
   });
 
   it("chi non è abilitato resta fuori", async () => {

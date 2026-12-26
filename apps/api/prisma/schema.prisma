@@ -609,6 +609,7 @@ model Richiesta {
   stato             StatoRichiesta @default(bozza)
   approvata_il      DateTime?      @db.Timestamptz(6)
   sostenuta_il      DateTime?      @db.Timestamptz(6)
+  nota_rimando      String?        // la bozza torna al volontario con questa nota; vuota = da approvare (AMM-01 AC-06)
   creato_il         DateTime       @default(now()) @db.Timestamptz(6)
   aggiornato_il     DateTime       @updatedAt @db.Timestamptz(6)
 

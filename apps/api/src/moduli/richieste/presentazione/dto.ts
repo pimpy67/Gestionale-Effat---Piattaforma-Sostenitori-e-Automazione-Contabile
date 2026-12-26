@@ -82,10 +82,19 @@ export class RichiestaRisposta {
   @ApiProperty({ type: String }) titolo!: string;
   @ApiProperty({ type: String }) storia!: string;
   @ApiProperty({ type: Number }) costoCentesimi!: number;
+  @ApiProperty({ type: String, nullable: true, description: "La bozza è da correggere, con questa nota dell'amministratore; null = da approvare" }) notaRimando!: string | null;
   @ApiProperty({ type: CategoriaBreveRisposta }) categoria!: CategoriaBreveRisposta;
   @ApiProperty({ type: BeneficiarioRisposta }) beneficiario!: BeneficiarioRisposta;
   @ApiProperty({ type: String, description: "La famiglia del beneficiario, per aprirne la scheda" }) famigliaId!: string;
   @ApiProperty({ type: String }) creatoIl!: string;
+}
+
+export class RimandoDto {
+  @ApiProperty({ example: "Aggiungi quanto manca per la divisa.", description: "Che cosa deve correggere il volontario" })
+  @IsString({ message: "Scrivi che cosa va corretto." })
+  @Matches(/\S/, { message: "Scrivi che cosa va corretto." })
+  @MaxLength(1000, { message: "La nota può avere al massimo 1000 caratteri." })
+  nota!: string;
 }
 
 export class ScegliFotoDto {

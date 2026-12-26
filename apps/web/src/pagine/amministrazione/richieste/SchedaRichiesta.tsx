@@ -11,6 +11,7 @@ import { useInvio } from "../../../servizi/useInvio";
 import { useSessione } from "../../../sessione/ContestoSessione";
 import { puoGestire } from "../../../sessione/PaginaAmministratore";
 import { FotoRichiesta } from "./FotoRichiesta";
+import { RimandoRichiesta } from "./RimandoRichiesta";
 import { FormRichiesta, type DatiRichiesta } from "./FormRichiesta";
 
 const ELENCO = "/amministrazione/richieste";
@@ -94,10 +95,12 @@ export default function SchedaRichiesta() {
           {(amministratore ? richiesta.stato !== "chiusa" : richiesta.stato === "bozza") ? (
             <>
               <p className="nota">{t(`richieste.note.${richiesta.stato}`)}</p>
+              {richiesta.notaRimando !== null && <RimandoRichiesta richiesta={richiesta} amministratore={amministratore} daSalvare={daSalvare} aggiorna={setRichiesta} />}
               <FormRichiesta key={richiesta.id} titolo={t("richieste.scheda")} iniziale={richiesta} invio={modifica} testoSalva={t("richieste.salva")} salva={(dati) => void salva(dati)} segnalaModifiche={setDaSalvare}>
                 {salvata && <Avviso tipo="successo">{t("richieste.salvata")}</Avviso>}
               </FormRichiesta>
               <FotoRichiesta richiestaId={richiesta.id} modificabile perFamiglia={richiesta.beneficiario.tipo === "famiglia"} />
+              {richiesta.stato === "bozza" && richiesta.notaRimando === null && <RimandoRichiesta richiesta={richiesta} amministratore={amministratore} daSalvare={daSalvare} aggiorna={setRichiesta} />}
               {amministratore && richiesta.stato === "bozza" && (
                 <>
                   <section className="pagina-modulo" aria-labelledby="titolo-approvazione">

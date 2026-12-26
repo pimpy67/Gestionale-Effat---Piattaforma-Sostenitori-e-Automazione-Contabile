@@ -1115,3 +1115,18 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Da decidere**
 - Il volontario può cancellare una bozza? Il cap. 11.1 lo lascia intendere, ma per ora è solo dell'amministratore.
+
+## 27/12/2026 – Rimando della bozza al volontario con una nota (M2)
+
+**Fatto**
+- L'amministratore rimanda una bozza con una nota (AMM-01 AC-06). Nell'elenco compare "Da correggere"; il volontario legge la nota in cima alla bozza, corregge e la rimanda indietro. L'approvazione toglie la nota.
+- API: `POST` e `DELETE /api/v1/richieste/{id}/rimando`. Migrazione `nota_rimando`: colonna nuova, vuota per le richieste esistenti.
+
+**Verifica**
+- Unit API: 606 su 606. E2e: 86 su 86. Web: 112 su 112, controllo dei tipi pulito. Prova nel browser con amministratore e volontario.
+
+**Da fare sul PC di Andrea**
+- Fermare l'API, poi in `apps/api` lanciare `npx prisma generate` e `npx prisma migrate deploy`. Senza la migrazione le pagine delle richieste danno errore. I dati esistenti non cambiano.
+
+**Da decidere**
+- Riga del cap. 11.1 del PRD: aggiungere `…/foto` e `…/rimando` accanto a `POST /richieste/{id}/approvazione`.

@@ -305,6 +305,15 @@
       "sostenuta": "Ha già ricevuto un pagamento: costo e categoria non si cambiano più. Testi e foto sì.",
       "soloAmministratore": "È già approvata: la può correggere solo l'amministratore."
     },
+    "rimando": {
+      "titolo": "Rimanda al volontario",
+      "nota": "Che cosa va corretto?",
+      "invia": "Rimanda con la nota",
+      "daCorreggere": "Da correggere",
+      "salvaPrima": "Hai modifiche non salvate: salvale prima.",
+      "finita": "Ho corretto: rimanda all'amministratore",
+      "togli": "Togli la nota"
+    },
     "approvazione": "Approvazione",
     "notaApprovazione": "Servono la storia, il modulo di consenso della famiglia e, per un bambino, la scheda confermata.",
     "salvaPrima": "Hai modifiche non salvate: salvale prima di approvare.",

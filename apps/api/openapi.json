@@ -2482,6 +2482,92 @@
         ]
       }
     },
+    "/api/v1/richieste/{id}/rimando": {
+      "post": {
+        "operationId": "RichiesteController_rimanda",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RimandoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RichiestaRisposta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "La richiesta non è più in bozza"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rimanda la bozza al volontario con una nota (AMM-01 AC-06)",
+        "tags": [
+          "richieste"
+        ]
+      },
+      "delete": {
+        "operationId": "RichiesteController_correzioneFinita",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RichiestaRisposta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "La richiesta non è più in bozza"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "La bozza è corretta: torna tra quelle da approvare (AMM-01 AC-06)",
+        "tags": [
+          "richieste"
+        ]
+      }
+    },
     "/api/v1/salute": {
       "get": {
         "operationId": "SaluteController_controlla",
@@ -3692,6 +3778,11 @@
           "costoCentesimi": {
             "type": "number"
           },
+          "notaRimando": {
+            "type": "string",
+            "nullable": true,
+            "description": "La bozza è da correggere, con questa nota dell'amministratore; null = da approvare"
+          },
           "categoria": {
             "$ref": "#/components/schemas/CategoriaBreveRisposta"
           },
@@ -3713,6 +3804,7 @@
           "titolo",
           "storia",
           "costoCentesimi",
+          "notaRimando",
           "categoria",
           "beneficiario",
           "famigliaId",
@@ -3903,6 +3995,19 @@
         },
         "required": [
           "contenutoIds"
+        ]
+      },
+      "RimandoDto": {
+        "type": "object",
+        "properties": {
+          "nota": {
+            "type": "string",
+            "example": "Aggiungi quanto manca per la divisa.",
+            "description": "Che cosa deve correggere il volontario"
+          }
+        },
+        "required": [
+          "nota"
         ]
       },
       "StatoSalute": {
