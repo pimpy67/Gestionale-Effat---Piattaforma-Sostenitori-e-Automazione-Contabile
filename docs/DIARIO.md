@@ -1081,3 +1081,20 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Prossimi passi**
 - Chiusura della richiesta all'uscita del bambino, se la riga del PRD è confermata. Poi il rimando al volontario con una nota.
+
+## 26/12/2026 (tredicesima parte) – Richieste chiuse quando il bambino esce dal programma (M2)
+
+**Deciso**
+- PRD, AMM-02 AC-04: quando un bambino esce dal programma le sue richieste aperte passano a "chiusa"; le bozze restano ma non si approvano; le già sostenute non cambiano, decide l'amministratore. Correzione minore, versione invariata (3.5).
+
+**Fatto**
+- API: l'uscita del bambino chiude le sue richieste aperte nella stessa transazione, con una riga nel registro delle modifiche per ognuna.
+- L'approvazione blocca la riga del bambino: se uscita e approvazione arrivano insieme non resta mai una richiesta aperta. Un test lo prova otto volte di seguito.
+- Web: il modulo "Non più nel programma" avvisa che le richieste aperte vengono chiuse.
+
+**Verifica**
+- Unit API: 348 su 348. E2e: 83 su 83. Web: 108 su 108, controllo dei tipi pulito.
+- Prova nel browser (Chrome automatico, database temporaneo): richiesta aperta chiusa, già sostenuta intatta.
+
+**Prossimi passi**
+- Rimando della bozza al volontario con una nota (AMM-01 AC-06): serve una colonna nuova, e prima che il volontario abilitato possa preparare le bozze.

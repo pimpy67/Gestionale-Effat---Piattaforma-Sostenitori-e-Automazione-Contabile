@@ -249,6 +249,37 @@ describe("richieste di sostegno in bozza (AMM-01, FR-CAT-01)", () => {
     expect(righe.map((r) => [r.campo, r.valore_precedente, r.valore_nuovo]).sort()).toEqual([["codice", null, aperta.codice], ["stato", "bozza", "aperta"]]);
   });
 
+  it("quando il bambino esce dal programma si chiudono solo le richieste aperte (AMM-02 AC-04)", async () => {
+    const peter = await prisma.bambino.create({ data: { famiglia_id: id.famiglia!, nome: `Peter ${corsa}`, data_nascita: new Date("2015-02-02"), villaggio: "Lira" } });
+    const richiesta = async (stato: "bozza" | "aperta" | "sostenuta", bambino_id = peter.id) =>
+      (await prisma.richiesta.create({ data: { categoria_id: id.scuola!, bambino_id, titolo: stato, storia: "Prova", costo_centesimi: 100, stato } })).id;
+    const [bozza, aperta, sostenuta, diJoseph] = [await richiesta("bozza"), await richiesta("aperta"), await richiesta("sostenuta"), await richiesta("aperta", id.joseph)];
+
+    await request(http).post(`/api/v1/famiglie/bambini/${peter.id}/uscita`).set("Authorization", admin()).send({ data: "2026-12-20", motivo: "Prova" }).expect((r) => expect(r.status).toBeLessThan(300));
+
+    const stati = await Promise.all([bozza, aperta, sostenuta, diJoseph].map(async (r) => (await chiama("get", `/${r}`).expect(200)).body.stato));
+    expect(stati).toEqual(["bozza", "chiusa", "sostenuta", "aperta"]);
+    expect((await chiama("post", `/${bozza}/approvazione`).expect(422)).body.detail).toMatch("non è più nel programma");
+    const righe = await prisma.registroModifiche.findMany({ where: { tabella: "richiesta", record_id: { in: [bozza, aperta, sostenuta, diJoseph] } } });
+    expect(righe.map((r) => [r.record_id, r.campo, r.valore_precedente, r.valore_nuovo, r.utente_id])).toEqual([[aperta, "stato", "aperta", "chiusa", id.admin]]);
+  });
+
+  it("uscita e approvazione insieme non lasciano mai una richiesta aperta", async () => {
+    const moduli = await prisma.moduloConsenso.count({ where: { famiglia_id: id.famiglia! } });
+    if (moduli === 0) await prisma.moduloConsenso.create({ data: { famiglia_id: id.famiglia!, firmato_il: new Date("2026-12-01"), raccolto_da: "Prova", percorso_file: "moduli/prova.pdf" } });
+    for (let i = 0; i < 8; i++) {
+      const bambino = await prisma.bambino.create({ data: { codice: `BAM-8${i}${parseInt(corsa, 16)}`, famiglia_id: id.famiglia!, nome: `Gara${i} ${corsa}`, data_nascita: new Date("2015-02-02"), villaggio: "Lira" } });
+      const { id: r } = await prisma.richiesta.create({ data: { categoria_id: id.scuola!, bambino_id: bambino.id, titolo: "Gara", storia: "Prova", costo_centesimi: 100 } });
+      const [approvazione, uscita] = await Promise.all([
+        chiama("post", `/${r}/approvazione`),
+        request(http).post(`/api/v1/famiglie/bambini/${bambino.id}/uscita`).set("Authorization", admin()).send({ data: "2026-12-20", motivo: "Prova" }),
+      ]);
+      expect([200, 409, 422]).toContain(approvazione.status);
+      expect(uscita.status).toBeLessThan(300);
+      expect((await prisma.richiesta.findUniqueOrThrow({ where: { id: r } })).stato).toBe(approvazione.status === 200 ? "chiusa" : "bozza");
+    }
+  });
+
   it("solo l'amministratore, per ora", async () => {
     for (const chi of ["volontario-abilitato", "volontario", "ospite"]) {
       await chiama("get", "", chi).expect(403);

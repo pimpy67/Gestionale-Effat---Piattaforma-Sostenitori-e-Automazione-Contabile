@@ -84,7 +84,7 @@ export class ServizioRichieste {
     });
     if (manca.length > 0) throw new UnprocessableEntityException(manca.join(" "));
     const approvata = await this.repository.approva(id, autoreId);
-    if (!approvata) throw new ConflictException(SOLO_BOZZE);
+    if (!approvata) throw new ConflictException(CAMBIATA);
     return approvata;
   }
 

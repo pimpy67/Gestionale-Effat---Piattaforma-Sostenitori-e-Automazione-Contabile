@@ -113,9 +113,12 @@ export class RepositoryRichieste {
     return (await this.prisma.moduloConsenso.count({ where: { famiglia_id: famigliaId } })) > 0;
   }
 
-  // null se non è più una bozza. Prima si cambia lo stato, poi si prende il numero: due approvazioni insieme danno un codice solo.
+  // null se non è più una bozza o se il bambino è appena uscito dal programma. Prima si cambia lo stato, poi si prende il numero: due approvazioni insieme danno un codice solo.
   approva(id: string, autoreId: string): Promise<RichiestaCompleta | null> {
     return this.prisma.$transaction(async (tx) => {
+      // Blocca la riga del bambino: un'uscita nello stesso momento aspetta, e poi chiude anche questa richiesta.
+      const [bambino] = await tx.$queryRaw<{ stato: string }[]>`SELECT b.stato::text AS stato FROM bambino b JOIN richiesta r ON r.bambino_id = b.id WHERE r.id = ${id}::uuid FOR SHARE OF b`;
+      if (bambino && bambino.stato !== "attivo") return null;
       const { count } = await tx.richiesta.updateMany({ where: { id, stato: "bozza", storia: { not: "" } }, data: { stato: "aperta", approvata_il: new Date() } });
       if (count === 0) return null;
       const codice = await prossimoCodice(tx, "RIC");

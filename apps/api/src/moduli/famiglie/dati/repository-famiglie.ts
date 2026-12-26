@@ -123,6 +123,13 @@ export class RepositoryFamiglie {
       const { count } = await tx.bambino.updateMany({ where: { id, stato: "attivo" }, data });
       if (!prima || count === 0) return null;
       await registraCambi(tx, autoreId, "bambino", prima, data);
+      // Le richieste aperte si chiudono, così nessuno paga per chi non c'è più; bozze e già sostenute non si toccano (AMM-02 AC-04).
+      const aperte = await tx.richiesta.findMany({ where: { bambino_id: id, stato: "aperta" }, select: { id: true } });
+      for (const richiesta of aperte) {
+        // La condizione si ripete nella scrittura: un pagamento arrivato nel frattempo la rende sostenuta, e resta com'è.
+        const chiusa = await tx.richiesta.updateMany({ where: { id: richiesta.id, stato: "aperta" }, data: { stato: "chiusa" } });
+        if (chiusa.count > 0) await registra(tx, autoreId, "richiesta", richiesta.id, "stato", "aperta", "chiusa");
+      }
       return tx.bambino.findUniqueOrThrow({ where: { id } });
     });
   }
