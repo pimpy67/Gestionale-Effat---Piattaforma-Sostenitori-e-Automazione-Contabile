@@ -16,6 +16,8 @@ import EntraOspite from "./pagine/area-riservata/accesso/EntraOspite";
 import NuovaPassword from "./pagine/area-riservata/accesso/NuovaPassword";
 import PasswordDimenticata from "./pagine/area-riservata/accesso/PasswordDimenticata";
 import Registrazione from "./pagine/area-riservata/accesso/Registrazione";
+import RichiestaInVetrina from "./pagine/vetrina/RichiestaInVetrina";
+import Vetrina from "./pagine/vetrina/Vetrina";
 import Benvenuto from "./pagine/vetrina/Benvenuto";
 import Home from "./pagine/vetrina/Home";
 import InformativaPrivacy from "./pagine/vetrina/InformativaPrivacy";
@@ -36,6 +38,22 @@ export default function App() {
           <IonRouterOutlet>
             <Route path="/" element={<Home />} />
             <Route path="/benvenuto" element={<Benvenuto />} />
+            <Route
+              path="/vetrina"
+              element={
+                <PaginaProtetta ingresso="/benvenuto">
+                  <Vetrina />
+                </PaginaProtetta>
+              }
+            />
+            <Route
+              path="/vetrina/:codice"
+              element={
+                <PaginaProtetta ingresso="/benvenuto">
+                  <RichiestaInVetrina />
+                </PaginaProtetta>
+              }
+            />
             <Route path="/informativa-privacy" element={<InformativaPrivacy />} />
             <Route path="/ospite" element={<EntraOspite />} />
             <Route path="/accesso" element={<Accesso />} />

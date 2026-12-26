@@ -1116,7 +1116,7 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 **Da decidere**
 - Il volontario può cancellare una bozza? Il cap. 11.1 lo lascia intendere, ma per ora è solo dell'amministratore.
 
-## 27/12/2026 – Rimando della bozza al volontario con una nota (M2)
+## 26/12/2026 (quindicesima parte) – Rimando della bozza al volontario con una nota (M2)
 
 **Fatto**
 - L'amministratore rimanda una bozza con una nota (AMM-01 AC-06). Nell'elenco compare "Da correggere"; il volontario legge la nota in cima alla bozza, corregge e la rimanda indietro. L'approvazione toglie la nota.
@@ -1131,7 +1131,7 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 **Da decidere**
 - Riga del cap. 11.1 del PRD: aggiungere `…/foto` e `…/rimando` accanto a `POST /richieste/{id}/approvazione`.
 
-## 27/12/2026 (seconda parte) – La vetrina: dati per ospiti e registrati (M2)
+## 26/12/2026 (sedicesima parte) – La vetrina: dati per ospiti e registrati (M2)
 
 **Fatto**
 - API `GET /api/v1/richieste/vetrina` (elenco con filtri per categoria e costo massimo) e `/vetrina/{codice}`: richieste aperte e sostenute negli ultimi 30 giorni (SOS-03 AC-01 e AC-03, FR-SOS-02). La vede chi è entrato, ospiti compresi.
@@ -1146,3 +1146,19 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 **Da decidere**
 - I 30 giorni sono fissi nel codice finché non ci sono le impostazioni (FR-IMP-01).
 - Cap. 11: la vetrina usa `/richieste/vetrina`, separata dalla gestione, così i dati interni non possono uscire per errore. Proporre la riga nel PRD.
+
+## 26/12/2026 (diciassettesima parte) – Le pagine della vetrina (M2)
+
+**Fatto**
+- Pagina `/vetrina` con schede, filtri per tipo e costo e riquadro "Adotta un giorno" verso il calendario solidale; pagina di ogni richiesta con foto, storia, costo e "Condividi su WhatsApp" (SOS-03 AC-01, AC-03, AC-07). Nel messaggio c'è solo il collegamento, mai il nome del bambino.
+- Chi apre il collegamento di una richiesta senza essere entrato può entrare come ospite o accedere, e poi arriva a quella richiesta (AC-02). Il codice della richiesta viaggia nel link dell'email.
+- Le foto non si salvano con il menu né trascinandole (AC-09). Una schermata non si può impedire.
+
+**Errore trovato e corretto**
+- La prova nel browser ha mostrato che dopo l'ingresso si finiva sull'elenco invece che sulla richiesta, perché Ionic tiene viva la pagina di ingresso. Corretto, con un test.
+
+**Verifica**
+- Unit API: 608 su 608. E2e: 91 su 91. Web: 118 su 118. Prova nel browser come ospite, da telefono e da PC.
+
+**Da sapere**
+- "Richieste simili" per una richiesta già sostenuta (AC-05): per ora c'è il collegamento alle altre richieste.

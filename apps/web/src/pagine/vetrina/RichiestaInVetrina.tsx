@@ -1,0 +1,76 @@
+import { IonButton, useIonViewWillEnter } from "@ionic/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link, useParams } from "react-router-dom";
+import { Avviso } from "../../componenti/Avviso";
+import { Caricamento } from "../../componenti/Caricamento";
+import { PaginaGestione } from "../../componenti/PaginaGestione";
+import { api } from "../../servizi/api";
+import { inEuro } from "../../servizi/importi";
+import { useInvio } from "../../servizi/useInvio";
+import { useLinkFoto } from "../../servizi/useLinkFoto";
+import { FotoVetrina } from "./FotoVetrina";
+import { InvitoOspite } from "./InvitoOspite";
+import { perChi, titoloRichiesta, type RichiestaVetrina } from "./testi";
+
+// Una richiesta della vetrina, con tutte le foto e la storia. È anche la pagina che si condivide (SOS-03 AC-07).
+export default function RichiestaInVetrina() {
+  const { t } = useTranslation();
+  const { codice = "" } = useParams();
+  const [richiesta, setRichiesta] = useState<RichiestaVetrina | null>(null);
+  const { invia: leggi, errore } = useInvio();
+  const link = useLinkFoto(richiesta?.fotoIds ?? []);
+
+  const carica = useCallback(async () => {
+    const esito = await leggi(() => api.GET("/api/v1/richieste/vetrina/{codice}", { params: { path: { codice } } }));
+    setRichiesta(esito.ok && esito.data ? esito.data : null);
+  }, [leggi, codice]);
+
+  useEffect(() => {
+    void carica();
+  }, [carica]);
+
+  const giaVista = useRef(false);
+  useIonViewWillEnter(() => {
+    if (giaVista.current) void carica();
+    giaVista.current = true;
+  }, [carica]);
+
+  // Nel messaggio niente nome del bambino: lo legge solo chi entra nella vetrina.
+  const messaggio = t("vetrina.messaggio", { indirizzo: `${window.location.origin}/vetrina/${codice}` });
+
+  return (
+    <PaginaGestione titolo={t("vetrina.richiesta")} indietro="/vetrina">
+      {errore && <Avviso tipo="errore">{errore}</Avviso>}
+      {!richiesta && !errore && <Caricamento testo={t("comune.caricamento")} />}
+      {richiesta && (
+        <>
+          <h1>{titoloRichiesta(t, richiesta)}</h1>
+          <p>
+            {perChi(t, richiesta)} · {richiesta.categoria.nome} · {richiesta.codice}
+          </p>
+          <p>
+            <strong className={richiesta.sostenuta ? "sostenuto" : undefined}>{richiesta.sostenuta ? t("vetrina.sostenuto") : inEuro(richiesta.costoCentesimi)}</strong>
+          </p>
+          {richiesta.fotoIds.length > 0 && (
+            <ul className="foto-richiesta" aria-label={t("vetrina.foto")}>
+              {richiesta.fotoIds.map((id, i) => (
+                <li key={id}>
+                  <FotoVetrina url={link[id]} descrizione={t("vetrina.numeroFoto", { numero: i + 1 })} />
+                </li>
+              ))}
+            </ul>
+          )}
+          {richiesta.storia && <p style={{ whiteSpace: "pre-line" }}>{richiesta.storia}</p>}
+          <InvitoOspite />
+          <IonButton href={`https://wa.me/?text=${encodeURIComponent(messaggio)}`} target="_blank" rel="noopener noreferrer" fill="outline">
+            {t("vetrina.condividi")}
+          </IonButton>
+        </>
+      )}
+      <p>
+        <Link to="/vetrina">{t("vetrina.altre")}</Link>
+      </p>
+    </PaginaGestione>
+  );
+}

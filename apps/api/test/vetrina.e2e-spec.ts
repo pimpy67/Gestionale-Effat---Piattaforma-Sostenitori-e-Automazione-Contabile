@@ -39,7 +39,10 @@ describe("vetrina (SOS-03, FR-SOS-02)", () => {
     prisma = app.get(PrismaService);
 
     const email = `ospite.${corsa}@esempio.invalid`;
-    await request(http).post("/api/v1/auth/ospite").send({ email, presaVisioneInformativa: true }).expect(202);
+    const chiedi = (richiesta: string) => request(http).post("/api/v1/auth/ospite").send({ email, presaVisioneInformativa: true, richiesta });
+    await chiedi("https://esempio.invalid").expect(400);
+    await chiedi("RIC-0042").expect(202);
+    expect(postino.ultimo).toMatch(/\/ospite\?token=[^\s&]+&richiesta=RIC-0042\s/); // il link riporta alla richiesta (AC-02)
     const token = decodeURIComponent(postino.ultimo.match(/[?&]token=([^\s&]+)/)![1]!);
     const ingresso = await request(http).post("/api/v1/auth/ospite/accesso").send({ token }).expect(200);
     bearer = `Bearer ${ingresso.body.tokenAccesso}`;

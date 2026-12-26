@@ -1,6 +1,6 @@
 import { IonButton } from "@ionic/react";
 import { useTranslation } from "react-i18next";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { Avviso } from "../../../componenti/Avviso";
 import { Caricamento } from "../../../componenti/Caricamento";
 import { PaginaModulo } from "../../../componenti/PaginaModulo";
@@ -14,11 +14,16 @@ const entraComeOspite = (token: string) => api.POST("/api/v1/auth/ospite/accesso
 export default function EntraOspite() {
   const { t } = useTranslation();
   const [parametri] = useSearchParams();
+  const { pathname } = useLocation();
   const token = parametri.get("token");
   const { errore, pronto } = useEntraConLink(token, entraComeOspite);
 
-  // L'ospite vede la vetrina (SOS-03).
-  if (pronto) return <Navigate to="/" replace />;
+  // Ionic tiene viva questa pagina: fuori da /ospite l'indirizzo non ha più la richiesta, e si finirebbe sull'elenco.
+  if (pronto && pathname !== "/ospite") return null;
+
+  // L'ospite vede la vetrina, o la richiesta da cui era partito (SOS-03 AC-02).
+  const richiesta = parametri.get("richiesta");
+  if (pronto) return <Navigate to={richiesta && /^RIC-\d+$/.test(richiesta) ? `/vetrina/${richiesta}` : "/vetrina"} replace />;
 
   if (token && !errore) {
     return (

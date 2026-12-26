@@ -7,7 +7,7 @@ import { useSessione } from "../../sessione/ContestoSessione";
 
 type Stato = "controllo" | "ok" | "errore";
 
-// Pagina provvisoria della vetrina: mostra che l'app parte e che raggiunge l'API.
+// Pagina iniziale: porta alla vetrina o all'ingresso. Il controllo del server è provvisorio.
 export default function Home() {
   const { t } = useTranslation();
   const [stato, setStato] = useState<Stato>("controllo");
@@ -30,7 +30,7 @@ export default function Home() {
       <IonContent className="ion-padding">
         <h1>{t("vetrina.benvenuto")}</h1>
         <IonText>
-          <p>{t("vetrina.inCostruzione")}</p>
+          <p>{t("vetrina.presentazione")}</p>
         </IonText>
         {sessione.fase === "autenticato" && sessione.profilo.tipo === "ospite" ? (
           <>
@@ -40,13 +40,21 @@ export default function Home() {
                 ? t("vetrina.ospiteFinoAl", { data: new Date(sessione.profilo.scadeIl).toLocaleDateString("it-IT", { dateStyle: "long" }) })
                 : t("vetrina.ospite")}
             </p>
-            <IonButton routerLink="/registrazione">{t("vetrina.registratiPerDonare")}</IonButton>
+            <IonButton routerLink="/vetrina">{t("vetrina.apri")}</IonButton>
+            <IonButton routerLink="/registrazione" fill="outline">
+              {t("vetrina.registratiPerDonare")}
+            </IonButton>
             <IonButton routerLink="/accesso" fill="outline">
               {t("vetrina.haiAccount")}
             </IonButton>
           </>
         ) : sessione.fase === "autenticato" ? (
-          <IonButton routerLink="/area-riservata">{t("vetrina.areaRiservata")}</IonButton>
+          <>
+            <IonButton routerLink="/vetrina">{t("vetrina.apri")}</IonButton>
+            <IonButton routerLink="/area-riservata" fill="outline">
+              {t("vetrina.areaRiservata")}
+            </IonButton>
+          </>
         ) : (
           <>
             <IonButton routerLink="/accesso">{t("vetrina.accedi")}</IonButton>

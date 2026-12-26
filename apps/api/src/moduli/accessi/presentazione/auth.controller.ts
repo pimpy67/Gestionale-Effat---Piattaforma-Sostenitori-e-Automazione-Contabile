@@ -152,7 +152,7 @@ export class AuthController {
   @ApiOperation({ summary: "Accesso ospite: solo email e presa visione dell'informativa (FR-REG-05)" })
   @ApiAcceptedResponse({ type: MessaggioRisposta })
   async ospite(@Body() dati: OspiteDto): Promise<MessaggioRisposta> {
-    await this.registrazione.richiediAccessoOspite(dati.email, dati.presaVisioneInformativa);
+    await this.registrazione.richiediAccessoOspite(dati.email, dati.presaVisioneInformativa, dati.richiesta);
     return { messaggio: CONTROLLA_EMAIL };
   }
 

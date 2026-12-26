@@ -7,7 +7,8 @@ import { conRitorno } from "./ritorno";
 
 // Una pagina riservata: chi non ha fatto l'accesso va su /accesso e poi torna qui (SOS-01 AC-02).
 // Nasconde solo la pagina: i permessi veri li controlla sempre l'API (NFR-07).
-export function PaginaProtetta({ children }: { children: ReactNode }) {
+// "ingresso" è dove mandarlo: la vetrina usa /benvenuto, da cui si entra anche come ospite (SOS-03 AC-02).
+export function PaginaProtetta({ children, ingresso = "/accesso" }: { children: ReactNode; ingresso?: string }) {
   const { stato } = useSessione();
   const posizione = useLocation();
   const { t } = useTranslation();
@@ -22,8 +23,8 @@ export function PaginaProtetta({ children }: { children: ReactNode }) {
   }
   if (stato.fase === "anonimo") {
     // Più pagine riservate possono restare vive insieme: basta che una porti all'accesso.
-    if (posizione.pathname === "/accesso") return null;
-    return <Navigate to={conRitorno("/accesso", posizione.pathname + posizione.search)} replace />;
+    if (posizione.pathname === "/accesso" || posizione.pathname === "/benvenuto") return null;
+    return <Navigate to={conRitorno(ingresso, posizione.pathname + posizione.search)} replace />;
   }
   return <>{children}</>;
 }

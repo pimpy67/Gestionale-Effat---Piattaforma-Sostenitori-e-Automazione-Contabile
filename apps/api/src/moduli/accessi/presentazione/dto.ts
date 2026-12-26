@@ -70,6 +70,12 @@ export class OspiteDto extends EmailDto {
   @ApiProperty()
   @IsBoolean({ message: "Indica se hai preso visione dell'informativa." })
   presaVisioneInformativa: boolean;
+
+  // Solo un codice, mai un indirizzo: finisce in un'email che può ricevere chiunque.
+  @ApiPropertyOptional({ example: "RIC-0042", description: "La richiesta da aprire dopo l'ingresso (SOS-03 AC-02)" })
+  @IsOptional()
+  @Matches(/^RIC-\d{4,10}$/, { message: "Il codice della richiesta non è valido." })
+  richiesta?: string;
 }
 
 export class TokenDto {

@@ -979,6 +979,11 @@ export interface components {
             /** @example laura@example.org */
             email: string;
             presaVisioneInformativa: boolean;
+            /**
+             * @description La richiesta da aprire dopo l'ingresso (SOS-03 AC-02)
+             * @example RIC-0042
+             */
+            richiesta?: string;
         };
         ProfiloRisposta: {
             /** @enum {string} */

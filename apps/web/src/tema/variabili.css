@@ -254,3 +254,46 @@ ion-content {
   object-fit: cover;
   border-radius: 0.25rem;
 }
+
+/* Vetrina (SOS-03): filtri in riga, schede che vanno a capo, foto che non si salvano. */
+.filtri-vetrina {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+.filtri-vetrina select {
+  font: inherit;
+  padding: 0.5rem;
+  max-width: 100%;
+}
+.schede-vetrina,
+.foto-richiesta {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+.schede-vetrina li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.schede-vetrina a {
+  color: inherit;
+}
+.foto-vetrina {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+  background: var(--effata-grigio-chiaro);
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.sostenuto {
+  color: var(--ion-color-success);
+  font-weight: 600;
+}

@@ -2942,6 +2942,11 @@
           },
           "presaVisioneInformativa": {
             "type": "boolean"
+          },
+          "richiesta": {
+            "type": "string",
+            "example": "RIC-0042",
+            "description": "La richiesta da aprire dopo l'ingresso (SOS-03 AC-02)"
           }
         },
         "required": [

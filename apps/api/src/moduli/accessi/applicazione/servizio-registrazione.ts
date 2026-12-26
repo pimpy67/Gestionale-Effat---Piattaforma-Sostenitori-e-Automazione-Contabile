@@ -97,7 +97,8 @@ export class ServizioRegistrazione {
   }
 
   // L'ospite lascia solo l'email e prende visione dell'informativa; riceve un link senza password.
-  async richiediAccessoOspite(emailInserita: string, presaVisioneInformativa: boolean): Promise<void> {
+  // Se era partito da una richiesta, il link lo riporta lì (SOS-03 AC-02).
+  async richiediAccessoOspite(emailInserita: string, presaVisioneInformativa: boolean, richiesta?: string): Promise<void> {
     if (!presaVisioneInformativa) {
       throw new ErroreValidazione([
         { campo: "presaVisioneInformativa", messaggio: "Per entrare devi prendere visione dell'informativa privacy." },
@@ -108,7 +109,7 @@ export class ServizioRegistrazione {
 
     const utente = await this.utenti.trovaPerEmail(email);
     if (utente) {
-      const testo = modelli.ospiteGiaRegistrato(utente.nome, `${this.impostazioni.urlApp}/accesso`);
+      const testo = modelli.ospiteGiaRegistrato(utente.nome, `${this.impostazioni.urlApp}/accesso${richiesta ? `?ritorno=/vetrina/${richiesta}` : ""}`);
       await this.email.invia({ indirizzo: email, destinatario: { utenteId: utente.id }, ...testo });
       return;
     }
@@ -125,7 +126,7 @@ export class ServizioRegistrazione {
     const token = generaToken();
     await this.token.crea({ ospiteId: ospite.id }, "accesso_ospite", impronta(token), dopo(adesso, DURATA_LINK_OSPITE), adesso);
     const giorni = Math.round(this.impostazioni.durataOspite / GIORNO);
-    const testo = modelli.accessoOspite(this.impostazioni.link("ospite", token), giorni);
+    const testo = modelli.accessoOspite(this.impostazioni.link("ospite", token) + (richiesta ? `&richiesta=${richiesta}` : ""), giorni);
     await this.email.invia({ indirizzo: email, destinatario: { ospiteId: ospite.id }, ...testo });
   }
 
