@@ -303,4 +303,42 @@ describe("contenuti: foto di un bambino, caricamento ed elenco (FR-FOTO-01)", ()
     const file = await request(http).get(body.url).expect(200);
     expect(file.headers["content-type"]).toContain("application/pdf");
   });
+
+  describe("schede dei bambini per i volontari (VOL-02)", () => {
+    const chiama = (metodo: "get" | "patch", rotta: string, chi: string) => request(http)[metodo](`/api/v1/bambini${rotta}`).set("Authorization", bearers.get(chi)!);
+
+    it("ogni volontario cerca e legge, senza dati sensibili", async () => {
+      const cognome = `Riservato${corsa}`;
+      const tutore = `Tutore${corsa}`;
+      const bambino = await prisma.bambino.update({ where: { codice }, data: { cognome, famiglia: { update: { genitore_tutore: tutore } } } });
+      const { body } = await chiama("get", `/${codice}`, "volontario").expect(200);
+      expect(body).toMatchObject({ codice, nome: bambino.nome, eta: expect.any(Number), stato: "attivo" });
+      const elenco = await chiama("get", `?testo=${codice}`, "volontario").expect(200);
+      expect(elenco.body.items).toEqual([body]);
+      const nascita = bambino.data_nascita.toISOString().slice(0, 10);
+      for (const dato of [cognome, tutore, nascita]) expect(JSON.stringify(elenco.body)).not.toContain(dato);
+      expect((await chiama("get", `?testo=${cognome}`, "volontario").expect(200)).body.totalItems).toBe(0); // né si scopre cercandolo
+      expect(await prisma.registroModifiche.count({ where: { record_id: bambino.id, campo: "accesso", valore_nuovo: "scheda letta" } })).toBe(1);
+    });
+
+    it("solo il volontario abilitato aggiorna scuola, classe e storia, mai l'anagrafica (AC-02, AC-05)", async () => {
+      await chiama("patch", `/${codice}`, "volontario").send({ classe: "P3" }).expect(403);
+      const { body } = await chiama("patch", `/${codice}`, "volontario-abilitato").send({ scuola: "St. Mary Kasana", classe: "P3" }).expect(200);
+      expect(body).toMatchObject({ scuola: "St. Mary Kasana", classe: "P3" });
+      const svuotata = await chiama("patch", `/${codice}`, "volontario-abilitato").send({ classe: null }).expect(200);
+      expect(svuotata.body).toMatchObject({ scuola: "St. Mary Kasana", classe: null });
+      for (const vietato of [{ nome: "X" }, { dataNascita: "2016-01-01" }, { famigliaId: "x", classe: "P4" }]) {
+        await chiama("patch", `/${codice}`, "volontario-abilitato").send(vietato).expect(403);
+      }
+      expect((await prisma.bambino.findUniqueOrThrow({ where: { codice } })).classe).toBeNull();
+      await chiama("patch", "/BAM-NON-ESISTE", "volontario-abilitato").send({ classe: "P3" }).expect(404);
+    });
+
+    it("sostenitori e ospiti restano fuori", async () => {
+      for (const chi of ["padrino", "ospite"]) {
+        await chiama("get", "", chi).expect(403);
+        await chiama("get", `/${codice}`, chi).expect(403);
+      }
+    });
+  });
 });

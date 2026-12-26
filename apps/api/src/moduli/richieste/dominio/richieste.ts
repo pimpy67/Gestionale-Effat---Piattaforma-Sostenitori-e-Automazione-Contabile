@@ -52,14 +52,3 @@ export function mancaPerApprovare(richiesta: { storia: string; moduloCaricato: b
   else if (richiesta.bambino && !richiesta.bambino.codice) manca.push("La scheda del bambino è da confermare: riceve il codice alla conferma.");
   return manca;
 }
-
-// Anni compiuti: il volontario vede l'età, non la data di nascita (Allegato B, scheda bambino). Giorni "AAAA-MM-GG".
-export function anniCompiuti(nascita: string, oggi: string): number {
-  const anni = Number(oggi.slice(0, 4)) - Number(nascita.slice(0, 4));
-  return oggi.slice(5) < nascita.slice(5) ? anni - 1 : anni;
-}
-
-// Il testo cercato, parola per parola: "grace lira" trova Grace del villaggio Lira.
-export function parole(testo: string): string[] {
-  return testo.trim().split(/\s+/).filter(Boolean).slice(0, 5);
-}

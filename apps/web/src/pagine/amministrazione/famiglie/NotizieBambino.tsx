@@ -9,7 +9,8 @@ type Notizia = Schemi["ContenutoRisposta"];
 
 // Notizie della referente per un bambino (PRD cap. 13, AC-04): sempre riservate al padrino.
 // Il testo non deve contenere informazioni sanitarie: quelle vanno nel campo riservato.
-export function NotizieBambino({ codice }: { codice: string }) {
+// "soloScrittura": il volontario le aggiunge ma non può rileggerle, quindi non si mostra un elenco vuoto.
+export function NotizieBambino({ codice, soloScrittura = false }: { codice: string; soloScrittura?: boolean }) {
   const { t } = useTranslation();
   const lettura = useInvio();
   const scrittura = useInvio();
@@ -20,11 +21,12 @@ export function NotizieBambino({ codice }: { codice: string }) {
   const { invia: leggi } = lettura;
 
   const carica = useCallback(async () => {
+    if (soloScrittura) return;
     const esito = await leggi(() =>
       api.GET("/api/v1/bambini/{codice}/contenuti", { params: { path: { codice }, query: { tipo: "notizia" } } }),
     );
     if (esito.ok && esito.data) setNotizie(esito.data.items ?? []);
-  }, [codice, leggi]);
+  }, [codice, leggi, soloScrittura]);
 
   useEffect(() => {
     void carica();
@@ -51,7 +53,7 @@ export function NotizieBambino({ codice }: { codice: string }) {
       {messaggio && <Avviso tipo="successo">{messaggio}</Avviso>}
       {scrittura.errore && <Avviso tipo="errore">{scrittura.errore}</Avviso>}
 
-      {notizie.length === 0 ? (
+      {soloScrittura ? null : notizie.length === 0 ? (
         <p>{t("famiglie.notizie.nessuna")}</p>
       ) : (
         <ul className="notizie-bambino">

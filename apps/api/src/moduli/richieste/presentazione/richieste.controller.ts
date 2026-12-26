@@ -5,7 +5,7 @@ import type { Identita } from "../../../comune/sicurezza/identita";
 import { oggiInItalia } from "../../famiglie/dominio/uscita";
 import { ServizioRichieste, type Autore } from "../applicazione/servizio-richieste";
 import type { RichiestaCompleta } from "../dati/repository-richieste";
-import { anniCompiuti } from "../dominio/richieste";
+import { anniCompiuti } from "../../famiglie/dominio/eta";
 import { AggiornaRichiestaDto, CandidatoRisposta, CercaBeneficiariDto, CreaRichiestaDto, ElencoRichiesteDto, ElencoRichiesteRisposta, FotoRichiestaRisposta, RichiestaRisposta, RimandoDto, ScegliFotoDto } from "./dto";
 
 const ID = new ParseUUIDPipe({ exceptionFactory: () => new NotFoundException("Richiesta non trovata.") });

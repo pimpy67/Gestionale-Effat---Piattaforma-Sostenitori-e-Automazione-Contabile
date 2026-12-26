@@ -1,4 +1,6 @@
-import { anniCompiuti, erroreBambino, erroreCategoria, parole, unSoloBeneficiario, erroreFoto, erroreModifica, mancaPerApprovare } from "./richieste";
+import { parole } from "../../../comune/ricerca";
+import { anniCompiuti } from "../../famiglie/dominio/eta";
+import { erroreBambino, erroreCategoria, unSoloBeneficiario, erroreFoto, erroreModifica, mancaPerApprovare } from "./richieste";
 
 describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
   it("vanno bene solo le categorie delle richieste personali", () => {

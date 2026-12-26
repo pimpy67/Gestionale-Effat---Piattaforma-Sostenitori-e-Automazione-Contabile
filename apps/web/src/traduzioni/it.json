@@ -44,6 +44,22 @@
     "registratiPerDonare": "Registrati per donare",
     "haiAccount": "Ho già un account"
   },
+  "bambini": {
+    "titolo": "Schede dei bambini",
+    "scheda": "Scheda del bambino",
+    "cerca": "Nome, codice o villaggio",
+    "trovati_one": "{{count}} bambino",
+    "trovati_other": "{{count}} bambini",
+    "trovati_many": "{{count}} bambini",
+    "codice": "Codice",
+    "eta": "Età",
+    "famiglia": "Famiglia",
+    "uscito": "Uscito dal programma",
+    "avvisoSalute": "Non scrivere informazioni sulla salute: le registra l'amministratore nel campo riservato.",
+    "salvata": "Scheda salvata.",
+    "riservate": "Notizie, pagelle e foto riservate, una volta caricate, le vedono solo il sostenitore del bambino e l'amministratore.",
+    "nonAbilitato": "Puoi leggere la scheda. Per aggiornarla chiedi il permesso all'amministratore."
+  },
   "notizie": {
     "titolo": "Notizie",
     "spiegazione": "Le vedono tutti quelli che entrano nella vetrina, ospiti compresi.",
@@ -366,7 +382,7 @@
       "togli": "Togli",
       "aggiungi": "Aggiungi",
       "nessunaScelta": "Nessuna foto scelta.",
-      "nessuna": "Questo bambino non ha ancora foto pubbliche. Le carica l'amministratore dalla scheda della famiglia, scegliendo Pubblica.",
+      "nessuna": "Questo bambino non ha ancora foto pubbliche. Si caricano dalla scheda del bambino, scegliendo Pubblica.",
       "nessunaFamiglia": "Per ora si possono caricare solo le foto dei bambini, non quelle di una famiglia.",
       "senzaConsenso": "La famiglia non ha dato il consenso alla pubblicazione: in vetrina la richiesta mostra solo nome ed età, senza foto né storia."
     },

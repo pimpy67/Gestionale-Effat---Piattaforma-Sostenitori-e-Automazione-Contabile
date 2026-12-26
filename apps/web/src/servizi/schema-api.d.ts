@@ -535,6 +535,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bambini": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cerca i bambini per nome, codice o villaggio, senza dati sensibili */
+        get: operations["BambiniController_elenca"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bambini/{codice}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Scheda del bambino, senza dati sensibili */
+        get: operations["BambiniController_scheda"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Aggiorna scuola, classe e storia; null svuota il campo */
+        patch: operations["BambiniController_aggiorna"];
+        trace?: never;
+    };
     "/api/v1/bambini/{codice}/dati-sanitari": {
         parameters: {
             query?: never;
@@ -1241,7 +1276,7 @@ export interface components {
             cognome?: string | null;
             scuola?: string | null;
             classe?: string | null;
-            /** @description Storia del bambino: solo per l'amministratore */
+            /** @description Mai informazioni sulla salute: hanno il loro campo riservato */
             storia?: string | null;
         };
         CreaBambinoDto: {
@@ -1257,7 +1292,7 @@ export interface components {
             scuola?: string;
             /** @example P4 */
             classe?: string;
-            /** @description Storia del bambino: solo per l'amministratore */
+            /** @description Mai informazioni sulla salute: hanno il loro campo riservato */
             storia?: string;
             /** @description Vero per aggiungere il bambino anche se è un possibile doppione (AMM-02 AC-03) */
             confermaDoppione?: boolean;
@@ -1277,6 +1312,39 @@ export interface components {
              * @enum {string}
              */
             scopo: "padrino" | "pubblicazione" | "compleanno" | "salute";
+        };
+        SchedaBambinoRisposta: {
+            /** @example BAM-0215 */
+            codice: string;
+            nome: string;
+            /**
+             * @description La data di nascita la vede solo l'amministratore
+             * @example 8
+             */
+            eta: number;
+            villaggio: string;
+            /** @example FAM-0045 */
+            codiceFamiglia: string | null;
+            scuola: string | null;
+            classe: string | null;
+            storia: string | null;
+            /** @enum {string} */
+            stato: "attivo" | "uscito";
+            /** @example 2026-12-20 */
+            uscitoIl: string | null;
+            motivoUscita: string | null;
+        };
+        ElencoSchedeRisposta: {
+            items: components["schemas"]["SchedaBambinoRisposta"][];
+            page: number;
+            pageSize: number;
+            totalItems: number;
+        };
+        AggiornaSchedaDto: {
+            scuola?: string | null;
+            classe?: string | null;
+            /** @description Mai informazioni sulla salute: hanno il loro campo riservato */
+            storia?: string | null;
         };
         NotaSanitariaRisposta: {
             id: string;
@@ -2515,6 +2583,97 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["FamigliaRisposta"];
                 };
+            };
+        };
+    };
+    BambiniController_elenca: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Campo di ordinamento; con "-" davanti è decrescente */
+                sort?: string;
+                /** @description Parole del nome, del codice o del villaggio */
+                testo?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ElencoSchedeRisposta"];
+                };
+            };
+        };
+    };
+    BambiniController_scheda: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codice: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedaBambinoRisposta"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BambiniController_aggiorna: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codice: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AggiornaSchedaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedaBambinoRisposta"];
+                };
+            };
+            /** @description Volontario non abilitato, oppure dati dell'anagrafica (VOL-02 AC-02) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

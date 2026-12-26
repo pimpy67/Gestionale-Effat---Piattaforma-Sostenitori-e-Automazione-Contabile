@@ -8,7 +8,8 @@ import { useInvio } from "../../../servizi/useInvio";
 type Pagella = Schemi["ContenutoRisposta"];
 
 // Pagelle di un bambino (PRD cap. 13, AC-01): sempre riservate al padrino. Si aprono con un link firmato.
-export function PagelleBambino({ codice }: { codice: string }) {
+// "soloScrittura": il volontario le aggiunge ma non può rileggerle, quindi non si mostra un elenco vuoto.
+export function PagelleBambino({ codice, soloScrittura = false }: { codice: string; soloScrittura?: boolean }) {
   const { t } = useTranslation();
   const lettura = useInvio();
   const caricamento = useInvio();
@@ -20,9 +21,10 @@ export function PagelleBambino({ codice }: { codice: string }) {
   const { invia: leggi } = lettura;
 
   const carica = useCallback(async () => {
+    if (soloScrittura) return;
     const esito = await leggi(() => api.GET("/api/v1/bambini/{codice}/contenuti", { params: { path: { codice }, query: { tipo: "pagella" } } }));
     if (esito.ok && esito.data) setPagelle(esito.data.items ?? []);
-  }, [codice, leggi]);
+  }, [codice, leggi, soloScrittura]);
 
   useEffect(() => {
     void carica();
@@ -55,7 +57,7 @@ export function PagelleBambino({ codice }: { codice: string }) {
       {messaggio && <Avviso tipo="successo">{messaggio}</Avviso>}
       {caricamento.errore && <Avviso tipo="errore">{caricamento.errore}</Avviso>}
 
-      {pagelle.length === 0 ? (
+      {soloScrittura ? null : pagelle.length === 0 ? (
         <p>{t("famiglie.pagelle.nessuna")}</p>
       ) : (
         <ul className="pagelle-bambino">

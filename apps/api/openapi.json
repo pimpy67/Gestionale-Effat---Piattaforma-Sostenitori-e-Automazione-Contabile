@@ -1339,6 +1339,163 @@
         ]
       }
     },
+    "/api/v1/bambini": {
+      "get": {
+        "operationId": "BambiniController_elenca",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "testo",
+            "required": false,
+            "in": "query",
+            "description": "Parole del nome, del codice o del villaggio",
+            "schema": {
+              "example": "grace lira",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ElencoSchedeRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cerca i bambini per nome, codice o villaggio, senza dati sensibili",
+        "tags": [
+          "bambini"
+        ]
+      }
+    },
+    "/api/v1/bambini/{codice}": {
+      "get": {
+        "operationId": "BambiniController_scheda",
+        "parameters": [
+          {
+            "name": "codice",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedaBambinoRisposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Scheda del bambino, senza dati sensibili",
+        "tags": [
+          "bambini"
+        ]
+      },
+      "patch": {
+        "operationId": "BambiniController_aggiorna",
+        "parameters": [
+          {
+            "name": "codice",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AggiornaSchedaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedaBambinoRisposta"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Volontario non abilitato, oppure dati dell'anagrafica (VOL-02 AC-02)"
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Aggiorna scuola, classe e storia; null svuota il campo",
+        "tags": [
+          "bambini"
+        ]
+      }
+    },
     "/api/v1/bambini/{codice}/dati-sanitari": {
       "get": {
         "operationId": "DatiSanitariController_leggi",
@@ -3764,7 +3921,7 @@
           "storia": {
             "type": "string",
             "nullable": true,
-            "description": "Storia del bambino: solo per l'amministratore"
+            "description": "Mai informazioni sulla salute: hanno il loro campo riservato"
           }
         }
       },
@@ -3797,7 +3954,7 @@
           },
           "storia": {
             "type": "string",
-            "description": "Storia del bambino: solo per l'amministratore"
+            "description": "Mai informazioni sulla salute: hanno il loro campo riservato"
           },
           "confermaDoppione": {
             "type": "boolean",
@@ -3845,6 +4002,116 @@
         "required": [
           "scopo"
         ]
+      },
+      "SchedaBambinoRisposta": {
+        "type": "object",
+        "properties": {
+          "codice": {
+            "type": "string",
+            "example": "BAM-0215"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "eta": {
+            "type": "number",
+            "example": 8,
+            "description": "La data di nascita la vede solo l'amministratore"
+          },
+          "villaggio": {
+            "type": "string"
+          },
+          "codiceFamiglia": {
+            "type": "string",
+            "nullable": true,
+            "example": "FAM-0045"
+          },
+          "scuola": {
+            "type": "string",
+            "nullable": true
+          },
+          "classe": {
+            "type": "string",
+            "nullable": true
+          },
+          "storia": {
+            "type": "string",
+            "nullable": true
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "attivo",
+              "uscito"
+            ]
+          },
+          "uscitoIl": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-20"
+          },
+          "motivoUscita": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "codice",
+          "nome",
+          "eta",
+          "villaggio",
+          "codiceFamiglia",
+          "scuola",
+          "classe",
+          "storia",
+          "stato",
+          "uscitoIl",
+          "motivoUscita"
+        ]
+      },
+      "ElencoSchedeRisposta": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchedaBambinoRisposta"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "totalItems": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
+        ]
+      },
+      "AggiornaSchedaDto": {
+        "type": "object",
+        "properties": {
+          "scuola": {
+            "type": "string",
+            "nullable": true
+          },
+          "classe": {
+            "type": "string",
+            "nullable": true
+          },
+          "storia": {
+            "type": "string",
+            "nullable": true,
+            "description": "Mai informazioni sulla salute: hanno il loro campo riservato"
+          }
+        }
       },
       "NotaSanitariaRisposta": {
         "type": "object",

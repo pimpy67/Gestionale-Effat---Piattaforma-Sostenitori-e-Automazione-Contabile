@@ -62,7 +62,7 @@ export class CreaBambinoDto {
   @MaxLength(50)
   classe?: string;
 
-  @ApiProperty({ required: false, description: "Storia del bambino: solo per l'amministratore" })
+  @ApiProperty({ required: false, description: "Mai informazioni sulla salute: hanno il loro campo riservato" })
   @IsOptional()
   @IsString()
   @MaxLength(5000)
@@ -98,7 +98,7 @@ export class AggiornaBambinoDto extends PartialType(PickType(CreaBambinoDto, ["n
   @MaxLength(50)
   classe?: string | null;
 
-  @ApiProperty({ type: String, required: false, nullable: true, description: "Storia del bambino: solo per l'amministratore" })
+  @ApiProperty({ type: String, required: false, nullable: true, description: "Mai informazioni sulla salute: hanno il loro campo riservato" })
   @IsOptional()
   @IsString()
   @MaxLength(5000)

@@ -7,7 +7,7 @@ import { comeModulo } from "../../famiglie/dati/repository-famiglie";
 import { consensiEffettivi, moduloCorrente } from "../../famiglie/dominio/consensi";
 import { oggiInItalia } from "../../famiglie/dominio/uscita";
 import { RepositoryVetrina, type RichiestaInVetrina } from "../dati/repository-vetrina";
-import { anniCompiuti } from "../dominio/richieste";
+import { anniCompiuti } from "../../famiglie/dominio/eta";
 import { contenutiVisibili, sostenuteDal } from "../dominio/vetrina";
 import { CategoriaBreveRisposta } from "./dto";
 

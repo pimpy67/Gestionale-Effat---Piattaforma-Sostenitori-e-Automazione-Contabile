@@ -1,7 +1,8 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
 import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
 import { DatiRichiesta, RepositoryRichieste, RichiestaCompleta } from "../dati/repository-richieste";
-import { erroreBambino, erroreCategoria, erroreFoto, erroreModifica, mancaPerApprovare, parole, statiModificabili, unSoloBeneficiario, type StatoRichiesta } from "../dominio/richieste";
+import { erroreBambino, erroreCategoria, erroreFoto, erroreModifica, mancaPerApprovare, statiModificabili, unSoloBeneficiario, type StatoRichiesta } from "../dominio/richieste";
+import { parole } from "../../../comune/ricerca";
 
 const SOLO_BOZZE = "Si può fare solo finché la richiesta è in bozza.";
 const CAMBIATA = "Nel frattempo la richiesta è cambiata: ricarica la pagina e riprova.";

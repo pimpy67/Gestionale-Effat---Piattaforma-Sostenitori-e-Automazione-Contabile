@@ -1217,3 +1217,18 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Verifica**
 - E2e: 104 su 104. Unit API: 610 su 610.
+
+## 27/12/2026 (quarta parte) – Schede dei bambini per i volontari (M2)
+
+**Fatto**
+- Nuova pagina **Schede dei bambini**: ogni volontario cerca per nome, codice o villaggio e legge la scheda (FR-RUO-01, cap. 13.2). Vede età, villaggio, codice della famiglia, scuola, classe, storia e stato; mai cognome, data di nascita, genitore o tutore (Allegato B). Il cognome non si scopre nemmeno cercandolo. Ogni scheda aperta lascia traccia.
+- Il volontario con il permesso "aggiorna schede" cambia scuola, classe e storia e aggiunge foto, notizie e pagelle (VOL-02 AC-01, AC-05). Se prova a cambiare l'anagrafica riceve un rifiuto (AC-02).
+- Notizie, pagelle e foto riservate il volontario le carica ma non le rilegge (Allegato B, NFR-08): la pagina lo dice, invece di mostrare un elenco vuoto.
+- Si vedono solo i bambini con la scheda confermata, cioè con il codice BAM.
+
+**Da decidere**
+- Il cognome "se abilitato" al volontario aspetta le impostazioni di visibilità (FR-RUO-04): fino ad allora resta nascosto.
+- Righe da proporre per il PRD, cap. 11: `GET /bambini`, `GET /bambini/{codice}`, `PATCH /bambini/{codice}`.
+
+**Verifica**
+- E2e: 107 su 107. Unit API: 610 su 610. Web: 129 su 129. Prova nel browser su un database temporaneo, senza errori.

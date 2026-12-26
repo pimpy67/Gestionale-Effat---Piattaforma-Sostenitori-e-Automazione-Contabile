@@ -39,6 +39,9 @@ export default function AreaRiservata() {
         {profilo.ruoli.includes("amministratore") && (
           <IonButton routerLink="/amministrazione/famiglie">{t("famiglie.titolo")}</IonButton>
         )}
+        {profilo.ruoli.some((r) => r === "amministratore" || r === "volontario") && (
+          <IonButton routerLink="/amministrazione/bambini">{t("bambini.titolo")}</IonButton>
+        )}
         {profilo.ruoli.includes("amministratore") && (
           <IonButton routerLink="/amministrazione/notizie">{t("notizie.titolo")}</IonButton>
         )}

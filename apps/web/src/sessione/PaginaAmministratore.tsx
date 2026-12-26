@@ -14,18 +14,19 @@ export function puoGestire(profilo: Profilo, permesso?: string): boolean {
 // Pagine dell'amministratore (cap. 13.2, AMM-08 AC-06): chi ha un altro ruolo vede un avviso.
 // Con "permesso" la pagina si apre anche al volontario che ha quell'azione abilitata.
 // È solo una comodità: il controllo vero lo fa l'API, che risponde 403 (NFR-07).
-export function PaginaAmministratore({ permesso, children }: { permesso?: string; children: ReactNode }) {
+// Con "volontari" si apre a ogni volontario, anche senza azioni abilitate.
+export function PaginaAmministratore({ permesso, volontari, children }: { permesso?: string; volontari?: boolean; children: ReactNode }) {
   return (
     <PaginaProtetta>
-      <SoloAmministratore permesso={permesso}>{children}</SoloAmministratore>
+      <SoloAmministratore permesso={permesso} volontari={volontari}>{children}</SoloAmministratore>
     </PaginaProtetta>
   );
 }
 
-function SoloAmministratore({ permesso, children }: { permesso?: string; children: ReactNode }) {
+function SoloAmministratore({ permesso, volontari, children }: { permesso?: string; volontari?: boolean; children: ReactNode }) {
   const { t } = useTranslation();
   const { stato } = useSessione();
-  if (stato.fase === "autenticato" && puoGestire(stato.profilo, permesso)) return <>{children}</>;
+  if (stato.fase === "autenticato" && (puoGestire(stato.profilo, permesso) || (volontari && stato.profilo.ruoli.includes("volontario")))) return <>{children}</>;
   return (
     <PaginaModulo titolo={t("amministrazione.titolo")}>
       <Avviso tipo="errore">{t(permesso ? "amministrazione.nonAbilitato" : "amministrazione.negato")}</Avviso>
