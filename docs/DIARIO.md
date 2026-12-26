@@ -1207,3 +1207,13 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Da decidere**
 - La foto della notizia (FR-INF-01) manca: oggi ogni foto appartiene a un bambino, con il suo consenso. Per foto generiche serve una tabella o una colonna nuova, da decidere con Andrea.
+
+## 27/12/2026 (terza parte) – Promemoria all'ospite al 5° giorno (M2)
+
+**Fatto**
+- Il worker controlla ogni ora, dalle 9 alle 20 ora italiana, e scrive una volta sola a chi è al 5° giorno di accesso (SOS-01 AC-07, FR-REG-05). Non scrive a chi si è registrato, a chi è scaduto e a chi non ha mai aperto il link: quell'indirizzo potrebbe averlo scritto un'altra persona.
+- È il primo lavoro a orari fissi: la coda ora ha `pianifica`, che servirà anche per bonifici, crediti ed email riassuntiva.
+- Il giorno si cambia con `OSPITE_PROMEMORIA_GIORNO` (5 se manca).
+
+**Verifica**
+- E2e: 104 su 104. Unit API: 610 su 610.

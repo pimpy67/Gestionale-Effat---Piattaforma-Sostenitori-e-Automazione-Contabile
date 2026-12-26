@@ -47,6 +47,15 @@ export class CodaLavori implements OnModuleInit, OnModuleDestroy {
     await this.boss.work<T>(coda, { pollingIntervalSeconds: 1 }, async ([{ data }]) => lavoro(data));
   }
 
+  // Un lavoro a orari fissi (cap. 10.2), con l'ora italiana. Ripianificarlo a ogni avvio aggiorna l'orario, non lo raddoppia.
+  async pianifica(coda: string, cron: string, lavoro: () => Promise<unknown>): Promise<void> {
+    await this.prepara(coda);
+    await this.boss.schedule(coda, cron, null, { tz: "Europe/Rome" });
+    await this.boss.work(coda, async () => {
+      await lavoro();
+    });
+  }
+
   // Controllo di salute (cap. 16): fallisce se la coda non risponde.
   async controlla(): Promise<void> {
     await this.boss.getQueues();

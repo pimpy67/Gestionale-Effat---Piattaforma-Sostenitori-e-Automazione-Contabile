@@ -28,6 +28,18 @@ export class RepositoryOspiti {
     });
   }
 
+  // Chi è entrato, non si è registrato, scade entro "entro" e in questo periodo non ha ancora ricevuto l'email.
+  daAvvisare(adesso: Date, entro: Date, giaAvvisatiDal: Date, modello: string): Promise<Ospite[]> {
+    return this.prisma.ospite.findMany({
+      where: {
+        utente_id: null,
+        scade_il: { gt: adesso, lte: entro },
+        sessioni: { some: {} },
+        email_ricevute: { none: { modello, creato_il: { gte: giaAvvisatiDal } } },
+      },
+    });
+  }
+
   // Accesso scaduto: se ne chiede un altro (FR-REG-05), con la presa visione rinnovata.
   rinnova(id: string, informativaVersione: string, adesso: Date, scadeIl: Date): Promise<Ospite> {
     return this.prisma.ospite.update({

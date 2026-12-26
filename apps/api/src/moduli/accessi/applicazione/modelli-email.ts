@@ -43,6 +43,17 @@ export function accessoOspite(link: string, giorni: number): TestoEmail {
   };
 }
 
+export const MODELLO_PROMEMORIA_OSPITE = "promemoria-ospite";
+
+export function promemoriaOspite(scadeIl: Date, urlApp: string): TestoEmail {
+  const giorno = scadeIl.toLocaleDateString("it-IT", { dateStyle: "long", timeZone: "Europe/Rome" });
+  return {
+    modello: MODELLO_PROMEMORIA_OSPITE,
+    oggetto: "Il tuo accesso a Effatà sta per scadere",
+    testo: `Ciao,\n\npuoi vedere i bambini, le famiglie e i progetti di Effatà fino al ${giorno}:\n\n${urlApp}/vetrina\n\nSe vuoi donare, registrati: ritrovi quello che hai messo nel carrello e nei preferiti.\n\n${urlApp}/registrazione\n\nDopo quella data puoi chiedere un nuovo link con la stessa email.${FIRMA}`,
+  };
+}
+
 export function ospiteGiaRegistrato(nome: string, linkAccesso: string): TestoEmail {
   return {
     modello: "ospite-gia-registrato",

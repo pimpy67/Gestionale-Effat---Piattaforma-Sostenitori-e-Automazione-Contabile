@@ -1,6 +1,7 @@
 import "reflect-metadata";
 import { Logger } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
+import { PromemoriaOspiti } from "./moduli/accessi/applicazione/promemoria-ospiti";
 import { LavoroEmail } from "./moduli/notifiche/applicazione/lavoro-email";
 import { WorkerModule } from "./worker.module";
 
@@ -9,7 +10,8 @@ async function avvia(): Promise<void> {
   const app = await NestFactory.createApplicationContext(WorkerModule);
   app.enableShutdownHooks();
   await app.get(LavoroEmail).avvia();
-  Logger.log("Worker avviato: consegna le email in coda.", "Worker");
+  await app.get(PromemoriaOspiti).avvia();
+  Logger.log("Worker avviato: consegna le email in coda e manda i promemoria agli ospiti.", "Worker");
 }
 
 void avvia();
