@@ -1162,3 +1162,22 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Da sapere**
 - "Richieste simili" per una richiesta già sostenuta (AC-05): per ora c'è il collegamento alle altre richieste.
+
+## 26/12/2026 (diciottesima parte) – Carrello e preferiti: l'API (M2)
+
+**Fatto**
+- `GET/POST/DELETE /api/v1/me/carrello` e `/me/preferiti` per ospiti, simpatizzanti, sostenitori e amministratore; il solo volontario no (cap. 13.2). Ognuno vede solo il suo.
+- Il carrello non prenota (FR-SOS-02). Una richiesta sostenuta da altri resta visibile ma esce dal totale (SOS-03 AC-05). Il costo di una richiesta lo mette sempre il server.
+- Voci fisse: l'importo è un multiplo del listino, o libero se il listino non c'è; le unità non si salvano (AC-08).
+- L'ospite che si registra ritrova il carrello (SOS-01 AC-08). All'uscita il carrello passa nei preferiti (SOS-03 AC-06).
+- Migrazione `carrello_senza_doppioni`: la stessa voce sta una volta sola, anche con due clic insieme.
+
+**Errore trovato e corretto**
+- Quattro scritture insieme potevano dare un errore 500: Prisma aspettava solo 2 secondi per una connessione al database. Ora aspetta 10 secondi, in tutta l'API.
+
+**Verifica**
+- Unit API: 610 su 610. E2e: 97 su 97. Migrazioni e schema coincidono.
+
+**Da decidere**
+- Il passaggio nei preferiti avviene quando si preme "Esci". Se la sessione scade da sola il carrello resta com'è: spostarlo toglierebbe il carrello a chi si è appena registrato da ospite.
+- L'avviso "una richiesta salvata è stata sostenuta da altri" (FR-SOS-02) si farà con i pagamenti (M3), quando una richiesta diventa sostenuta.

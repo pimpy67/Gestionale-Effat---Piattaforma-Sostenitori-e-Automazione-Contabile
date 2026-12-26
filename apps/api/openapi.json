@@ -2684,6 +2684,192 @@
         ]
       }
     },
+    "/api/v1/me/carrello": {
+      "get": {
+        "operationId": "CarrelloController_carrello",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarrelloRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Il mio carrello. Non prenota le richieste (FR-CAR-01)",
+        "tags": [
+          "carrello"
+        ]
+      },
+      "post": {
+        "operationId": "CarrelloController_metti",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoceCarrelloDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "La richiesta o la voce fissa non è nella vetrina"
+          },
+          "409": {
+            "description": "Richiesta già sostenuta o non più disponibile"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mette una voce nel carrello; se c'è già ne aggiorna l'importo",
+        "tags": [
+          "carrello"
+        ]
+      }
+    },
+    "/api/v1/me/carrello/{voce}": {
+      "delete": {
+        "operationId": "CarrelloController_togli",
+        "parameters": [
+          {
+            "name": "voce",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Toglie una voce dal carrello",
+        "tags": [
+          "carrello"
+        ]
+      }
+    },
+    "/api/v1/me/preferiti": {
+      "get": {
+        "operationId": "CarrelloController_preferiti",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VoceSceltaRisposta"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "I miei preferiti, i più recenti per primi",
+        "tags": [
+          "carrello"
+        ]
+      },
+      "post": {
+        "operationId": "CarrelloController_salva",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Salva una voce nei preferiti",
+        "tags": [
+          "carrello"
+        ]
+      }
+    },
+    "/api/v1/me/preferiti/{voce}": {
+      "delete": {
+        "operationId": "CarrelloController_dimentica",
+        "parameters": [
+          {
+            "name": "voce",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Toglie una voce dai preferiti",
+        "tags": [
+          "carrello"
+        ]
+      }
+    },
     "/api/v1/salute": {
       "get": {
         "operationId": "SaluteController_controlla",
@@ -4213,6 +4399,126 @@
         },
         "required": [
           "nota"
+        ]
+      },
+      "RichiestaSceltaRisposta": {
+        "type": "object",
+        "properties": {
+          "codice": {
+            "type": "string",
+            "example": "RIC-0042"
+          },
+          "sostenuta": {
+            "type": "boolean"
+          },
+          "nome": {
+            "type": "string",
+            "nullable": true
+          },
+          "eta": {
+            "type": "number",
+            "nullable": true
+          },
+          "titolo": {
+            "type": "string",
+            "nullable": true,
+            "description": "null senza il consenso alla pubblicazione (FR-CON-01)"
+          }
+        },
+        "required": [
+          "codice",
+          "sostenuta",
+          "nome",
+          "eta",
+          "titolo"
+        ]
+      },
+      "VoceSceltaRisposta": {
+        "type": "object",
+        "properties": {
+          "voce": {
+            "type": "string",
+            "description": "Il codice della richiesta o l'id della voce fissa: serve per toglierla"
+          },
+          "disponibile": {
+            "type": "boolean",
+            "description": "false se la richiesta è già sostenuta o chiusa, o la voce non è più in vetrina"
+          },
+          "categoria": {
+            "$ref": "#/components/schemas/CategoriaBreveRisposta"
+          },
+          "richiesta": {
+            "nullable": true,
+            "description": "null per una voce fissa",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RichiestaSceltaRisposta"
+              }
+            ]
+          },
+          "importoCentesimi": {
+            "type": "number",
+            "nullable": true,
+            "description": "null per una voce fissa nei preferiti: l'importo si sceglie nel carrello"
+          }
+        },
+        "required": [
+          "voce",
+          "disponibile",
+          "categoria",
+          "richiesta",
+          "importoCentesimi"
+        ]
+      },
+      "CarrelloRisposta": {
+        "type": "object",
+        "properties": {
+          "voci": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoceSceltaRisposta"
+            }
+          },
+          "totaleCentesimi": {
+            "type": "number",
+            "description": "Solo le voci ancora disponibili"
+          }
+        },
+        "required": [
+          "voci",
+          "totaleCentesimi"
+        ]
+      },
+      "VoceCarrelloDto": {
+        "type": "object",
+        "properties": {
+          "voce": {
+            "type": "string",
+            "example": "RIC-0042",
+            "description": "Il codice della richiesta, oppure l'id della voce fissa"
+          },
+          "importoCentesimi": {
+            "type": "number",
+            "example": 3000,
+            "description": "Solo per le voci fisse, in centesimi: \"quanti\" × listino, o importo libero. Il costo di una richiesta lo mette il server"
+          }
+        },
+        "required": [
+          "voce"
+        ]
+      },
+      "VoceDto": {
+        "type": "object",
+        "properties": {
+          "voce": {
+            "type": "string",
+            "example": "RIC-0042",
+            "description": "Il codice della richiesta, oppure l'id della voce fissa"
+          }
+        },
+        "required": [
+          "voce"
         ]
       },
       "StatoSalute": {

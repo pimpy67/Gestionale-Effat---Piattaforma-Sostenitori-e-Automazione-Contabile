@@ -74,7 +74,7 @@ export class VetrinaController {
   }
 }
 
-function vetrinaRisposta(r: RichiestaInVetrina, adesso: Date): RichiestaVetrinaRisposta {
+export function vetrinaRisposta(r: RichiestaInVetrina, adesso: Date): RichiestaVetrinaRisposta {
   const moduli = (r.bambino?.famiglia ?? r.famiglia!).moduli_consenso;
   const { pubblicazione } = consensiEffettivi(moduloCorrente(moduli.map(comeModulo)));
   return {

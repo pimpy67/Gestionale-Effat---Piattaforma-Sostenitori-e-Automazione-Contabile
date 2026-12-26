@@ -63,7 +63,7 @@ export class RepositoryUtenti {
 
         if (dati.ospiteId) {
           await tx.ospite.update({ where: { id: dati.ospiteId }, data: { utente_id: utente.id } });
-          // Fino a quando il modulo vetrina non esiste, il passaggio di carrello e preferiti sta qui.
+          // Carrello e preferiti passano nella stessa transazione della registrazione.
           await tx.carrello.updateMany({ where: { ospite_id: dati.ospiteId }, data: { ospite_id: null, utente_id: utente.id } });
           await tx.preferito.updateMany({ where: { ospite_id: dati.ospiteId }, data: { ospite_id: null, utente_id: utente.id } });
           await tx.consenso.updateMany({ where: { ospite_id: dati.ospiteId }, data: { ospite_id: null, utente_id: utente.id } });

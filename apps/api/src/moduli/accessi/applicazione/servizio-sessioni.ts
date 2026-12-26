@@ -77,7 +77,7 @@ export class ServizioSessioni {
   async chiudi(tokenRinnovo: string | undefined): Promise<void> {
     if (!tokenRinnovo) return;
     const sessione = await this.sessioni.trovaPerImpronta(impronta(tokenRinnovo));
-    if (sessione) await this.sessioni.revocaFamiglia(sessione.famiglia, this.orologio.adesso());
+    if (sessione) await this.sessioni.chiudi(sessione, this.orologio.adesso());
   }
 
   // Cambio della password, disattivazione o revoca di un ruolo: tutte le sessioni si chiudono (cap. 13.1).

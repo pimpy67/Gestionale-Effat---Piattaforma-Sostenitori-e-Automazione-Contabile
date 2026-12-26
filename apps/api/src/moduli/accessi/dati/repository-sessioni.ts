@@ -32,6 +32,18 @@ export class RepositorySessioni {
     await this.prisma.sessione.updateMany({ where: { famiglia, revocato_il: null }, data: { revocato_il: adesso } });
   }
 
+  // L'uscita: il contenuto del carrello passa nei preferiti (SOS-03 AC-06). Un'uscita già fatta non sposta niente.
+  async chiudi({ famiglia, utente_id, ospite_id }: Sessione, adesso: Date): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.sessione.updateMany({ where: { famiglia, revocato_il: null }, data: { revocato_il: adesso } });
+      if (count === 0) return;
+      const di = utente_id ? { utente_id } : { ospite_id };
+      const voci = await tx.carrello.findMany({ where: di, select: { id: true, richiesta_id: true, categoria_id: true } });
+      await tx.preferito.createMany({ data: voci.map(({ richiesta_id, categoria_id }) => ({ ...di, richiesta_id, categoria_id })), skipDuplicates: true });
+      await tx.carrello.deleteMany({ where: { id: { in: voci.map((v) => v.id) } } });
+    });
+  }
+
   async revocaTutte(titolare: Titolare, adesso: Date): Promise<void> {
     const where = "utenteId" in titolare ? { utente_id: titolare.utenteId } : { ospite_id: titolare.ospiteId };
     await this.prisma.sessione.updateMany({ where: { ...where, revocato_il: null }, data: { revocato_il: adesso } });

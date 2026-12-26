@@ -3,7 +3,7 @@ import { Prisma } from "@prisma/client";
 import { PrismaService } from "../../../comune/database/prisma.service";
 
 // Solo quello che serve alla vetrina: niente cognome, villaggio, genitore o sostenitore (FR-VIS-01).
-const IN_VETRINA = {
+export const IN_VETRINA = {
   categoria: { select: { id: true, nome: true } },
   bambino: { select: { nome: true, data_nascita: true, famiglia: { select: { moduli_consenso: true } } } },
   famiglia: { select: { moduli_consenso: true } },

@@ -885,6 +885,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/carrello": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Il mio carrello. Non prenota le richieste (FR-CAR-01) */
+        get: operations["CarrelloController_carrello"];
+        put?: never;
+        /** Mette una voce nel carrello; se c'è già ne aggiorna l'importo */
+        post: operations["CarrelloController_metti"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/carrello/{voce}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Toglie una voce dal carrello */
+        delete: operations["CarrelloController_togli"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/preferiti": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** I miei preferiti, i più recenti per primi */
+        get: operations["CarrelloController_preferiti"];
+        put?: never;
+        /** Salva una voce nei preferiti */
+        post: operations["CarrelloController_salva"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/preferiti/{voce}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Toglie una voce dai preferiti */
+        delete: operations["CarrelloController_dimentica"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/salute": {
         parameters: {
             query?: never;
@@ -1392,6 +1462,50 @@ export interface components {
              * @example Aggiungi quanto manca per la divisa.
              */
             nota: string;
+        };
+        RichiestaSceltaRisposta: {
+            /** @example RIC-0042 */
+            codice: string;
+            sostenuta: boolean;
+            nome: string | null;
+            eta: number | null;
+            /** @description null senza il consenso alla pubblicazione (FR-CON-01) */
+            titolo: string | null;
+        };
+        VoceSceltaRisposta: {
+            /** @description Il codice della richiesta o l'id della voce fissa: serve per toglierla */
+            voce: string;
+            /** @description false se la richiesta è già sostenuta o chiusa, o la voce non è più in vetrina */
+            disponibile: boolean;
+            categoria: components["schemas"]["CategoriaBreveRisposta"];
+            /** @description null per una voce fissa */
+            richiesta: components["schemas"]["RichiestaSceltaRisposta"] | null;
+            /** @description null per una voce fissa nei preferiti: l'importo si sceglie nel carrello */
+            importoCentesimi: number | null;
+        };
+        CarrelloRisposta: {
+            voci: components["schemas"]["VoceSceltaRisposta"][];
+            /** @description Solo le voci ancora disponibili */
+            totaleCentesimi: number;
+        };
+        VoceCarrelloDto: {
+            /**
+             * @description Il codice della richiesta, oppure l'id della voce fissa
+             * @example RIC-0042
+             */
+            voce: string;
+            /**
+             * @description Solo per le voci fisse, in centesimi: "quanti" × listino, o importo libero. Il costo di una richiesta lo mette il server
+             * @example 3000
+             */
+            importoCentesimi?: number;
+        };
+        VoceDto: {
+            /**
+             * @description Il codice della richiesta, oppure l'id della voce fissa
+             * @example RIC-0042
+             */
+            voce: string;
         };
         StatoSalute: Record<string, never>;
     };
@@ -3080,6 +3194,156 @@ export interface operations {
             };
             /** @description La richiesta non è più in bozza */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CarrelloController_carrello: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarrelloRisposta"];
+                };
+            };
+        };
+    };
+    CarrelloController_metti: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoceCarrelloDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description La richiesta o la voce fissa non è nella vetrina */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Richiesta già sostenuta o non più disponibile */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CarrelloController_togli: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voce: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CarrelloController_preferiti: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoceSceltaRisposta"][];
+                };
+            };
+        };
+    };
+    CarrelloController_salva: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoceDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CarrelloController_dimentica: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voce: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

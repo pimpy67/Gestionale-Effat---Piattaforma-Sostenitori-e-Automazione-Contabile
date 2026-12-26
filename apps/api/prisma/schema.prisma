@@ -718,6 +718,10 @@ model Carrello {
   richiesta Richiesta? @relation(fields: [richiesta_id], references: [id])
   categoria Categoria? @relation(fields: [categoria_id], references: [id])
 
+  @@unique([utente_id, richiesta_id])
+  @@unique([utente_id, categoria_id])
+  @@unique([ospite_id, richiesta_id])
+  @@unique([ospite_id, categoria_id])
   @@map("carrello")
 }
 
@@ -735,6 +739,10 @@ model Preferito {
   richiesta Richiesta? @relation(fields: [richiesta_id], references: [id])
   categoria Categoria? @relation(fields: [categoria_id], references: [id])
 
+  @@unique([utente_id, richiesta_id])
+  @@unique([utente_id, categoria_id])
+  @@unique([ospite_id, richiesta_id])
+  @@unique([ospite_id, categoria_id])
   @@map("preferito")
 }
 
