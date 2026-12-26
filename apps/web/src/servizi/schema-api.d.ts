@@ -542,7 +542,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Cerca i bambini per nome, codice o villaggio, senza dati sensibili */
+        /** Cerca i bambini per nome, villaggio, codice o codice della famiglia, senza dati sensibili */
         get: operations["BambiniController_elenca"];
         put?: never;
         post?: never;
@@ -1323,6 +1323,7 @@ export interface components {
              */
             eta: number;
             villaggio: string;
+            distretto: string;
             /** @example FAM-0045 */
             codiceFamiglia: string | null;
             scuola: string | null;
@@ -2593,7 +2594,7 @@ export interface operations {
                 pageSize?: number;
                 /** @description Campo di ordinamento; con "-" davanti è decrescente */
                 sort?: string;
-                /** @description Parole del nome, del codice o del villaggio */
+                /** @description Parole del nome, del villaggio, del codice del bambino o della famiglia */
                 testo?: string;
             };
             header?: never;

@@ -1377,7 +1377,7 @@
             "name": "testo",
             "required": false,
             "in": "query",
-            "description": "Parole del nome, del codice o del villaggio",
+            "description": "Parole del nome, del villaggio, del codice del bambino o della famiglia",
             "schema": {
               "example": "grace lira",
               "type": "string"
@@ -1401,7 +1401,7 @@
             "bearer": []
           }
         ],
-        "summary": "Cerca i bambini per nome, codice o villaggio, senza dati sensibili",
+        "summary": "Cerca i bambini per nome, villaggio, codice o codice della famiglia, senza dati sensibili",
         "tags": [
           "bambini"
         ]
@@ -4021,6 +4021,9 @@
           "villaggio": {
             "type": "string"
           },
+          "distretto": {
+            "type": "string"
+          },
           "codiceFamiglia": {
             "type": "string",
             "nullable": true,
@@ -4060,6 +4063,7 @@
           "nome",
           "eta",
           "villaggio",
+          "distretto",
           "codiceFamiglia",
           "scuola",
           "classe",

@@ -47,7 +47,7 @@
   "bambini": {
     "titolo": "Schede dei bambini",
     "scheda": "Scheda del bambino",
-    "cerca": "Nome, codice o villaggio",
+    "cerca": "Nome, villaggio, codice del bambino o della famiglia",
     "trovati_one": "{{count}} bambino",
     "trovati_other": "{{count}} bambini",
     "trovati_many": "{{count}} bambini",

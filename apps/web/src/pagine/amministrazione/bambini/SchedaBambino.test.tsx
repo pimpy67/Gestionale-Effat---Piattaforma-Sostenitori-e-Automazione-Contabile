@@ -20,7 +20,7 @@ vi.mock("../../../servizi/api", () => ({ api: { GET: vi.fn(), POST: vi.fn(), PAT
 const chi = vi.hoisted(() => ({ ruoli: ["volontario"], permessi: [] as string[] }));
 vi.mock("../../../sessione/ContestoSessione", () => ({ useSessione: () => ({ stato: { fase: "autenticato", profilo: chi } }) }));
 
-const grace = { codice: "BAM-0002", nome: "Grace", eta: 8, villaggio: "Lira", codiceFamiglia: "FAM-0001", scuola: "St. Mary", classe: "P2", storia: null, stato: "attivo", uscitoIl: null, motivoUscita: null };
+const grace = { codice: "BAM-0002", nome: "Grace", eta: 8, villaggio: "Lira", distretto: "Mukono", codiceFamiglia: "FAM-0001", scuola: "St. Mary", classe: "P2", storia: null, stato: "attivo", uscitoIl: null, motivoUscita: null };
 const ok = (data: unknown) => ({ data, response: new Response(null, { status: 200 }) }) as never;
 
 function mostra(percorso: string) {
@@ -46,7 +46,7 @@ describe("schede dei bambini per i volontari (VOL-02)", () => {
   it("cerca per nome, codice o villaggio", async () => {
     mostra("/amministrazione/bambini");
     expect(await screen.findByRole("link", { name: "Grace" })).toHaveAttribute("href", "/amministrazione/bambini/BAM-0002");
-    fireEvent.change(screen.getByLabelText("Nome, codice o villaggio"), { target: { value: " grace lira " } });
+    fireEvent.change(screen.getByLabelText("Nome, villaggio, codice del bambino o della famiglia"), { target: { value: " grace lira " } });
     fireEvent.submit(screen.getByRole("search"));
     await vi.waitFor(() => expect(api.GET).toHaveBeenLastCalledWith("/api/v1/bambini", { params: { query: { testo: "grace lira", page: 1 } } }));
   });

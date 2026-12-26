@@ -16,7 +16,7 @@ const NON_SENSIBILI = {
   stato: true,
   uscito_il: true,
   motivo_uscita: true,
-  famiglia: { select: { codice: true } },
+  famiglia: { select: { codice: true, distretto: true } },
 } satisfies Prisma.BambinoSelect;
 export type BambinoNonSensibile = Prisma.BambinoGetPayload<{ select: typeof NON_SENSIBILI }>;
 
@@ -35,7 +35,7 @@ export class RepositoryBambini {
     const contiene = (contains: string) => ({ contains, mode: "insensitive" as const });
     const where: Prisma.BambinoWhereInput = {
       codice: { not: null },
-      AND: parole.map((p) => ({ OR: [{ nome: contiene(p) }, { codice: contiene(p) }, { villaggio: contiene(p) }] })),
+      AND: parole.map((p) => ({ OR: [{ nome: contiene(p) }, { codice: contiene(p) }, { villaggio: contiene(p) }, { famiglia: { codice: contiene(p) } }] })),
     };
     const [totale, righe] = await this.prisma.$transaction([
       this.prisma.bambino.count({ where }),

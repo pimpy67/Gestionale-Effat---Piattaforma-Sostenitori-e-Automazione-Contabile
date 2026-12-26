@@ -315,6 +315,8 @@ describe("contenuti: foto di un bambino, caricamento ed elenco (FR-FOTO-01)", ()
       expect(body).toMatchObject({ codice, nome: bambino.nome, eta: expect.any(Number), stato: "attivo" });
       const elenco = await chiama("get", `?testo=${codice}`, "volontario").expect(200);
       expect(elenco.body.items).toEqual([body]);
+      const dellaFamiglia = await chiama("get", `?testo=${body.codiceFamiglia}`, "volontario").expect(200);
+      expect(dellaFamiglia.body.items.map((b: { codice: string }) => b.codice)).toContain(codice);
       const nascita = bambino.data_nascita.toISOString().slice(0, 10);
       for (const dato of [cognome, tutore, nascita]) expect(JSON.stringify(elenco.body)).not.toContain(dato);
       expect((await chiama("get", `?testo=${cognome}`, "volontario").expect(200)).body.totalItems).toBe(0); // né si scopre cercandolo

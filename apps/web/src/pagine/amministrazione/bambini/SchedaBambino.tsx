@@ -55,6 +55,7 @@ export default function SchedaBambino() {
             {riga(t("bambini.codice"), scheda.codice)}
             {riga(t("bambini.eta"), t("richieste.eta", { count: scheda.eta }))}
             {riga(t("famiglie.villaggio"), scheda.villaggio)}
+            {riga(t("famiglie.distretto"), scheda.distretto)}
             {riga(t("bambini.famiglia"), scheda.codiceFamiglia)}
             {scheda.uscitoIl && riga(t("bambini.uscito"), `${new Date(scheda.uscitoIl).toLocaleDateString("it-IT")} · ${scheda.motivoUscita ?? ""}`)}
             {!abilitato && (

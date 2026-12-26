@@ -13,7 +13,7 @@ import { AggiornaBambinoDto } from "./dto";
 const ANAGRAFICA = ["nome", "cognome", "dataNascita", "villaggio", "famigliaId"] as const;
 
 export class CercaBambiniDto extends ParametriPaginazione {
-  @ApiPropertyOptional({ example: "grace lira", description: "Parole del nome, del codice o del villaggio" })
+  @ApiPropertyOptional({ example: "grace lira", description: "Parole del nome, del villaggio, del codice del bambino o della famiglia" })
   @IsOptional()
   @IsString()
   @MaxLength(100, { message: "Scrivi al massimo 100 caratteri." })
@@ -34,6 +34,7 @@ export class SchedaBambinoRisposta {
   @ApiProperty({ type: String }) nome!: string;
   @ApiProperty({ type: Number, example: 8, description: "La data di nascita la vede solo l'amministratore" }) eta!: number;
   @ApiProperty({ type: String }) villaggio!: string;
+  @ApiProperty({ type: String }) distretto!: string;
   @ApiProperty({ type: String, nullable: true, example: "FAM-0045" }) codiceFamiglia!: string | null;
   @ApiProperty({ type: String, nullable: true }) scuola!: string | null;
   @ApiProperty({ type: String, nullable: true }) classe!: string | null;
@@ -60,7 +61,7 @@ export class BambiniController {
   constructor(private readonly repository: RepositoryBambini) {}
 
   @Get()
-  @ApiOperation({ summary: "Cerca i bambini per nome, codice o villaggio, senza dati sensibili" })
+  @ApiOperation({ summary: "Cerca i bambini per nome, villaggio, codice o codice della famiglia, senza dati sensibili" })
   @ApiOkResponse({ type: ElencoSchedeRisposta })
   async elenca(@Query() { testo, page, pageSize }: CercaBambiniDto): Promise<ElencoSchedeRisposta> {
     const { righe, totale } = await this.repository.elenca(parole(testo ?? ""), page, pageSize);
@@ -101,6 +102,7 @@ function schedaRisposta(b: BambinoNonSensibile): SchedaBambinoRisposta {
     nome: b.nome,
     eta: anniCompiuti(b.data_nascita.toISOString().slice(0, 10), oggiInItalia(new Date())),
     villaggio: b.villaggio,
+    distretto: b.famiglia.distretto,
     codiceFamiglia: b.famiglia.codice,
     scuola: b.scuola,
     classe: b.classe,
