@@ -336,6 +336,20 @@
       "salva": "Salva la notizia",
       "salvata": "Notizia salvata."
     },
+    "salute": {
+      "titolo": "Informazioni sulla salute",
+      "nota": "Le vedi solo tu come amministratore, e ogni lettura viene registrata. Scrivi solo ciò che serve per organizzare l'aiuto.",
+      "mostra": "Mostra",
+      "nascondi": "Nascondi",
+      "nessuna": "Nessuna nota.",
+      "senzaConsenso": "La famiglia non ha dato il consenso alle informazioni sulla salute: non si possono scrivere note.",
+      "bloccate": "Manca il consenso della famiglia alle informazioni sulla salute: le note non si possono leggere, solo cancellare.",
+      "testoBloccato": "Testo bloccato",
+      "testo": "Nuova nota",
+      "salva": "Salva la nota",
+      "cancella": "Cancella",
+      "confermaCancella": "Cancella per sempre"
+    },
     "pagelle": {
       "titolo": "Pagelle",
       "nessuna": "Nessuna pagella per questo bambino.",

@@ -12,7 +12,7 @@ function codice(prefisso: "FAM" | "BAM", numero: bigint): string {
 }
 
 // Registro delle modifiche (cap. 13): chi, quando, quale campo, prima e dopo. Stessa transazione della scrittura.
-async function registra(
+export async function registra(
   tx: Prisma.TransactionClient,
   autoreId: string,
   tabella: string,

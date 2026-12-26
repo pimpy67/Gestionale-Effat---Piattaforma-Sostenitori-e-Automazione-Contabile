@@ -535,6 +535,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bambini/{codice}/dati-sanitari": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Note sanitarie del bambino; ogni lettura è registrata. Senza consenso i testi non escono (FR-CON-01) */
+        get: operations["DatiSanitariController_leggi"];
+        put?: never;
+        /** Aggiunge una nota sanitaria: serve il consenso della famiglia (FR-CON-01) */
+        post: operations["DatiSanitariController_aggiungi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bambini/{codice}/dati-sanitari/{notaId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancella una nota sanitaria, anche dopo la revoca del consenso */
+        delete: operations["DatiSanitariController_elimina"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/media/{id}": {
         parameters: {
             query?: never;
@@ -973,6 +1008,21 @@ export interface components {
              * @enum {string}
              */
             scopo: "padrino" | "pubblicazione" | "compleanno" | "salute";
+        };
+        NotaSanitariaRisposta: {
+            id: string;
+            /** @description Vuoto se la famiglia non dà il consenso */
+            testo: string | null;
+            creatoIl: string;
+        };
+        DatiSanitariRisposta: {
+            /** @description Il consenso effettivo alle informazioni sulla salute */
+            consenso: boolean;
+            note: components["schemas"]["NotaSanitariaRisposta"][];
+        };
+        ScriviNotaSanitariaDto: {
+            /** @description Solo le informazioni indispensabili per organizzare l'aiuto */
+            testo: string;
         };
         LinkMediaRisposta: {
             /** @description Indirizzo da mettere nell'immagine. Vale 10 minuti. */
@@ -1971,6 +2021,79 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["FamigliaRisposta"];
                 };
+            };
+        };
+    };
+    DatiSanitariController_leggi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codice: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatiSanitariRisposta"];
+                };
+            };
+        };
+    };
+    DatiSanitariController_aggiungi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codice: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScriviNotaSanitariaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotaSanitariaRisposta"];
+                };
+            };
+            /** @description La famiglia non ha dato il consenso, o lo ha revocato */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DatiSanitariController_elimina: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codice: string;
+                notaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

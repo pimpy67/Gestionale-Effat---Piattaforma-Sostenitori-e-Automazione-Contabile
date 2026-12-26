@@ -105,6 +105,14 @@ export class AggiornaBambinoDto extends PartialType(PickType(CreaBambinoDto, ["n
   storia?: string | null;
 }
 
+export class ScriviNotaSanitariaDto {
+  @ApiProperty({ description: "Solo le informazioni indispensabili per organizzare l'aiuto" })
+  @IsString(OBBLIGATORIO("Il testo"))
+  @Matches(/\S/, OBBLIGATORIO("Il testo"))
+  @MaxLength(2000)
+  testo: string;
+}
+
 export class UscitaBambinoDto {
   @ApiProperty({ example: "2026-12-20", description: "Il giorno dell'uscita: non nel futuro" })
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: "La data non è valida (AAAA-MM-GG)." })

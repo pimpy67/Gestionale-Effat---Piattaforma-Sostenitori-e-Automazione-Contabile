@@ -1339,6 +1339,126 @@
         ]
       }
     },
+    "/api/v1/bambini/{codice}/dati-sanitari": {
+      "get": {
+        "operationId": "DatiSanitariController_leggi",
+        "parameters": [
+          {
+            "name": "codice",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatiSanitariRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Note sanitarie del bambino; ogni lettura è registrata. Senza consenso i testi non escono (FR-CON-01)",
+        "tags": [
+          "dati sanitari"
+        ]
+      },
+      "post": {
+        "operationId": "DatiSanitariController_aggiungi",
+        "parameters": [
+          {
+            "name": "codice",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScriviNotaSanitariaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotaSanitariaRisposta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "La famiglia non ha dato il consenso, o lo ha revocato"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Aggiunge una nota sanitaria: serve il consenso della famiglia (FR-CON-01)",
+        "tags": [
+          "dati sanitari"
+        ]
+      }
+    },
+    "/api/v1/bambini/{codice}/dati-sanitari/{notaId}": {
+      "delete": {
+        "operationId": "DatiSanitariController_elimina",
+        "parameters": [
+          {
+            "name": "codice",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "notaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancella una nota sanitaria, anche dopo la revoca del consenso",
+        "tags": [
+          "dati sanitari"
+        ]
+      }
+    },
     "/api/v1/media/{id}": {
       "get": {
         "operationId": "MediaController_link",
@@ -2765,6 +2885,58 @@
         },
         "required": [
           "scopo"
+        ]
+      },
+      "NotaSanitariaRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "testo": {
+            "type": "string",
+            "nullable": true,
+            "description": "Vuoto se la famiglia non dà il consenso"
+          },
+          "creatoIl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "testo",
+          "creatoIl"
+        ]
+      },
+      "DatiSanitariRisposta": {
+        "type": "object",
+        "properties": {
+          "consenso": {
+            "type": "boolean",
+            "description": "Il consenso effettivo alle informazioni sulla salute"
+          },
+          "note": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotaSanitariaRisposta"
+            }
+          }
+        },
+        "required": [
+          "consenso",
+          "note"
+        ]
+      },
+      "ScriviNotaSanitariaDto": {
+        "type": "object",
+        "properties": {
+          "testo": {
+            "type": "string",
+            "description": "Solo le informazioni indispensabili per organizzare l'aiuto"
+          }
+        },
+        "required": [
+          "testo"
         ]
       },
       "LinkMediaRisposta": {

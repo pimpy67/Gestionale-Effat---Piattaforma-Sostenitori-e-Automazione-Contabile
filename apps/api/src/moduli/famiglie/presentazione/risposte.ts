@@ -48,6 +48,17 @@ export class FamigliaRisposta {
   bambini?: BambinoRisposta[];
 }
 
+export class NotaSanitariaRisposta {
+  @ApiProperty({ type: String }) id: string;
+  @ApiProperty({ type: String, nullable: true, description: "Vuoto se la famiglia non dà il consenso" }) testo: string | null;
+  @ApiProperty({ type: String }) creatoIl: string;
+}
+
+export class DatiSanitariRisposta {
+  @ApiProperty({ type: Boolean, description: "Il consenso effettivo alle informazioni sulla salute" }) consenso: boolean;
+  @ApiProperty({ type: [NotaSanitariaRisposta] }) note: NotaSanitariaRisposta[];
+}
+
 type FamigliaConConsensi = Famiglia & { consensi: Caselle; bambini?: Bambino[]; moduli_consenso?: ModuloConsenso[] };
 
 export function famigliaRisposta(famiglia: FamigliaConConsensi): FamigliaRisposta {

@@ -981,3 +981,22 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 **Prossimi passi**
 - Famiglie: dati sanitari separati.
 - Richieste e voci fisse, poi la vetrina.
+
+## 26/12/2026 (ottava parte) – Dati sanitari separati (M2)
+
+**Fatto**
+- PRD cap. 11.1: aggiunta la riga `/bambini/{codice}/dati-sanitari`, con l'ok di Andrea e senza cambio di versione.
+- API: le note sanitarie si leggono, si aggiungono e si cancellano solo come amministratore (FR-RUO-02) e solo con il consenso della famiglia (FR-CON-01). Ogni lettura va nel registro (NFR-08), che non contiene mai il testo.
+- Dopo la revoca il testo non esce più dall'API: le note si possono solo cancellare.
+- Web: sezione "Informazioni sulla salute" per ogni bambino con il codice BAM, chiusa finché non si preme "Mostra". La cancellazione chiede una conferma.
+
+**Verifica**
+- Unit API: 338 su 338. E2e: 73 su 73. Web: 97 su 97, controllo dei tipi pulito.
+- Prova nel browser (Chrome automatico, database temporaneo): nota scritta, bloccata dopo la revoca e cancellata.
+
+**Da decidere**
+- Da confermare con il referente privacy: dopo una revoca le note restano nel database, bloccate, finché l'amministratore non le cancella.
+- Restano aperti la riammissione di un bambino uscito e l'uscita di un bambino con un'adozione attiva.
+
+**Prossimi passi**
+- Richieste e voci fisse, poi la vetrina.

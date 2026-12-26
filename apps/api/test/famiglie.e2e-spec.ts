@@ -298,4 +298,58 @@ describe("famiglie: scansione del modulo di consenso (FR-CON-01, FR-RUO-02)", ()
       ["uscito_il", null, "2026-12-20"],
     ]);
   });
+
+  it("dati sanitari: solo l'amministratore, solo con il consenso, letture registrate senza il testo", async () => {
+    const bearer = `Bearer ${await accedi(await creaUtente("admin-sanitari", "amministratore"))}`;
+    const volontario = `Bearer ${await accedi(await creaUtente("volontario-sanitari", "volontario"))}`;
+    const id = await nuovaFamiglia(bearer);
+    const nuovoBambino = async (nome: string) => {
+      const { body } = await request(http)
+        .post(`/api/v1/famiglie/${id}/bambini`)
+        .set("Authorization", bearer)
+        .send({ nome: `${nome} ${corsa}`, dataNascita: "2015-08-01", villaggio: "Lira" })
+        .expect(201);
+      const { body: confermato } = await request(http).post(`/api/v1/famiglie/bambini/${body.id}/conferma`).set("Authorization", bearer).expect(201);
+      return confermato as { id: string; codice: string };
+    };
+    const [bambino, altro] = [await nuovoBambino("Sarah"), await nuovoBambino("Peter")];
+    const rotta = `/api/v1/bambini/${bambino.codice}/dati-sanitari`;
+    const testo = "Operazione al piede prevista a marzo.";
+    const leggi = async () => (await request(http).get(rotta).set("Authorization", bearer).expect(200)).body;
+    const scrivi = (corpo: object, chi = bearer) => request(http).post(rotta).set("Authorization", chi).send(corpo);
+
+    // Senza modulo la casella vale no.
+    await scrivi({ testo }).expect(422);
+    expect(await leggi()).toEqual({ consenso: false, note: [] });
+
+    await campiModulo(request(http).post(`/api/v1/famiglie/${id}/moduli-consenso`).set("Authorization", bearer), { salute: "true" })
+      .attach("scansione", PDF_VALIDO, "modulo.pdf")
+      .expect(201);
+    await scrivi({ testo: " " }).expect(400);
+    const { body: nota } = await scrivi({ testo: ` ${testo} ` }).expect(201);
+    const risposta = await request(http).get(rotta).set("Authorization", bearer).expect(200);
+    expect(risposta.headers["cache-control"]).toBe("no-store");
+    expect(risposta.body).toEqual({ consenso: true, note: [{ id: nota.id, testo, creatoIl: nota.creatoIl }] });
+
+    // Il volontario non legge, non scrive e non cancella; la scheda normale non contiene le note.
+    await request(http).get(rotta).set("Authorization", volontario).expect(403);
+    await scrivi({ testo }, volontario).expect(403);
+    await request(http).delete(`${rotta}/${nota.id}`).set("Authorization", volontario).expect(403);
+    await request(http).get(rotta).expect(401);
+    const { text: scheda } = await request(http).get(`/api/v1/famiglie/${id}`).set("Authorization", bearer).expect(200);
+    expect(scheda).not.toContain(testo);
+
+    // Dopo la revoca il testo non esce più, non si scrive, ma si può cancellare.
+    await request(http).post(`/api/v1/famiglie/${id}/revoche`).set("Authorization", bearer).send({ scopo: "salute" }).expect(201);
+    expect(await leggi()).toEqual({ consenso: false, note: [{ id: nota.id, testo: null, creatoIl: nota.creatoIl }] });
+    await scrivi({ testo }).expect(422);
+    await request(http).delete(`/api/v1/bambini/${altro.codice}/dati-sanitari/${nota.id}`).set("Authorization", bearer).expect(404); // la nota è di un altro bambino
+    await request(http).delete(`${rotta}/${nota.id}`).set("Authorization", bearer).expect(204);
+    expect(await prisma.datoSanitario.count({ where: { bambino_id: bambino.id } })).toBe(0);
+    await request(http).get("/api/v1/bambini/BAM-999999/dati-sanitari").set("Authorization", bearer).expect(404);
+
+    const righe = await prisma.registroModifiche.findMany({ where: { tabella: "dato_sanitario", record_id: bambino.id }, orderBy: { creato_il: "asc" } });
+    expect(righe.map((r) => r.campo)).toEqual(["creazione", "accesso", "eliminazione"]);
+    expect(JSON.stringify(righe)).not.toContain("Operazione");
+  });
 });

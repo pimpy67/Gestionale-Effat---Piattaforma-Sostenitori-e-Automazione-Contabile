@@ -14,6 +14,7 @@ import { NotizieBambino } from "./NotizieBambino";
 import { PagelleBambino } from "./PagelleBambino";
 import { FormModulo } from "./FormModulo";
 import { FormUscita } from "./FormUscita";
+import { SaluteBambino } from "./SaluteBambino";
 
 type Famiglia = Schemi["FamigliaRisposta"];
 type Bambino = Schemi["BambinoRisposta"];
@@ -240,6 +241,8 @@ export default function SchedaFamiglia() {
             <FotoBambino codice={b.codice} />
             <NotizieBambino codice={b.codice} />
             <PagelleBambino codice={b.codice} />
+            {/* La chiave cambia con il consenso: dopo una revoca la sezione si richiude e i testi spariscono subito. */}
+            <SaluteBambino key={`salute-${famiglia.consensi.salute}`} codice={b.codice} />
           </section>
         ))}
       </section>
