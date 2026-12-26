@@ -50,11 +50,11 @@ export class ServizioCategorie {
 
   // Cancellare solo se mai usata: altrimenti resta solo la possibilità di nasconderla.
   async elimina(id: string, autoreId: string): Promise<void> {
-    await this.trovaOFallisci(id);
+    const categoria = await this.trovaOFallisci(id);
     if (!puoCancellare(await this.repository.usi(id))) {
       throw new ConflictException("La categoria è già stata usata: si può solo nasconderla dalla vetrina.");
     }
-    await this.repository.elimina(id, autoreId);
+    await this.repository.elimina(id, categoria.nome, autoreId);
   }
 
   async creaVoce(categoriaId: string, dati: { nome: string; ordine?: number }, autoreId: string) {
@@ -88,7 +88,7 @@ export class ServizioCategorie {
     if ((await this.repository.provePerVoce(voceId)) > 0) {
       throw new ConflictException("La voce è già usata da una prova: non si può cancellare.");
     }
-    await this.repository.eliminaVoce(voceId, autoreId);
+    await this.repository.eliminaVoce(voceId, voce.nome, autoreId);
   }
 
   private async trovaOFallisci(id: string): Promise<CategoriaConVoci> {

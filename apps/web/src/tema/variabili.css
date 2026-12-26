@@ -172,6 +172,12 @@ ion-content {
 .nota {
   color: #595959;
 }
+/* Le prove richieste di una categoria: nome a sinistra, pulsanti a destra. */
+.voci-checklist li > span {
+  display: inline-block;
+  min-width: 55%;
+  overflow-wrap: anywhere;
+}
 /* Caricamento di un file: etichetta sopra, campo a tutta larghezza. */
 .campo-file {
   margin: 1rem 0;

@@ -91,11 +91,11 @@ export class RepositoryCategorie {
     });
   }
 
-  async elimina(id: string, autoreId: string): Promise<void> {
+  async elimina(id: string, nome: string, autoreId: string): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       await tx.voceChecklist.deleteMany({ where: { categoria_id: id } });
       await tx.categoria.delete({ where: { id } });
-      await registra(tx, autoreId, "categoria", id, "eliminazione", null, null);
+      await registra(tx, autoreId, "categoria", id, "eliminazione", nome, null);
     });
   }
 
@@ -124,10 +124,10 @@ export class RepositoryCategorie {
     return this.prisma.prova.count({ where: { voce_checklist_id: voceId } });
   }
 
-  async eliminaVoce(voceId: string, autoreId: string): Promise<void> {
+  async eliminaVoce(voceId: string, nome: string, autoreId: string): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       await tx.voceChecklist.delete({ where: { id: voceId } });
-      await registra(tx, autoreId, "voce_checklist", voceId, "eliminazione", null, null);
+      await registra(tx, autoreId, "voce_checklist", voceId, "eliminazione", nome, null);
     });
   }
 }

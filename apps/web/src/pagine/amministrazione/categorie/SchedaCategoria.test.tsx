@@ -40,7 +40,7 @@ function mostra(id = "c1") {
   );
 }
 const scriviCosto = async (valore: string) => fireEvent.change(await screen.findByLabelText(/Costo di listino in euro/), { target: { value: valore } });
-const salva = () => fireEvent.submit(screen.getByRole("form"));
+const salva = () => fireEvent.submit(screen.getByRole("form", { name: "Scheda categoria" }));
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -93,7 +93,7 @@ describe("scheda della categoria (FR-CAT-01, FR-INT-04)", () => {
     fireEvent.click(await screen.findByText("Cancella"));
     fireEvent.click(await screen.findByText("conferma cancellazione"));
     expect(await screen.findByRole("alert")).toHaveTextContent("si può solo nasconderla");
-    expect(screen.getByRole("form")).toBeInTheDocument();
+    expect(screen.getByRole("form", { name: "Scheda categoria" })).toBeInTheDocument();
   });
 
   it("avvisa se la categoria non esiste più", async () => {

@@ -209,6 +209,8 @@ describe("catalogo: categorie e checklist (PRD FR-CAT-01, FR-INT-03, FR-INT-04, 
   it("cancella una categoria mai usata; una già usata da una richiesta no, la si può solo nascondere", async () => {
     const libera = await nuovaCategoria("Libera");
     await request(http).delete(`/api/v1/categorie/${libera.id}`).set("Authorization", admin()).expect(204);
+    const tolta = await prisma.registroModifiche.findFirstOrThrow({ where: { record_id: libera.id, campo: "eliminazione" } });
+    expect(tolta.valore_precedente).toBe(libera.nome);
     expect(await prisma.categoria.findUnique({ where: { id: libera.id } })).toBeNull();
 
     const usata = await nuovaCategoria("Usata");
@@ -246,5 +248,12 @@ describe("catalogo: categorie e checklist (PRD FR-CAT-01, FR-INT-03, FR-INT-04, 
     const trovata = senzaPermesso.find((c: { id: string }) => c.id === cat.id);
     expect(trovata.vociChecklist).toHaveLength(1);
     expect(trovata.vociChecklist[0].ordine).toBe(2);
+
+    // Tolta la voce, nel registro resta il suo nome (FR-IMP-01).
+    const rotta = `/api/v1/categorie/${cat.id}/voci-checklist/${voce.id}`;
+    await request(http).delete(rotta).set("Authorization", bearers.get("volontario")!).expect(403);
+    await request(http).delete(rotta).set("Authorization", admin()).expect(204);
+    const tolta = await prisma.registroModifiche.findFirstOrThrow({ where: { record_id: voce.id, campo: "eliminazione" } });
+    expect(tolta.valore_precedente).toBe("Foto della consegna");
   });
 });

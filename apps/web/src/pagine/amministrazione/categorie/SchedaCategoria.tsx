@@ -1,5 +1,5 @@
 import { IonAlert, IonButton } from "@ionic/react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { Avviso } from "../../../componenti/Avviso";
@@ -7,6 +7,7 @@ import { Caricamento } from "../../../componenti/Caricamento";
 import { PaginaGestione } from "../../../componenti/PaginaGestione";
 import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
+import { ChecklistCategoria } from "./ChecklistCategoria";
 import { FormCategoria, type DatiCategoria } from "./FormCategoria";
 
 type Categoria = Schemi["CategoriaRisposta"];
@@ -26,18 +27,17 @@ export default function SchedaCategoria() {
   const modifica = useInvio();
 
   // L'API non ha la lettura di una sola categoria: sono poche, si cerca nell'elenco.
-  useEffect(() => {
-    let attuale = true;
-    void leggi(() => api.GET("/api/v1/categorie", { params: { query: { nascoste: true } } })).then((esito) => {
-      if (!attuale || !esito.ok || !esito.data) return;
-      const trovata = esito.data.find((c) => c.id === id);
-      if (trovata) setCategoria(trovata);
-      else setMancante(true);
-    });
-    return () => {
-      attuale = false;
-    };
+  const carica = useCallback(async () => {
+    const esito = await leggi(() => api.GET("/api/v1/categorie", { params: { query: { nascoste: true } } }));
+    if (!esito.ok || !esito.data) return;
+    const trovata = esito.data.find((c) => c.id === id);
+    if (trovata) setCategoria(trovata);
+    else setMancante(true);
   }, [leggi, id]);
+
+  useEffect(() => {
+    void carica();
+  }, [carica]);
 
   const percorso = { params: { path: { id } } };
 
@@ -66,6 +66,7 @@ export default function SchedaCategoria() {
           <FormCategoria key={categoria.id} titolo={t("categorie.scheda")} iniziale={categoria} invio={modifica} testoSalva={t("categorie.salva")} salva={(dati) => void salva(dati)}>
             {salvata && <Avviso tipo="successo">{t("categorie.salvata")}</Avviso>}
           </FormCategoria>
+          <ChecklistCategoria categoriaId={categoria.id} voci={categoria.vociChecklist} ricarica={carica} />
           <div className="pagina-modulo">
             <IonButton color="danger" fill="outline" disabled={modifica.inCorso} onClick={() => setChiediCancella(true)}>
               {t("categorie.cancella")}

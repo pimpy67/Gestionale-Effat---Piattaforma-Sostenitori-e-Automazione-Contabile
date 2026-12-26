@@ -199,6 +199,18 @@
     "visibile": "Visibile",
     "nascosta": "Nascosta",
     "scheda": "Scheda categoria",
+    "checklist": {
+      "titolo": "Prove richieste",
+      "nota": "Un intervento è rendicontato solo con tutte queste prove. Le modifiche valgono per gli interventi nuovi. Le adozioni non hanno prove richieste.",
+      "vuota": "Nessuna prova richiesta.",
+      "nuova": "Nuova prova richiesta",
+      "esempio": "Per esempio: Foto della consegna.",
+      "aggiungi": "Aggiungi la prova",
+      "togli": "Togli",
+      "togliVoce": "Togli: {{nome}}",
+      "su": "Sposta su: {{nome}}",
+      "giu": "Sposta giù: {{nome}}"
+    },
     "nuova": "Nuova categoria",
     "crea": "Crea la categoria",
     "capitolo": "Capitolo di imputazione",

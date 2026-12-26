@@ -906,3 +906,21 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - Checklist delle prove nella scheda della categoria.
 - Famiglie: modifica dei dati, avviso di possibile doppione, uscita dal programma, dati sanitari separati.
 - Richieste e voci fisse, poi la vetrina.
+
+## 26/12/2026 (quarta parte) – Checklist delle prove nella scheda categoria (M2)
+
+**Fatto**
+- Web: nella scheda di una categoria, "Prove richieste" (FR-INT-03): si aggiungono, si ordinano e si tolgono.
+- API: quando si cancella una categoria o una voce, il registro conserva il nome cancellato; prima restava vuoto (FR-IMP-01).
+
+**Verifica**
+- Unit API: 334 su 334. E2e: 69 su 69. Web: 86 su 86, controllo dei tipi pulito.
+- Prova nel browser: aggiunta di una prova alla categoria "Animali – capra", riuscita. Ordinamento e cancellazione non ancora provati a mano.
+
+**Da sapere**
+- Il nome di una prova non si modifica dalla pagina: si toglie e si riaggiunge. L'API lo permette già.
+- Il PRD v3.5 dice che la checklist si copia nell'intervento quando viene creato, ma nel database le prove puntano ancora alla voce della categoria: da risolvere quando si fanno gli interventi (M4).
+
+**Prossimi passi**
+- Famiglie: modifica dei dati, avviso di possibile doppione, uscita dal programma, dati sanitari separati.
+- Richieste e voci fisse, poi la vetrina.
