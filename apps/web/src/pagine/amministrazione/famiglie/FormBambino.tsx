@@ -3,36 +3,48 @@ import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Avviso } from "../../../componenti/Avviso";
 import { CampoTesto } from "../../../componenti/CampoTesto";
-import { api } from "../../../servizi/api";
+import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
 
-// Aggiunta di un bambino alla famiglia (AMM-02 AC-01): il codice BAM arriva alla conferma della scheda.
-export function FormBambino({ famigliaId, aggiunto }: { famigliaId: string; aggiunto: () => void }) {
+interface Proprieta {
+  famigliaId: string;
+  bambino?: Schemi["BambinoRisposta"]; // presente = si modifica, assente = si aggiunge
+  salvato: () => void;
+  annulla?: () => void;
+}
+
+// Aggiunta o modifica di un bambino (AMM-02): il codice BAM arriva alla conferma della scheda e poi non cambia.
+export function FormBambino({ famigliaId, bambino, salvato, annulla }: Proprieta) {
   const { t } = useTranslation();
-  const [nome, setNome] = useState("");
-  const [cognome, setCognome] = useState("");
-  const [dataNascita, setDataNascita] = useState("");
-  const [villaggio, setVillaggio] = useState("");
-  const [scuola, setScuola] = useState("");
-  const [classe, setClasse] = useState("");
-  const [storia, setStoria] = useState("");
+  const [nome, setNome] = useState(bambino?.nome ?? "");
+  const [cognome, setCognome] = useState(bambino?.cognome ?? "");
+  const [dataNascita, setDataNascita] = useState(bambino?.dataNascita ?? "");
+  const [villaggio, setVillaggio] = useState(bambino?.villaggio ?? "");
+  const [scuola, setScuola] = useState(bambino?.scuola ?? "");
+  const [classe, setClasse] = useState(bambino?.classe ?? "");
+  const [storia, setStoria] = useState(bambino?.storia ?? "");
   const invio = useInvio();
 
   async function invia(evento: FormEvent) {
     evento.preventDefault();
+    const obbligatori = { nome: nome.trim(), dataNascita, villaggio: villaggio.trim() };
+    if (bambino) {
+      // null svuota il campo: così un dato facoltativo sbagliato si può anche togliere.
+      const facoltativi = { cognome: cognome.trim() || null, scuola: scuola.trim() || null, classe: classe.trim() || null, storia: storia.trim() || null };
+      const esito = await invio.invia(() =>
+        api.PATCH("/api/v1/famiglie/bambini/{bambinoId}", { params: { path: { bambinoId: bambino.id } }, body: { ...obbligatori, ...facoltativi } }),
+      );
+      if (esito.ok) salvato();
+      return;
+    }
+    const facoltativi = {
+      cognome: cognome.trim() || undefined,
+      scuola: scuola.trim() || undefined,
+      classe: classe.trim() || undefined,
+      storia: storia.trim() || undefined,
+    };
     const esito = await invio.invia(() =>
-      api.POST("/api/v1/famiglie/{id}/bambini", {
-        params: { path: { id: famigliaId } },
-        body: {
-          nome: nome.trim(),
-          cognome: cognome.trim() || undefined,
-          dataNascita,
-          villaggio: villaggio.trim(),
-          scuola: scuola.trim() || undefined,
-          classe: classe.trim() || undefined,
-          storia: storia.trim() || undefined,
-        },
-      }),
+      api.POST("/api/v1/famiglie/{id}/bambini", { params: { path: { id: famigliaId } }, body: { ...obbligatori, ...facoltativi } }),
     );
     if (!esito.ok) return;
     setNome("");
@@ -42,12 +54,12 @@ export function FormBambino({ famigliaId, aggiunto }: { famigliaId: string; aggi
     setScuola("");
     setClasse("");
     setStoria("");
-    aggiunto();
+    salvato();
   }
 
   const errori = invio.campi;
   return (
-    <form onSubmit={invia} noValidate aria-label={t("famiglie.bambini.aggiungi")}>
+    <form onSubmit={invia} noValidate aria-label={bambino ? t("famiglie.bambini.modifica", { nome: bambino.nome }) : t("famiglie.bambini.aggiungi")}>
       <CampoTesto etichetta={t("famiglie.bambini.nome")} valore={nome} cambia={setNome} name="nome" maxlength={100} errore={errori.nome} />
       <CampoTesto etichetta={t("famiglie.bambini.cognome")} valore={cognome} cambia={setCognome} name="cognome" maxlength={100} errore={errori.cognome} />
       <CampoTesto etichetta={t("famiglie.bambini.dataNascita")} valore={dataNascita} cambia={setDataNascita} name="dataNascita" type="date" errore={errori.dataNascita} />
@@ -57,8 +69,13 @@ export function FormBambino({ famigliaId, aggiunto }: { famigliaId: string; aggi
       <CampoTesto etichetta={t("famiglie.bambini.storia")} valore={storia} cambia={setStoria} name="storia" maxlength={5000} errore={errori.storia} />
       {invio.errore && <Avviso tipo="errore">{invio.errore}</Avviso>}
       <IonButton type="submit" disabled={invio.inCorso}>
-        {t("famiglie.bambini.aggiungi")}
+        {t(bambino ? "famiglie.salvaModifiche" : "famiglie.bambini.aggiungi")}
       </IonButton>
+      {annulla && (
+        <IonButton fill="clear" disabled={invio.inCorso} onClick={annulla}>
+          {t("comune.annulla")}
+        </IonButton>
+      )}
     </form>
   );
 }

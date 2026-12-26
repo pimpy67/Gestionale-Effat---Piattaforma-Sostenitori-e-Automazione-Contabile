@@ -1,5 +1,5 @@
 import { Transform } from "class-transformer";
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, PartialType, PickType } from "@nestjs/swagger";
 import { IsBoolean, IsDateString, IsIn, IsOptional, IsString, Matches, MaxLength } from "class-validator";
 import { SCOPI, type Scopo } from "../dominio/consensi";
 
@@ -67,6 +67,37 @@ export class CreaBambinoDto {
   @IsString()
   @MaxLength(5000)
   storia?: string;
+}
+
+// Nelle modifiche ogni campo si può omettere (resta com'è). I dati obbligatori non si possono svuotare:
+// skipNullProperties a false rifiuta null. Codici FAM e BAM non sono qui: non si cambiano mai (FR-COD-01).
+export class AggiornaFamigliaDto extends PartialType(CreaFamigliaDto, { skipNullProperties: false }) {}
+
+// I dati facoltativi si svuotano con null.
+export class AggiornaBambinoDto extends PartialType(PickType(CreaBambinoDto, ["nome", "dataNascita", "villaggio"] as const), { skipNullProperties: false }) {
+  @ApiProperty({ type: String, required: false, nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  cognome?: string | null;
+
+  @ApiProperty({ type: String, required: false, nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  scuola?: string | null;
+
+  @ApiProperty({ type: String, required: false, nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  classe?: string | null;
+
+  @ApiProperty({ type: String, required: false, nullable: true, description: "Storia del bambino: solo per l'amministratore" })
+  @IsOptional()
+  @IsString()
+  @MaxLength(5000)
+  storia?: string | null;
 }
 
 // Il modulo arriva come multipart: le caselle sono testo ("true" o "false"). Una casella non inviata vale no (FR-CON-01).

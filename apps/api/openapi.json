@@ -955,6 +955,96 @@
         "tags": [
           "famiglie"
         ]
+      },
+      "patch": {
+        "operationId": "FamiglieController_aggiorna",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AggiornaFamigliaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamigliaRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Corregge i dati della famiglia; ogni campo cambiato va nel registro. Il codice FAM non cambia.",
+        "tags": [
+          "famiglie"
+        ]
+      }
+    },
+    "/api/v1/famiglie/bambini/{bambinoId}": {
+      "patch": {
+        "operationId": "FamiglieController_aggiornaBambino",
+        "parameters": [
+          {
+            "name": "bambinoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AggiornaBambinoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BambinoRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Corregge i dati del bambino; ogni campo cambiato va nel registro. Il codice BAM non cambia.",
+        "tags": [
+          "famiglie"
+        ]
       }
     },
     "/api/v1/famiglie/{id}/bambini": {
@@ -2495,6 +2585,57 @@
           "villaggio",
           "distretto"
         ]
+      },
+      "AggiornaFamigliaDto": {
+        "type": "object",
+        "properties": {
+          "genitoreTutore": {
+            "type": "string",
+            "example": "Mariam Akello"
+          },
+          "villaggio": {
+            "type": "string",
+            "example": "Lira"
+          },
+          "distretto": {
+            "type": "string",
+            "example": "Lira"
+          }
+        }
+      },
+      "AggiornaBambinoDto": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "example": "Akello"
+          },
+          "dataNascita": {
+            "type": "string",
+            "example": "2016-03-14"
+          },
+          "villaggio": {
+            "type": "string",
+            "example": "Lira"
+          },
+          "cognome": {
+            "type": "string",
+            "nullable": true
+          },
+          "scuola": {
+            "type": "string",
+            "nullable": true
+          },
+          "classe": {
+            "type": "string",
+            "nullable": true
+          },
+          "storia": {
+            "type": "string",
+            "nullable": true,
+            "description": "Storia del bambino: solo per l'amministratore"
+          }
+        }
       },
       "CreaBambinoDto": {
         "type": "object",

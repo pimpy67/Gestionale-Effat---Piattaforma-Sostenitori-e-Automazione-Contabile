@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from "@nestjs/comm
 import { consensiEffettivi, moduloCorrente, type Scopo } from "../dominio/consensi";
 import { percorsoArchiviato, riconosciTipoScansione, tipoDaPercorso } from "../dominio/scansione";
 import { ArchivioFile } from "../../../comune/archivio/archivio-file";
-import { comeModulo, DatiBambino, DatiFamiglia, DatiModulo, FamigliaConModuli, RepositoryFamiglie } from "../dati/repository-famiglie";
+import { comeModulo, DatiBambino, DatiFamiglia, DatiModulo, FamigliaConModuli, ModificheBambino, RepositoryFamiglie } from "../dati/repository-famiglie";
 
 // Il consenso effettivo della famiglia: si calcola ogni volta dal modulo più recente, mai salvato a parte.
 function consensiDi(famiglia: FamigliaConModuli) {
@@ -41,6 +41,17 @@ export class ServizioFamiglie {
     const famiglia = await this.dettaglio(id);
     await this.repository.registraLetturaScheda(id, autoreId);
     return famiglia;
+  }
+
+  async aggiorna(id: string, dati: Partial<DatiFamiglia>, autoreId: string) {
+    if (!(await this.repository.aggiornaFamiglia(id, dati, autoreId))) throw new NotFoundException("Famiglia non trovata.");
+    return this.dettaglio(id);
+  }
+
+  async aggiornaBambino(id: string, dati: ModificheBambino, autoreId: string) {
+    const bambino = await this.repository.aggiornaBambino(id, dati, autoreId);
+    if (!bambino) throw new NotFoundException("Bambino non trovato.");
+    return bambino;
   }
 
   async aggiungiBambino(famigliaId: string, dati: DatiBambino, autoreId: string) {

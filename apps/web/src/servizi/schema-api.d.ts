@@ -412,7 +412,25 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Corregge i dati della famiglia; ogni campo cambiato va nel registro. Il codice FAM non cambia. */
+        patch: operations["FamiglieController_aggiorna"];
+        trace?: never;
+    };
+    "/api/v1/famiglie/bambini/{bambinoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Corregge i dati del bambino; ogni campo cambiato va nel registro. Il codice BAM non cambia. */
+        patch: operations["FamiglieController_aggiornaBambino"];
         trace?: never;
     };
     "/api/v1/famiglie/{id}/bambini": {
@@ -883,6 +901,27 @@ export interface components {
             villaggio: string;
             /** @example Lira */
             distretto: string;
+        };
+        AggiornaFamigliaDto: {
+            /** @example Mariam Akello */
+            genitoreTutore?: string;
+            /** @example Lira */
+            villaggio?: string;
+            /** @example Lira */
+            distretto?: string;
+        };
+        AggiornaBambinoDto: {
+            /** @example Akello */
+            nome?: string;
+            /** @example 2016-03-14 */
+            dataNascita?: string;
+            /** @example Lira */
+            villaggio?: string;
+            cognome?: string | null;
+            scuola?: string | null;
+            classe?: string | null;
+            /** @description Storia del bambino: solo per l'amministratore */
+            storia?: string | null;
         };
         CreaBambinoDto: {
             /** @example Akello */
@@ -1680,6 +1719,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FamigliaRisposta"];
+                };
+            };
+        };
+    };
+    FamiglieController_aggiorna: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AggiornaFamigliaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamigliaRisposta"];
+                };
+            };
+        };
+    };
+    FamiglieController_aggiornaBambino: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bambinoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AggiornaBambinoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BambinoRisposta"];
                 };
             };
         };

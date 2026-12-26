@@ -248,6 +248,9 @@
     "consensi": "Consensi",
     "consensiSi": "{{count}} su 4",
     "creaFamiglia": "Crea la famiglia",
+    "modifica": "Modifica la famiglia",
+    "salvaModifiche": "Salva le modifiche",
+    "salvata": "Dati salvati.",
     "famigliaCreata": "Famiglia creata. Il codice è {{codice}}.",
     "dati": "Dati della famiglia",
     "bambini": {
@@ -260,7 +263,10 @@
       "scuola": "Scuola",
       "classe": "Classe",
       "storia": "Storia",
+      "apriAggiunta": "Aggiungi un bambino",
       "aggiungi": "Aggiungi il bambino",
+      "modifica": "Modifica {{nome}}",
+      "modificaBreve": "Modifica",
       "aggiunto": "Bambino aggiunto. Il codice BAM arriva alla conferma.",
       "conferma": "Conferma la scheda",
       "confermato": "Scheda confermata: il codice è {{codice}}."

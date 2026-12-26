@@ -915,7 +915,7 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Verifica**
 - Unit API: 334 su 334. E2e: 69 su 69. Web: 86 su 86, controllo dei tipi pulito.
-- Prova nel browser: aggiunta di una prova alla categoria "Animali – capra", riuscita. Ordinamento e cancellazione non ancora provati a mano.
+- Prova nel browser: aggiunta di una prova alla categoria "Animali – capra", riuscita. Ordinamento e cancellazione provati poi con Chrome automatico: riusciti.
 
 **Da sapere**
 - Il nome di una prova non si modifica dalla pagina: si toglie e si riaggiunge. L'API lo permette già.
@@ -923,4 +923,25 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Prossimi passi**
 - Famiglie: modifica dei dati, avviso di possibile doppione, uscita dal programma, dati sanitari separati.
+- Richieste e voci fisse, poi la vetrina.
+
+## 26/12/2026 (quinta parte) – Modifica di famiglie e bambini (M2)
+
+**Fatto**
+- API: `PATCH /api/v1/famiglie/{id}` e `PATCH /api/v1/famiglie/bambini/{bambinoId}` (AMM-02), solo per l'amministratore. I dati obbligatori non si possono svuotare, quelli facoltativi sì; i codici FAM e BAM non si cambiano.
+- Ogni campo cambiato va nel registro con il valore di prima e quello nuovo (FR-IMP-01).
+- Web: "Modifica la famiglia" e "Modifica" accanto a ogni bambino, con gli stessi campi della creazione (`FormFamiglia`, `FormBambino`).
+- "Aggiungi un bambino" è un pulsante: un solo modulo aperto alla volta, così non si scrive in quello sbagliato.
+- I bambini della scheda sono in ordine di inserimento: prima l'ordine non era garantito.
+
+**Verifica**
+- Unit API: 334 su 334. E2e: 70 su 70. Web: 91 su 91, controllo dei tipi pulito.
+- Prova nel browser (Chrome automatico, database temporaneo): modifica di famiglia e bambino, campo svuotato, errore sul nome, annulla e registro, tutto riuscito.
+
+**Da sapere**
+- Il volontario abilitato potrà aggiornare scuola, classe e storia (PRD cap. 11.1), ma gli serve una vista senza i dati sensibili: passo a parte.
+- Il registro contiene anche i vecchi valori dei dati dei bambini, compresa la storia: va considerato quando si faranno le regole di conservazione e cancellazione.
+
+**Prossimi passi**
+- Famiglie: avviso di possibile doppione, uscita dal programma, dati sanitari separati.
 - Richieste e voci fisse, poi la vetrina.

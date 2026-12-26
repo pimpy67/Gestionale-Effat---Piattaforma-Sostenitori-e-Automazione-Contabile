@@ -206,4 +206,46 @@ describe("famiglie: scansione del modulo di consenso (FR-CON-01, FR-RUO-02)", ()
     expect(letture).toHaveLength(1);
     expect(letture[0]).toMatchObject({ tabella: "famiglia", valore_nuovo: "scheda letta" });
   });
+
+  it("corregge famiglia e bambino, registra solo i campi cambiati e non tocca i codici", async () => {
+    const bearer = `Bearer ${await accedi(await creaUtente("admin-modifica", "amministratore"))}`;
+    const volontario = `Bearer ${await accedi(await creaUtente("volontario-modifica", "volontario"))}`;
+    const id = await nuovaFamiglia(bearer);
+    const { body: prima } = await request(http).get(`/api/v1/famiglie/${id}`).set("Authorization", bearer).expect(200);
+
+    const { body: famiglia } = await request(http)
+      .patch(`/api/v1/famiglie/${id}`)
+      .set("Authorization", bearer)
+      .send({ genitoreTutore: "Mary Akello", villaggio: "Lira" })
+      .expect(200);
+    expect(famiglia).toMatchObject({ genitoreTutore: "Mary Akello", distretto: "Lira", codice: prima.codice });
+    const cambi = async (record_id: string) =>
+      (await prisma.registroModifiche.findMany({ where: { record_id, campo: { notIn: ["creazione", "accesso"] } } })).map((r) => [r.campo, r.valore_precedente, r.valore_nuovo]).sort();
+    expect(await cambi(id)).toEqual([["genitore_tutore", "Mariam Akello", "Mary Akello"]]);
+
+    const { body: bambino } = await request(http)
+      .post(`/api/v1/famiglie/${id}/bambini`)
+      .set("Authorization", bearer)
+      .send({ nome: "Grase", dataNascita: "2016-03-12", villaggio: "Lira", classe: "P4" })
+      .expect(201);
+    const rotta = `/api/v1/famiglie/bambini/${bambino.id}`;
+    const { body: corretto } = await request(http)
+      .patch(rotta)
+      .set("Authorization", bearer)
+      .send({ nome: "Grace", dataNascita: "2016-03-14", villaggio: "Lira", classe: null })
+      .expect(200);
+    expect(corretto).toMatchObject({ nome: "Grace", dataNascita: "2016-03-14", classe: null, codice: null });
+    const attesi = [["classe", "P4", null], ["data_nascita", "2016-03-12", "2016-03-14"], ["nome", "Grase", "Grace"]];
+    expect(await cambi(bambino.id)).toEqual(attesi);
+
+    // Dati non validi, codice e volontario: rifiutati, e nulla cambia.
+    for (const corpo of [{ nome: " " }, { nome: null }, { villaggio: null }, { dataNascita: "ieri" }, { nome: "Altro", codice: "BAM-9999" }]) {
+      await request(http).patch(rotta).set("Authorization", bearer).send(corpo).expect(400);
+    }
+    await request(http).patch(`/api/v1/famiglie/${id}`).set("Authorization", bearer).send({ distretto: "" }).expect(400);
+    await request(http).patch(rotta).set("Authorization", volontario).send({ nome: "Altro" }).expect(403);
+    await request(http).patch(`/api/v1/famiglie/${id}`).set("Authorization", volontario).send({ villaggio: "Altro" }).expect(403);
+    await request(http).patch("/api/v1/famiglie/bambini/00000000-0000-4000-8000-000000000000").set("Authorization", bearer).send({ nome: "Altro" }).expect(404);
+    expect(await cambi(bambino.id)).toEqual(attesi);
+  });
 });

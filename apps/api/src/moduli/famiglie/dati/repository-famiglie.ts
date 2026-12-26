@@ -26,6 +26,18 @@ async function registra(
   });
 }
 
+const comeTesto = (valore: unknown): string | null =>
+  valore === null || valore === undefined ? null : valore instanceof Date ? valore.toISOString().slice(0, 10) : String(valore);
+
+// Una riga di registro per ogni campo che cambia davvero (FR-IMP-01). undefined = campo non inviato.
+async function registraCambi(tx: Prisma.TransactionClient, autoreId: string, tabella: string, riga: { id: string }, nuovi: Record<string, unknown>): Promise<void> {
+  for (const [campo, valore] of Object.entries(nuovi)) {
+    const prima = comeTesto((riga as Record<string, unknown>)[campo]);
+    const dopo = comeTesto(valore);
+    if (valore !== undefined && prima !== dopo) await registra(tx, autoreId, tabella, riga.id, campo, prima, dopo);
+  }
+}
+
 // Converte le colonne del database nel modello di dominio.
 export function comeModulo(riga: FamigliaConModuli["moduli_consenso"][number]): ModuloConsenso {
   const scopi = {
@@ -58,6 +70,11 @@ export interface DatiBambino {
   classe?: string;
   storia?: string;
 }
+
+// Nelle modifiche: undefined lascia il campo com'è, null svuota un dato facoltativo.
+export type ModificheBambino = Partial<Pick<DatiBambino, "nome" | "dataNascita" | "villaggio">> & {
+  [campo in "cognome" | "scuola" | "classe" | "storia"]?: string | null;
+};
 
 export interface DatiModulo {
   firmatoIl: Date;
@@ -92,7 +109,37 @@ export class RepositoryFamiglie {
   }
 
   dettaglio(id: string) {
-    return this.prisma.famiglia.findUnique({ where: { id }, include: { ...CON_MODULI, bambini: true } });
+    return this.prisma.famiglia.findUnique({ where: { id }, include: { ...CON_MODULI, bambini: { orderBy: { creato_il: "asc" } } } });
+  }
+
+  // null se la famiglia non esiste.
+  aggiornaFamiglia(id: string, dati: Partial<DatiFamiglia>, autoreId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const prima = await tx.famiglia.findUnique({ where: { id } });
+      if (!prima) return null;
+      const data = { genitore_tutore: dati.genitoreTutore, villaggio: dati.villaggio, distretto: dati.distretto };
+      await registraCambi(tx, autoreId, "famiglia", prima, data);
+      return tx.famiglia.update({ where: { id }, data });
+    });
+  }
+
+  // null se il bambino non esiste.
+  aggiornaBambino(id: string, dati: ModificheBambino, autoreId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const prima = await tx.bambino.findUnique({ where: { id } });
+      if (!prima) return null;
+      const data = {
+        nome: dati.nome,
+        cognome: dati.cognome,
+        data_nascita: dati.dataNascita,
+        villaggio: dati.villaggio,
+        scuola: dati.scuola,
+        classe: dati.classe,
+        storia: dati.storia,
+      };
+      await registraCambi(tx, autoreId, "bambino", prima, data);
+      return tx.bambino.update({ where: { id }, data });
+    });
   }
 
   // Il codice BAM si assegna alla conferma della scheda, una volta sola (FR-COD-01).

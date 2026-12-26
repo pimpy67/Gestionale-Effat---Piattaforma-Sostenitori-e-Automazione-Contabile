@@ -1,13 +1,13 @@
 import { IonButton } from "@ionic/react";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { Avviso } from "../../../componenti/Avviso";
-import { CampoTesto } from "../../../componenti/CampoTesto";
 import { Caricamento } from "../../../componenti/Caricamento";
 import { PaginaGestione } from "../../../componenti/PaginaGestione";
 import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
+import { FormFamiglia, type DatiFamiglia } from "./FormFamiglia";
 
 type Famiglia = Schemi["FamigliaRisposta"];
 const ELENCO = "/amministrazione/famiglie";
@@ -18,9 +18,6 @@ export default function Famiglie() {
   const navigate = useNavigate();
   const [elenco, setElenco] = useState<Famiglia[] | null>(null);
   const [nuova, setNuova] = useState(false);
-  const [genitore, setGenitore] = useState("");
-  const [villaggio, setVillaggio] = useState("");
-  const [distretto, setDistretto] = useState("");
   const lettura = useInvio();
   const creazione = useInvio();
   const { invia: leggi } = lettura;
@@ -36,17 +33,12 @@ export default function Famiglie() {
   }, [leggi]);
 
   const crea = useCallback(
-    async (evento: FormEvent) => {
-      evento.preventDefault();
-      const esito = await creazione.invia(() =>
-        api.POST("/api/v1/famiglie", { body: { genitoreTutore: genitore.trim(), villaggio: villaggio.trim(), distretto: distretto.trim() } }),
-      );
+    async (dati: DatiFamiglia) => {
+      const esito = await creazione.invia(() => api.POST("/api/v1/famiglie", { body: dati }));
       if (esito.ok && esito.data) navigate(`${ELENCO}/${esito.data.id}`);
     },
-    [creazione, genitore, villaggio, distretto, navigate],
+    [creazione, navigate],
   );
-
-  const errori = creazione.campi;
 
   return (
     <PaginaGestione titolo={t("famiglie.titolo")} indietro="/area-riservata">
@@ -55,17 +47,7 @@ export default function Famiglie() {
         {t("famiglie.nuova")}
       </IonButton>
 
-      {nuova && (
-        <form className="pagina-modulo" onSubmit={crea} noValidate aria-label={t("famiglie.nuova")}>
-          <CampoTesto etichetta={t("famiglie.genitore")} valore={genitore} cambia={setGenitore} name="genitoreTutore" maxlength={150} errore={errori.genitoreTutore} />
-          <CampoTesto etichetta={t("famiglie.villaggio")} valore={villaggio} cambia={setVillaggio} name="villaggio" maxlength={100} errore={errori.villaggio} />
-          <CampoTesto etichetta={t("famiglie.distretto")} valore={distretto} cambia={setDistretto} name="distretto" maxlength={100} errore={errori.distretto} />
-          {creazione.errore && <Avviso tipo="errore">{creazione.errore}</Avviso>}
-          <IonButton type="submit" disabled={creazione.inCorso}>
-            {t("famiglie.creaFamiglia")}
-          </IonButton>
-        </form>
-      )}
+      {nuova && <FormFamiglia titolo={t("famiglie.nuova")} invio={creazione} testoSalva={t("famiglie.creaFamiglia")} salva={(dati) => void crea(dati)} />}
 
       {lettura.errore && <Avviso tipo="errore">{lettura.errore}</Avviso>}
       {!elenco && !lettura.errore && <Caricamento testo={t("comune.caricamento")} />}

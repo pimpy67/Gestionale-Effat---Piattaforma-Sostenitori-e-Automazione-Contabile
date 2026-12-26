@@ -6,6 +6,7 @@ import {
   NotFoundException,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   StreamableFile,
   UploadedFile,
@@ -17,7 +18,7 @@ import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { ServizioFamiglie } from "../applicazione/servizio-famiglie";
 import { DIMENSIONE_MASSIMA_SCANSIONE } from "../dominio/scansione";
-import { CreaBambinoDto, CreaFamigliaDto, RegistraModuloDto, RevocaDto } from "./dto";
+import { AggiornaBambinoDto, AggiornaFamigliaDto, CreaBambinoDto, CreaFamigliaDto, RegistraModuloDto, RevocaDto } from "./dto";
 import { BambinoRisposta, bambinoRisposta, FamigliaRisposta, famigliaRisposta } from "./risposte";
 
 const ID = new ParseUUIDPipe({ exceptionFactory: () => new NotFoundException("Non trovato.") });
@@ -49,6 +50,23 @@ export class FamiglieController {
   @ApiOkResponse({ type: FamigliaRisposta })
   async dettaglio(@IdentitaCorrente() autore: Identita, @Param("id", ID) id: string): Promise<FamigliaRisposta> {
     return famigliaRisposta(await this.famiglie.scheda(id, autore.id));
+  }
+
+  @Patch(":id")
+  @ApiOperation({ summary: "Corregge i dati della famiglia; ogni campo cambiato va nel registro. Il codice FAM non cambia." })
+  @ApiOkResponse({ type: FamigliaRisposta })
+  async aggiorna(@IdentitaCorrente() autore: Identita, @Param("id", ID) id: string, @Body() dati: AggiornaFamigliaDto): Promise<FamigliaRisposta> {
+    return famigliaRisposta(await this.famiglie.aggiorna(id, dati, autore.id));
+  }
+
+  @Patch("bambini/:bambinoId")
+  @ApiOperation({ summary: "Corregge i dati del bambino; ogni campo cambiato va nel registro. Il codice BAM non cambia." })
+  @ApiOkResponse({ type: BambinoRisposta })
+  async aggiornaBambino(@IdentitaCorrente() autore: Identita, @Param("bambinoId", ID) bambinoId: string, @Body() dati: AggiornaBambinoDto): Promise<BambinoRisposta> {
+    const { dataNascita, ...altri } = dati;
+    return bambinoRisposta(
+      await this.famiglie.aggiornaBambino(bambinoId, { ...altri, dataNascita: dataNascita === undefined ? undefined : new Date(dataNascita) }, autore.id),
+    );
   }
 
   @Post(":id/bambini")

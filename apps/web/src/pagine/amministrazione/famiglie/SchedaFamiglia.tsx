@@ -8,6 +8,7 @@ import { PaginaGestione } from "../../../componenti/PaginaGestione";
 import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
 import { FormBambino } from "./FormBambino";
+import { FormFamiglia, type DatiFamiglia } from "./FormFamiglia";
 import { FotoBambino } from "./FotoBambino";
 import { NotizieBambino } from "./NotizieBambino";
 import { PagelleBambino } from "./PagelleBambino";
@@ -18,6 +19,7 @@ type Bambino = Schemi["BambinoRisposta"];
 type Scopo = keyof Famiglia["consensi"];
 const SCOPI: Scopo[] = ["padrino", "pubblicazione", "compleanno", "salute"];
 const ELENCO = "/amministrazione/famiglie";
+const NUOVO = "nuovo"; // un solo modulo aperto alla volta: o si aggiunge o si modifica
 
 const giorno = (data: string) => new Date(data).toLocaleDateString("it-IT", { dateStyle: "long" });
 
@@ -28,6 +30,9 @@ export default function SchedaFamiglia() {
   const { t } = useTranslation();
   const lettura = useInvio();
   const azione = useInvio();
+  const modifica = useInvio();
+  const [modificaFamiglia, setModificaFamiglia] = useState(false);
+  const [bambinoAperto, setBambinoAperto] = useState<string | null>(null); // id del bambino che si sta modificando, oppure NUOVO
   const [famiglia, setFamiglia] = useState<Famiglia | null>(null);
   const [messaggio, setMessaggio] = useState<string | null>(null);
   const { invia: leggi } = lettura;
@@ -40,6 +45,21 @@ export default function SchedaFamiglia() {
   useEffect(() => {
     void carica();
   }, [carica]);
+
+  async function salvaFamiglia(dati: DatiFamiglia) {
+    setMessaggio(null);
+    const esito = await modifica.invia(() => api.PATCH("/api/v1/famiglie/{id}", { params: { path: { id } }, body: dati }));
+    if (!esito.ok || !esito.data) return;
+    setFamiglia(esito.data);
+    setModificaFamiglia(false);
+    setMessaggio(t("famiglie.salvata"));
+  }
+
+  async function bambinoSalvato(testo: string) {
+    setBambinoAperto(null);
+    await carica();
+    setMessaggio(testo);
+  }
 
   async function confermaBambino(bambino: Bambino) {
     setMessaggio(null);
@@ -88,6 +108,7 @@ export default function SchedaFamiglia() {
   }
 
   const ultimo = famiglia.ultimoModulo;
+  const daModificare = famiglia.bambini?.find((b) => b.id === bambinoAperto);
   return (
     <PaginaGestione titolo={t("famiglie.scheda")} indietro={ELENCO}>
       <h1>{famiglia.genitoreTutore}</h1>
@@ -99,6 +120,24 @@ export default function SchedaFamiglia() {
         <dt>{t("famiglie.distretto")}</dt>
         <dd>{famiglia.distretto}</dd>
       </dl>
+      {modificaFamiglia ? (
+        <FormFamiglia titolo={t("famiglie.modifica")} iniziale={famiglia} invio={modifica} testoSalva={t("famiglie.salvaModifiche")} salva={(dati) => void salvaFamiglia(dati)}>
+          <IonButton fill="clear" disabled={modifica.inCorso} onClick={() => setModificaFamiglia(false)}>
+            {t("comune.annulla")}
+          </IonButton>
+        </FormFamiglia>
+      ) : (
+        <IonButton
+          fill="outline"
+          size="small"
+          onClick={() => {
+            setMessaggio(null);
+            setModificaFamiglia(true);
+          }}
+        >
+          {t("famiglie.modifica")}
+        </IonButton>
+      )}
 
       {messaggio && <Avviso tipo="successo">{messaggio}</Avviso>}
       {azione.errore && <Avviso tipo="errore">{azione.errore}</Avviso>}
@@ -128,6 +167,17 @@ export default function SchedaFamiglia() {
                   <td>{giorno(b.dataNascita)}</td>
                   <td>{b.villaggio}</td>
                   <td>
+                    <IonButton
+                      size="small"
+                      fill="outline"
+                      aria-label={t("famiglie.bambini.modifica", { nome: b.nome })}
+                      onClick={() => {
+                        setMessaggio(null);
+                        setBambinoAperto(b.id);
+                      }}
+                    >
+                      {t("famiglie.bambini.modificaBreve")}
+                    </IonButton>
                     {!b.codice && (
                       <IonButton size="small" onClick={() => void confermaBambino(b)} disabled={azione.inCorso}>
                         {t("famiglie.bambini.conferma")}
@@ -139,8 +189,28 @@ export default function SchedaFamiglia() {
             </tbody>
           </table>
         )}
-        <h3>{t("famiglie.bambini.aggiungi")}</h3>
-        <FormBambino famigliaId={famiglia.id} aggiunto={() => void carica().then(() => setMessaggio(t("famiglie.bambini.aggiunto")))} />
+        {daModificare && (
+          <div className="gruppo">
+            <h3>{t("famiglie.bambini.modifica", { nome: daModificare.nome })}</h3>
+            <FormBambino key={daModificare.id} famigliaId={famiglia.id} bambino={daModificare} salvato={() => void bambinoSalvato(t("famiglie.salvata"))} annulla={() => setBambinoAperto(null)} />
+          </div>
+        )}
+        {bambinoAperto === NUOVO ? (
+          <div className="gruppo">
+            <h3>{t("famiglie.bambini.aggiungi")}</h3>
+            <FormBambino famigliaId={famiglia.id} salvato={() => void bambinoSalvato(t("famiglie.bambini.aggiunto"))} annulla={() => setBambinoAperto(null)} />
+          </div>
+        ) : (
+          <IonButton
+            fill="outline"
+            onClick={() => {
+              setMessaggio(null);
+              setBambinoAperto(NUOVO);
+            }}
+          >
+            {t("famiglie.bambini.apriAggiunta")}
+          </IonButton>
+        )}
         {(famiglia.bambini ?? []).flatMap((b) => (b.codice ? [{ codice: b.codice, id: b.id, nome: b.nome }] : [])).map((b) => (
           // Il nome sopra ogni gruppo: così foto e pagelle non finiscono nella scheda del bambino sbagliato.
           <section key={b.id} className="gruppo" aria-labelledby={`contenuti-${b.codice}`}>
