@@ -962,3 +962,22 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 **Prossimi passi**
 - Famiglie: uscita dal programma, dati sanitari separati.
 - Richieste e voci fisse, poi la vetrina.
+
+## 26/12/2026 (settima parte) – Uscita dal programma (M2)
+
+**Fatto**
+- API: `POST /api/v1/famiglie/bambini/{bambinoId}/uscita` con data e motivo (AMM-02 AC-04), solo per l'amministratore. Il bambino passa a "uscito" e non si cancella; la data non può essere nel futuro né prima della nascita.
+- Web: colonna "Stato" nella tabella dei bambini e pulsante "Non più nel programma" ("Uscita" da solo non si capiva). Foto, notizie e pagelle restano consultabili.
+
+**Verifica**
+- Unit API: 338 su 338. Web: 94 su 94, controllo dei tipi pulito. E2e: 71 su 72 al primo giro.
+- Il test fallito è quello dei nuovi tentativi delle email ("Tempo scaduto" dopo 10 secondi di attesa), una parte non toccata. Ripetuto sei volte da solo: sempre riuscito. Causa probabile, non dimostrata: il PC carico, con tre gruppi di test insieme.
+- Prova nel browser (Chrome automatico, database temporaneo): data futura rifiutata, uscita salvata, scheda ancora in archivio.
+
+**Da decidere**
+- Uscita segnata per errore, o bambino che rientra: il PRD non prevede il ritorno ad "attivo".
+- Bambino con un'adozione attiva: il PRD non dice se l'uscita chiude anche l'adozione. Serve una risposta prima di scrivere le adozioni.
+
+**Prossimi passi**
+- Famiglie: dati sanitari separati.
+- Richieste e voci fisse, poi la vetrina.

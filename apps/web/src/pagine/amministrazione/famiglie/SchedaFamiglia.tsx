@@ -13,13 +13,15 @@ import { FotoBambino } from "./FotoBambino";
 import { NotizieBambino } from "./NotizieBambino";
 import { PagelleBambino } from "./PagelleBambino";
 import { FormModulo } from "./FormModulo";
+import { FormUscita } from "./FormUscita";
 
 type Famiglia = Schemi["FamigliaRisposta"];
 type Bambino = Schemi["BambinoRisposta"];
 type Scopo = keyof Famiglia["consensi"];
 const SCOPI: Scopo[] = ["padrino", "pubblicazione", "compleanno", "salute"];
 const ELENCO = "/amministrazione/famiglie";
-const NUOVO = "nuovo"; // un solo modulo aperto alla volta: o si aggiunge o si modifica
+// Un solo modulo dei bambini aperto alla volta, così non si scrive in quello sbagliato.
+type Modulo = { tipo: "nuovo" } | { tipo: "modifica" | "uscita"; bambinoId: string };
 
 const giorno = (data: string) => new Date(data).toLocaleDateString("it-IT", { dateStyle: "long" });
 
@@ -32,7 +34,7 @@ export default function SchedaFamiglia() {
   const azione = useInvio();
   const modifica = useInvio();
   const [modificaFamiglia, setModificaFamiglia] = useState(false);
-  const [bambinoAperto, setBambinoAperto] = useState<string | null>(null); // id del bambino che si sta modificando, oppure NUOVO
+  const [modulo, setModulo] = useState<Modulo | null>(null);
   const [famiglia, setFamiglia] = useState<Famiglia | null>(null);
   const [messaggio, setMessaggio] = useState<string | null>(null);
   const { invia: leggi } = lettura;
@@ -55,8 +57,13 @@ export default function SchedaFamiglia() {
     setMessaggio(t("famiglie.salvata"));
   }
 
+  function apriModulo(nuovo: Modulo) {
+    setMessaggio(null);
+    setModulo(nuovo);
+  }
+
   async function bambinoSalvato(testo: string) {
-    setBambinoAperto(null);
+    setModulo(null);
     await carica();
     setMessaggio(testo);
   }
@@ -108,7 +115,7 @@ export default function SchedaFamiglia() {
   }
 
   const ultimo = famiglia.ultimoModulo;
-  const daModificare = famiglia.bambini?.find((b) => b.id === bambinoAperto);
+  const scelto = modulo && modulo.tipo !== "nuovo" ? famiglia.bambini?.find((b) => b.id === modulo.bambinoId) : undefined;
   return (
     <PaginaGestione titolo={t("famiglie.scheda")} indietro={ELENCO}>
       <h1>{famiglia.genitoreTutore}</h1>
@@ -154,6 +161,7 @@ export default function SchedaFamiglia() {
                 <th scope="col">{t("famiglie.bambini.nome")}</th>
                 <th scope="col">{t("famiglie.bambini.dataNascita")}</th>
                 <th scope="col">{t("famiglie.villaggio")}</th>
+                <th scope="col">{t("famiglie.uscita.stato")}</th>
                 <th scope="col" />
               </tr>
             </thead>
@@ -167,18 +175,30 @@ export default function SchedaFamiglia() {
                   <td>{giorno(b.dataNascita)}</td>
                   <td>{b.villaggio}</td>
                   <td>
+                    {b.stato === "attivo"
+                      ? t("famiglie.uscita.attivo")
+                      : t("famiglie.uscita.uscito", { data: b.uscitoIl ? giorno(b.uscitoIl) : "—", motivo: b.motivoUscita ?? "—" })}
+                  </td>
+                  <td>
                     <IonButton
                       size="small"
                       fill="outline"
                       aria-label={t("famiglie.bambini.modifica", { nome: b.nome })}
-                      onClick={() => {
-                        setMessaggio(null);
-                        setBambinoAperto(b.id);
-                      }}
+                      onClick={() => apriModulo({ tipo: "modifica", bambinoId: b.id })}
                     >
                       {t("famiglie.bambini.modificaBreve")}
                     </IonButton>
-                    {!b.codice && (
+                    {b.stato === "attivo" && (
+                      <IonButton
+                        size="small"
+                        fill="clear"
+                        aria-label={t("famiglie.uscita.apriPer", { nome: b.nome })}
+                        onClick={() => apriModulo({ tipo: "uscita", bambinoId: b.id })}
+                      >
+                        {t("famiglie.uscita.apri")}
+                      </IonButton>
+                    )}
+                    {!b.codice && b.stato === "attivo" && (
                       <IonButton size="small" onClick={() => void confermaBambino(b)} disabled={azione.inCorso}>
                         {t("famiglie.bambini.conferma")}
                       </IonButton>
@@ -189,25 +209,25 @@ export default function SchedaFamiglia() {
             </tbody>
           </table>
         )}
-        {daModificare && (
+        {scelto && modulo?.tipo === "modifica" && (
           <div className="gruppo">
-            <h3>{t("famiglie.bambini.modifica", { nome: daModificare.nome })}</h3>
-            <FormBambino key={daModificare.id} famigliaId={famiglia.id} bambino={daModificare} salvato={() => void bambinoSalvato(t("famiglie.salvata"))} annulla={() => setBambinoAperto(null)} />
+            <h3>{t("famiglie.bambini.modifica", { nome: scelto.nome })}</h3>
+            <FormBambino key={scelto.id} famigliaId={famiglia.id} bambino={scelto} salvato={() => void bambinoSalvato(t("famiglie.salvata"))} annulla={() => setModulo(null)} />
           </div>
         )}
-        {bambinoAperto === NUOVO ? (
+        {scelto && modulo?.tipo === "uscita" && (
+          <div className="gruppo">
+            <h3>{t("famiglie.uscita.titolo", { nome: scelto.nome })}</h3>
+            <FormUscita key={scelto.id} bambino={scelto} salvato={() => void bambinoSalvato(t("famiglie.uscita.salvata", { nome: scelto.nome }))} annulla={() => setModulo(null)} />
+          </div>
+        )}
+        {modulo?.tipo === "nuovo" ? (
           <div className="gruppo">
             <h3>{t("famiglie.bambini.aggiungi")}</h3>
-            <FormBambino famigliaId={famiglia.id} salvato={() => void bambinoSalvato(t("famiglie.bambini.aggiunto"))} annulla={() => setBambinoAperto(null)} />
+            <FormBambino famigliaId={famiglia.id} salvato={() => void bambinoSalvato(t("famiglie.bambini.aggiunto"))} annulla={() => setModulo(null)} />
           </div>
         ) : (
-          <IonButton
-            fill="outline"
-            onClick={() => {
-              setMessaggio(null);
-              setBambinoAperto(NUOVO);
-            }}
-          >
+          <IonButton fill="outline" onClick={() => apriModulo({ tipo: "nuovo" })}>
             {t("famiglie.bambini.apriAggiunta")}
           </IonButton>
         )}

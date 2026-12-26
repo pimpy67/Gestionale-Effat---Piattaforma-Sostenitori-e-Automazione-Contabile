@@ -105,6 +105,19 @@ export class AggiornaBambinoDto extends PartialType(PickType(CreaBambinoDto, ["n
   storia?: string | null;
 }
 
+export class UscitaBambinoDto {
+  @ApiProperty({ example: "2026-12-20", description: "Il giorno dell'uscita: non nel futuro" })
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: "La data non è valida (AAAA-MM-GG)." })
+  @IsDateString({ strict: true }, { message: "La data non è valida (AAAA-MM-GG)." })
+  data: string;
+
+  @ApiProperty({ example: "La famiglia si è trasferita" })
+  @IsString(OBBLIGATORIO("Il motivo"))
+  @Matches(/\S/, OBBLIGATORIO("Il motivo"))
+  @MaxLength(500)
+  motivo: string;
+}
+
 // Il modulo arriva come multipart: le caselle sono testo ("true" o "false"). Una casella non inviata vale no (FR-CON-01).
 const CASELLA = () => Transform(({ value }) => value === true || value === "true");
 const MESSAGGIO_CASELLA = { message: "Ogni casella è sì o no." };

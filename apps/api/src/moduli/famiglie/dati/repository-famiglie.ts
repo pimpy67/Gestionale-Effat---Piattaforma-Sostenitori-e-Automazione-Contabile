@@ -142,6 +142,22 @@ export class RepositoryFamiglie {
     });
   }
 
+  trovaBambino(id: string) {
+    return this.prisma.bambino.findUnique({ where: { id } });
+  }
+
+  // null se il bambino è già uscito: la condizione è nella scrittura, così due invii insieme non si sovrascrivono.
+  esciDalProgramma(id: string, uscitoIl: Date, motivo: string, autoreId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const prima = await tx.bambino.findUnique({ where: { id } });
+      const data = { stato: "uscito", uscito_il: uscitoIl, motivo_uscita: motivo } as const;
+      const { count } = await tx.bambino.updateMany({ where: { id, stato: "attivo" }, data });
+      if (!prima || count === 0) return null;
+      await registraCambi(tx, autoreId, "bambino", prima, data);
+      return tx.bambino.findUniqueOrThrow({ where: { id } });
+    });
+  }
+
   // Il codice BAM si assegna alla conferma della scheda, una volta sola (FR-COD-01).
   async confermaBambino(bambinoId: string, autoreId: string) {
     return this.prisma.$transaction(async (tx) => {

@@ -1132,6 +1132,55 @@
         ]
       }
     },
+    "/api/v1/famiglie/bambini/{bambinoId}/uscita": {
+      "post": {
+        "operationId": "FamiglieController_esciDalProgramma",
+        "parameters": [
+          {
+            "name": "bambinoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UscitaBambinoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BambinoRisposta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Il bambino è già uscito dal programma"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Il bambino esce dal programma, con data e motivo; non si cancella e lo storico resta (AMM-02 AC-04)",
+        "tags": [
+          "famiglie"
+        ]
+      }
+    },
     "/api/v1/famiglie/{id}/moduli-consenso": {
       "post": {
         "operationId": "FamiglieController_registraModulo",
@@ -2680,6 +2729,24 @@
           "nome",
           "dataNascita",
           "villaggio"
+        ]
+      },
+      "UscitaBambinoDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "example": "2026-12-20",
+            "description": "Il giorno dell'uscita: non nel futuro"
+          },
+          "motivo": {
+            "type": "string",
+            "example": "La famiglia si è trasferita"
+          }
+        },
+        "required": [
+          "data",
+          "motivo"
         ]
       },
       "RevocaDto": {

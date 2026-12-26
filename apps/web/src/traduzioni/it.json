@@ -272,6 +272,20 @@
       "conferma": "Conferma la scheda",
       "confermato": "Scheda confermata: il codice è {{codice}}."
     },
+    "uscita": {
+      "stato": "Stato",
+      "attivo": "Attivo",
+      "uscito": "Uscito dal programma il {{data}}: {{motivo}}",
+      "apri": "Non più nel programma",
+      "apriPer": "Non più nel programma: {{nome}}",
+      "titolo": "{{nome}} non è più nel programma",
+      "nota": "Il bambino non viene cancellato: la scheda, le foto e le pagelle restano consultabili.",
+      "data": "Non è più seguito dal",
+      "motivo": "Motivo",
+      "esempio": "Per esempio: la famiglia si è trasferita.",
+      "conferma": "Conferma",
+      "salvata": "Salvato: {{nome}} non è più nel programma."
+    },
     "consensoTitolo": "Modulo di consenso",
     "nessunModulo": "Nessun modulo caricato: tutte le caselle valgono no.",
     "ultimoModulo": "Modulo firmato il {{data}}, raccolto da {{chi}}.",

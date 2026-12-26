@@ -266,4 +266,36 @@ describe("famiglie: scansione del modulo di consenso (FR-CON-01, FR-RUO-02)", ()
     await aggiungi(seconda, { confermaDoppione: true }).expect(201);
     expect(await quanti()).toBe(3);
   });
+
+  it("il bambino esce dal programma con data e motivo, una volta sola, e resta in archivio", async () => {
+    const bearer = `Bearer ${await accedi(await creaUtente("admin-uscita", "amministratore"))}`;
+    const volontario = `Bearer ${await accedi(await creaUtente("volontario-uscita", "volontario"))}`;
+    const id = await nuovaFamiglia(bearer);
+    const { body: bambino } = await request(http)
+      .post(`/api/v1/famiglie/${id}/bambini`)
+      .set("Authorization", bearer)
+      .send({ nome: `Joseph ${corsa}`, dataNascita: "2014-02-10", villaggio: "Lira" })
+      .expect(201);
+    const esci = (dati: object, chi = bearer) => request(http).post(`/api/v1/famiglie/bambini/${bambino.id}/uscita`).set("Authorization", chi).send(dati);
+    const valida = { data: "2026-12-20", motivo: " La famiglia si è trasferita " };
+
+    for (const sbagliata of [{ data: "2026-12-20" }, { ...valida, motivo: " " }, { ...valida, data: "2026-02-31" }, { ...valida, data: "2014-02-09" }, { ...valida, data: "2999-01-01" }]) {
+      await esci(sbagliata).expect(400);
+    }
+    await esci(valida, volontario).expect(403);
+    await request(http).post("/api/v1/famiglie/bambini/00000000-0000-4000-8000-000000000000/uscita").set("Authorization", bearer).send(valida).expect(404);
+
+    const { body: uscito } = await esci(valida).expect(200);
+    expect(uscito).toMatchObject({ stato: "uscito", uscitoIl: "2026-12-20", motivoUscita: "La famiglia si è trasferita" });
+    await esci({ ...valida, motivo: "Altro" }).expect(409);
+
+    const { body: scheda } = await request(http).get(`/api/v1/famiglie/${id}`).set("Authorization", bearer).expect(200);
+    expect(scheda.bambini).toEqual([uscito]);
+    const righe = await prisma.registroModifiche.findMany({ where: { record_id: bambino.id, campo: { not: "creazione" } } });
+    expect(righe.map((r) => [r.campo, r.valore_precedente, r.valore_nuovo]).sort()).toEqual([
+      ["motivo_uscita", null, "La famiglia si è trasferita"],
+      ["stato", "attivo", "uscito"],
+      ["uscito_il", null, "2026-12-20"],
+    ]);
+  });
 });

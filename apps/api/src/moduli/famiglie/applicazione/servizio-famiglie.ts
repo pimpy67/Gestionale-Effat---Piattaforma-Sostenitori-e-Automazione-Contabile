@@ -2,6 +2,8 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { consensiEffettivi, moduloCorrente, type Scopo } from "../dominio/consensi";
 import { messaggioDoppione, possibiliDoppioni } from "../dominio/doppioni";
 import { percorsoArchiviato, riconosciTipoScansione, tipoDaPercorso } from "../dominio/scansione";
+import { erroreDataUscita, oggiInItalia } from "../dominio/uscita";
+import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
 import { ArchivioFile } from "../../../comune/archivio/archivio-file";
 import { comeModulo, DatiBambino, DatiFamiglia, DatiModulo, FamigliaConModuli, ModificheBambino, RepositoryFamiglie } from "../dati/repository-famiglie";
 
@@ -53,6 +55,17 @@ export class ServizioFamiglie {
     const bambino = await this.repository.aggiornaBambino(id, dati, autoreId);
     if (!bambino) throw new NotFoundException("Bambino non trovato.");
     return bambino;
+  }
+
+  // Il bambino non si cancella mai: cambia stato e lo storico resta (AMM-02 AC-04).
+  async esciDalProgramma(id: string, data: string, motivo: string, adesso: Date, autoreId: string) {
+    const bambino = await this.repository.trovaBambino(id);
+    if (!bambino) throw new NotFoundException("Bambino non trovato.");
+    const errore = erroreDataUscita(data, bambino.data_nascita.toISOString().slice(0, 10), oggiInItalia(adesso));
+    if (errore) throw new ErroreValidazione([{ campo: "data", messaggio: errore }]);
+    const uscito = await this.repository.esciDalProgramma(id, new Date(data), motivo.trim(), autoreId);
+    if (!uscito) throw new ConflictException("Il bambino è già uscito dal programma.");
+    return uscito;
   }
 
   // Stesso nome e stessa data di nascita: si avvisa con un 409, e decide l'amministratore (AMM-02 AC-03).

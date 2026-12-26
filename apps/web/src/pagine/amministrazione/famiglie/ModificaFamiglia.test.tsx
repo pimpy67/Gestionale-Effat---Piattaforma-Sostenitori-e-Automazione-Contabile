@@ -88,6 +88,25 @@ describe("modifica di famiglia e bambini (AMM-02)", () => {
     expect(form).toBeInTheDocument();
   });
 
+  it("uscita dal programma: chiede data e motivo, poi mostra lo stato e toglie il pulsante (AC-04)", async () => {
+    vi.mocked(api.POST).mockResolvedValue(esito(200, { data: {} }));
+    const form = await apri("Non più nel programma", "Grase non è più nel programma");
+    scrivi(form, "Non è più seguito dal", "2026-12-20");
+    scrivi(form, "Motivo", " Trasferita ");
+    vi.mocked(api.GET).mockResolvedValue(
+      esito(200, { data: { ...famiglia, bambini: [{ ...grace, stato: "uscito", uscitoIl: "2026-12-20", motivoUscita: "Trasferita" }] } }),
+    );
+    fireEvent.submit(form);
+    expect(await screen.findByText("Uscito dal programma il 20 dicembre 2026: Trasferita")).toBeInTheDocument();
+    expect(api.POST).toHaveBeenCalledWith("/api/v1/famiglie/bambini/{bambinoId}/uscita", {
+      params: { path: { bambinoId: "b1" } },
+      body: { data: "2026-12-20", motivo: "Trasferita" },
+    });
+    expect(screen.queryByText("Non più nel programma")).not.toBeInTheDocument();
+    expect(screen.queryByText("Conferma la scheda")).not.toBeInTheDocument();
+    expect(screen.getByText("Modifica")).toBeInTheDocument();
+  });
+
   it("un solo modulo aperto alla volta: aggiungere chiude la modifica", async () => {
     await apri("Modifica", "Modifica Grase");
     expect(screen.queryByRole("form", { name: "Aggiungi il bambino" })).not.toBeInTheDocument();

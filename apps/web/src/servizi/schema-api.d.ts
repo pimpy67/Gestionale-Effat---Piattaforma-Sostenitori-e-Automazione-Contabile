@@ -467,6 +467,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/famiglie/bambini/{bambinoId}/uscita": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Il bambino esce dal programma, con data e motivo; non si cancella e lo storico resta (AMM-02 AC-04) */
+        post: operations["FamiglieController_esciDalProgramma"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/famiglie/{id}/moduli-consenso": {
         parameters: {
             query?: never;
@@ -940,6 +957,15 @@ export interface components {
             storia?: string;
             /** @description Vero per aggiungere il bambino anche se è un possibile doppione (AMM-02 AC-03) */
             confermaDoppione?: boolean;
+        };
+        UscitaBambinoDto: {
+            /**
+             * @description Il giorno dell'uscita: non nel futuro
+             * @example 2026-12-20
+             */
+            data: string;
+            /** @example La famiglia si è trasferita */
+            motivo: string;
         };
         RevocaDto: {
             /**
@@ -1825,6 +1851,38 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BambinoRisposta"];
                 };
+            };
+        };
+    };
+    FamiglieController_esciDalProgramma: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bambinoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UscitaBambinoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BambinoRisposta"];
+                };
+            };
+            /** @description Il bambino è già uscito dal programma */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

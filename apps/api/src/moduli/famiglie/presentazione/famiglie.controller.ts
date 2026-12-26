@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   NotFoundException,
   Param,
   ParseUUIDPipe,
@@ -18,7 +19,7 @@ import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { ServizioFamiglie } from "../applicazione/servizio-famiglie";
 import { DIMENSIONE_MASSIMA_SCANSIONE } from "../dominio/scansione";
-import { AggiornaBambinoDto, AggiornaFamigliaDto, CreaBambinoDto, CreaFamigliaDto, RegistraModuloDto, RevocaDto } from "./dto";
+import { AggiornaBambinoDto, AggiornaFamigliaDto, CreaBambinoDto, CreaFamigliaDto, RegistraModuloDto, RevocaDto, UscitaBambinoDto } from "./dto";
 import { BambinoRisposta, bambinoRisposta, FamigliaRisposta, famigliaRisposta } from "./risposte";
 
 const ID = new ParseUUIDPipe({ exceptionFactory: () => new NotFoundException("Non trovato.") });
@@ -83,6 +84,15 @@ export class FamiglieController {
   @ApiCreatedResponse({ type: BambinoRisposta })
   async confermaBambino(@IdentitaCorrente() autore: Identita, @Param("bambinoId", ID) bambinoId: string): Promise<BambinoRisposta> {
     return bambinoRisposta(await this.famiglie.confermaBambino(bambinoId, autore.id));
+  }
+
+  @Post("bambini/:bambinoId/uscita")
+  @HttpCode(200)
+  @ApiOperation({ summary: "Il bambino esce dal programma, con data e motivo; non si cancella e lo storico resta (AMM-02 AC-04)" })
+  @ApiOkResponse({ type: BambinoRisposta })
+  @ApiConflictResponse({ description: "Il bambino è già uscito dal programma" })
+  async esciDalProgramma(@IdentitaCorrente() autore: Identita, @Param("bambinoId", ID) bambinoId: string, @Body() dati: UscitaBambinoDto): Promise<BambinoRisposta> {
+    return bambinoRisposta(await this.famiglie.esciDalProgramma(bambinoId, dati.data, dati.motivo, new Date(), autore.id));
   }
 
   @Post(":id/moduli-consenso")
