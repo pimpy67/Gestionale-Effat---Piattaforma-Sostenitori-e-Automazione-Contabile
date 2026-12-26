@@ -8,12 +8,13 @@ import { AccessiModule } from "./moduli/accessi/accessi.module";
 import { FamiglieModule } from "./moduli/famiglie/famiglie.module";
 import { MediaModule } from "./moduli/media/media.module";
 import { CatalogoModule } from "./moduli/catalogo/catalogo.module";
+import { NotizieModule } from "./moduli/notizie/notizie.module";
 import { RichiesteModule } from "./moduli/richieste/richieste.module";
 import { SaluteModule } from "./moduli/salute/salute.module";
 
 // Modulo radice dell'API. I moduli di business (cap. 14.1) si aggiungono qui, uno per cartella di src/moduli.
 // AccessiModule registra le guardie globali: ogni route è protetta, salvo quelle segnate @Pubblica().
 @Module({
-  imports: [ConfigModule.forRoot(opzioniConfigurazione), DatabaseModule, CodaModule, OrologioModule, AccessiModule, FamiglieModule, MediaModule, CatalogoModule, RichiesteModule, SaluteModule],
+  imports: [ConfigModule.forRoot(opzioniConfigurazione), DatabaseModule, CodaModule, OrologioModule, AccessiModule, FamiglieModule, MediaModule, CatalogoModule, RichiesteModule, NotizieModule, SaluteModule],
 })
 export class AppModule {}

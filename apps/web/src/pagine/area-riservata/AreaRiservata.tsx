@@ -2,6 +2,7 @@ import { IonButton, IonButtons, IonContent, IonHeader, IonPage, IonTitle, IonToo
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useSessione } from "../../sessione/ContestoSessione";
+import { ElencoNotizie } from "../vetrina/ElencoNotizie";
 import { puoGestire } from "../../sessione/PaginaAmministratore";
 
 // Pagina provvisoria dell'area riservata: mostra chi è entrato e permette di uscire.
@@ -38,13 +39,20 @@ export default function AreaRiservata() {
         {profilo.ruoli.includes("amministratore") && (
           <IonButton routerLink="/amministrazione/famiglie">{t("famiglie.titolo")}</IonButton>
         )}
+        {profilo.ruoli.includes("amministratore") && (
+          <IonButton routerLink="/amministrazione/notizie">{t("notizie.titolo")}</IonButton>
+        )}
         {puoGestire(profilo, "prepara_richieste") && (
           <IonButton routerLink="/amministrazione/richieste">{t("richieste.titolo")}</IonButton>
         )}
         {puoGestire(profilo, "prepara_richieste") && (
           <IonButton routerLink="/amministrazione/categorie">{t("categorie.titolo")}</IonButton>
         )}
+        <IonButton routerLink="/vetrina" fill="outline">
+          {t("vetrina.apri")}
+        </IonButton>
         <p>{t("areaRiservata.inCostruzione")}</p>
+        <ElencoNotizie />
       </IonContent>
     </IonPage>
   );

@@ -44,6 +44,28 @@
     "registratiPerDonare": "Registrati per donare",
     "haiAccount": "Ho già un account"
   },
+  "notizie": {
+    "titolo": "Notizie",
+    "spiegazione": "Le vedono tutti quelli che entrano nella vetrina, ospiti compresi.",
+    "nuova": "Nuova notizia",
+    "pubblica": "Pubblica",
+    "correggi": "Correggi",
+    "salva": "Salva le modifiche",
+    "cancella": "Cancella",
+    "cancellaDomanda": "Cancellare la notizia?",
+    "annulla": "Annulla",
+    "nessuna": "Nessuna notizia.",
+    "campoTitolo": "Titolo",
+    "testo": "Testo",
+    "link": "Collegamento (facoltativo)",
+    "linkAiuto": "La newsletter o una pagina del sito, con https://",
+    "fine": "Ultimo giorno (facoltativo)",
+    "fineAiuto": "Dal giorno dopo non si vede più.",
+    "pubblicataIl": "Pubblicata il {{data}}.",
+    "finoAl": "Si vede fino al {{data}} compreso.",
+    "finitaIl": "Non si vede più dal giorno dopo il {{data}}.",
+    "leggi": "Leggi"
+  },
   "vociFisse": {
     "titolo": "Aiuti sempre disponibili",
     "spiegazione": "Servono tutto l'anno: li consegniamo alla famiglia che ne ha più bisogno.",

@@ -2870,6 +2870,180 @@
         ]
       }
     },
+    "/api/v1/notizie": {
+      "get": {
+        "operationId": "NotizieController_elenca",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NotiziaRisposta"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Le notizie da mostrare oggi, le più recenti per prime",
+        "tags": [
+          "notizie"
+        ]
+      },
+      "post": {
+        "operationId": "NotizieController_crea",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreaNotiziaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotiziaRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Pubblica una notizia",
+        "tags": [
+          "notizie"
+        ]
+      }
+    },
+    "/api/v1/notizie/tutte": {
+      "get": {
+        "operationId": "NotizieController_tutte",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NotiziaRisposta"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tutte le notizie, anche quelle finite",
+        "tags": [
+          "notizie"
+        ]
+      }
+    },
+    "/api/v1/notizie/{id}": {
+      "patch": {
+        "operationId": "NotizieController_aggiorna",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AggiornaNotiziaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotiziaRisposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Corregge una notizia; ogni cambiamento va nel registro",
+        "tags": [
+          "notizie"
+        ]
+      },
+      "delete": {
+        "operationId": "NotizieController_cancella",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancella una notizia",
+        "tags": [
+          "notizie"
+        ]
+      }
+    },
     "/api/v1/salute": {
       "get": {
         "operationId": "SaluteController_controlla",
@@ -4520,6 +4694,95 @@
         "required": [
           "voce"
         ]
+      },
+      "NotiziaRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "titolo": {
+            "type": "string"
+          },
+          "testo": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string",
+            "nullable": true
+          },
+          "pubblicataIl": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fineIl": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-01-06"
+          }
+        },
+        "required": [
+          "id",
+          "titolo",
+          "testo",
+          "link",
+          "pubblicataIl",
+          "fineIl"
+        ]
+      },
+      "CreaNotiziaDto": {
+        "type": "object",
+        "properties": {
+          "titolo": {
+            "type": "string",
+            "example": "Campagna di Natale"
+          },
+          "testo": {
+            "type": "string",
+            "example": "Fino all'Epifania raccogliamo materassi per 20 famiglie."
+          },
+          "link": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://effataitalia.it/newsletter",
+            "description": "Newsletter o pagina del sito; null per toglierlo"
+          },
+          "fineIl": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-01-06",
+            "description": "L'ultimo giorno in cui si vede; null = senza fine"
+          }
+        },
+        "required": [
+          "titolo",
+          "testo"
+        ]
+      },
+      "AggiornaNotiziaDto": {
+        "type": "object",
+        "properties": {
+          "titolo": {
+            "type": "string",
+            "example": "Campagna di Natale"
+          },
+          "testo": {
+            "type": "string",
+            "example": "Fino all'Epifania raccogliamo materassi per 20 famiglie."
+          },
+          "link": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://effataitalia.it/newsletter",
+            "description": "Newsletter o pagina del sito; null per toglierlo"
+          },
+          "fineIl": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-01-06",
+            "description": "L'ultimo giorno in cui si vede; null = senza fine"
+          }
+        }
       },
       "StatoSalute": {
         "type": "object",

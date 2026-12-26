@@ -48,6 +48,7 @@ function mostra(percorso: string, richiesta: object = grace) {
         : rotta === "/api/v1/richieste/vetrina/{codice}" ? richiesta
         : rotta === "/api/v1/me/carrello" ? { voci: salvati.carrello, totaleCentesimi: 18000 }
         : rotta === "/api/v1/me/preferiti" ? salvati.preferiti
+        : rotta === "/api/v1/notizie" ? []
         : { items: [grace, senzaConsenso, famiglia], page: 1, pageSize: 20, totalItems: 3 },
       ),
     )) as never);

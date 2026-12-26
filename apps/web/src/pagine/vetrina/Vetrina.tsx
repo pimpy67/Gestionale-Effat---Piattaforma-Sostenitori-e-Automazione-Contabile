@@ -10,6 +10,7 @@ import { api, type Schemi } from "../../servizi/api";
 import { inEuro } from "../../servizi/importi";
 import { useInvio } from "../../servizi/useInvio";
 import { useLinkFoto } from "../../servizi/useLinkFoto";
+import { ElencoNotizie } from "./ElencoNotizie";
 import { FotoVetrina } from "./FotoVetrina";
 import { InvitoOspite } from "./InvitoOspite";
 import { perChi, titoloRichiesta } from "./testi";
@@ -122,6 +123,7 @@ export default function Vetrina() {
         </>
       )}
       <VociFisse categorie={categorie.filter((c) => c.tipo === "voce_fissa" && c.inVetrina)} uso={uso} />
+      <ElencoNotizie />
       <section className="gruppo" aria-labelledby={`${id}-giorno`}>
         <h2 id={`${id}-giorno`}>{t("vetrina.giorno.titolo")}</h2>
         <p>{t("vetrina.giorno.testo")}</p>

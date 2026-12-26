@@ -955,6 +955,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notizie": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Le notizie da mostrare oggi, le più recenti per prime */
+        get: operations["NotizieController_elenca"];
+        put?: never;
+        /** Pubblica una notizia */
+        post: operations["NotizieController_crea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notizie/tutte": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tutte le notizie, anche quelle finite */
+        get: operations["NotizieController_tutte"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notizie/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancella una notizia */
+        delete: operations["NotizieController_cancella"];
+        options?: never;
+        head?: never;
+        /** Corregge una notizia; ogni cambiamento va nel registro */
+        patch: operations["NotizieController_aggiorna"];
+        trace?: never;
+    };
     "/api/v1/salute": {
         parameters: {
             query?: never;
@@ -1506,6 +1559,48 @@ export interface components {
              * @example RIC-0042
              */
             voce: string;
+        };
+        NotiziaRisposta: {
+            id: string;
+            titolo: string;
+            testo: string;
+            link: string | null;
+            /** Format: date-time */
+            pubblicataIl: string;
+            /** @example 2027-01-06 */
+            fineIl: string | null;
+        };
+        CreaNotiziaDto: {
+            /** @example Campagna di Natale */
+            titolo: string;
+            /** @example Fino all'Epifania raccogliamo materassi per 20 famiglie. */
+            testo: string;
+            /**
+             * @description Newsletter o pagina del sito; null per toglierlo
+             * @example https://effataitalia.it/newsletter
+             */
+            link?: string | null;
+            /**
+             * @description L'ultimo giorno in cui si vede; null = senza fine
+             * @example 2027-01-06
+             */
+            fineIl?: string | null;
+        };
+        AggiornaNotiziaDto: {
+            /** @example Campagna di Natale */
+            titolo?: string;
+            /** @example Fino all'Epifania raccogliamo materassi per 20 famiglie. */
+            testo?: string;
+            /**
+             * @description Newsletter o pagina del sito; null per toglierlo
+             * @example https://effataitalia.it/newsletter
+             */
+            link?: string | null;
+            /**
+             * @description L'ultimo giorno in cui si vede; null = senza fine
+             * @example 2027-01-06
+             */
+            fineIl?: string | null;
         };
         StatoSalute: Record<string, never>;
     };
@@ -3342,6 +3437,123 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    NotizieController_elenca: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotiziaRisposta"][];
+                };
+            };
+        };
+    };
+    NotizieController_crea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreaNotiziaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotiziaRisposta"];
+                };
+            };
+        };
+    };
+    NotizieController_tutte: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotiziaRisposta"][];
+                };
+            };
+        };
+    };
+    NotizieController_cancella: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    NotizieController_aggiorna: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AggiornaNotiziaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotiziaRisposta"];
+                };
             };
             404: {
                 headers: {

@@ -1195,3 +1195,15 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 **Da sapere**
 - Il pagamento non c'è ancora (M3): la pagina lo dice.
 - La voce "sostegno della casa famiglia" dovrebbe rimandare al calendario solidale (FR-CAT-01): per ora c'è solo il riquadro "Adotta un giorno". Le categorie non hanno un modo per indicarlo.
+
+## 27/12/2026 (seconda parte) – Notizie e newsletter (M2)
+
+**Fatto**
+- L'amministratore pubblica, corregge e cancella avvisi brevi con titolo, testo, collegamento e ultimo giorno (FR-INF-01). Ogni operazione va nel registro.
+- Le notizie si leggono nella vetrina, ospiti compresi, e nell'area riservata. La newsletter resta in VERIF!CO: qui c'è solo il collegamento, che deve iniziare con https.
+
+**Verifica**
+- E2e: 101 su 101. Unit API: 610 su 610. Web: 126 su 126. Prova nel browser: pubblicata, letta nella vetrina, cancellata.
+
+**Da decidere**
+- La foto della notizia (FR-INF-01) manca: oggi ogni foto appartiene a un bambino, con il suo consenso. Per foto generiche serve una tabella o una colonna nuova, da decidere con Andrea.

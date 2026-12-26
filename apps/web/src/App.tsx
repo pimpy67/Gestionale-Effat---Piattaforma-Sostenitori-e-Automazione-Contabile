@@ -5,6 +5,7 @@ import Categorie from "./pagine/amministrazione/categorie/Categorie";
 import SchedaCategoria from "./pagine/amministrazione/categorie/SchedaCategoria";
 import Famiglie from "./pagine/amministrazione/famiglie/Famiglie";
 import SchedaFamiglia from "./pagine/amministrazione/famiglie/SchedaFamiglia";
+import Notizie from "./pagine/amministrazione/notizie/Notizie";
 import Richieste from "./pagine/amministrazione/richieste/Richieste";
 import SchedaRichiesta from "./pagine/amministrazione/richieste/SchedaRichiesta";
 import SchedaUtente from "./pagine/amministrazione/utenti/SchedaUtente";
@@ -107,6 +108,14 @@ export default function App() {
               element={
                 <PaginaAmministratore>
                   <SchedaFamiglia />
+                </PaginaAmministratore>
+              }
+            />
+            <Route
+              path="/amministrazione/notizie"
+              element={
+                <PaginaAmministratore>
+                  <Notizie />
                 </PaginaAmministratore>
               }
             />
