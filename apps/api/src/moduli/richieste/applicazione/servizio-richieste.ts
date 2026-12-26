@@ -1,11 +1,11 @@
 import { ConflictException, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
 import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
 import { DatiRichiesta, RepositoryRichieste, RichiestaCompleta } from "../dati/repository-richieste";
-import { erroreBambino, erroreCategoria, parole, unSoloBeneficiario, type StatoRichiesta } from "../dominio/richieste";
+import { erroreBambino, erroreCategoria, erroreFoto, parole, unSoloBeneficiario, type StatoRichiesta } from "../dominio/richieste";
 
 const SOLO_BOZZE = "Si può fare solo finché la richiesta è in bozza.";
 
-// Le richieste di sostegno (AMM-01). Per ora solo le bozze: foto e approvazione sono i passi successivi.
+// Le richieste di sostegno (AMM-01). Per ora solo le bozze con le loro foto: l'approvazione è il passo successivo.
 @Injectable()
 export class ServizioRichieste {
   constructor(private readonly repository: RepositoryRichieste) {}
@@ -50,6 +50,25 @@ export class ServizioRichieste {
   async elimina(id: string, autoreId: string): Promise<void> {
     const { titolo } = await this.trova(id);
     if (!(await this.repository.eliminaBozza(id, titolo, autoreId))) throw new ConflictException(SOLO_BOZZE);
+  }
+
+  async foto(id: string) {
+    return this.leggiFoto(await this.trova(id));
+  }
+
+  async scegliFoto(id: string, contenutoIds: string[], autoreId: string) {
+    const richiesta = await this.trova(id);
+    const { consensoPubblicazione, foto } = await this.leggiFoto(richiesta);
+    const errore = erroreFoto(contenutoIds, foto.map((f) => f.id), consensoPubblicazione);
+    if (errore) throw new UnprocessableEntityException(errore);
+    if (!(await this.repository.salvaFoto(id, contenutoIds, autoreId))) throw new ConflictException(SOLO_BOZZE);
+    return this.leggiFoto(richiesta);
+  }
+
+  // Senza consenso alla pubblicazione non si propone nessuna foto, nemmeno quelle scelte prima della revoca (FR-CON-01).
+  private async leggiFoto(richiesta: RichiestaCompleta) {
+    const consensoPubblicazione = await this.repository.consensoPubblicazione(richiesta.bambino?.famiglia_id ?? richiesta.famiglia!.id);
+    return { consensoPubblicazione, foto: consensoPubblicazione ? await this.repository.fotoPubblicabili(richiesta) : [] };
   }
 
   private async verificaCategoria(id: string): Promise<void> {

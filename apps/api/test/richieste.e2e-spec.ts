@@ -173,6 +173,43 @@ describe("richieste di sostegno in bozza (AMM-01, FR-CAT-01)", () => {
     expect((await chiama("get", `/${body.id}`).expect(200)).body.costoCentesimi).toBe(18000);
   });
 
+  it("le foto: solo quelle pubbliche del bambino, nell'ordine scelto, finché è una bozza e c'è il consenso", async () => {
+    const { body: bozza } = await chiama("post", "").send(valida()).expect(201);
+    const foto = async (dati: object = {}) =>
+      (await prisma.contenuto.create({ data: { bambino_id: id.joseph, autore_id: id.admin!, tipo: "foto", visibilita: "pubblica", percorso_file: `foto/${randomBytes(4).toString("hex")}.jpg`, ...dati } })).id;
+    const [a, b, c] = [await foto(), await foto(), await foto()];
+    const vietate = [await foto({ visibilita: "riservata" }), await foto({ nascosto: true }), await foto({ bambino_id: id.uscita }), await foto({ tipo: "pagella" })];
+    const scegli = (contenutoIds: string[], stato: number) => chiama("patch", `/${bozza.id}/foto`).send({ contenutoIds }).expect(stato);
+    const leggi = async () => (await chiama("get", `/${bozza.id}/foto`).expect(200)).body;
+
+    expect(await leggi()).toEqual({ consensoPubblicazione: false, foto: [] });
+    await scegli([a], 422);
+    const modulo = await prisma.moduloConsenso.create({ data: { famiglia_id: id.famiglia!, firmato_il: new Date("2026-12-01"), raccolto_da: "Prova", percorso_file: "moduli/prova.pdf", consenso_pubblicazione: true } });
+
+    for (const vietata of vietate) await scegli([a, vietata], 422);
+    await scegli([a, a], 400);
+    await scegli([c, a], 200);
+    await scegli([c, a], 200); // uguale a prima: niente riga nel registro
+    await scegli([a, b, c], 200);
+    expect(await leggi()).toEqual({ consensoPubblicazione: true, foto: [{ id: a, posizione: 1 }, { id: b, posizione: 2 }, { id: c, posizione: 3 }] });
+    const righe = await prisma.registroModifiche.findMany({ where: { record_id: bozza.id, campo: "foto" }, orderBy: { creato_il: "asc" } });
+    expect(righe.map((r) => [r.valore_precedente, r.valore_nuovo])).toEqual([[null, `${c}, ${a}`], [`${c}, ${a}`, `${a}, ${b}, ${c}`]]);
+
+    // Una foto nascosta, o la revoca del consenso, valgono subito.
+    await prisma.contenuto.update({ where: { id: a }, data: { nascosto: true } });
+    expect((await leggi()).foto).toEqual([{ id: b, posizione: 2 }, { id: c, posizione: 3 }]);
+    await prisma.moduloConsenso.update({ where: { id: modulo.id }, data: { revoca_pubblicazione_il: new Date() } });
+    expect(await leggi()).toEqual({ consensoPubblicazione: false, foto: [] });
+    await prisma.moduloConsenso.update({ where: { id: modulo.id }, data: { revoca_pubblicazione_il: null } });
+
+    await chiama("patch", `/${bozza.id}/foto`, "volontario-abilitato").send({ contenutoIds: [] }).expect(403);
+    await prisma.richiesta.update({ where: { id: bozza.id }, data: { stato: "aperta" } });
+    await scegli([b], 409);
+    await prisma.richiesta.update({ where: { id: bozza.id }, data: { stato: "bozza" } });
+    await chiama("delete", `/${bozza.id}`).expect(204); // si cancella anche con le foto scelte
+    expect(await prisma.contenuto.count({ where: { id: { in: [a, b, c] } } })).toBe(3);
+  });
+
   it("solo l'amministratore, per ora", async () => {
     for (const chi of ["volontario-abilitato", "volontario", "ospite"]) {
       await chiama("get", "", chi).expect(403);

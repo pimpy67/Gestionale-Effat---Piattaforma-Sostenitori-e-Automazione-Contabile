@@ -45,6 +45,7 @@ function mostra(percorso: string, richiesta: object = bozza) {
         rotta === "/api/v1/categorie" ? categorie
         : rotta === "/api/v1/richieste/beneficiari" ? [joseph]
         : rotta === "/api/v1/richieste/{id}" ? richiesta
+        : rotta === "/api/v1/richieste/{id}/foto" ? { consensoPubblicazione: true, foto: [] }
         : { items: [richiesta], page: 1, pageSize: 20, totalItems: 1 },
       ),
     )) as never);

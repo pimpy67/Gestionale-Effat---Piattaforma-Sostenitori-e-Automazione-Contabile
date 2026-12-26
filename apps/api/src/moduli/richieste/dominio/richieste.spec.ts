@@ -1,4 +1,4 @@
-import { erroreBambino, erroreCategoria, parole, unSoloBeneficiario } from "./richieste";
+import { erroreBambino, erroreCategoria, parole, unSoloBeneficiario, erroreFoto } from "./richieste";
 
 describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
   it("vanno bene solo le categorie delle richieste personali", () => {
@@ -23,5 +23,17 @@ describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
   it("la ricerca ignora gli spazi in più", () => {
     expect(parole("  Grace   Lira ")).toEqual(["Grace", "Lira"]);
     expect(parole(" ")).toEqual([]);
+  });
+});
+
+describe("foto di una richiesta (FR-FOTO-01, FR-CON-01)", () => {
+  it("solo foto pubblicabili, e solo con il consenso alla pubblicazione", () => {
+    expect(erroreFoto(["b", "a"], ["a", "b", "c"], true)).toBeNull();
+    expect(erroreFoto(["a", "x"], ["a", "b"], true)).toMatch("solo le foto pubbliche");
+    expect(erroreFoto(["a"], ["a"], false)).toMatch("Manca il consenso");
+  });
+
+  it("le foto si possono sempre togliere tutte", () => {
+    expect(erroreFoto([], [], false)).toBeNull();
   });
 });

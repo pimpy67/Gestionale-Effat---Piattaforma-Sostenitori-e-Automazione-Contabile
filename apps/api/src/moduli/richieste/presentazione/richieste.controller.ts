@@ -4,7 +4,7 @@ import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { ServizioRichieste } from "../applicazione/servizio-richieste";
 import type { RichiestaCompleta } from "../dati/repository-richieste";
-import { AggiornaRichiestaDto, CandidatoRisposta, CercaBeneficiariDto, CreaRichiestaDto, ElencoRichiesteDto, ElencoRichiesteRisposta, RichiestaRisposta } from "./dto";
+import { AggiornaRichiestaDto, CandidatoRisposta, CercaBeneficiariDto, CreaRichiestaDto, ElencoRichiesteDto, ElencoRichiesteRisposta, FotoRichiestaRisposta, RichiestaRisposta, ScegliFotoDto } from "./dto";
 
 const ID = new ParseUUIDPipe({ exceptionFactory: () => new NotFoundException("Richiesta non trovata.") });
 
@@ -58,6 +58,22 @@ export class RichiesteController {
   @ApiConflictResponse({ description: "La richiesta non è più in bozza" })
   async aggiorna(@IdentitaCorrente() autore: Identita, @Param("id", ID) id: string, @Body() dati: AggiornaRichiestaDto): Promise<RichiestaRisposta> {
     return richiestaRisposta(await this.richieste.aggiorna(id, { ...dati, titolo: dati.titolo?.trim(), storia: dati.storia?.trim() }, autore.id));
+  }
+
+  @Get(":id/foto")
+  @ApiOperation({ summary: "Le foto pubbliche del beneficiario, con quelle scelte per la vetrina (FR-FOTO-01)" })
+  @ApiOkResponse({ type: FotoRichiestaRisposta })
+  foto(@Param("id", ID) id: string): Promise<FotoRichiestaRisposta> {
+    return this.richieste.foto(id);
+  }
+
+  @Patch(":id/foto")
+  @ApiOperation({ summary: "Sceglie le foto di una bozza, nell'ordine: la prima è la copertina (AMM-01 AC-06)" })
+  @ApiOkResponse({ type: FotoRichiestaRisposta })
+  @ApiConflictResponse({ description: "La richiesta non è più in bozza" })
+  @ApiUnprocessableEntityResponse({ description: "Foto non pubblica o di un altro beneficiario, oppure manca il consenso" })
+  scegliFoto(@IdentitaCorrente() autore: Identita, @Param("id", ID) id: string, @Body() { contenutoIds }: ScegliFotoDto): Promise<FotoRichiestaRisposta> {
+    return this.richieste.scegliFoto(id, contenutoIds, autore.id);
   }
 
   @Delete(":id")

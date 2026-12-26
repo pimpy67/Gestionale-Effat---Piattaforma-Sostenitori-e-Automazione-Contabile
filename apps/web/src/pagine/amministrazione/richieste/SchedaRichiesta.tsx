@@ -8,6 +8,7 @@ import { PaginaGestione } from "../../../componenti/PaginaGestione";
 import { api, type Schemi } from "../../../servizi/api";
 import { inEuro } from "../../../servizi/importi";
 import { useInvio } from "../../../servizi/useInvio";
+import { FotoRichiesta } from "./FotoRichiesta";
 import { FormRichiesta, type DatiRichiesta } from "./FormRichiesta";
 
 const ELENCO = "/amministrazione/richieste";
@@ -71,6 +72,7 @@ export default function SchedaRichiesta() {
               <FormRichiesta key={richiesta.id} titolo={t("richieste.scheda")} iniziale={richiesta} invio={modifica} testoSalva={t("richieste.salva")} salva={(dati) => void salva(dati)}>
                 {salvata && <Avviso tipo="successo">{t("richieste.salvata")}</Avviso>}
               </FormRichiesta>
+              <FotoRichiesta richiestaId={richiesta.id} modificabile perFamiglia={richiesta.beneficiario.tipo === "famiglia"} />
               <div className="pagina-modulo">
                 <IonButton color="danger" fill="outline" disabled={modifica.inCorso} onClick={() => setChiediCancella(true)}>
                   {t("richieste.cancella")}
@@ -88,14 +90,17 @@ export default function SchedaRichiesta() {
               />
             </>
           ) : (
-            <dl className="dati">
-              <dt>{t("richieste.categoria")}</dt>
-              <dd>{richiesta.categoria.nome}</dd>
-              <dt>{t("richieste.costo")}</dt>
-              <dd>{inEuro(richiesta.costoCentesimi)}</dd>
-              <dt>{t("richieste.storia")}</dt>
-              <dd>{richiesta.storia || "—"}</dd>
-            </dl>
+            <>
+              <dl className="dati">
+                <dt>{t("richieste.categoria")}</dt>
+                <dd>{richiesta.categoria.nome}</dd>
+                <dt>{t("richieste.costo")}</dt>
+                <dd>{inEuro(richiesta.costoCentesimi)}</dd>
+                <dt>{t("richieste.storia")}</dt>
+                <dd>{richiesta.storia || "—"}</dd>
+              </dl>
+              <FotoRichiesta richiestaId={richiesta.id} modificabile={false} perFamiglia={richiesta.beneficiario.tipo === "famiglia"} />
+            </>
           )}
         </>
       )}

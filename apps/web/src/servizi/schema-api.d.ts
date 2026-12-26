@@ -798,6 +798,24 @@ export interface paths {
         patch: operations["RichiesteController_aggiorna"];
         trace?: never;
     };
+    "/api/v1/richieste/{id}/foto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Le foto pubbliche del beneficiario, con quelle scelte per la vetrina (FR-FOTO-01) */
+        get: operations["RichiesteController_foto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Sceglie le foto di una bozza, nell'ordine: la prima è la copertina (AMM-01 AC-06) */
+        patch: operations["RichiesteController_scegliFoto"];
+        trace?: never;
+    };
     "/api/v1/salute": {
         parameters: {
             query?: never;
@@ -1243,6 +1261,22 @@ export interface components {
              * @example 18000
              */
             costoCentesimi?: number;
+        };
+        FotoSceglibileRisposta: {
+            /** @description Id del contenuto: l'immagine si apre con /media/{id} */
+            id: string;
+            /** @description Posizione in vetrina; null se non è scelta */
+            posizione: number | null;
+        };
+        FotoRichiestaRisposta: {
+            /** @description Senza consenso della famiglia la richiesta va in vetrina senza foto */
+            consensoPubblicazione: boolean;
+            /** @description Tutte le foto pubbliche del beneficiario, scelte e non scelte */
+            foto: components["schemas"]["FotoSceglibileRisposta"][];
+        };
+        ScegliFotoDto: {
+            /** @description Id delle foto nell'ordine della vetrina: la prima è la copertina. Vuoto = nessuna foto */
+            contenutoIds: string[];
         };
         StatoSalute: Record<string, never>;
     };
@@ -2720,6 +2754,66 @@ export interface operations {
             };
             /** @description La richiesta non è più in bozza */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RichiesteController_foto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FotoRichiestaRisposta"];
+                };
+            };
+        };
+    };
+    RichiesteController_scegliFoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScegliFotoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FotoRichiestaRisposta"];
+                };
+            };
+            /** @description La richiesta non è più in bozza */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Foto non pubblica o di un altro beneficiario, oppure manca il consenso */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

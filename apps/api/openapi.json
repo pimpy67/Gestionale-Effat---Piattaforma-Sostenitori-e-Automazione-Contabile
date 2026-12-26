@@ -2354,6 +2354,92 @@
         ]
       }
     },
+    "/api/v1/richieste/{id}/foto": {
+      "get": {
+        "operationId": "RichiesteController_foto",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FotoRichiestaRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Le foto pubbliche del beneficiario, con quelle scelte per la vetrina (FR-FOTO-01)",
+        "tags": [
+          "richieste"
+        ]
+      },
+      "patch": {
+        "operationId": "RichiesteController_scegliFoto",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScegliFotoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FotoRichiestaRisposta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "La richiesta non è più in bozza"
+          },
+          "422": {
+            "description": "Foto non pubblica o di un altro beneficiario, oppure manca il consenso"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sceglie le foto di una bozza, nell'ordine: la prima è la copertina (AMM-01 AC-06)",
+        "tags": [
+          "richieste"
+        ]
+      }
+    },
     "/api/v1/salute": {
       "get": {
         "operationId": "SaluteController_controlla",
@@ -3714,6 +3800,59 @@
             "description": "In centesimi; il listino è solo il valore iniziale (FR-INT-04)"
           }
         }
+      },
+      "FotoSceglibileRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id del contenuto: l'immagine si apre con /media/{id}"
+          },
+          "posizione": {
+            "type": "number",
+            "nullable": true,
+            "description": "Posizione in vetrina; null se non è scelta"
+          }
+        },
+        "required": [
+          "id",
+          "posizione"
+        ]
+      },
+      "FotoRichiestaRisposta": {
+        "type": "object",
+        "properties": {
+          "consensoPubblicazione": {
+            "type": "boolean",
+            "description": "Senza consenso della famiglia la richiesta va in vetrina senza foto"
+          },
+          "foto": {
+            "description": "Tutte le foto pubbliche del beneficiario, scelte e non scelte",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FotoSceglibileRisposta"
+            }
+          }
+        },
+        "required": [
+          "consensoPubblicazione",
+          "foto"
+        ]
+      },
+      "ScegliFotoDto": {
+        "type": "object",
+        "properties": {
+          "contenutoIds": {
+            "description": "Id delle foto nell'ordine della vetrina: la prima è la copertina. Vuoto = nessuna foto",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "contenutoIds"
+        ]
       },
       "StatoSalute": {
         "type": "object",

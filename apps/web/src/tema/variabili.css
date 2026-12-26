@@ -238,3 +238,19 @@ ion-content {
   padding: 0.5rem;
   font: inherit;
 }
+
+/* Foto di una richiesta: riquadri uguali, uno accanto all'altro, che vanno a capo sul telefono. */
+.griglia-foto {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.griglia-foto img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0.25rem;
+}

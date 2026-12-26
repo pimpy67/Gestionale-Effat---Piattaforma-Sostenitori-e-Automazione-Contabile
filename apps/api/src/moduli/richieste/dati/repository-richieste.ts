@@ -2,6 +2,8 @@ import { Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { PrismaService } from "../../../comune/database/prisma.service";
 import { registra, registraCambi } from "../../../comune/database/registro-modifiche";
+import { comeModulo } from "../../famiglie/dati/repository-famiglie";
+import { consensiEffettivi, moduloCorrente } from "../../famiglie/dominio/consensi";
 import type { StatoRichiesta } from "../dominio/richieste";
 
 const COMPLETA = {
@@ -97,6 +99,45 @@ export class RepositoryRichieste {
       if (!prima || count === 0) return null;
       await registraCambi(tx, autoreId, "richiesta", prima, data);
       return tx.richiesta.findUniqueOrThrow({ where: { id }, include: COMPLETA });
+    });
+  }
+
+  // Il consenso alla pubblicazione è quello del modulo più recente della famiglia: una revoca vale subito.
+  async consensoPubblicazione(famigliaId: string): Promise<boolean> {
+    const moduli = await this.prisma.moduloConsenso.findMany({ where: { famiglia_id: famigliaId } });
+    return consensiEffettivi(moduloCorrente(moduli.map(comeModulo))).pubblicazione;
+  }
+
+  // Le foto pubbliche e non nascoste del beneficiario; "posizione" è quella in vetrina, null se non scelta.
+  async fotoPubblicabili(richiesta: RichiestaCompleta): Promise<{ id: string; posizione: number | null }[]> {
+    const righe = await this.prisma.contenuto.findMany({
+      where: {
+        tipo: "foto",
+        visibilita: "pubblica",
+        nascosto: false,
+        percorso_file: { not: null },
+        ...(richiesta.bambino ? { bambino_id: richiesta.bambino.id } : { famiglia_id: richiesta.famiglia!.id }),
+      },
+      select: { id: true, in_vetrina: { where: { richiesta_id: richiesta.id }, select: { ordine: true } } },
+      orderBy: [{ ordine: "asc" }, { creato_il: "asc" }, { id: "asc" }],
+    });
+    return righe.map((r) => ({ id: r.id, posizione: r.in_vetrina[0]?.ordine ?? null }));
+  }
+
+  // Sostituisce le foto scelte: la prima è la copertina. false se non è più una bozza.
+  salvaFoto(id: string, contenutoIds: string[], autoreId: string): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      // La scrittura sulla richiesta la blocca fino alla fine: due salvataggi insieme, o un'approvazione, si mettono in fila.
+      const { count } = await tx.richiesta.updateMany({ where: { id, stato: "bozza" }, data: { aggiornato_il: new Date() } });
+      if (count === 0) return false;
+      const prima = await tx.fotoRichiesta.findMany({ where: { richiesta_id: id }, orderBy: { ordine: "asc" }, select: { contenuto_id: true } });
+      const elenco = (ids: string[]) => ids.join(", ") || null;
+      const vecchie = elenco(prima.map((f) => f.contenuto_id));
+      if (vecchie === elenco(contenutoIds)) return true;
+      await tx.fotoRichiesta.deleteMany({ where: { richiesta_id: id } });
+      await tx.fotoRichiesta.createMany({ data: contenutoIds.map((contenuto_id, i) => ({ richiesta_id: id, contenuto_id, ordine: i + 1 })) });
+      await registra(tx, autoreId, "richiesta", id, "foto", vecchie, elenco(contenutoIds));
+      return true;
     });
   }
 

@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional, OmitType, PartialType } from "@nestjs/swagger";
-import { IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Matches, Max, MaxLength, Min } from "class-validator";
+import { ArrayMaxSize, ArrayUnique, IsArray, IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Matches, Max, MaxLength, Min } from "class-validator";
 import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
 import { STATI_RICHIESTA, type StatoRichiesta } from "../dominio/richieste";
 
@@ -85,6 +85,25 @@ export class RichiestaRisposta {
   @ApiProperty({ type: BeneficiarioRisposta }) beneficiario!: BeneficiarioRisposta;
   @ApiProperty({ type: String, description: "La famiglia del beneficiario, per aprirne la scheda" }) famigliaId!: string;
   @ApiProperty({ type: String }) creatoIl!: string;
+}
+
+export class ScegliFotoDto {
+  @ApiProperty({ type: [String], description: "Id delle foto nell'ordine della vetrina: la prima è la copertina. Vuoto = nessuna foto" })
+  @IsArray()
+  @ArrayMaxSize(20, { message: "Si possono scegliere al massimo 20 foto." })
+  @ArrayUnique({ message: "La stessa foto è stata scelta due volte." })
+  @IsUUID(undefined, { each: true, message: "Una foto non è valida." })
+  contenutoIds!: string[];
+}
+
+export class FotoSceglibileRisposta {
+  @ApiProperty({ type: String, description: "Id del contenuto: l'immagine si apre con /media/{id}" }) id!: string;
+  @ApiProperty({ type: Number, nullable: true, description: "Posizione in vetrina; null se non è scelta" }) posizione!: number | null;
+}
+
+export class FotoRichiestaRisposta {
+  @ApiProperty({ type: Boolean, description: "Senza consenso della famiglia la richiesta va in vetrina senza foto" }) consensoPubblicazione!: boolean;
+  @ApiProperty({ type: [FotoSceglibileRisposta], description: "Tutte le foto pubbliche del beneficiario, scelte e non scelte" }) foto!: FotoSceglibileRisposta[];
 }
 
 export class ElencoRichiesteRisposta {

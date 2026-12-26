@@ -1022,3 +1022,21 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Prossimi passi**
 - Richieste, passo 2: scelta delle foto pubbliche, ordine e copertina.
+
+## 26/12/2026 (decima parte) – Foto delle richieste (M2)
+
+**Fatto**
+- API: `/api/v1/richieste/{id}/foto`, lettura e scelta (AMM-01 AC-06, FR-FOTO-01). Si scelgono solo le foto pubbliche e non nascoste del beneficiario; la prima è la copertina. Solo in bozza, al massimo 20.
+- Senza consenso alla pubblicazione non si propone nessuna foto. Consenso e visibilità si ricontrollano a ogni lettura: una revoca o una foto nascosta valgono subito (FR-CON-01).
+- Web: riquadro "Foto per la vetrina" nella scheda della richiesta. Il rinnovo dei link firmati sta in un punto solo (`useLinkFoto`), usato anche dalle foto del bambino.
+
+**Verifica**
+- Unit API: 344 su 344. E2e: 79 su 79. Web: 106 su 106, controllo dei tipi pulito.
+- Prova nel browser (Chrome automatico, database temporaneo, immagini finte): scelta, copertina, foto tolta, stesso ordine dopo F5.
+
+**Da sapere**
+- Difetto trovato, non ancora corretto: il rinnovo della sessione, che parte a ogni ricarica della pagina, è limitato a 10 volte ogni 15 minuti per indirizzo IP. All'undicesima ricarica l'utente esce, e chi usa la stessa rete condivide il conteggio. Il PRD chiede quel limite solo per accesso, registrazione, accesso ospite e recupero password.
+- Le foto si caricano solo per i bambini: una richiesta per una famiglia resta senza foto finché non si aggiunge il caricamento.
+
+**Prossimi passi**
+- Decidere sul limite del rinnovo. Richieste, passo 3: approvazione.

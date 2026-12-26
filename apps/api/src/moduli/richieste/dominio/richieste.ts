@@ -19,6 +19,13 @@ export function unSoloBeneficiario(dati: { bambinoId?: string; famigliaId?: stri
   return (dati.bambinoId === undefined) !== (dati.famigliaId === undefined);
 }
 
+// Le foto richieste devono essere tutte tra quelle che si possono pubblicare per questo beneficiario (FR-FOTO-01, FR-CON-01).
+export function erroreFoto(scelte: string[], pubblicabili: string[], consensoPubblicazione: boolean): string | null {
+  if (scelte.length === 0) return null; // togliere le foto è sempre permesso
+  if (!consensoPubblicazione) return "Manca il consenso della famiglia alla pubblicazione: la richiesta va in vetrina senza foto.";
+  return scelte.every((id) => pubblicabili.includes(id)) ? null : "Si possono scegliere solo le foto pubbliche di chi riceve l'aiuto.";
+}
+
 // Il testo cercato, parola per parola: "grace lira" trova Grace del villaggio Lira.
 export function parole(testo: string): string[] {
   return testo.trim().split(/\s+/).filter(Boolean).slice(0, 5);
