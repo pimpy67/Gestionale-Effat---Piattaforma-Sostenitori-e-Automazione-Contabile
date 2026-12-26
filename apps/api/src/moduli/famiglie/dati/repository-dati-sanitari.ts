@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../../comune/database/prisma.service";
-import { registra } from "./repository-famiglie";
+import { registra } from "../../../comune/database/registro-modifiche";
 
 const TABELLA = "dato_sanitario";
 

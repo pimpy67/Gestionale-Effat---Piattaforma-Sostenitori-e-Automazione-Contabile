@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { PrismaService } from "../../../comune/database/prisma.service";
+import { registra, registraCambi } from "../../../comune/database/registro-modifiche";
 import { ModuloConsenso, Scopo } from "../dominio/consensi";
 
 const CON_MODULI = { moduli_consenso: true } satisfies Prisma.FamigliaInclude;
@@ -9,33 +10,6 @@ export type FamigliaConModuli = Prisma.FamigliaGetPayload<{ include: typeof CON_
 // Le sequenze di codice sono nel database (schema iniziale): così i numeri non si riusano mai (FR-COD-01).
 function codice(prefisso: "FAM" | "BAM", numero: bigint): string {
   return `${prefisso}-${numero.toString().padStart(4, "0")}`;
-}
-
-// Registro delle modifiche (cap. 13): chi, quando, quale campo, prima e dopo. Stessa transazione della scrittura.
-export async function registra(
-  tx: Prisma.TransactionClient,
-  autoreId: string,
-  tabella: string,
-  recordId: string,
-  campo: string,
-  prima: string | null,
-  dopo: string | null,
-): Promise<void> {
-  await tx.registroModifiche.create({
-    data: { utente_id: autoreId, tabella, record_id: recordId, campo, valore_precedente: prima, valore_nuovo: dopo },
-  });
-}
-
-const comeTesto = (valore: unknown): string | null =>
-  valore === null || valore === undefined ? null : valore instanceof Date ? valore.toISOString().slice(0, 10) : String(valore);
-
-// Una riga di registro per ogni campo che cambia davvero (FR-IMP-01). undefined = campo non inviato.
-async function registraCambi(tx: Prisma.TransactionClient, autoreId: string, tabella: string, riga: { id: string }, nuovi: Record<string, unknown>): Promise<void> {
-  for (const [campo, valore] of Object.entries(nuovi)) {
-    const prima = comeTesto((riga as Record<string, unknown>)[campo]);
-    const dopo = comeTesto(valore);
-    if (valore !== undefined && prima !== dopo) await registra(tx, autoreId, tabella, riga.id, campo, prima, dopo);
-  }
 }
 
 // Converte le colonne del database nel modello di dominio.

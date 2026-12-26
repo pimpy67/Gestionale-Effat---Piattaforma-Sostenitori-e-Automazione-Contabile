@@ -2090,6 +2090,270 @@
         ]
       }
     },
+    "/api/v1/richieste": {
+      "get": {
+        "operationId": "RichiesteController_elenca",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stato",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "bozza",
+                "aperta",
+                "sostenuta",
+                "chiusa"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ElencoRichiesteRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Richieste di sostegno, dalla più recente, anche in bozza",
+        "tags": [
+          "richieste"
+        ]
+      },
+      "post": {
+        "operationId": "RichiesteController_crea",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreaRichiestaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RichiestaRisposta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Categoria non adatta, o bambino non più nel programma"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Nuova richiesta in bozza: nessun donatore la vede fino all'approvazione",
+        "tags": [
+          "richieste"
+        ]
+      }
+    },
+    "/api/v1/richieste/beneficiari": {
+      "get": {
+        "operationId": "RichiesteController_cercaBeneficiari",
+        "parameters": [
+          {
+            "name": "testo",
+            "required": true,
+            "in": "query",
+            "description": "Nome, codice o villaggio",
+            "schema": {
+              "example": "Joseph Lira",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CandidatoRisposta"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bambini nel programma e famiglie a cui si può intestare una richiesta",
+        "tags": [
+          "richieste"
+        ]
+      }
+    },
+    "/api/v1/richieste/{id}": {
+      "get": {
+        "operationId": "RichiesteController_trova",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RichiestaRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Una richiesta di sostegno",
+        "tags": [
+          "richieste"
+        ]
+      },
+      "patch": {
+        "operationId": "RichiesteController_aggiorna",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AggiornaRichiestaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RichiestaRisposta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "La richiesta non è più in bozza"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Corregge una bozza; ogni campo cambiato va nel registro",
+        "tags": [
+          "richieste"
+        ]
+      },
+      "delete": {
+        "operationId": "RichiesteController_elimina",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "409": {
+            "description": "La richiesta non è più in bozza"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancella una bozza",
+        "tags": [
+          "richieste"
+        ]
+      }
+    },
     "/api/v1/salute": {
       "get": {
         "operationId": "SaluteController_controlla",
@@ -3223,6 +3487,233 @@
           "id",
           "nome"
         ]
+      },
+      "CategoriaBreveRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ]
+      },
+      "BeneficiarioRisposta": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "bambino",
+              "famiglia"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "codice": {
+            "type": "string",
+            "nullable": true,
+            "example": "BAM-0215"
+          },
+          "nome": {
+            "type": "string",
+            "description": "Nome del bambino, oppure genitore o tutore della famiglia"
+          }
+        },
+        "required": [
+          "tipo",
+          "id",
+          "codice",
+          "nome"
+        ]
+      },
+      "RichiestaRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "codice": {
+            "type": "string",
+            "nullable": true,
+            "example": "RIC-0042",
+            "description": "Arriva all'approvazione (FR-COD-01)"
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "bozza",
+              "aperta",
+              "sostenuta",
+              "chiusa"
+            ]
+          },
+          "titolo": {
+            "type": "string"
+          },
+          "storia": {
+            "type": "string"
+          },
+          "costoCentesimi": {
+            "type": "number"
+          },
+          "categoria": {
+            "$ref": "#/components/schemas/CategoriaBreveRisposta"
+          },
+          "beneficiario": {
+            "$ref": "#/components/schemas/BeneficiarioRisposta"
+          },
+          "famigliaId": {
+            "type": "string",
+            "description": "La famiglia del beneficiario, per aprirne la scheda"
+          },
+          "creatoIl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "codice",
+          "stato",
+          "titolo",
+          "storia",
+          "costoCentesimi",
+          "categoria",
+          "beneficiario",
+          "famigliaId",
+          "creatoIl"
+        ]
+      },
+      "ElencoRichiesteRisposta": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RichiestaRisposta"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "totalItems": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
+        ]
+      },
+      "CandidatoRisposta": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "bambino",
+              "famiglia"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "codice": {
+            "type": "string",
+            "nullable": true,
+            "example": "BAM-0215"
+          },
+          "nome": {
+            "type": "string",
+            "description": "Nome del bambino, oppure genitore o tutore della famiglia"
+          },
+          "villaggio": {
+            "type": "string"
+          },
+          "dataNascita": {
+            "type": "string",
+            "nullable": true,
+            "example": "2016-03-14",
+            "description": "Solo per i bambini: distingue chi ha lo stesso nome"
+          }
+        },
+        "required": [
+          "tipo",
+          "id",
+          "codice",
+          "nome",
+          "villaggio",
+          "dataNascita"
+        ]
+      },
+      "CreaRichiestaDto": {
+        "type": "object",
+        "properties": {
+          "bambinoId": {
+            "type": "string",
+            "description": "Il bambino che riceve l'aiuto; in alternativa famigliaId"
+          },
+          "famigliaId": {
+            "type": "string",
+            "description": "La famiglia che riceve l'aiuto; in alternativa bambinoId"
+          },
+          "categoriaId": {
+            "type": "string",
+            "description": "Una categoria di tipo richiesta_personale"
+          },
+          "titolo": {
+            "type": "string",
+            "example": "La scuola di Joseph"
+          },
+          "storia": {
+            "type": "string",
+            "description": "La storia per la vetrina, mai la diagnosi (FR-CAT-01). In bozza può essere ancora vuota"
+          },
+          "costoCentesimi": {
+            "type": "number",
+            "example": 18000,
+            "description": "In centesimi; il listino è solo il valore iniziale (FR-INT-04)"
+          }
+        },
+        "required": [
+          "categoriaId",
+          "titolo",
+          "storia",
+          "costoCentesimi"
+        ]
+      },
+      "AggiornaRichiestaDto": {
+        "type": "object",
+        "properties": {
+          "categoriaId": {
+            "type": "string",
+            "description": "Una categoria di tipo richiesta_personale"
+          },
+          "titolo": {
+            "type": "string",
+            "example": "La scuola di Joseph"
+          },
+          "storia": {
+            "type": "string",
+            "description": "La storia per la vetrina, mai la diagnosi (FR-CAT-01). In bozza può essere ancora vuota"
+          },
+          "costoCentesimi": {
+            "type": "number",
+            "example": 18000,
+            "description": "In centesimi; il listino è solo il valore iniziale (FR-INT-04)"
+          }
+        }
       },
       "StatoSalute": {
         "type": "object",

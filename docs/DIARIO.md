@@ -1000,3 +1000,25 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Prossimi passi**
 - Richieste e voci fisse, poi la vetrina.
+
+## 26/12/2026 (nona parte) – Richieste di sostegno in bozza (M2)
+
+**Deciso**
+- Le richieste si fanno in quattro passi: bozza, foto, approvazione, rimando al volontario con una nota.
+- Niente nuove richieste per un bambino non più nel programma. Per ora le prepara solo l'amministratore; il volontario abilitato arriva dopo, con una vista senza dati sensibili.
+
+**Fatto**
+- API: `/api/v1/richieste` (elenco, lettura, creazione, modifica, cancellazione) e `/api/v1/richieste/beneficiari` per cercare bambini e famiglie (AMM-01, FR-CAT-01). Si modificano e si cancellano solo le bozze.
+- Web: pagina "Richieste di sostegno". Il costo parte dal listino della categoria e si può cambiare (FR-INT-04). Un avviso ricorda di non scrivere la diagnosi nella storia.
+- La funzione che scrive nel registro delle modifiche sta in un punto solo (`comune/database/registro-modifiche.ts`); la usano famiglie, catalogo e richieste.
+
+**Verifica**
+- Unit API: 342 su 342. E2e: 78 su 78. Web: 101 su 101, controllo dei tipi pulito.
+- Prova nel browser (Chrome automatico, database temporaneo): ricerca, creazione, correzione e cancellazione di una bozza.
+
+**Da sapere**
+- La storia può restare vuota in bozza: l'approvazione dovrà richiederla.
+- Corretto un difetto delle categorie: il listino a 0, vietato dal database, ora è rifiutato con un messaggio chiaro.
+
+**Prossimi passi**
+- Richieste, passo 2: scelta delle foto pubbliche, ordine e copertina.

@@ -53,11 +53,11 @@ export function FormCategoria({ titolo, iniziale, invio, testoSalva, salva, chil
     const costoListinoCentesimi = inCentesimi(costo);
     const trovati = {
       nome: nome.trim() ? undefined : t("categorie.nomeMancante"),
-      costo: costoListinoCentesimi === undefined ? t("categorie.costoNonValido") : undefined,
+      costo: costoListinoCentesimi === undefined || costoListinoCentesimi === 0 ? t("categorie.costoNonValido") : undefined,
       capitolo: capitoloId ? undefined : t("categorie.capitoloMancante"),
     };
     setErrori(trovati);
-    if (costoListinoCentesimi === undefined || trovati.nome || trovati.capitolo) return;
+    if (costoListinoCentesimi === undefined || trovati.costo || trovati.nome || trovati.capitolo) return;
     salva({ nome: nome.trim(), gruppo: gruppo.trim() || null, tipo, costoListinoCentesimi, capitoloId, inVetrina });
   }
 

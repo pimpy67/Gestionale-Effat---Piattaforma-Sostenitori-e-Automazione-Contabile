@@ -22,7 +22,7 @@ export class CreaCategoriaDto {
   @ApiPropertyOptional({ type: Number, nullable: true, description: "Costo di listino in centesimi; vuoto vuol dire importo libero." })
   @IsOptional()
   @IsInt()
-  @Min(0)
+  @Min(1, { message: "Il costo di listino è maggiore di zero, oppure vuoto per un importo libero." })
   costoListinoCentesimi?: number | null;
 
   @ApiProperty({ description: "Capitolo di imputazione (id)." })
@@ -56,7 +56,7 @@ export class AggiornaCategoriaDto {
   @ApiPropertyOptional({ type: Number, nullable: true })
   @IsOptional()
   @IsInt()
-  @Min(0)
+  @Min(1, { message: "Il costo di listino è maggiore di zero, oppure vuoto per un importo libero." })
   costoListinoCentesimi?: number | null;
 
   @ApiPropertyOptional()

@@ -1,0 +1,104 @@
+import { IonAlert, IonButton } from "@ionic/react";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { Avviso } from "../../../componenti/Avviso";
+import { Caricamento } from "../../../componenti/Caricamento";
+import { PaginaGestione } from "../../../componenti/PaginaGestione";
+import { api, type Schemi } from "../../../servizi/api";
+import { inEuro } from "../../../servizi/importi";
+import { useInvio } from "../../../servizi/useInvio";
+import { FormRichiesta, type DatiRichiesta } from "./FormRichiesta";
+
+const ELENCO = "/amministrazione/richieste";
+
+// Scheda di una richiesta (AMM-01 AC-06): finché è in bozza si corregge o si cancella, poi si legge soltanto.
+export default function SchedaRichiesta() {
+  const { t } = useTranslation();
+  const { id = "" } = useParams();
+  const naviga = useNavigate();
+  const [richiesta, setRichiesta] = useState<Schemi["RichiestaRisposta"] | null>(null);
+  const [salvata, setSalvata] = useState(false);
+  const [chiediCancella, setChiediCancella] = useState(false);
+  const { invia: leggi, errore: erroreLettura } = useInvio();
+  const modifica = useInvio();
+  const percorso = { params: { path: { id } } };
+
+  useEffect(() => {
+    let attuale = true;
+    void leggi(() => api.GET("/api/v1/richieste/{id}", { params: { path: { id } } })).then((esito) => {
+      if (attuale && esito.ok && esito.data) setRichiesta(esito.data);
+    });
+    return () => {
+      attuale = false;
+    };
+  }, [leggi, id]);
+
+  async function salva(dati: DatiRichiesta) {
+    setSalvata(false);
+    const esito = await modifica.invia(() => api.PATCH("/api/v1/richieste/{id}", { ...percorso, body: dati }));
+    if (!esito.ok || !esito.data) return;
+    setRichiesta(esito.data);
+    setSalvata(true);
+  }
+
+  async function cancella() {
+    setSalvata(false);
+    const esito = await modifica.invia(() => api.DELETE("/api/v1/richieste/{id}", percorso));
+    if (esito.ok) naviga(ELENCO, { replace: true });
+  }
+
+  return (
+    <PaginaGestione titolo={t("richieste.scheda")} indietro={ELENCO}>
+      {erroreLettura && <Avviso tipo="errore">{erroreLettura}</Avviso>}
+      {!richiesta && !erroreLettura && <Caricamento testo={t("comune.caricamento")} />}
+      {richiesta && (
+        <>
+          <h1>{richiesta.titolo}</h1>
+          <dl className="dati">
+            <dt>{t("richieste.stato")}</dt>
+            <dd>{t(`richieste.stati.${richiesta.stato}`)}</dd>
+            <dt>{t("richieste.codice")}</dt>
+            <dd>{richiesta.codice ?? t("richieste.senzaCodice")}</dd>
+            <dt>{t("richieste.per")}</dt>
+            <dd>
+              <Link to={`/amministrazione/famiglie/${richiesta.famigliaId}`}>{richiesta.beneficiario.nome}</Link> {richiesta.beneficiario.codice}
+            </dd>
+          </dl>
+          {richiesta.stato === "bozza" ? (
+            <>
+              <p className="nota">{t("richieste.notaBozza")}</p>
+              <FormRichiesta key={richiesta.id} titolo={t("richieste.scheda")} iniziale={richiesta} invio={modifica} testoSalva={t("richieste.salva")} salva={(dati) => void salva(dati)}>
+                {salvata && <Avviso tipo="successo">{t("richieste.salvata")}</Avviso>}
+              </FormRichiesta>
+              <div className="pagina-modulo">
+                <IonButton color="danger" fill="outline" disabled={modifica.inCorso} onClick={() => setChiediCancella(true)}>
+                  {t("richieste.cancella")}
+                </IonButton>
+              </div>
+              <IonAlert
+                isOpen={chiediCancella}
+                header={t("richieste.cancellaTitolo")}
+                message={t("richieste.cancellaDomanda", { titolo: richiesta.titolo })}
+                buttons={[
+                  { text: t("comune.annulla"), role: "cancel" },
+                  { text: t("richieste.cancella"), role: "destructive", handler: () => void cancella() },
+                ]}
+                onDidDismiss={() => setChiediCancella(false)}
+              />
+            </>
+          ) : (
+            <dl className="dati">
+              <dt>{t("richieste.categoria")}</dt>
+              <dd>{richiesta.categoria.nome}</dd>
+              <dt>{t("richieste.costo")}</dt>
+              <dd>{inEuro(richiesta.costoCentesimi)}</dd>
+              <dt>{t("richieste.storia")}</dt>
+              <dd>{richiesta.storia || "—"}</dd>
+            </dl>
+          )}
+        </>
+      )}
+    </PaginaGestione>
+  );
+}

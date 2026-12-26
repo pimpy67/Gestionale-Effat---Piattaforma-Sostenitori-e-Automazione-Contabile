@@ -9,7 +9,7 @@ export function puoCancellare(usi: number): boolean {
   return usi === 0;
 }
 
-// Il listino vuoto vuol dire importo libero (schema: costo_listino_centesimi).
+// Il listino vuoto vuol dire importo libero; zero è vietato anche dal database (categoria_listino_positivo).
 export function costoValido(centesimi: number | null | undefined): boolean {
-  return centesimi === undefined || centesimi === null || (Number.isInteger(centesimi) && centesimi >= 0);
+  return centesimi === undefined || centesimi === null || (Number.isInteger(centesimi) && centesimi > 0);
 }

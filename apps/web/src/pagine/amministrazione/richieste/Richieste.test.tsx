@@ -1,0 +1,125 @@
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { api } from "../../../servizi/api";
+import Richieste from "./Richieste";
+import SchedaRichiesta from "./SchedaRichiesta";
+
+vi.mock("../../../componenti/PaginaGestione", () => ({
+  PaginaGestione: ({ children }: { children: ReactNode }) => <>{children}</>,
+}));
+// I campi di Ionic non funzionano in jsdom: qui basta un campo normale con la stessa etichetta.
+vi.mock("../../../componenti/CampoTesto", () => ({
+  CampoTesto: ({ etichetta, valore, cambia, errore }: { etichetta: string; valore: string; cambia: (v: string) => void; errore?: string }) => (
+    <div>
+      <label>
+        {etichetta}
+        <input value={valore} onChange={(e) => cambia(e.target.value)} />
+      </label>
+      {errore && <span>{errore}</span>}
+    </div>
+  ),
+}));
+vi.mock("@ionic/react", async (originale) => ({ ...(await originale<object>()), useIonViewWillEnter: vi.fn() }));
+vi.mock("../../../servizi/api", () => ({ api: { GET: vi.fn(), POST: vi.fn(), PATCH: vi.fn(), DELETE: vi.fn() } }));
+
+const categoria = { gruppo: null, capitoloId: "cap1", vociChecklist: [], tipo: "richiesta_personale", inVetrina: true };
+const categorie = [
+  { ...categoria, id: "c1", nome: "Adozione scolastica", costoListinoCentesimi: 18000 },
+  { ...categoria, id: "c2", nome: "Carrozzina", costoListinoCentesimi: 25000 },
+  { ...categoria, id: "c3", nome: "Materassi", tipo: "voce_fissa", costoListinoCentesimi: 1000 },
+  { ...categoria, id: "c4", nome: "Vecchia", inVetrina: false, costoListinoCentesimi: 1000 },
+];
+const joseph = { tipo: "bambino", id: "b1", codice: "BAM-0002", nome: "Joseph", villaggio: "Lira", dataNascita: "2016-03-14" };
+const bozza = {
+  id: "r1", codice: null, stato: "bozza", titolo: "La scuola di Joseph", storia: "", costoCentesimi: 18000,
+  categoria: { id: "c1", nome: "Adozione scolastica" }, beneficiario: joseph, famigliaId: "f1", creatoIl: "2026-12-26T10:00:00.000Z",
+};
+const ok = (data: unknown, status = 200) => ({ data, response: new Response(null, { status }) }) as never;
+
+function mostra(percorso: string, richiesta: object = bozza) {
+  vi.mocked(api.GET).mockImplementation(((rotta: string) =>
+    Promise.resolve(
+      ok(
+        rotta === "/api/v1/categorie" ? categorie
+        : rotta === "/api/v1/richieste/beneficiari" ? [joseph]
+        : rotta === "/api/v1/richieste/{id}" ? richiesta
+        : { items: [richiesta], page: 1, pageSize: 20, totalItems: 1 },
+      ),
+    )) as never);
+  render(
+    <MemoryRouter initialEntries={[percorso]}>
+      <Routes>
+        <Route path="/amministrazione/richieste" element={<Richieste />} />
+        <Route path="/amministrazione/richieste/:id" element={<SchedaRichiesta />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+const scrivi = (campo: string, value: string) => fireEvent.change(screen.getByLabelText(campo), { target: { value } });
+
+beforeEach(() => {
+  vi.resetAllMocks();
+});
+afterEach(cleanup);
+
+describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
+  it("l'elenco mostra per chi è, il costo e lo stato", async () => {
+    mostra("/amministrazione/richieste");
+    const riga = within(await screen.findByRole("row", { name: /La scuola di Joseph/ }));
+    expect(riga.getByRole("link")).toHaveAttribute("href", "/amministrazione/richieste/r1");
+    expect(riga.getByText(/180,00\s€/)).toBeInTheDocument();
+    expect(riga.getByText("Bozza")).toBeInTheDocument();
+  });
+
+  it("crea una bozza: cerca il bambino, propone il listino e solo le categorie adatte", async () => {
+    mostra("/amministrazione/richieste");
+    vi.mocked(api.POST).mockResolvedValue(ok(bozza, 201));
+    fireEvent.click(await screen.findByText("Nuova richiesta"));
+    const form = screen.getByRole("form", { name: "Nuova richiesta" });
+    fireEvent.submit(form);
+    expect(screen.getByText("Scegli chi riceve l'aiuto.")).toBeInTheDocument();
+    expect(api.POST).not.toHaveBeenCalled();
+
+    scrivi("Per chi è?", "joseph");
+    fireEvent.click(screen.getByText("Cerca"));
+    fireEvent.click(await screen.findByText("Scegli"));
+
+    await screen.findByRole("option", { name: "Carrozzina" });
+    expect(screen.queryByRole("option", { name: "Materassi" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "Vecchia" })).not.toBeInTheDocument();
+    scrivi("Categoria", "c2");
+    expect(screen.getByLabelText("Costo in euro")).toHaveValue("250,00");
+    scrivi("Categoria", "c1");
+    expect(screen.getByLabelText("Costo in euro")).toHaveValue("180,00");
+    scrivi("Costo in euro", "200"); // scritto a mano: cambiando categoria non si perde
+    scrivi("Categoria", "c2");
+    expect(screen.getByLabelText("Costo in euro")).toHaveValue("200");
+
+    scrivi("Titolo", " La scuola di Joseph ");
+    fireEvent.submit(form);
+    await vi.waitFor(() => expect(api.POST).toHaveBeenCalledOnce());
+    expect(api.POST).toHaveBeenCalledWith("/api/v1/richieste", { body: { bambinoId: "b1", categoriaId: "c2", titolo: "La scuola di Joseph", storia: "", costoCentesimi: 20000 } });
+  });
+
+  it("corregge la bozza", async () => {
+    mostra("/amministrazione/richieste/r1");
+    vi.mocked(api.PATCH).mockResolvedValue(ok({ ...bozza, storia: "Vuole studiare." }));
+    await screen.findByRole("option", { name: "Adozione scolastica" });
+    scrivi("Storia", "Vuole studiare.");
+    fireEvent.submit(screen.getByRole("form"));
+    expect(await screen.findByText("Bozza salvata.")).toBeInTheDocument();
+    expect(api.PATCH).toHaveBeenCalledWith("/api/v1/richieste/{id}", {
+      params: { path: { id: "r1" } },
+      body: { categoriaId: "c1", titolo: "La scuola di Joseph", storia: "Vuole studiare.", costoCentesimi: 18000 },
+    });
+  });
+
+  it("una richiesta già aperta si legge soltanto", async () => {
+    mostra("/amministrazione/richieste/r1", { ...bozza, stato: "aperta", codice: "RIC-0042" });
+    expect(await screen.findByText("RIC-0042")).toBeInTheDocument();
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
+    expect(screen.queryByText("Cancella la bozza")).not.toBeInTheDocument();
+  });
+});

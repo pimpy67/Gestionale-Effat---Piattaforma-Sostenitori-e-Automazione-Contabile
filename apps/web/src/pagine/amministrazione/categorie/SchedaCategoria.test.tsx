@@ -69,11 +69,11 @@ describe("scheda della categoria (FR-CAT-01, FR-INT-04)", () => {
     await waitFor(() => expect(api.PATCH).toHaveBeenCalledWith("/api/v1/categorie/{id}", expect.objectContaining({ body: expect.objectContaining({ costoListinoCentesimi: null }) })));
   });
 
-  it("un costo scritto male non parte", async () => {
+  it.each(["trenta", "0"])("un costo non valido (%s) non parte", async (costo) => {
     mostra();
-    await scriviCosto("trenta");
+    await scriviCosto(costo);
     salva();
-    expect(await screen.findByText(/Scrivi un importo valido/)).toBeInTheDocument();
+    expect(await screen.findByText(/Scrivi un importo maggiore di zero/)).toBeInTheDocument();
     expect(api.PATCH).not.toHaveBeenCalled();
   });
 

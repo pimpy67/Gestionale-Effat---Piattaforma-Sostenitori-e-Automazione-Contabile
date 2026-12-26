@@ -126,12 +126,14 @@ describe("catalogo: categorie e checklist (PRD FR-CAT-01, FR-INT-03, FR-INT-04, 
       .expect(403);
   });
 
-  it("il costo negativo o non intero è rifiutato", async () => {
-    await request(http)
-      .post("/api/v1/categorie")
-      .set("Authorization", admin())
-      .send({ nome: `Negativo ${corsa}`, tipo: "voce_fissa", costoListinoCentesimi: -5, capitoloId: id.capitolo })
-      .expect(400);
+  it("il costo negativo, a zero o non intero è rifiutato", async () => {
+    for (const costoListinoCentesimi of [-5, 0, 10.5]) {
+      await request(http)
+        .post("/api/v1/categorie")
+        .set("Authorization", admin())
+        .send({ nome: `Negativo ${corsa}`, tipo: "voce_fissa", costoListinoCentesimi, capitoloId: id.capitolo })
+        .expect(400);
+    }
   });
 
   it("i capitoli li legge chi gestisce le categorie, solo con id e nome", async () => {

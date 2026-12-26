@@ -5,6 +5,8 @@ import Categorie from "./pagine/amministrazione/categorie/Categorie";
 import SchedaCategoria from "./pagine/amministrazione/categorie/SchedaCategoria";
 import Famiglie from "./pagine/amministrazione/famiglie/Famiglie";
 import SchedaFamiglia from "./pagine/amministrazione/famiglie/SchedaFamiglia";
+import Richieste from "./pagine/amministrazione/richieste/Richieste";
+import SchedaRichiesta from "./pagine/amministrazione/richieste/SchedaRichiesta";
 import SchedaUtente from "./pagine/amministrazione/utenti/SchedaUtente";
 import Utenti from "./pagine/amministrazione/utenti/Utenti";
 import AreaRiservata from "./pagine/area-riservata/AreaRiservata";
@@ -94,6 +96,22 @@ export default function App() {
               element={
                 <PaginaAmministratore permesso="prepara_richieste">
                   <SchedaCategoria />
+                </PaginaAmministratore>
+              }
+            />
+            <Route
+              path="/amministrazione/richieste"
+              element={
+                <PaginaAmministratore>
+                  <Richieste />
+                </PaginaAmministratore>
+              }
+            />
+            <Route
+              path="/amministrazione/richieste/:id"
+              element={
+                <PaginaAmministratore>
+                  <SchedaRichiesta />
                 </PaginaAmministratore>
               }
             />

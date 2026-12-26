@@ -6,6 +6,8 @@ export interface DatiCategoriaCompleti extends DatiCategoria {
   nome?: string;
 }
 
+const COSTO_NON_VALIDO = "Il costo di listino è maggiore di zero, oppure vuoto per un importo libero.";
+
 type Cambiamento = { campo: string; precedente: string | null; nuovo: string | null };
 
 // Il catalogo: categorie e checklist (PRD FR-CAT-01, FR-INT-03, FR-INT-04). Scrive l'amministratore e il volontario abilitato.
@@ -23,7 +25,7 @@ export class ServizioCategorie {
   }
 
   async crea(dati: { nome: string; tipo: TipoCategoria; gruppo?: string | null; costoListinoCentesimi?: number | null; capitoloId: string; inVetrina?: boolean }, autoreId: string) {
-    if (!costoValido(dati.costoListinoCentesimi)) throw new BadRequestException("Il costo di listino è un importo intero in centesimi, zero o più.");
+    if (!costoValido(dati.costoListinoCentesimi)) throw new BadRequestException(COSTO_NON_VALIDO);
     await this.verificaCapitolo(dati.capitoloId);
     try {
       return await this.repository.crea(dati, autoreId);
@@ -36,7 +38,7 @@ export class ServizioCategorie {
   async aggiorna(id: string, dati: DatiCategoriaCompleti, autoreId: string) {
     const prima = await this.trovaOFallisci(id);
     if (dati.costoListinoCentesimi !== undefined && !costoValido(dati.costoListinoCentesimi)) {
-      throw new BadRequestException("Il costo di listino è un importo intero in centesimi, zero o più.");
+      throw new BadRequestException(COSTO_NON_VALIDO);
     }
     if (dati.capitoloId) await this.verificaCapitolo(dati.capitoloId);
     const cambiamenti = confrontaCategoria(prima, dati);

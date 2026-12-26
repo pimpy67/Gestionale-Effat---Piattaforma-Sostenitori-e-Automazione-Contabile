@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { PrismaService } from "../../../comune/database/prisma.service";
+import { registra } from "../../../comune/database/registro-modifiche";
 
 // Accesso ai dati del catalogo (cap. 12): query e registro delle modifiche (FR-IMP-01), nessuna regola.
 const CON_VOCI = { voci_checklist: { orderBy: [{ ordine: "asc" as const }, { nome: "asc" as const }] } };
@@ -130,18 +131,4 @@ export class RepositoryCategorie {
       await registra(tx, autoreId, "voce_checklist", voceId, "eliminazione", nome, null);
     });
   }
-}
-
-async function registra(
-  tx: Prisma.TransactionClient,
-  utenteId: string,
-  tabella: string,
-  recordId: string,
-  campo: string,
-  precedente: string | null,
-  nuovo: string | null,
-): Promise<void> {
-  await tx.registroModifiche.create({
-    data: { utente_id: utenteId, tabella, record_id: recordId, campo, valore_precedente: precedente, valore_nuovo: nuovo },
-  });
 }

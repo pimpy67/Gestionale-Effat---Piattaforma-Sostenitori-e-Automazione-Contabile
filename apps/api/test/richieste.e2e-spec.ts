@@ -1,0 +1,184 @@
+import { randomBytes } from "node:crypto";
+import type { Server } from "node:http";
+import { INestApplication } from "@nestjs/common";
+import { Test } from "@nestjs/testing";
+import request from "supertest";
+import { AppModule } from "../src/app.module";
+import { configuraApp } from "../src/comune/configura-app";
+import { PrismaService } from "../src/comune/database/prisma.service";
+import { ElencoPasswordViolate } from "../src/moduli/accessi/applicazione/porte";
+import { codiceTotp } from "../src/moduli/accessi/applicazione/totp";
+import { CifraturaArgon2 } from "../src/moduli/accessi/infrastruttura/cifratura-argon2";
+import { EmailDaInviare, InvioEmail } from "../src/moduli/notifiche/applicazione/invio-email";
+
+// Richiede un PostgreSQL raggiungibile con DATABASE_URL e le migrazioni applicate. Dati fittizi.
+
+class PostinoFinto extends InvioEmail {
+  async invia(_email: EmailDaInviare): Promise<void> {}
+}
+
+const PASSWORD = "una-frase-lunga-e-sicura";
+const corsa = randomBytes(4).toString("hex");
+const indirizzo = (nome: string) => `${nome}.${corsa}@esempio.invalid`;
+
+describe("richieste di sostegno in bozza (AMM-01, FR-CAT-01)", () => {
+  let app: INestApplication;
+  let http: Server;
+  let prisma: PrismaService;
+  const segreti = new Map<string, string>();
+  const emails = new Map<string, string>();
+  const bearers = new Map<string, string>();
+  const id: Record<string, string> = {};
+
+  beforeAll(async () => {
+    process.env.LIMITE_TENTATIVI_IP = "1000";
+    process.env.LIMITE_TENTATIVI_EMAIL = "1000";
+    const modulo = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(InvioEmail)
+      .useValue(new PostinoFinto())
+      .overrideProvider(ElencoPasswordViolate)
+      .useValue({ contiene: async () => false })
+      .compile();
+    app = modulo.createNestApplication();
+    configuraApp(app);
+    await app.init();
+    http = app.getHttpServer();
+    prisma = app.get(PrismaService);
+    await creaDati();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  async function creaUtente(nome: string, ruoli: Array<"amministratore" | "volontario" | "sostenitore" | "ospite">): Promise<void> {
+    const email = indirizzo(nome);
+    const utente = await prisma.utente.create({
+      data: {
+        nome: "Anna",
+        cognome: nome,
+        email,
+        email_confermata_il: new Date(),
+        hash_password: await new CifraturaArgon2().calcola(PASSWORD),
+        ruoli: { create: ruoli.map((ruolo) => ({ ruolo })) },
+      },
+    });
+    id[nome] = utente.id;
+    emails.set(nome, email);
+  }
+
+  // Accesso con verifica in due passaggi per amministratore e volontario (come nei test dei contenuti).
+  async function accedi(nome: string): Promise<string> {
+    const email = emails.get(nome)!;
+    const primo = await request(http).post("/api/v1/auth/accesso").send({ email, password: PASSWORD }).expect(200);
+    if (primo.body.tokenAccesso) return `Bearer ${primo.body.tokenAccesso}`;
+    if (primo.body.passaggio === "attivazione") {
+      const { body } = await request(http).post("/api/v1/auth/due-passaggi/attivazione").send({ tokenVerifica: primo.body.tokenVerifica }).expect(200);
+      const fine = await request(http)
+        .post("/api/v1/auth/due-passaggi/conferma")
+        .send({ tokenVerifica: primo.body.tokenVerifica, codice: codiceTotp(body.segreto, new Date()) })
+        .expect(200);
+      segreti.set(nome, body.segreto);
+      return `Bearer ${fine.body.tokenAccesso}`;
+    }
+    const fine = await request(http)
+      .post("/api/v1/auth/due-passaggi/verifica")
+      .send({ tokenVerifica: primo.body.tokenVerifica, codice: codiceTotp(segreti.get(nome)!, new Date()) })
+      .expect(200);
+    return `Bearer ${fine.body.tokenAccesso}`;
+  }
+
+  async function creaDati() {
+    await creaUtente("admin", ["amministratore"]);
+    await creaUtente("volontario-abilitato", ["volontario"]);
+    await creaUtente("volontario", ["volontario"]);
+    await creaUtente("ospite", ["ospite"]);
+    await prisma.permessoVolontario.create({ data: { utente_id: id["volontario-abilitato"], azione: "prepara_richieste" } });
+    for (const nome of ["admin", "volontario-abilitato", "volontario", "ospite"]) {
+      bearers.set(nome, await accedi(nome));
+    }
+    const capitolo = await prisma.capitolo.create({ data: { nome: `Adozioni ${corsa}` } });
+    id.capitolo = capitolo.id;
+    const categoria = (nome: string, tipo: "richiesta_personale" | "voce_fissa") =>
+      prisma.categoria.create({ data: { nome: `${nome} ${corsa}`, tipo, capitolo_id: capitolo.id, costo_listino_centesimi: 18000 } });
+    id.scuola = (await categoria("Scuola", "richiesta_personale")).id;
+    id.materassi = (await categoria("Materassi", "voce_fissa")).id;
+    const famiglia = await prisma.famiglia.create({ data: { genitore_tutore: `Mary ${corsa}`, villaggio: "Lira", distretto: "Lira" } });
+    id.famiglia = famiglia.id;
+    const bambino = (nome: string, dati: object = {}) =>
+      prisma.bambino.create({ data: { famiglia_id: famiglia.id, nome: `${nome} ${corsa}`, data_nascita: new Date("2016-03-14"), villaggio: "Lira", ...dati } });
+    id.joseph = (await bambino("Joseph")).id;
+    id.uscita = (await bambino("Grace", { stato: "uscito", uscito_il: new Date("2026-12-01"), motivo_uscita: "Prova" })).id;
+  }
+
+  const admin = () => bearers.get("admin")!;
+
+  const chiama = (metodo: "get" | "post" | "patch" | "delete", rotta: string, chi = "admin") =>
+    request(http)[metodo](`/api/v1/richieste${rotta}`).set("Authorization", bearers.get(chi)!);
+  const valida = () => ({ bambinoId: id.joseph, categoriaId: id.scuola, titolo: " La scuola di Joseph ", storia: "", costoCentesimi: 18000 });
+
+  it("crea una bozza senza codice, la corregge registrando i cambi e la cancella", async () => {
+    const { body: bozza } = await chiama("post", "").send(valida()).expect(201);
+    expect(bozza).toMatchObject({
+      stato: "bozza",
+      codice: null,
+      titolo: "La scuola di Joseph",
+      costoCentesimi: 18000,
+      categoria: { id: id.scuola },
+      beneficiario: { tipo: "bambino", id: id.joseph, nome: `Joseph ${corsa}` },
+      famigliaId: id.famiglia,
+    });
+    const { body: corretta } = await chiama("patch", `/${bozza.id}`).send({ costoCentesimi: 20000, storia: "Vuole studiare.", titolo: "La scuola di Joseph" }).expect(200);
+    expect(corretta).toMatchObject({ costoCentesimi: 20000, storia: "Vuole studiare." });
+    expect((await chiama("get", `/${bozza.id}`).expect(200)).body).toEqual(corretta);
+    const { body: elenco } = await chiama("get", "?stato=bozza&pageSize=100").expect(200);
+    expect(elenco.items).toContainEqual(corretta);
+    expect((await chiama("get", "?stato=chiusa&pageSize=100").expect(200)).body.items).not.toContainEqual(corretta);
+
+    await chiama("delete", `/${bozza.id}`).expect(204);
+    await chiama("get", `/${bozza.id}`).expect(404);
+    const righe = await prisma.registroModifiche.findMany({ where: { tabella: "richiesta", record_id: bozza.id }, orderBy: { creato_il: "asc" } });
+    expect(righe.map((r) => [r.campo, r.valore_precedente, r.valore_nuovo]).sort()).toEqual([
+      ["costo_centesimi", "18000", "20000"],
+      ["creazione", null, "La scuola di Joseph"],
+      ["eliminazione", "La scuola di Joseph", null],
+      ["storia", "", "Vuole studiare."],
+    ]);
+  });
+
+  it("rifiuta dati incompleti, categorie non adatte e bambini non più nel programma", async () => {
+    const prima = await prisma.richiesta.count();
+    for (const sbagliato of [{ titolo: " " }, { costoCentesimi: 0 }, { costoCentesimi: 10.5 }, { categoriaId: "x" }, { famigliaId: id.famiglia }, { bambinoId: undefined }, { stato: "aperta" }]) {
+      await chiama("post", "").send({ ...valida(), ...sbagliato }).expect(400);
+    }
+    await chiama("post", "").send({ ...valida(), categoriaId: id.materassi }).expect(422);
+    const { body } = await chiama("post", "").send({ ...valida(), bambinoId: id.uscita }).expect(422);
+    expect(body.detail).toMatch("non è più nel programma");
+    expect(await prisma.richiesta.count()).toBe(prima);
+  });
+
+  it("cerca bambini e famiglie per nome e villaggio, senza chi è uscito", async () => {
+    const cerca = async (testo: string) => (await chiama("get", `/beneficiari?testo=${encodeURIComponent(testo)}`).expect(200)).body as { tipo: string; id: string }[];
+    expect((await cerca(`joseph ${corsa}`)).map((c) => c.id)).toEqual([id.joseph]);
+    expect(await cerca(`${corsa} lira`)).toEqual([expect.objectContaining({ tipo: "bambino", id: id.joseph, dataNascita: "2016-03-14" }), expect.objectContaining({ tipo: "famiglia", id: id.famiglia, dataNascita: null })]);
+    await chiama("get", "/beneficiari?testo=a").expect(400);
+  });
+
+  it("una richiesta già aperta non si cambia e non si cancella da qui", async () => {
+    const { body } = await chiama("post", "").send({ ...valida(), bambinoId: undefined, famigliaId: id.famiglia }).expect(201);
+    expect(body.beneficiario).toMatchObject({ tipo: "famiglia", nome: `Mary ${corsa}` });
+    await prisma.richiesta.update({ where: { id: body.id }, data: { stato: "aperta" } });
+    await chiama("patch", `/${body.id}`).send({ costoCentesimi: 1 }).expect(409);
+    await chiama("delete", `/${body.id}`).expect(409);
+    expect((await chiama("get", `/${body.id}`).expect(200)).body.costoCentesimi).toBe(18000);
+  });
+
+  it("solo l'amministratore, per ora", async () => {
+    for (const chi of ["volontario-abilitato", "volontario", "ospite"]) {
+      await chiama("get", "", chi).expect(403);
+      await chiama("get", "/beneficiari?testo=joseph", chi).expect(403);
+      await chiama("post", "", chi).send(valida()).expect(403);
+    }
+    await request(http).get("/api/v1/richieste").expect(401);
+  });
+});

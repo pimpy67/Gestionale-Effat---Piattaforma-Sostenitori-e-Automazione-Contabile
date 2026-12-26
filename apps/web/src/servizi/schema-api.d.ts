@@ -744,6 +744,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/richieste": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Richieste di sostegno, dalla più recente, anche in bozza */
+        get: operations["RichiesteController_elenca"];
+        put?: never;
+        /** Nuova richiesta in bozza: nessun donatore la vede fino all'approvazione */
+        post: operations["RichiesteController_crea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/richieste/beneficiari": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bambini nel programma e famiglie a cui si può intestare una richiesta */
+        get: operations["RichiesteController_cercaBeneficiari"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/richieste/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Una richiesta di sostegno */
+        get: operations["RichiesteController_trova"];
+        put?: never;
+        post?: never;
+        /** Cancella una bozza */
+        delete: operations["RichiesteController_elimina"];
+        options?: never;
+        head?: never;
+        /** Corregge una bozza; ogni campo cambiato va nel registro */
+        patch: operations["RichiesteController_aggiorna"];
+        trace?: never;
+    };
     "/api/v1/salute": {
         parameters: {
             query?: never;
@@ -1107,6 +1161,88 @@ export interface components {
         CapitoloRisposta: {
             id: string;
             nome: string;
+        };
+        CategoriaBreveRisposta: {
+            id: string;
+            nome: string;
+        };
+        BeneficiarioRisposta: {
+            /** @enum {string} */
+            tipo: "bambino" | "famiglia";
+            id: string;
+            /** @example BAM-0215 */
+            codice: string | null;
+            /** @description Nome del bambino, oppure genitore o tutore della famiglia */
+            nome: string;
+        };
+        RichiestaRisposta: {
+            id: string;
+            /**
+             * @description Arriva all'approvazione (FR-COD-01)
+             * @example RIC-0042
+             */
+            codice: string | null;
+            /** @enum {string} */
+            stato: "bozza" | "aperta" | "sostenuta" | "chiusa";
+            titolo: string;
+            storia: string;
+            costoCentesimi: number;
+            categoria: components["schemas"]["CategoriaBreveRisposta"];
+            beneficiario: components["schemas"]["BeneficiarioRisposta"];
+            /** @description La famiglia del beneficiario, per aprirne la scheda */
+            famigliaId: string;
+            creatoIl: string;
+        };
+        ElencoRichiesteRisposta: {
+            items: components["schemas"]["RichiestaRisposta"][];
+            page: number;
+            pageSize: number;
+            totalItems: number;
+        };
+        CandidatoRisposta: {
+            /** @enum {string} */
+            tipo: "bambino" | "famiglia";
+            id: string;
+            /** @example BAM-0215 */
+            codice: string | null;
+            /** @description Nome del bambino, oppure genitore o tutore della famiglia */
+            nome: string;
+            villaggio: string;
+            /**
+             * @description Solo per i bambini: distingue chi ha lo stesso nome
+             * @example 2016-03-14
+             */
+            dataNascita: string | null;
+        };
+        CreaRichiestaDto: {
+            /** @description Il bambino che riceve l'aiuto; in alternativa famigliaId */
+            bambinoId?: string;
+            /** @description La famiglia che riceve l'aiuto; in alternativa bambinoId */
+            famigliaId?: string;
+            /** @description Una categoria di tipo richiesta_personale */
+            categoriaId: string;
+            /** @example La scuola di Joseph */
+            titolo: string;
+            /** @description La storia per la vetrina, mai la diagnosi (FR-CAT-01). In bozza può essere ancora vuota */
+            storia: string;
+            /**
+             * @description In centesimi; il listino è solo il valore iniziale (FR-INT-04)
+             * @example 18000
+             */
+            costoCentesimi: number;
+        };
+        AggiornaRichiestaDto: {
+            /** @description Una categoria di tipo richiesta_personale */
+            categoriaId?: string;
+            /** @example La scuola di Joseph */
+            titolo?: string;
+            /** @description La storia per la vetrina, mai la diagnosi (FR-CAT-01). In bozza può essere ancora vuota */
+            storia?: string;
+            /**
+             * @description In centesimi; il listino è solo il valore iniziale (FR-INT-04)
+             * @example 18000
+             */
+            costoCentesimi?: number;
         };
         StatoSalute: Record<string, never>;
     };
@@ -2432,6 +2568,162 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CapitoloRisposta"][];
                 };
+            };
+        };
+    };
+    RichiesteController_elenca: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Campo di ordinamento; con "-" davanti è decrescente */
+                sort?: string;
+                stato?: "bozza" | "aperta" | "sostenuta" | "chiusa";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ElencoRichiesteRisposta"];
+                };
+            };
+        };
+    };
+    RichiesteController_crea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreaRichiestaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RichiestaRisposta"];
+                };
+            };
+            /** @description Categoria non adatta, o bambino non più nel programma */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RichiesteController_cercaBeneficiari: {
+        parameters: {
+            query: {
+                /** @description Nome, codice o villaggio */
+                testo: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidatoRisposta"][];
+                };
+            };
+        };
+    };
+    RichiesteController_trova: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RichiestaRisposta"];
+                };
+            };
+        };
+    };
+    RichiesteController_elimina: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description La richiesta non è più in bozza */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RichiesteController_aggiorna: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AggiornaRichiestaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RichiestaRisposta"];
+                };
+            };
+            /** @description La richiesta non è più in bozza */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
