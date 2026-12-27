@@ -1285,3 +1285,24 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Verifica**
 - E2e: 128 su 128. Unit API: 633 su 633. Web: 140 su 140. Prova nel browser su un database temporaneo con due sostenitori e l'amministratore, senza errori.
+
+## 27/12/2026 (ottava parte) – PRD 3.7 e codice allineato
+
+**Deciso da Andrea (quaderno e chat)**
+- Un credito per ogni richiesta già sostenuta da altri, ognuno con il suo tipo e importo.
+- Quietanza più bassa del dovuto: il sostegno vale subito e l'amministratore riceve la segnalazione con la cifra mancante.
+- L'amministratore può registrare il bonifico che vede sul conto, anche senza quietanza.
+- Chi dona può annullare da solo, finché il pagamento non è registrato.
+- Il codice fiscale si cambia da soli, con un'email di avviso. Vale per le donazioni nuove.
+- Rinnovo: promemoria il 1° novembre e il 1° dicembre, da pagare entro il 10 dicembre. Chi adotta a novembre o dicembre paga già l'anno dopo.
+
+**Fatto**
+- PRD 3.7 (tag `prd-v3.7`) e codice di tutti i punti sopra, con le pagine web.
+- Migrazione nuova: `20261227180000_crediti_per_richiesta`. Ogni credito è legato alla sua quota: due crediti dello stesso importo non si confondono.
+- Chi a dicembre non ha ancora avuto il primo promemoria riceve solo il secondo, non due email vicine.
+
+**Da confermare**
+- VERIF!CO: una donazione con più crediti si esporta quando si chiude l'ultimo. La regola è nel PRD 3.7 come conseguenza dei crediti multipli.
+
+**Verifica**
+- E2e: 131 su 131. Unit API: 655 su 655. Web: 143 su 143. Migrazione provata anche con crediti già presenti. Prova nel browser su un database temporaneo, senza errori.
