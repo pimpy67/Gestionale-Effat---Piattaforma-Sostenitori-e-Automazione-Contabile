@@ -130,10 +130,17 @@ export class InterventoMioRisposta {
   @ApiProperty({ enum: ["pagato", "in_corso", "realizzato", "rendicontato"] }) stato!: string;
   @ApiProperty() dal!: string;
 }
+export class InAttesaDiConsegnaRisposta {
+  @ApiProperty() id!: string;
+  @ApiProperty() categoria!: string;
+  @ApiProperty() importoCentesimi!: number;
+  @ApiProperty() dal!: string;
+}
 export class SostegniRisposta {
   @ApiProperty({ description: "Padrino storico non ancora abbinato (SOS-07 AC-07)" }) bambinoDaTrovare!: boolean;
   @ApiProperty({ type: [AdozioneMiaRisposta] }) adozioni!: AdozioneMiaRisposta[];
   @ApiProperty({ type: [InterventoMioRisposta] }) interventi!: InterventoMioRisposta[];
+  @ApiProperty({ type: [InAttesaDiConsegnaRisposta], description: "Voci fisse in attesa di consegna (SOS-07 AC-08)" }) inAttesa!: InAttesaDiConsegnaRisposta[];
 }
 
 export class TotaleAnnoRisposta {

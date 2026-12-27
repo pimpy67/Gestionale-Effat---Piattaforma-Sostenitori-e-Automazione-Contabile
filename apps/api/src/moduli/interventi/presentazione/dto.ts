@@ -48,6 +48,7 @@ export class ProvaRisposta {
 }
 class InterventoBaseRisposta {
   @ApiProperty() id!: string;
+  @ApiProperty({ description: "Consegna di una voce fissa: \"dal\" è il giorno in cui è stata registrata (FR-INT-08)" }) consegna!: boolean;
   @ApiProperty() categoria!: string;
   @ApiProperty({ type: String, nullable: true }) titolo!: string | null;
   @ApiProperty({ enum: STATI }) stato!: string;
@@ -77,7 +78,7 @@ export class InterventoSostenutoRisposta extends InterventoBaseRisposta {
 }
 
 const visibili = (p: Intervento["prove"][number]) => p.contenuti.filter((c) => !c.nascosto);
-const base = (i: Intervento) => ({ id: i.id, categoria: i.categoria.nome, titolo: i.richiesta?.titolo ?? null, stato: i.stato, dal: i.creato_il.toISOString(), rendicontatoIl: i.rendicontato_il?.toISOString() ?? null });
+const base = (i: Intervento) => ({ id: i.id, consegna: i.richiesta === null, categoria: i.categoria.nome, titolo: i.richiesta?.titolo ?? null, stato: i.stato, dal: i.creato_il.toISOString(), rendicontatoIl: i.rendicontato_il?.toISOString() ?? null });
 const consensoFoto = (i: Intervento) => consensiEffettivi(moduloCorrente((i.bambino?.famiglia ?? i.famiglia!).moduli_consenso.map(comeModulo))).padrino;
 const prova = (p: Intervento["prove"][number], file: Intervento["prove"][number]["contenuti"]): ProvaRisposta => ({
   id: p.id,

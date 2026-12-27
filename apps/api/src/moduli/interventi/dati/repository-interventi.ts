@@ -106,6 +106,6 @@ async function aggiornaStato(tx: Tx, id: string, prima: StatoIntervento, autoreI
 
 async function salvaStato(tx: Tx, id: string, prima: StatoIntervento, dopo: StatoIntervento, autoreId: string): Promise<void> {
   if (prima === dopo) return;
-  await tx.intervento.update({ where: { id }, data: { stato: dopo, rendicontato_il: dopo === "rendicontato" ? new Date() : null } });
+  await tx.intervento.update({ where: { id }, data: { stato: dopo, rendicontato_il: dopo === "rendicontato" ? new Date() : null, ...(dopo === "rendicontato" && { presa_in_carico_da: null, presa_in_carico_il: null }) } });
   await registra(tx, autoreId, "intervento", id, "stato", prima, dopo);
 }

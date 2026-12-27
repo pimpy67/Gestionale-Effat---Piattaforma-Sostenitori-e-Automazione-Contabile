@@ -175,11 +175,12 @@ export class RepositoryDonazioni {
   annulla(id: string, motivo: string, autoreId: string): Promise<"annullata" | "non_annullabile" | "in_corso"> {
     return this.prisma
       .$transaction(async (tx) => {
-        const prima = await tx.donazione.findUniqueOrThrow({ where: { id }, include: { quote: true, crediti_solidali: true } });
+        const prima = await tx.donazione.findUniqueOrThrow({ where: { id }, include: { crediti_solidali: true } });
         const { count } = await tx.donazione.updateMany({ where: { id, stato: { in: ["impegno", "dichiarata"] } }, data: { stato: "annullata", motivo_annullamento: motivo } });
         if (count === 0) return "non_annullabile" as const;
         if (prima.stato === "dichiarata") {
-          for (const quota of prima.quote) if (!(await riapri(tx, quota, autoreId))) throw new AiutoInCorso();
+          // Le quote si leggono adesso: una consegna registrata nello stesso momento le ha già collegate.
+          for (const quota of await tx.quotaDonazione.findMany({ where: { donazione_id: id } })) if (!(await riapri(tx, quota, autoreId))) throw new AiutoInCorso();
         }
         for (const credito of prima.crediti_solidali) {
           await tx.creditoSolidale.delete({ where: { id: credito.id } });

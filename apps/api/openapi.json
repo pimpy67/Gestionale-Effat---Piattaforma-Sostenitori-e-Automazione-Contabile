@@ -5041,6 +5041,343 @@
         ]
       }
     },
+    "/api/v1/consegne/in-attesa": {
+      "get": {
+        "operationId": "VolontariController_inAttesa",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VoceInAttesaRisposta"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Le voci fisse con donazioni che aspettano una consegna",
+        "tags": [
+          "interventi"
+        ]
+      }
+    },
+    "/api/v1/consegne/famiglie": {
+      "get": {
+        "operationId": "VolontariController_famiglie",
+        "parameters": [
+          {
+            "name": "testo",
+            "required": true,
+            "in": "query",
+            "description": "Codice, villaggio o nome di un bambino",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FamigliaConsegnaRisposta"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cerca la famiglia che ha ricevuto la consegna, senza dati riservati",
+        "tags": [
+          "interventi"
+        ]
+      }
+    },
+    "/api/v1/consegne": {
+      "post": {
+        "operationId": "VolontariController_consegna",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsegnaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterventoRisposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Famiglia non trovata"
+          },
+          "409": {
+            "description": "Nessuna donazione in attesa per questa voce"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registra una consegna: raccoglie tutte le donazioni di quella voce ancora da rendicontare (VOL-01 AC-04)",
+        "tags": [
+          "interventi"
+        ]
+      }
+    },
+    "/api/v1/consegne/{id}": {
+      "delete": {
+        "operationId": "VolontariController_annullaConsegna",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "Ha già delle prove, o non è una consegna"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Annulla una consegna registrata per errore, finché non ha prove",
+        "tags": [
+          "interventi"
+        ]
+      }
+    },
+    "/api/v1/cose-da-fare": {
+      "get": {
+        "operationId": "VolontariController_elenca",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tipo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "prove",
+                "scheda",
+                "bozza"
+              ]
+            }
+          },
+          {
+            "name": "villaggio",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaCoseDaFareRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Le cose da fare che rientrano nei miei permessi, dalla più vecchia (VOL-03)",
+        "tags": [
+          "interventi"
+        ]
+      }
+    },
+    "/api/v1/cose-da-fare/volontari": {
+      "get": {
+        "operationId": "VolontariController_volontari",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VolontarioRisposta"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "I volontari a cui si può assegnare una voce",
+        "tags": [
+          "interventi"
+        ]
+      }
+    },
+    "/api/v1/interventi/{id}/presa-in-carico": {
+      "post": {
+        "operationId": "VolontariController_prendi",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresaInCaricoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "Già presa da un'altra persona, o già rendicontata"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Prendo in carico la voce; l'amministratore la può riassegnare (VOL-03 AC-03)",
+        "tags": [
+          "interventi"
+        ]
+      },
+      "delete": {
+        "operationId": "VolontariController_lascia",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "409": {
+            "description": "Non l'ho presa io"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "La voce torna libera: chi l'ha presa, o l'amministratore",
+        "tags": [
+          "interventi"
+        ]
+      }
+    },
     "/api/v1/notizie": {
       "get": {
         "operationId": "NotizieController_elenca",
@@ -7807,6 +8144,29 @@
           "dal"
         ]
       },
+      "InAttesaDiConsegnaRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "importoCentesimi": {
+            "type": "number"
+          },
+          "dal": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "categoria",
+          "importoCentesimi",
+          "dal"
+        ]
+      },
       "SostegniRisposta": {
         "type": "object",
         "properties": {
@@ -7825,12 +8185,20 @@
             "items": {
               "$ref": "#/components/schemas/InterventoMioRisposta"
             }
+          },
+          "inAttesa": {
+            "description": "Voci fisse in attesa di consegna (SOS-07 AC-08)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InAttesaDiConsegnaRisposta"
+            }
           }
         },
         "required": [
           "bambinoDaTrovare",
           "adozioni",
-          "interventi"
+          "interventi",
+          "inAttesa"
         ]
       },
       "RinnovoDto": {
@@ -8430,6 +8798,10 @@
           "id": {
             "type": "string"
           },
+          "consegna": {
+            "type": "boolean",
+            "description": "Consegna di una voce fissa: \"dal\" è il giorno in cui è stata registrata (FR-INT-08)"
+          },
           "categoria": {
             "type": "string"
           },
@@ -8474,6 +8846,7 @@
         },
         "required": [
           "id",
+          "consegna",
           "categoria",
           "titolo",
           "stato",
@@ -8577,6 +8950,10 @@
           "id": {
             "type": "string"
           },
+          "consegna": {
+            "type": "boolean",
+            "description": "Consegna di una voce fissa: \"dal\" è il giorno in cui è stata registrata (FR-INT-08)"
+          },
           "categoria": {
             "type": "string"
           },
@@ -8631,6 +9008,7 @@
         },
         "required": [
           "id",
+          "consegna",
           "categoria",
           "titolo",
           "stato",
@@ -8678,6 +9056,10 @@
           "id": {
             "type": "string"
           },
+          "consegna": {
+            "type": "boolean",
+            "description": "Consegna di una voce fissa: \"dal\" è il giorno in cui è stata registrata (FR-INT-08)"
+          },
           "categoria": {
             "type": "string"
           },
@@ -8718,6 +9100,7 @@
         },
         "required": [
           "id",
+          "consegna",
           "categoria",
           "titolo",
           "stato",
@@ -8727,6 +9110,183 @@
           "consensoFoto",
           "prove"
         ]
+      },
+      "VoceInAttesaRisposta": {
+        "type": "object",
+        "properties": {
+          "categoriaId": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "donazioni": {
+            "type": "number"
+          },
+          "dal": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "categoriaId",
+          "nome",
+          "donazioni",
+          "dal"
+        ]
+      },
+      "FamigliaConsegnaRisposta": {
+        "type": "object",
+        "properties": {
+          "codice": {
+            "type": "string"
+          },
+          "villaggio": {
+            "type": "string"
+          },
+          "bambini": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "consensoFoto": {
+            "type": "boolean",
+            "description": "false: chi ha donato vedrà solo la data della consegna, senza foto"
+          }
+        },
+        "required": [
+          "codice",
+          "villaggio",
+          "bambini",
+          "consensoFoto"
+        ]
+      },
+      "ConsegnaDto": {
+        "type": "object",
+        "properties": {
+          "categoriaId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "La voce fissa consegnata"
+          },
+          "codiceFamiglia": {
+            "type": "string",
+            "example": "FAM-0045",
+            "description": "Chi ha ricevuto la consegna: obbligatoria"
+          }
+        },
+        "required": [
+          "categoriaId",
+          "codiceFamiglia"
+        ]
+      },
+      "CosaDaFareRisposta": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "prove",
+              "scheda",
+              "bozza"
+            ],
+            "description": "prove: mancano le prove di un aiuto; scheda: bambino senza aggiornamenti; bozza: richiesta da completare"
+          },
+          "id": {
+            "type": "string",
+            "description": "L'intervento, il codice del bambino o la richiesta, secondo il tipo"
+          },
+          "titolo": {
+            "type": "string"
+          },
+          "beneficiario": {
+            "type": "string",
+            "nullable": true
+          },
+          "villaggio": {
+            "type": "string",
+            "nullable": true
+          },
+          "dettaglio": {
+            "type": "string",
+            "nullable": true,
+            "description": "Le prove che mancano, o che cosa correggere nella bozza"
+          },
+          "dal": {
+            "type": "string"
+          },
+          "incaricato": {
+            "type": "string",
+            "nullable": true,
+            "description": "Chi l'ha presa in carico (AC-03)"
+          },
+          "mia": {
+            "type": "boolean",
+            "description": "L'ho presa in carico io"
+          }
+        },
+        "required": [
+          "tipo",
+          "id",
+          "titolo",
+          "beneficiario",
+          "villaggio",
+          "dettaglio",
+          "dal",
+          "incaricato",
+          "mia"
+        ]
+      },
+      "PaginaCoseDaFareRisposta": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CosaDaFareRisposta"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "totalItems": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
+        ]
+      },
+      "VolontarioRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ]
+      },
+      "PresaInCaricoDto": {
+        "type": "object",
+        "properties": {
+          "utenteId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Solo per l'amministratore: il volontario a cui assegnare la voce"
+          }
+        }
       },
       "NotiziaRisposta": {
         "type": "object",

@@ -46,8 +46,8 @@ export class ServizioAdozioni {
   }
 
   async sostegni(utenteId: string) {
-    const [adozioni, interventi] = await Promise.all([this.repository.diUtente(utenteId), this.repository.interventiDi(utenteId)]);
-    return { adozioni, interventi, bambinoDaTrovare: adozioni.length === 0 && (await this.repository.padrinoStorico(utenteId)) };
+    const [adozioni, interventi, inAttesa] = await Promise.all([this.repository.diUtente(utenteId), this.repository.interventiDi(utenteId), this.repository.inAttesaDi(utenteId)]);
+    return { adozioni, interventi, inAttesa, bambinoDaTrovare: adozioni.length === 0 && (await this.repository.padrinoStorico(utenteId)) };
   }
 
   // L'annualità che il padrino può pagare: prima quella rimasta indietro, poi l'anno prossimo (FR-ADO-04).

@@ -55,6 +55,15 @@ export class RepositoryAdozioni {
     });
   }
 
+  // Donazioni per una voce fissa che aspettano la consegna (SOS-07 AC-08).
+  inAttesaDi(utenteId: string) {
+    return this.prisma.quotaDonazione.findMany({
+      where: { categoria: { tipo: "voce_fissa" }, intervento_id: null, donazione: { stato: { in: ["dichiarata", "confermata"] }, sostenitore: { utente_id: utenteId } } },
+      select: { id: true, importo_centesimi: true, categoria: { select: { nome: true } }, donazione: { select: { pagata_il: true } } },
+      orderBy: [{ donazione: { pagata_il: "desc" } }, { id: "desc" }],
+    });
+  }
+
   // Il bambino torna disponibile per una nuova richiesta (AMM-03). false se era già chiusa.
   chiudi(id: string, fine: Date, motivo: string, autoreId: string): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {

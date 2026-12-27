@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { registra } from "../../../comune/database/registro-modifiche";
 import { oggiInItalia } from "../../famiglie/dominio/uscita";
-import { PROVA_PREDEFINITA } from "../../interventi/dominio/avanzamento";
+import { copiaChecklist } from "../../interventi/dati/checklist";
 import { annoDelPrimoPagamento } from "../dominio/rinnovi";
 
 type Tx = Prisma.TransactionClient;
@@ -23,11 +23,8 @@ export async function sostieni(tx: Tx, richiestaId: string, sostenitoreId: strin
   const { count } = await tx.richiesta.updateMany({ where: { id: richiestaId, stato: "aperta" }, data: { stato: "sostenuta", sostenuta_il: new Date() } });
   if (count === 0) return null;
   if (!adozione) {
-    // La checklist si copia: le modifiche di dopo valgono solo per gli interventi nuovi (FR-CAT-01).
-    const voci = await tx.voceChecklist.findMany({ where: { categoria_id: richiesta.categoria_id }, select: { id: true, nome: true, ordine: true } });
-    const prove = voci.length ? voci.map(({ id, nome, ordine }) => ({ voce_checklist_id: id, nome, ordine })) : [{ nome: PROVA_PREDEFINITA, ordine: 1 }];
     const { id } = await tx.intervento.create({
-      data: { categoria_id: richiesta.categoria_id, richiesta_id: richiesta.id, bambino_id: richiesta.bambino_id, famiglia_id: richiesta.famiglia_id, costo_centesimi: richiesta.costo_centesimi, prove: { create: prove } },
+      data: { categoria_id: richiesta.categoria_id, richiesta_id: richiesta.id, bambino_id: richiesta.bambino_id, famiglia_id: richiesta.famiglia_id, costo_centesimi: richiesta.costo_centesimi, prove: { create: await copiaChecklist(tx, richiesta.categoria_id) } },
     });
     return { intervento_id: id };
   }

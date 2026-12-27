@@ -18,6 +18,8 @@ import { RepositoryAdozioni } from "./moduli/donazioni/dati/repository-adozioni"
 import { RepositoryCrediti } from "./moduli/donazioni/dati/repository-crediti";
 import { RepositoryDonazioni } from "./moduli/donazioni/dati/repository-donazioni";
 import { PagamentiStripe } from "./moduli/donazioni/infrastruttura/pagamenti-stripe";
+import { PreseInCarico } from "./moduli/interventi/applicazione/prese-in-carico";
+import { RepositoryCoseDaFare } from "./moduli/interventi/dati/repository-cose-da-fare";
 import { NotificheModule } from "./moduli/notifiche/notifiche.module";
 import { RepositoryCarrello } from "./moduli/richieste/dati/repository-carrello";
 
@@ -26,6 +28,6 @@ import { RepositoryCarrello } from "./moduli/richieste/dati/repository-carrello"
 // Degli accessi prende solo quello che serve: AccessiModule porterebbe le rotte e le guardie dell'API.
 @Module({
   imports: [ConfigModule.forRoot(opzioniConfigurazione), DatabaseModule, CodaModule, OrologioModule, NotificheModule],
-  providers: [ImpostazioniAccessi, RepositoryOspiti, PromemoriaOspiti, ImpostazioniDonazioni, RepositoryDonazioni, PromemoriaImpegni, RepositoryCrediti, RepositoryCarrello, AvvisiPreferiti, ServizioCrediti, RepositoryAdozioni, ServizioAdozioni, ServizioCarta, { provide: Pagamenti, useClass: PagamentiStripe }],
+  providers: [ImpostazioniAccessi, RepositoryOspiti, PromemoriaOspiti, ImpostazioniDonazioni, RepositoryDonazioni, PromemoriaImpegni, RepositoryCrediti, RepositoryCarrello, AvvisiPreferiti, ServizioCrediti, RepositoryAdozioni, ServizioAdozioni, ServizioCarta, RepositoryCoseDaFare, PreseInCarico, { provide: Pagamenti, useClass: PagamentiStripe }],
 })
 export class WorkerModule {}
