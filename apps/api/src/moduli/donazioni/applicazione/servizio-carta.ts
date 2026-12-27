@@ -5,6 +5,7 @@ import type { Identita } from "../../../comune/sicurezza/identita";
 import { InvioEmail } from "../../notifiche/applicazione/invio-email";
 import { type DonazioneConSostenitore, RepositoryDonazioni, type VoceDaPagare } from "../dati/repository-donazioni";
 import { leggiMetadati, scriviMetadati } from "../dominio/voci-carta";
+import { AvvisiPreferiti } from "./avvisi-preferiti";
 import { ImpostazioniDonazioni } from "./impostazioni-donazioni";
 import { FirmaNonValida, Pagamenti, PagamentiNonDisponibili, type SessionePagamento } from "./pagamenti";
 import { ringraziamento } from "./servizio-donazioni";
@@ -25,6 +26,7 @@ export class ServizioCarta {
     private readonly email: InvioEmail,
     private readonly impostazioni: ImpostazioniDonazioni,
     private readonly orologio: Orologio,
+    private readonly avvisi: AvvisiPreferiti,
     private readonly coda: CodaLavori,
   ) {}
 
@@ -100,7 +102,10 @@ export class ServizioCarta {
       { pagamentoId: sessione.pagamentoId, importoCentesimi: sessione.importoCentesimi, metodo: sessione.metodo, giorno: sessione.pagataIl ?? adesso },
       adesso,
     );
-    if (nuova) await this.email.invia(ringraziamento(donazione, this.impostazioni.urlApp));
+    if (nuova) {
+      await this.email.invia(ringraziamento(donazione, this.impostazioni.urlApp));
+      await this.avvisi.sostenute(donazione.quote.map((q) => q.richiesta_id), donazione.sostenitore_id);
+    }
     return donazione;
   }
 

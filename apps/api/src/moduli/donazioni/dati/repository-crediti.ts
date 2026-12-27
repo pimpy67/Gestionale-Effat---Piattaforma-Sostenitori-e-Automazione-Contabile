@@ -47,7 +47,7 @@ export class RepositoryCrediti {
   }
 
   // La donazione passa alla nuova richiesta senza un altro pagamento (SOS-06 AC-02).
-  usa(credito: Credito, codice: string, utenteId: string, adesso: Date): Promise<"usato" | "non_attivo" | "non_compatibile" | "gia_sostenuta" | "non_trovata"> {
+  usa(credito: Credito, codice: string, utenteId: string, adesso: Date): Promise<{ richiestaId: string } | "non_attivo" | "non_compatibile" | "gia_sostenuta" | "non_trovata"> {
     return this.prisma
       .$transaction(async (tx) => {
         const richiesta = await tx.richiesta.findFirst({ where: { codice, stato: { not: "bozza" } } });
@@ -59,7 +59,7 @@ export class RepositoryCrediti {
         if (!sostegno) throw new GiaSostenuta(); // annulla anche l'uso del credito
         await tx.quotaDonazione.update({ where: { id: credito.quota_donazione_id }, data: { richiesta_id: richiesta.id, ...sostegno } });
         await registra(tx, utenteId, "credito_solidale", credito.id, "stato", "attivo", `usato: ${codice}`);
-        return "usato" as const;
+        return { richiestaId: richiesta.id };
       })
       .catch((errore: unknown) => {
         if (errore instanceof GiaSostenuta) return "gia_sostenuta" as const;

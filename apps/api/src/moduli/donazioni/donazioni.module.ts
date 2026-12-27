@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { ArchivioModule } from "../../comune/archivio/archivio.module";
 import { NotificheModule } from "../notifiche/notifiche.module";
 import { RichiesteModule } from "../richieste/richieste.module";
+import { AvvisiPreferiti } from "./applicazione/avvisi-preferiti";
 import { ImpostazioniDonazioni } from "./applicazione/impostazioni-donazioni";
 import { Pagamenti } from "./applicazione/pagamenti";
 import { ServizioAdozioni } from "./applicazione/servizio-adozioni";
@@ -26,6 +27,6 @@ import { WebhookController } from "./presentazione/webhook.controller";
 @Module({
   imports: [ArchivioModule, NotificheModule, RichiesteModule],
   controllers: [DonazioniController, WebhookController, SostegniController, GestioneSostegniController, PadriniController],
-  providers: [ServizioDonazioni, ServizioCarta, { provide: Pagamenti, useClass: PagamentiStripe }, ServizioDatiFiscali, RepositoryDonazioni, RepositorySostenitori, ImpostazioniDonazioni, ServizioAdozioni, ServizioCrediti, RepositoryAdozioni, RepositoryCrediti, RepositoryRiepilogo, ServizioPadrini, RepositoryPadrini],
+  providers: [AvvisiPreferiti, ServizioDonazioni, ServizioCarta, { provide: Pagamenti, useClass: PagamentiStripe }, ServizioDatiFiscali, RepositoryDonazioni, RepositorySostenitori, ImpostazioniDonazioni, ServizioAdozioni, ServizioCrediti, RepositoryAdozioni, RepositoryCrediti, RepositoryRiepilogo, ServizioPadrini, RepositoryPadrini],
 })
 export class DonazioniModule {}

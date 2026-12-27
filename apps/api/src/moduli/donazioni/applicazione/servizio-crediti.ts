@@ -7,6 +7,7 @@ import { InvioEmail } from "../../notifiche/applicazione/invio-email";
 import { RepositoryPreferenze } from "../../notifiche/dati/repository-preferenze";
 import { type Credito, RepositoryCrediti } from "../dati/repository-crediti";
 import { avvisoCredito } from "../dominio/crediti";
+import { AvvisiPreferiti } from "./avvisi-preferiti";
 import { ImpostazioniDonazioni } from "./impostazioni-donazioni";
 import * as modelli from "./modelli-email";
 import { nomeDi } from "./servizio-donazioni";
@@ -21,6 +22,7 @@ export class ServizioCrediti {
     private readonly email: InvioEmail,
     private readonly impostazioni: ImpostazioniDonazioni,
     private readonly orologio: Orologio,
+    private readonly avvisi: AvvisiPreferiti,
     private readonly coda: CodaLavori,
     private readonly preferenze: RepositoryPreferenze,
   ) {}
@@ -44,6 +46,7 @@ export class ServizioCrediti {
     if (esito === "non_compatibile") throw new ConflictException("Il credito vale solo per una richiesta dello stesso tipo e dello stesso importo.");
     if (esito === "gia_sostenuta") throw new ConflictException("Questa richiesta è già stata sostenuta: scegline un'altra.");
     await this.manda(credito, modelli.creditoUsato(nomeDi(credito.donazione), credito.importo_centesimi, `${credito.categoria.nome} ${codice}`, `${this.impostazioni.urlApp}/area-riservata`));
+    await this.avvisi.sostenute([esito.richiestaId], credito.donazione.sostenitore_id);
   }
 
   async avvia(): Promise<void> {

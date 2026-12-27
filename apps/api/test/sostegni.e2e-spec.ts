@@ -168,6 +168,29 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
     expect(postino.di(chi.email, "credito-scaduto")).toHaveLength(2);
   });
 
+  it("chi ha salvato una richiesta riceve un avviso quando la sostiene un'altra persona (FR-SOS-02)", async () => {
+    const [chi, salva, spento, r] = [await persona("Paga"), await persona("Salva"), await persona("Spento"), await richiesta("carrozzina")];
+    const { id: richiestaId } = await prisma.richiesta.update({ where: { codice: r.codice }, data: { titolo: "Una carrozzina" } });
+    const ospite = (nome: string, scade: number) => prisma.ospite.create({ data: { email: `${nome}.${++persone}.${corsa}@esempio.invalid`, informativa_versione: "1", informativa_letta_il: new Date(), scade_il: new Date(Date.now() + scade * GIORNO) } });
+    const [dentro, scaduto] = [await ospite("dentro", 3), await ospite("scaduto", -1)];
+    await chiama("patch", "me/preferenze", spento.bearer, { novita: false }).expect(200);
+    await prisma.preferito.createMany({ data: [...[chi, salva, spento].map((p) => ({ utente_id: p.id, richiesta_id: richiestaId })), ...[dentro, scaduto].map((o) => ({ ospite_id: o.id, richiesta_id: richiestaId }))] });
+    const avvisi = () => [chi, salva, spento, dentro, scaduto].map((p) => postino.di(p.email, "preferito-sostenuto").length);
+    const donazione = await impegna(chi.bearer, r.codice);
+    expect(avvisi()).toEqual([0, 0, 0, 0, 0]); // l'impegno non prenota: conta il pagamento
+    await paga(chi.bearer, donazione);
+    expect(avvisi()).toEqual([0, 1, 0, 1, 0]);
+    const [email] = postino.di(salva.email, "preferito-sostenuto");
+    expect(email!.testo).toContain("Una carrozzina");
+    expect(email!.testo).not.toContain("Paga"); // non si dice chi l'ha sostenuta
+    // Anche quando si usa un credito solidale.
+    const [conCr, altra] = [await conCredito("Usa"), await richiesta("carrozzina")];
+    const { id: altraId } = await prisma.richiesta.findUniqueOrThrow({ where: { codice: altra.codice } });
+    await prisma.preferito.create({ data: { utente_id: salva.id, richiesta_id: altraId } });
+    await chiama("post", `me/crediti/${conCr.credito}/utilizzo`, conCr.bearer, { richiesta: altra.codice }).expect(204);
+    expect(avvisi()).toEqual([0, 2, 0, 1, 0]);
+  });
+
   it("un'email a settimana, l'avviso e poi la casa famiglia (FR-CAR-03, FR-INT-07)", async () => {
     const chi = await conCredito("Mese");
     const senza = await conCredito("Senza"); // ha spento i promemoria: resta solo l'avviso della scadenza (FR-COM-01)

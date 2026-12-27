@@ -62,6 +62,15 @@ export function creditoDisponibile(nome: string, importo: number, categoria: str
   };
 }
 
+export function preferitoSostenuto(nome: string, titoli: string[], link: string): TestoEmail {
+  const una = titoli.length === 1;
+  return {
+    modello: "preferito-sostenuto",
+    oggetto: una ? "Una richiesta che avevi salvato è stata sostenuta" : "Alcune richieste che avevi salvato sono state sostenute",
+    testo: `Ciao${nome && ` ${nome}`},\n\nuna buona notizia: un'altra persona ha sostenuto ${una ? "una richiesta che avevi" : "alcune richieste che avevi"} nei preferiti:\n${elenco(titoli)}\n\nCi sono altre richieste che aspettano un aiuto. Le trovi qui:\n${link}${FIRMA}`,
+  };
+}
+
 export function creditoUsato(nome: string, importo: number, voce: string, link: string): TestoEmail {
   return {
     modello: "credito-usato",

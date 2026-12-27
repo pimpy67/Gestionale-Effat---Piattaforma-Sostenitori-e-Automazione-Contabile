@@ -50,6 +50,18 @@ export class RepositoryCarrello {
     await this.prisma.preferito.createMany({ data: [{ ...proprietario(chi), ...voce }], skipDuplicates: true });
   }
 
+  // Chi ha salvato queste richieste, tranne chi le ha sostenute. Solo account attivi e ospiti che possono ancora entrare.
+  chiHaSalvato(richiesteId: string[], sostenitoreId: string, adesso: Date) {
+    return this.prisma.preferito.findMany({
+      where: {
+        richiesta_id: { in: richiesteId },
+        OR: [{ utente: { stato: "attivo", email_confermata_il: { not: null }, NOT: { sostenitore: { id: sostenitoreId } } } }, { ospite: { utente_id: null, scade_il: { gt: adesso } } }],
+      },
+      select: { utente: { select: { id: true, nome: true, email: true } }, ospite: { select: { id: true, email: true } }, richiesta: { select: { titolo: true } } },
+      orderBy: { creato_il: "asc" },
+    });
+  }
+
   async togliDalCarrello(chi: Identita, voce: Voce): Promise<boolean> {
     return (await this.prisma.carrello.deleteMany({ where: { ...proprietario(chi), ...filtroVoce(voce) } })).count > 0;
   }

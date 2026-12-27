@@ -14,6 +14,7 @@ import { erroreImporto, leggiVoce } from "../../richieste/dominio/carrello";
 import { type DonazioneConSostenitore, RepositoryDonazioni, type VoceDaPagare } from "../dati/repository-donazioni";
 import { CAPITOLO_CASSA } from "../dati/sostegno";
 import { decadeIl, erroreDataBonifico, MOTIVO_ANNULLATA_DA_CHI_DONA } from "../dominio/impegni";
+import { AvvisiPreferiti } from "./avvisi-preferiti";
 import { ImpostazioniDonazioni } from "./impostazioni-donazioni";
 import * as modelli from "./modelli-email";
 import { nomeQuota } from "./voci";
@@ -33,6 +34,7 @@ export class ServizioDonazioni {
     private readonly email: InvioEmail,
     private readonly impostazioni: ImpostazioniDonazioni,
     private readonly orologio: Orologio,
+    private readonly avvisi: AvvisiPreferiti,
   ) {}
 
   get conto() {
@@ -84,6 +86,7 @@ export class ServizioDonazioni {
       throw giaCaricata();
     }
     await this.email.invia(ringraziamento(esito.donazione, this.impostazioni.urlApp));
+    await this.avvisi.sostenute(esito.donazione.quote.map((q) => q.richiesta_id), esito.donazione.sostenitore_id);
     return esito.donazione;
   }
 
@@ -94,6 +97,7 @@ export class ServizioDonazioni {
     const esito = await this.repository.registraPagamento(id, autoreId, { percorso: null, importoCentesimi, giorno: new Date(data) }, adesso);
     if (esito.esito === "non_in_attesa") throw new ConflictException("Il pagamento è già registrato, o la donazione non è più in attesa.");
     await this.email.invia(ringraziamento(esito.donazione, this.impostazioni.urlApp));
+    await this.avvisi.sostenute(esito.donazione.quote.map((q) => q.richiesta_id), esito.donazione.sostenitore_id);
     return esito.donazione;
   }
 

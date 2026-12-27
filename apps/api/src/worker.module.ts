@@ -7,6 +7,7 @@ import { OrologioModule } from "./comune/orologio/orologio";
 import { ImpostazioniAccessi } from "./moduli/accessi/applicazione/impostazioni-accessi";
 import { PromemoriaOspiti } from "./moduli/accessi/applicazione/promemoria-ospiti";
 import { RepositoryOspiti } from "./moduli/accessi/dati/repository-ospiti";
+import { AvvisiPreferiti } from "./moduli/donazioni/applicazione/avvisi-preferiti";
 import { ImpostazioniDonazioni } from "./moduli/donazioni/applicazione/impostazioni-donazioni";
 import { Pagamenti } from "./moduli/donazioni/applicazione/pagamenti";
 import { PromemoriaImpegni } from "./moduli/donazioni/applicazione/promemoria-impegni";
@@ -18,12 +19,13 @@ import { RepositoryCrediti } from "./moduli/donazioni/dati/repository-crediti";
 import { RepositoryDonazioni } from "./moduli/donazioni/dati/repository-donazioni";
 import { PagamentiStripe } from "./moduli/donazioni/infrastruttura/pagamenti-stripe";
 import { NotificheModule } from "./moduli/notifiche/notifiche.module";
+import { RepositoryCarrello } from "./moduli/richieste/dati/repository-carrello";
 
 // Modulo del worker: lavori lenti e pianificati (cap. 10.2), senza API HTTP.
 // Oggi consegna le email e manda i promemoria a ospiti e donatori; qui arriveranno le foto, i PDF e i lavori notturni.
 // Degli accessi prende solo quello che serve: AccessiModule porterebbe le rotte e le guardie dell'API.
 @Module({
   imports: [ConfigModule.forRoot(opzioniConfigurazione), DatabaseModule, CodaModule, OrologioModule, NotificheModule],
-  providers: [ImpostazioniAccessi, RepositoryOspiti, PromemoriaOspiti, ImpostazioniDonazioni, RepositoryDonazioni, PromemoriaImpegni, RepositoryCrediti, ServizioCrediti, RepositoryAdozioni, ServizioAdozioni, ServizioCarta, { provide: Pagamenti, useClass: PagamentiStripe }],
+  providers: [ImpostazioniAccessi, RepositoryOspiti, PromemoriaOspiti, ImpostazioniDonazioni, RepositoryDonazioni, PromemoriaImpegni, RepositoryCrediti, RepositoryCarrello, AvvisiPreferiti, ServizioCrediti, RepositoryAdozioni, ServizioAdozioni, ServizioCarta, { provide: Pagamenti, useClass: PagamentiStripe }],
 })
 export class WorkerModule {}
