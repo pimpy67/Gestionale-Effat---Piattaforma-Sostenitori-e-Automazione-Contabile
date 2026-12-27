@@ -1406,3 +1406,29 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Verifica**
 - E2e: 160 su 160. Unit API: 667 su 667. Web: 161 su 161. Prova nel browser su un database temporaneo, senza errori.
+
+## 28/12/2026 – M4: consegne delle voci fisse e "Cose da fare" (VOL-01 AC-04, VOL-03, FR-INT-08)
+
+Lavoro fatto in autonomia, con l'ok di Andrea. I commit sono solo sul suo PC, in attesa della sua conferma.
+
+**Fatto**
+- "Registra una consegna": si sceglie che cosa (per esempio i materassi) e a quale famiglia. Tutte le donazioni per quella voce ancora in attesa passano a quella consegna, poi si caricano le foto.
+- Chi ha donato per una voce fissa vede "In attesa di consegna" e, dopo, la consegna con le foto. Non vede quale famiglia l'ha ricevuta.
+- Una consegna registrata per errore si annulla finché non ha prove: le donazioni tornano in attesa.
+- "Cose da fare", dalla più vecchia: aiuti con prove mancanti, bambini senza novità da 6 mesi, richieste da completare. Ogni volontario vede solo i tipi che rientrano nei suoi permessi. Filtri per tipo e villaggio.
+- "Prendo in carico": gli altri vedono il nome e non possono prendere la voce; l'amministratore la può riassegnare.
+- Ogni mattina il worker libera le voci prese da 30 giorni senza prove nuove e avvisa l'amministratore fra le cose "Da controllare".
+- Nessuna migrazione: le colonne c'erano già.
+
+**Scelte da confermare**
+- "Prendo in carico" vale solo per gli aiuti con prove mancanti: nel PRD (cap. 12) solo l'intervento ha la presa in carico.
+- Il volontario vede fra le cose da fare solo le bozze create da lui; l'amministratore le vede tutte.
+- Una prova di un aiuto non conta come aggiornamento del bambino: il padrino non la vede.
+- La consegna può farla anche il volontario che può caricare le prove, e la famiglia si cerca senza mostrare il genitore.
+
+**Resta in M4**
+- Collegamento del bot (FR-BOT-01…06).
+
+**Verifica**
+- E2e: 169 su 169, eseguiti due gruppi alla volta. Con tre gruppi insieme alcuni test superavano il tempo massimo, ogni volta diversi: il PC era troppo carico.
+- Unit API: 669 su 669. Web: 168 su 168. Prova nel browser su un database temporaneo, 7 controlli su 7.

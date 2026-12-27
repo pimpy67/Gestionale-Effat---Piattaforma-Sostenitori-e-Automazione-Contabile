@@ -13,7 +13,7 @@ Progetto personale di Andrea Pavan per l'ITS (2° anno), sviluppato con la metod
 - **M1, accessi:** registrazione, accesso, verifica in due passaggi, ruoli e permessi, app web. Manca la pubblicazione sul server.
 - **M2, beneficiari e richieste:** famiglie, bambini, consensi, categorie, richieste con approvazione, notizie, vetrina, carrello e preferiti.
 - **M3, donazioni:** pronti pagamento con carta, bonifico con quietanza, credito solidale, adozioni con rinnovo, area e profilo del sostenitore, padrini storici inseriti a mano, avviso per le richieste salvate.
-- **M4, rendicontazione e bot (in corso):** interventi con checklist e prove, visibili a chi ha donato. Mancano le consegne delle voci fisse, le “Cose da fare” e il collegamento del bot.
+- **M4, rendicontazione e bot (in corso):** interventi con checklist e prove, visibili a chi ha donato. Pronte anche le consegne delle voci fisse e le “Cose da fare” dei volontari. Manca il collegamento del bot.
 
 ## Avviare il database in locale
 
