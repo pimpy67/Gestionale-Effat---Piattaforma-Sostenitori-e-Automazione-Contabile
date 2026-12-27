@@ -1004,7 +1004,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Completa i miei dati; il codice fiscale già registrato non si cambia da qui (FR-SEC-02) */
+        /** Completa o cambia i miei dati: valgono per le donazioni nuove, e un codice fiscale cambiato manda un avviso (FR-SEC-02) */
         patch: operations["DonazioniController_salvaDatiFiscali"];
         trace?: never;
     };
@@ -1059,6 +1059,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/donazioni/{id}/annullamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Annulla un mio bonifico non ancora fatto: il contenuto torna nei preferiti (SOS-05 AC-08) */
+        post: operations["DonazioniController_annullaMia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/donazioni/{id}/quietanza": {
         parameters: {
             query?: never;
@@ -1088,6 +1105,23 @@ export interface paths {
         get: operations["DonazioniController_elenca"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/donazioni/{id}/pagamento-ricevuto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Il bonifico è sul conto ma la quietanza manca: vale come la quietanza (SOS-05 AC-09) */
+        post: operations["DonazioniController_pagamentoRicevuto"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2041,6 +2075,7 @@ export interface components {
         };
         CreditoBreveRisposta: {
             id: string;
+            categoria: string;
             importoCentesimi: number;
             /** @enum {string} */
             stato: "attivo" | "usato" | "scaduto";
@@ -2064,7 +2099,8 @@ export interface components {
             motivoAnnullamento: string | null;
             conQuietanza: boolean;
             quote: components["schemas"]["QuotaRisposta"][];
-            credito: components["schemas"]["CreditoBreveRisposta"] | null;
+            /** @description Uno per ogni richiesta già sostenuta da altri (FR-CAR-02) */
+            crediti: components["schemas"]["CreditoBreveRisposta"][];
             /** @description Dove fare il bonifico */
             conto: components["schemas"]["ContoRisposta"] | null;
         };
@@ -2082,7 +2118,8 @@ export interface components {
             motivoAnnullamento: string | null;
             conQuietanza: boolean;
             quote: components["schemas"]["QuotaRisposta"][];
-            credito: components["schemas"]["CreditoBreveRisposta"] | null;
+            /** @description Uno per ogni richiesta già sostenuta da altri (FR-CAR-02) */
+            crediti: components["schemas"]["CreditoBreveRisposta"][];
         };
         PaginaDonazioniRisposta: {
             items: components["schemas"]["DonazioneRisposta"][];
@@ -2104,7 +2141,8 @@ export interface components {
             motivoAnnullamento: string | null;
             conQuietanza: boolean;
             quote: components["schemas"]["QuotaRisposta"][];
-            credito: components["schemas"]["CreditoBreveRisposta"] | null;
+            /** @description Uno per ogni richiesta già sostenuta da altri (FR-CAR-02) */
+            crediti: components["schemas"]["CreditoBreveRisposta"][];
             sostenitore: string;
             email: string;
         };
@@ -2113,6 +2151,15 @@ export interface components {
             page: number;
             pageSize: number;
             totalItems: number;
+        };
+        PagamentoDto: {
+            /**
+             * @description Quello che è arrivato, in centesimi
+             * @example 18000
+             */
+            importoCentesimi: number;
+            /** @example 2027-01-10 */
+            data: string;
         };
         AnnullamentoDto: {
             /** @example La quietanza non corrisponde a un bonifico reale */
@@ -4265,13 +4312,6 @@ export interface operations {
                     "application/json": components["schemas"]["DatiFiscaliRisposta"];
                 };
             };
-            /** @description Codice fiscale già registrato */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
         };
     };
     DonazioniController_checkout: {
@@ -4353,6 +4393,40 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DonazioniController_annullaMia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DonazioneRisposta"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Pagamento già registrato, o donazione già annullata */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4452,6 +4526,38 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PaginaDonazioniAmministratoreRisposta"];
                 };
+            };
+        };
+    };
+    DonazioniController_pagamentoRicevuto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PagamentoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DonazioneAmministratoreRisposta"];
+                };
+            };
+            /** @description Pagamento già registrato, o donazione annullata */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

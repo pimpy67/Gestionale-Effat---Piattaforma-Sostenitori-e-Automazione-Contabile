@@ -101,7 +101,7 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
     const [primo, chi, r] = [await persona("Primo"), await persona(nome), await richiesta("carrozzina")];
     const [d1, donazione] = [await impegna(primo.bearer, r.codice), await impegna(chi.bearer, r.codice)];
     await paga(primo.bearer, d1);
-    const credito: string = (await paga(chi.bearer, donazione)).body.credito.id;
+    const credito: string = (await paga(chi.bearer, donazione)).body.crediti[0].id;
     return { ...chi, credito, donazione };
   }
   async function conAdozione(nome: string) {
@@ -150,6 +150,24 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
     expect((await prisma.richiesta.findUniqueOrThrow({ where: { codice: r.codice } })).stato).toBe("aperta");
   });
 
+  it("due crediti uguali nella stessa donazione restano separati: uno usato, uno scaduto (FR-CAR-02)", async () => {
+    const [primo, chi] = [await persona("Primo"), await persona("Doppio")];
+    const codici = [(await richiesta("carrozzina")).codice, (await richiesta("carrozzina")).codice, (await richiesta("carrozzina")).codice];
+    const voci = { voci: codici.map((voce) => ({ voce })), metodo: "bonifico", regolaAccettata: true };
+    const [d1, d2] = [(await chiama("post", "checkout", primo.bearer, voci).expect(201)).body.id, (await chiama("post", "checkout", chi.bearer, voci).expect(201)).body.id];
+    await paga(primo.bearer, d1);
+    const crediti: { id: string }[] = (await paga(chi.bearer, d2)).body.crediti;
+    expect(crediti).toHaveLength(3);
+    const nuova = await richiesta("carrozzina");
+    await chiama("post", `me/crediti/${crediti[1]!.id}/utilizzo`, chi.bearer, { richiesta: nuova.codice }).expect(204);
+    oggi = new Date(Date.now() + 32 * GIORNO);
+    await worker.get(ServizioCrediti).controlla();
+    const quote = await prisma.quotaDonazione.findMany({ where: { donazione_id: d2 }, include: { capitolo: true, richiesta: true } });
+    expect(quote.filter((q) => q.capitolo.nome === "Gestione casa famiglia Effatà")).toHaveLength(2);
+    expect(quote.filter((q) => q.richiesta?.codice === nuova.codice)).toHaveLength(1);
+    expect(postino.di(chi.email, "credito-scaduto")).toHaveLength(2);
+  });
+
   it("un'email a settimana, l'avviso e poi la casa famiglia (FR-CAR-03, FR-INT-07)", async () => {
     const chi = await conCredito("Mese");
     const nato = Date.now();
@@ -193,10 +211,10 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
       oggi = ORA_LEGGIBILE(giorno);
       await adozioni.controlla();
     };
-    await il("2030-11-30");
+    await il("2030-10-31");
     expect(postino.di(puntuale.email, "promemoria-rinnovo")).toHaveLength(0);
-    await il("2030-12-01");
-    await il("2030-12-02");
+    await il("2030-11-01");
+    await il("2030-11-30");
     expect(postino.di(puntuale.email, "promemoria-rinnovo")).toHaveLength(1);
     const rinnova = (bearer: string, regolaAccettata = true) => chiama("post", `me/adozioni/${puntuale.adozione}/rinnovo`, bearer, { regolaAccettata });
     await rinnova(assente.bearer).expect(403);
@@ -206,7 +224,8 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
     expect(body.causale).toContain(`ADOZIONE ${puntuale.bambino.codice}`);
     await rinnova(puntuale.bearer).expect(409);
     await paga(puntuale.bearer, body.id);
-    for (const giorno of ["2031-01-10", "2031-01-31", "2031-02-01"]) await il(giorno);
+    for (const giorno of ["2030-12-01", "2030-12-02", "2031-01-10", "2031-01-31", "2031-02-01"]) await il(giorno);
+    expect(postino.arrivate.filter((e) => e.indirizzo === assente.email && e.modello === "promemoria-rinnovo").every((e) => e.testo.includes("entro il 10 dicembre"))).toBe(true);
     const anni = async (a: { adozione: string }) => (await chiama("get", `adozioni/${a.adozione}/annualita`, admin).expect(200)).body.map((x: { anno: number; stato: string }) => `${x.anno} ${x.stato}`);
     expect(await anni(puntuale)).toEqual(["2030 pagata", "2031 pagata"]);
     expect(await anni(assente)).toEqual(["2030 pagata", "2031 non_rinnovata"]);

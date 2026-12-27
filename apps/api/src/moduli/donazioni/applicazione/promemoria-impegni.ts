@@ -3,7 +3,7 @@ import { CodaLavori } from "../../../comune/coda/coda-lavori";
 import { dopo, GIORNO, Orologio } from "../../../comune/orologio/orologio";
 import { InvioEmail } from "../../notifiche/applicazione/invio-email";
 import { type DonazioneConSostenitore, RepositoryDonazioni } from "../dati/repository-donazioni";
-import { decadeIl, GIORNI_DECADENZA, GIORNI_PROMEMORIA } from "../dominio/impegni";
+import { decadeIl, GIORNI_DECADENZA, GIORNI_PROMEMORIA, MOTIVO_DECADENZA } from "../dominio/impegni";
 import { ImpostazioniDonazioni } from "./impostazioni-donazioni";
 import * as modelli from "./modelli-email";
 import { nomeDi } from "./servizio-donazioni";
@@ -29,7 +29,7 @@ export class PromemoriaImpegni {
     const adesso = this.orologio.adesso();
     let [promemoria, decaduti] = [0, 0];
     for (const d of await this.repository.daFarDecadere(dopo(adesso, -GIORNI_DECADENZA * GIORNO))) {
-      if (!(await this.repository.decadi(d))) continue;
+      if (!(await this.repository.chiudiImpegno(d, MOTIVO_DECADENZA))) continue;
       await this.manda(d, modelli.impegnoDecaduto(nomeDi(d), d.importo_centesimi, `${this.impostazioni.urlApp}/carrello`));
       decaduti++;
     }

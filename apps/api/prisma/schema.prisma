@@ -783,7 +783,7 @@ model Donazione {
   esportazione        EsportazioneVerifico? @relation(fields: [esportazione_verifico_id], references: [id])
   quote               QuotaDonazione[]
   quietanza           Quietanza?
-  credito_solidale    CreditoSolidale?
+  crediti_solidali    CreditoSolidale[]
 
   @@index([stato, pagata_il])
   @@index([sostenitore_id])
@@ -811,6 +811,7 @@ model QuotaDonazione {
   annualita_adozione AnnualitaAdozione? @relation(fields: [annualita_adozione_id], references: [id])
   categoria          Categoria?         @relation(fields: [categoria_id], references: [id])
   raccolta_fondi     RaccoltaFondi?     @relation(fields: [raccolta_fondi_id], references: [id])
+  credito_solidale   CreditoSolidale?
 
   @@index([donazione_id])
   @@index([intervento_id])
@@ -833,7 +834,8 @@ model Quietanza {
 
 model CreditoSolidale {
   id                  String       @id @default(uuid(7)) @db.Uuid
-  donazione_id        String       @unique @db.Uuid
+  donazione_id        String       @db.Uuid
+  quota_donazione_id  String       @unique @db.Uuid // la quota rimasta senza destinazione: una per ogni richiesta persa (FR-CAR-02)
   categoria_id        String       @db.Uuid
   importo_centesimi   Int
   scade_il            DateTime     @db.Timestamptz(6)
@@ -844,10 +846,12 @@ model CreditoSolidale {
   creato_il           DateTime     @default(now()) @db.Timestamptz(6)
   aggiornato_il       DateTime     @updatedAt @db.Timestamptz(6)
 
-  donazione          Donazione  @relation(fields: [donazione_id], references: [id])
-  categoria          Categoria  @relation(fields: [categoria_id], references: [id])
+  donazione          Donazione      @relation(fields: [donazione_id], references: [id])
+  quota_donazione    QuotaDonazione @relation(fields: [quota_donazione_id], references: [id])
+  categoria          Categoria      @relation(fields: [categoria_id], references: [id])
   richiesta_utilizzo Richiesta? @relation(fields: [richiesta_utilizzo_id], references: [id])
 
+  @@index([donazione_id])
   @@index([stato, scade_il])
   @@map("credito_solidale")
 }

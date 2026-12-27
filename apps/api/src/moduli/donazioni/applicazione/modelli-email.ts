@@ -21,11 +21,13 @@ export function istruzioniBonifico(nome: string, conto: Conto, importo: number, 
   };
 }
 
-export function confermaDonazione(nome: string, importo: number, voci: string[], credito: { importo: number; scade: Date } | null, daConcordare: boolean, link: string): TestoEmail {
-  const conCredito = credito
-    ? `\n\nUna richiesta che avevi scelto è stata sostenuta da un'altra persona prima di te. La tua donazione non va persa: hai un credito solidale di ${euro(credito.importo)}, da usare entro il ${giorno(credito.scade)} per un'altra richiesta dello stesso tipo e dello stesso importo.`
+export function confermaDonazione(nome: string, importo: number, voci: string[], crediti: { importo: number; categoria: string; scade: Date }[], daConcordare: boolean, link: string): TestoEmail {
+  const [primo] = crediti;
+  const inizio = crediti.length > 1 ? "Alcune richieste che avevi scelto sono state sostenute da altre persone" : "Una richiesta che avevi scelto è stata sostenuta da un'altra persona";
+  const conCredito = primo
+    ? `\n\n${inizio} prima di te. La tua donazione non va persa. Hai:\n${elenco(crediti.map((c) => `un credito solidale di ${euro(c.importo)} (${c.categoria})`))}\n\nEntro il ${giorno(primo.scade)} puoi usare ogni credito per un'altra richiesta dello stesso tipo e dello stesso importo.`
     : "";
-  const altre = daConcordare ? "\n\nAnche un'altra richiesta era già stata sostenuta: l'associazione ti contatterà per scegliere insieme la destinazione." : "";
+  const altre = daConcordare ? "\n\nUn rinnovo risultava già pagato, o l'adozione è stata chiusa: l'associazione ti contatterà per scegliere insieme la destinazione." : "";
   return {
     modello: "conferma-donazione",
     oggetto: "Grazie per la tua donazione a Effatà",
@@ -76,11 +78,20 @@ export function creditoScaduto(nome: string, importo: number): TestoEmail {
   };
 }
 
-export function promemoriaRinnovo(nome: string, bambino: string, anno: number, importo: number, link: string): TestoEmail {
+export function codiceFiscaleCambiato(nome: string): TestoEmail {
+  return {
+    modello: "codice-fiscale-cambiato",
+    oggetto: "Hai cambiato il codice fiscale per la detrazione",
+    testo: `Ciao ${nome},\n\nnella tua area riservata è cambiato il codice fiscale per la detrazione. Vale per le prossime donazioni: quelle già fatte non cambiano.\n\nSe non sei stato tu, rispondi subito a questa email.${FIRMA}`,
+  };
+}
+
+// "entro": il giorno consigliato per pagare, finché non è passato.
+export function promemoriaRinnovo(nome: string, bambino: string, anno: number, importo: number, entro: string | null, link: string): TestoEmail {
   return {
     modello: "promemoria-rinnovo",
     oggetto: `Rinnova l'adozione di ${bambino} per il ${anno}`,
-    testo: `Ciao ${nome},\n\ngrazie per il sostegno che dai a ${bambino}. Per continuare anche nel ${anno} puoi rinnovare l'adozione, ${euro(importo)}, da qui:\n${link}\n\nSe hai già fatto il bonifico, carica la quietanza nelle tue donazioni. Se non puoi continuare, rispondi a questa email: ci aiuti a trovare per ${bambino} un altro sostenitore.${FIRMA}`,
+    testo: `Ciao ${nome},\n\ngrazie per il sostegno che dai a ${bambino}. Per continuare anche nel ${anno} puoi rinnovare l'adozione, ${euro(importo)}${entro ? `, entro il ${entro}` : ""}, da qui:\n${link}\n\nSe hai già fatto il bonifico, carica la quietanza nelle tue donazioni. Se non puoi continuare, rispondi a questa email: ci aiuti a trovare per ${bambino} un altro sostenitore.${FIRMA}`,
   };
 }
 

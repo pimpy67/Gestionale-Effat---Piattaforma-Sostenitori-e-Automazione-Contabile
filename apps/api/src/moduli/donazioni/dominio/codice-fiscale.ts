@@ -32,3 +32,15 @@ export function siglaNome(nome: string): string {
   const c = consonanti(nome);
   return c.length >= 4 ? `${c[0]}${c[2]}${c[3]}` : `${c}${vocali(nome)}XXX`.slice(0, 3);
 }
+
+interface Codici {
+  codice_fiscale: string | null;
+  avente_diritto_cf: string | null;
+}
+
+// Cambia un codice già salvato, o la persona a cui spetta la detrazione. La prima compilazione non conta.
+export function detrazioneCambiata(prima: Codici, dopo: Codici): boolean {
+  const sostituito = prima.codice_fiscale !== null && prima.codice_fiscale !== dopo.codice_fiscale;
+  const era = prima.avente_diritto_cf ?? prima.codice_fiscale;
+  return sostituito || (era !== null && era !== (dopo.avente_diritto_cf ?? dopo.codice_fiscale));
+}

@@ -166,7 +166,7 @@ async function main() {
       pagata_il: new Date("2026-09-15"),
       confermata_il: new Date("2026-09-15"),
       stripe_id: "pi_prova_0001",
-      causale: `EROGAZIONE LIBERALE – ADOZIONE ${grace.codice}`,
+      causale: `EROGAZIONE LIBERALE - ADOZIONE ${grace.codice}`,
       quote: {
         create: [
           { capitolo_id: adozioni.id, richiesta_id: richiestaGrace.id, annualita_adozione_id: adozione.annualita[0].id, importo_centesimi: euro(180) },

@@ -8,7 +8,7 @@ import { ServizioDatiFiscali } from "../applicazione/servizio-dati-fiscali";
 import { ServizioDonazioni } from "../applicazione/servizio-donazioni";
 import {
   AnnullamentoDto, CheckoutDto, DatiFiscaliDto, DatiFiscaliRisposta, DonazioneAmministratoreRisposta, donazioneAmministratore, DonazioneRisposta, donazioneRisposta,
-  ElencoDonazioniDto, ImpegnoRisposta, PaginaDonazioniAmministratoreRisposta, PaginaDonazioniRisposta, QuietanzaDto,
+  ElencoDonazioniDto, ImpegnoRisposta, PaginaDonazioniAmministratoreRisposta, PaginaDonazioniRisposta, PagamentoDto,
 } from "./dto";
 
 export const ID = new ParseUUIDPipe({ exceptionFactory: () => new NotFoundException("Non trovato.") });
@@ -40,9 +40,8 @@ export class DonazioniController {
 
   @Patch("me/dati-fiscali")
   @Ruoli("simpatizzante", "sostenitore")
-  @ApiOperation({ summary: "Completa i miei dati; il codice fiscale già registrato non si cambia da qui (FR-SEC-02)" })
+  @ApiOperation({ summary: "Completa o cambia i miei dati: valgono per le donazioni nuove, e un codice fiscale cambiato manda un avviso (FR-SEC-02)" })
   @ApiOkResponse({ type: DatiFiscaliRisposta })
-  @ApiConflictResponse({ description: "Codice fiscale già registrato" })
   async salvaDatiFiscali(@IdentitaCorrente() chi: Identita, @Body() dati: DatiFiscaliDto): Promise<DatiFiscaliRisposta> {
     return datiFiscaliRisposta(await this.fiscali.salva(chi.id, dati));
   }
@@ -75,6 +74,17 @@ export class DonazioniController {
     return { ...donazioneRisposta(await this.donazioni.mia(id, chi)), conto: this.donazioni.conto };
   }
 
+  @Post("me/donazioni/:id/annullamento")
+  @HttpCode(200)
+  @Ruoli("simpatizzante", "sostenitore")
+  @ApiOperation({ summary: "Annulla un mio bonifico non ancora fatto: il contenuto torna nei preferiti (SOS-05 AC-08)" })
+  @ApiOkResponse({ type: DonazioneRisposta })
+  @ApiForbiddenResponse()
+  @ApiConflictResponse({ description: "Pagamento già registrato, o donazione già annullata" })
+  async annullaMia(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string): Promise<DonazioneRisposta> {
+    return donazioneRisposta(await this.donazioni.annullaMia(id, chi));
+  }
+
   @Post("donazioni/:id/quietanza")
   @Ruoli("simpatizzante", "sostenitore")
   @ApiOperation({ summary: "Carica la quietanza (PDF, JPG o PNG, fino a 10 MB): la donazione è dichiarata (FR-DON-01)" })
@@ -90,7 +100,7 @@ export class DonazioniController {
   @ApiForbiddenResponse({ description: "Impegno di un altro sostenitore" })
   @ApiConflictResponse({ description: "Quietanza già caricata" })
   @UseInterceptors(FileInterceptor("quietanza", { limits: { fileSize: DIMENSIONE_MASSIMA_SCANSIONE, files: 1 } }))
-  async quietanza(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string, @UploadedFile() file: { buffer: Buffer } | undefined, @Body() dati: QuietanzaDto): Promise<DonazioneRisposta> {
+  async quietanza(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string, @UploadedFile() file: { buffer: Buffer } | undefined, @Body() dati: PagamentoDto): Promise<DonazioneRisposta> {
     if (!file) throw new BadRequestException("Manca il file della quietanza.");
     return donazioneRisposta(await this.donazioni.caricaQuietanza(id, chi, file.buffer, dati.importoCentesimi, dati.data));
   }
@@ -111,6 +121,16 @@ export class DonazioniController {
   async elenca(@Query() { page, pageSize, stato, anno }: ElencoDonazioniDto): Promise<PaginaDonazioniAmministratoreRisposta> {
     const { totale, righe } = await this.donazioni.elenca({ stato, anno }, page, pageSize);
     return { items: righe.map(donazioneAmministratore), page, pageSize, totalItems: totale };
+  }
+
+  @Post("donazioni/:id/pagamento-ricevuto")
+  @HttpCode(200)
+  @Ruoli("amministratore")
+  @ApiOperation({ summary: "Il bonifico è sul conto ma la quietanza manca: vale come la quietanza (SOS-05 AC-09)" })
+  @ApiOkResponse({ type: DonazioneAmministratoreRisposta })
+  @ApiConflictResponse({ description: "Pagamento già registrato, o donazione annullata" })
+  async pagamentoRicevuto(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string, @Body() dati: PagamentoDto): Promise<DonazioneAmministratoreRisposta> {
+    return donazioneAmministratore(await this.donazioni.pagamentoRicevuto(id, dati.importoCentesimi, dati.data, chi.id));
   }
 
   @Post("donazioni/:id/annullamento")

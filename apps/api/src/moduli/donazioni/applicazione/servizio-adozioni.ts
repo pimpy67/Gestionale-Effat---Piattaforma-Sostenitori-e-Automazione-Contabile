@@ -5,7 +5,7 @@ import { Orologio } from "../../../comune/orologio/orologio";
 import { oggiInItalia } from "../../famiglie/dominio/uscita";
 import { InvioEmail } from "../../notifiche/applicazione/invio-email";
 import { type AdozioneCompleta, type FiltriAdozioni, RepositoryAdozioni } from "../dati/repository-adozioni";
-import { annoDaRinnovare, erroreDataChiusura, promemoriaDovuto, ultimoAnnoScaduto } from "../dominio/rinnovi";
+import { annoDaRinnovare, entroQuando, erroreDataChiusura, promemoriaDovuto, ultimoAnnoScaduto } from "../dominio/rinnovi";
 import { ImpostazioniDonazioni } from "./impostazioni-donazioni";
 import * as modelli from "./modelli-email";
 import { nomeDi } from "./servizio-donazioni";
@@ -54,7 +54,7 @@ export class ServizioAdozioni {
     if (adozione.sostenitore.utente_id !== utenteId) throw new ForbiddenException("Questa adozione non è tua.");
     if (adozione.stato === "chiusa") throw giaChiusa();
     const anno = annoRinnovabile(adozione, this.oggi());
-    if (anno === null) throw new ConflictException("L'anno è già pagato: il rinnovo si apre a dicembre.");
+    if (anno === null) throw new ConflictException("L'anno è già pagato: il rinnovo si apre a novembre.");
     return (await this.repository.apriAnnualita(adozione, anno)).id;
   }
 
@@ -66,16 +66,16 @@ export class ServizioAdozioni {
     await this.coda.pianifica("rinnovi-adozioni", "0 9 * * *", () => this.controlla());
   }
 
-  // Ogni giorno: promemoria a dicembre e gennaio, poi le annualità non pagate diventano "non rinnovate".
+  // Ogni giorno: promemoria a novembre e dicembre, poi le annualità non pagate diventano "non rinnovate".
   async controlla(): Promise<void> {
     const oggi = this.oggi();
     const anno = annoDaRinnovare(oggi);
     let promemoria = 0;
     for (const adozione of anno === null ? [] : await this.repository.attivePrimaDel(anno)) {
       const annualita = await this.repository.apriAnnualita(adozione, anno!);
-      if (annualita.stato !== "in_attesa" || !promemoriaDovuto(oggi, annualita.promemoria_inviati)) continue;
-      if (!(await this.repository.segnaPromemoria(annualita.id, annualita.promemoria_inviati))) continue;
-      await this.manda(adozione, modelli.promemoriaRinnovo(nomeDi(adozione), adozione.bambino.nome, anno!, annualita.importo_centesimi, `${this.impostazioni.urlApp}/area-riservata`));
+      const quale = annualita.stato === "in_attesa" ? promemoriaDovuto(oggi, annualita.promemoria_inviati) : null;
+      if (!quale || !(await this.repository.segnaPromemoria(annualita.id, annualita.promemoria_inviati, quale))) continue;
+      await this.manda(adozione, modelli.promemoriaRinnovo(nomeDi(adozione), adozione.bambino.nome, anno!, annualita.importo_centesimi, entroQuando(oggi), `${this.impostazioni.urlApp}/area-riservata`));
       promemoria++;
     }
     const nonRinnovate = await this.repository.segnaNonRinnovate(ultimoAnnoScaduto(oggi));

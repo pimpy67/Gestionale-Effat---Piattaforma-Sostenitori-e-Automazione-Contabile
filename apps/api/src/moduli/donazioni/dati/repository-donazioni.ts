@@ -4,7 +4,7 @@ import { PrismaService } from "../../../comune/database/prisma.service";
 import { registra } from "../../../comune/database/registro-modifiche";
 import { causaleStandard, type VoceCausale } from "../dominio/causale";
 import { scadenzaCredito } from "../dominio/crediti";
-import { differenza, MOTIVO_DECADENZA } from "../dominio/impegni";
+import { differenza } from "../dominio/impegni";
 import { CAPITOLO_CASSA, capitolo, riapri, segnala, sostieni } from "./sostegno";
 import { sostenitoreDi } from "./repository-sostenitori";
 
@@ -21,7 +21,7 @@ export const DETTAGLI = {
     },
   },
   quietanza: { select: { data_bonifico: true, importo_centesimi: true } },
-  credito_solidale: { select: { id: true, importo_centesimi: true, stato: true, scade_il: true, categoria: { select: { nome: true } } } },
+  crediti_solidali: { orderBy: { importo_centesimi: "desc" }, select: { id: true, importo_centesimi: true, stato: true, scade_il: true, categoria: { select: { nome: true } } } },
 } satisfies Prisma.DonazioneInclude;
 export type DonazioneCompleta = Prisma.DonazioneGetPayload<{ include: typeof DETTAGLI }>;
 const CON_SOSTENITORE = { ...DETTAGLI, sostenitore: { select: { nome: true, cognome: true, ragione_sociale: true, email: true, utente_id: true } } } satisfies Prisma.DonazioneInclude;
@@ -29,7 +29,13 @@ export type DonazioneConSostenitore = Prisma.DonazioneGetPayload<{ include: type
 
 export type VoceDaPagare = { richiestaId: string } | { categoriaId: string; importoCentesimi: number } | { annualitaId: string };
 export type EsitoImpegno = { esito: "creato" | "ripetuto"; donazione: DonazioneCompleta } | { esito: "non_disponibile" | "gia_in_attesa" };
-export type EsitoQuietanza = { esito: "dichiarata"; donazione: DonazioneConSostenitore } | { esito: "non_in_attesa" };
+// "percorso": il file della quietanza, oppure null se il bonifico l'ha visto l'amministratore sul conto (FR-DON-01).
+export interface Pagamento {
+  percorso: string | null;
+  importoCentesimi: number;
+  giorno: Date;
+}
+export type EsitoPagamento = { esito: "dichiarata"; donazione: DonazioneConSostenitore } | { esito: "non_in_attesa" };
 
 @Injectable()
 export class RepositoryDonazioni {
@@ -105,18 +111,19 @@ export class RepositoryDonazioni {
     return this.prisma.donazione.findUnique({ where: { id }, include: CON_SOSTENITORE });
   }
 
-  // Con la quietanza la donazione è "dichiarata" e chi la carica per primo sostiene la richiesta (SOS-05 AC-02).
-  registraQuietanza(id: string, utenteId: string, dati: { percorso: string; importoCentesimi: number; giorno: Date }, adesso: Date): Promise<EsitoQuietanza> {
-    return this.prisma.$transaction(async (tx): Promise<EsitoQuietanza> => {
+  // Con la quietanza, o con il bonifico visto dall'amministratore, la donazione è "dichiarata" e chi arriva
+  // per primo sostiene la richiesta (SOS-05 AC-02, AC-09).
+  registraPagamento(id: string, autoreId: string, dati: Pagamento, adesso: Date): Promise<EsitoPagamento> {
+    return this.prisma.$transaction(async (tx): Promise<EsitoPagamento> => {
       const { count } = await tx.donazione.updateMany({ where: { id, stato: "impegno" }, data: { stato: "dichiarata", pagata_il: dati.giorno, importo_centesimi: dati.importoCentesimi } });
       if (count === 0) return { esito: "non_in_attesa" };
-      const donazione = await tx.donazione.findUniqueOrThrow({ where: { id }, include: { quote: { include: { richiesta: true } } } });
-      await tx.quietanza.create({ data: { donazione_id: id, percorso_file: dati.percorso, importo_centesimi: dati.importoCentesimi, data_bonifico: dati.giorno } });
+      const donazione = await tx.donazione.findUniqueOrThrow({ where: { id }, include: { quote: { include: { richiesta: true } }, sostenitore: { select: { utente_id: true } } } });
+      if (dati.percorso) await tx.quietanza.create({ data: { donazione_id: id, percorso_file: dati.percorso, importo_centesimi: dati.importoCentesimi, data_bonifico: dati.giorno } });
 
       const attesi = donazione.quote.reduce((somma, q) => somma + q.importo_centesimi, 0);
       const { inCassa, mancanti } = differenza(dati.importoCentesimi, attesi);
       if (inCassa) await tx.quotaDonazione.create({ data: { donazione_id: id, capitolo_id: await capitolo(tx, CAPITOLO_CASSA), importo_centesimi: inCassa } });
-      if (mancanti) await segnala(tx, "quietanza_importo_minore", `La quietanza è più bassa delle voci scelte: mancano ${(mancanti / 100).toFixed(2)} euro.`, id);
+      if (mancanti) await segnala(tx, "quietanza_importo_minore", `Il bonifico è più basso delle voci scelte: mancano ${(mancanti / 100).toFixed(2)} euro.`, id);
 
       // Sempre nello stesso ordine: due bonifici con le stesse richieste non si bloccano a vicenda.
       const conRichiesta = donazione.quote.filter((q) => q.richiesta).sort((a, b) => ordine(a.richiesta!).localeCompare(ordine(b.richiesta!)));
@@ -126,7 +133,11 @@ export class RepositoryDonazioni {
         if (sostegno) await tx.quotaDonazione.update({ where: { id: quota.id }, data: sostegno });
         else perse.push(quota);
       }
-      await this.creaCredito(tx, id, perse, adesso);
+      for (const quota of perse) {
+        // Un credito per ogni richiesta già sostenuta da altri, con il suo tipo e il suo importo (FR-CAR-02).
+        await tx.quotaDonazione.update({ where: { id: quota.id }, data: { richiesta_id: null } });
+        await tx.creditoSolidale.create({ data: { donazione_id: id, quota_donazione_id: quota.id, categoria_id: quota.richiesta!.categoria_id, importo_centesimi: quota.importo_centesimi, scade_il: scadenzaCredito(adesso) } });
+      }
 
       for (const quota of donazione.quote.filter((q) => q.annualita_adozione_id)) {
         const { count: pagata } = await tx.annualitaAdozione.updateMany({ where: { id: quota.annualita_adozione_id!, stato: { not: "pagata" }, adozione: { stato: "attiva" } }, data: { stato: "pagata" } });
@@ -135,19 +146,11 @@ export class RepositoryDonazioni {
           await segnala(tx, "rinnovo_da_verificare", "Rinnovo pagato per un anno già pagato o per un'adozione chiusa: decidi la destinazione.", id);
         }
       }
-      await diventaSostenitore(tx, utenteId);
-      await registra(tx, utenteId, "donazione", id, "stato", "impegno", "dichiarata");
+      const { utente_id } = donazione.sostenitore;
+      if (utente_id) await diventaSostenitore(tx, utente_id);
+      await registra(tx, autoreId, "donazione", id, "stato", "impegno", dati.percorso ? "dichiarata" : "dichiarata: bonifico visto sul conto");
       return { esito: "dichiarata", donazione: await tx.donazione.findUniqueOrThrow({ where: { id }, include: CON_SOSTENITORE }) };
     });
-  }
-
-  // Una donazione ha al massimo un credito (cap. 12.2): va alla richiesta più costosa, le altre le vede l'amministratore.
-  private async creaCredito(tx: Prisma.TransactionClient, donazioneId: string, perse: { id: string; importo_centesimi: number; richiesta: { categoria_id: string; codice: string | null } | null }[], adesso: Date) {
-    const [prima, ...altre] = [...perse].sort((a, b) => b.importo_centesimi - a.importo_centesimi);
-    if (!prima) return;
-    await tx.quotaDonazione.updateMany({ where: { id: { in: perse.map((q) => q.id) } }, data: { richiesta_id: null } });
-    await tx.creditoSolidale.create({ data: { donazione_id: donazioneId, categoria_id: prima.richiesta!.categoria_id, importo_centesimi: prima.importo_centesimi, scade_il: scadenzaCredito(adesso) } });
-    for (const q of altre) await segnala(tx, "richiesta_gia_sostenuta", `${q.richiesta!.codice} era già sostenuta e la donazione ha già un credito solidale: decidi con il sostenitore la destinazione di ${(q.importo_centesimi / 100).toFixed(2)} euro.`, donazioneId);
   }
 
   // Annullare una donazione non la cancella: resta con il motivo, e le richieste tornano aperte (FR-DON-02).
@@ -155,14 +158,13 @@ export class RepositoryDonazioni {
   annulla(id: string, motivo: string, autoreId: string): Promise<"annullata" | "non_annullabile" | "in_corso"> {
     return this.prisma
       .$transaction(async (tx) => {
-        const prima = await tx.donazione.findUniqueOrThrow({ where: { id }, include: { quote: true, credito_solidale: true } });
+        const prima = await tx.donazione.findUniqueOrThrow({ where: { id }, include: { quote: true, crediti_solidali: true } });
         const { count } = await tx.donazione.updateMany({ where: { id, stato: { in: ["impegno", "dichiarata"] } }, data: { stato: "annullata", motivo_annullamento: motivo } });
         if (count === 0) return "non_annullabile" as const;
         if (prima.stato === "dichiarata") {
           for (const quota of prima.quote) if (!(await riapri(tx, quota, autoreId))) throw new AiutoInCorso();
         }
-        const credito = prima.credito_solidale;
-        if (credito) {
+        for (const credito of prima.crediti_solidali) {
           await tx.creditoSolidale.delete({ where: { id: credito.id } });
           await registra(tx, autoreId, "credito_solidale", credito.id, "eliminazione", credito.stato, null);
         }
@@ -209,14 +211,16 @@ export class RepositoryDonazioni {
     return this.prisma.donazione.findMany({ where: { stato: "impegno", creato_il: { lte: creatiPrimaDi } }, include: CON_SOSTENITORE, orderBy: { creato_il: "asc" } });
   }
 
-  // L'impegno decade e il contenuto torna nei preferiti (SOS-05 AC-03). false se nel frattempo è arrivata la quietanza.
-  decadi(donazione: DonazioneConSostenitore): Promise<boolean> {
+  // L'impegno si chiude e il contenuto torna nei preferiti: dopo 30 giorni, o se lo annulla chi l'ha preso
+  // (SOS-05 AC-03, AC-08). false se nel frattempo è arrivato il pagamento.
+  chiudiImpegno(donazione: DonazioneConSostenitore, motivo: string, autoreId?: string): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
-      const { count } = await tx.donazione.updateMany({ where: { id: donazione.id, stato: "impegno" }, data: { stato: "annullata", motivo_annullamento: MOTIVO_DECADENZA } });
+      const { count } = await tx.donazione.updateMany({ where: { id: donazione.id, stato: "impegno" }, data: { stato: "annullata", motivo_annullamento: motivo } });
       const utente_id = donazione.sostenitore.utente_id;
       if (count === 0) return false;
       const voci = donazione.quote.filter((q) => q.richiesta_id || q.categoria_id).map((q) => ({ utente_id, richiesta_id: q.richiesta_id, categoria_id: q.categoria_id }));
       if (utente_id) await tx.preferito.createMany({ data: voci, skipDuplicates: true });
+      if (autoreId) await registra(tx, autoreId, "donazione", donazione.id, "stato", "impegno", "annullata");
       return true;
     });
   }

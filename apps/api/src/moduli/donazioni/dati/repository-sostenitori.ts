@@ -22,14 +22,13 @@ export class RepositorySostenitori {
     return utente;
   }
 
-  // false se il codice fiscale c'è già: per cambiarlo serve l'amministratore (FR-SEC-02).
-  salva(utenteId: string, dati: DatiFiscali): Promise<boolean> {
+  // Restituisce com'era e com'è: se cambia un codice fiscale parte l'avviso (FR-SEC-02).
+  salva(utenteId: string, dati: DatiFiscali): Promise<{ prima: Sostenitore; dopo: Sostenitore }> {
     return this.prisma.$transaction(async (tx) => {
       const prima = await sostenitoreDi(tx, utenteId);
-      if (dati.codice_fiscale !== undefined && prima.codice_fiscale !== null && prima.codice_fiscale !== dati.codice_fiscale) return false;
-      await tx.sostenitore.update({ where: { id: prima.id }, data: dati });
+      const dopo = await tx.sostenitore.update({ where: { id: prima.id }, data: dati });
       await registraCambi(tx, utenteId, "sostenitore", prima, { ...dati });
-      return true;
+      return { prima, dopo };
     });
   }
 }

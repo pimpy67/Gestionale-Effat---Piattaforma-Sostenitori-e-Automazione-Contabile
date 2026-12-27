@@ -1,6 +1,6 @@
 import { GIORNO } from "../../../comune/orologio/orologio";
 import { causaleStandard, MASSIMO_CAUSALE } from "./causale";
-import { carattereDiControllo, erroreCodiceFiscale, siglaCognome, siglaNome } from "./codice-fiscale";
+import { carattereDiControllo, detrazioneCambiata, erroreCodiceFiscale, siglaCognome, siglaNome } from "./codice-fiscale";
 import { avvisoCredito, scadenzaCredito } from "./crediti";
 import { differenza, erroreDataBonifico } from "./impegni";
 
@@ -71,5 +71,18 @@ describe("credito solidale (FR-CAR-03)", () => {
     expect(avvisoCredito({ ...credito, ultimoAvvisoIl: giorno(7) }, giorno(13))).toBeNull();
     expect(avvisoCredito({ ...credito, ultimoAvvisoIl: giorno(21) }, giorno(28))).toBe("scadenza");
     expect(avvisoCredito({ ...credito, ultimoAvvisoIl: giorno(28) }, giorno(30))).toBeNull();
+  });
+});
+
+describe("avviso del codice fiscale cambiato (FR-SEC-02)", () => {
+  it.each([
+    ["prima compilazione", null, null, "A", null, false],
+    ["nessun cambio", "A", null, "A", null, false],
+    ["codice sostituito", "A", null, "B", null, true],
+    ["detrazione passata a un'altra persona", "A", null, "A", "C", true],
+    ["detrazione tornata a chi dona", "A", "C", "A", null, true],
+    ["prima compilazione per un'altra persona", null, null, null, "C", false],
+  ])("%s", (_caso, cf, avente, cfDopo, aventeDopo, atteso) => {
+    expect(detrazioneCambiata({ codice_fiscale: cf, avente_diritto_cf: avente }, { codice_fiscale: cfDopo, avente_diritto_cf: aventeDopo })).toBe(atteso);
   });
 });

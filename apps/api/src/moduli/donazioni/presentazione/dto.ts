@@ -41,13 +41,15 @@ export class CheckoutDto {
   regolaAccettata!: boolean;
 }
 
-export class QuietanzaDto {
+export class PagamentoDto {
+  @ApiProperty({ example: 18000, description: "Quello che è arrivato, in centesimi" })
   @Type(() => Number)
   @IsInt(IMPORTO)
   @Min(1, IMPORTO)
   @Max(100_000_000, { message: "L'importo è troppo alto." })
   importoCentesimi!: number;
 
+  @ApiProperty({ example: "2027-01-10" })
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: "Scrivi la data del bonifico." })
   @IsISO8601({ strict: true }, { message: "Scrivi la data del bonifico." })
   data!: string;
@@ -119,6 +121,7 @@ export class QuotaRisposta {
 
 export class CreditoBreveRisposta {
   @ApiProperty() id!: string;
+  @ApiProperty() categoria!: string;
   @ApiProperty() importoCentesimi!: number;
   @ApiProperty({ enum: ["attivo", "usato", "scaduto"] }) stato!: string;
   @ApiProperty() scadeIl!: string;
@@ -135,7 +138,7 @@ export class DonazioneRisposta {
   @ApiProperty({ type: String, nullable: true }) motivoAnnullamento!: string | null;
   @ApiProperty() conQuietanza!: boolean;
   @ApiProperty({ type: [QuotaRisposta] }) quote!: QuotaRisposta[];
-  @ApiProperty({ type: CreditoBreveRisposta, nullable: true }) credito!: CreditoBreveRisposta | null;
+  @ApiProperty({ type: [CreditoBreveRisposta], description: "Uno per ogni richiesta già sostenuta da altri (FR-CAR-02)" }) crediti!: CreditoBreveRisposta[];
 }
 
 export class ImpegnoRisposta extends DonazioneRisposta {
@@ -177,7 +180,7 @@ export function donazioneRisposta(d: DonazioneCompleta): DonazioneRisposta {
       importoCentesimi: q.importo_centesimi,
       statoAiuto: d.stato === "impegno" || d.stato === "annullata" ? null : (q.intervento?.stato ?? (q.categoria ? "in_attesa_di_consegna" : null)),
     })),
-    credito: d.credito_solidale && { id: d.credito_solidale.id, importoCentesimi: d.credito_solidale.importo_centesimi, stato: d.credito_solidale.stato, scadeIl: d.credito_solidale.scade_il.toISOString() },
+    crediti: d.crediti_solidali.map((c) => ({ id: c.id, categoria: c.categoria.nome, importoCentesimi: c.importo_centesimi, stato: c.stato, scadeIl: c.scade_il.toISOString() })),
   };
 }
 

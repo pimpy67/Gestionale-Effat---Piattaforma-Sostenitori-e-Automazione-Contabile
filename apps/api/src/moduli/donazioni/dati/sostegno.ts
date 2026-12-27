@@ -1,5 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { registra } from "../../../comune/database/registro-modifiche";
+import { oggiInItalia } from "../../famiglie/dominio/uscita";
+import { annoDelPrimoPagamento } from "../dominio/rinnovi";
 
 type Tx = Prisma.TransactionClient;
 export const CAPITOLO_CASSA = "Cassa sostegno Effatà";
@@ -32,7 +34,7 @@ export async function sostieni(tx: Tx, richiestaId: string, sostenitoreId: strin
       richiesta_id: richiesta.id,
       importo_annuale_centesimi: richiesta.costo_centesimi,
       inizio: giorno,
-      annualita: { create: [{ anno: giorno.getUTCFullYear(), importo_centesimi: richiesta.costo_centesimi, stato: "pagata" }] },
+      annualita: { create: [{ anno: annoDelPrimoPagamento(oggiInItalia(giorno)), importo_centesimi: richiesta.costo_centesimi, stato: "pagata" }] },
     },
     include: { annualita: true },
   });

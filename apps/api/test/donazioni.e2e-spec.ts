@@ -14,6 +14,7 @@ import { GIORNO } from "../src/comune/orologio/orologio";
 import { ServizioSessioni } from "../src/moduli/accessi/applicazione/servizio-sessioni";
 import { RepositoryUtenti } from "../src/moduli/accessi/dati/repository-utenti";
 import { carattereDiControllo } from "../src/moduli/donazioni/dominio/codice-fiscale";
+import { annoDelPrimoPagamento } from "../src/moduli/donazioni/dominio/rinnovi";
 import { EmailDaInviare, InvioEmail } from "../src/moduli/notifiche/applicazione/invio-email";
 import { PromemoriaImpegni } from "../src/moduli/donazioni/applicazione/promemoria-impegni";
 import { WorkerModule } from "../src/worker.module";
@@ -108,11 +109,11 @@ describe("donare con bonifico (SOS-05)", () => {
     expect(await statoRichiesta(r)).toBe("aperta"); // l'impegno non prenota
 
     const caricata = await quietanza(mario.bearer, body.id, 18000).expect(201);
-    expect(caricata.body).toMatchObject({ stato: "dichiarata", conQuietanza: true, quote: [{ nome: `Adozione di Grace, anno ${ieri().slice(0, 4)}` }] });
+    expect(caricata.body).toMatchObject({ stato: "dichiarata", conQuietanza: true, quote: [{ nome: `Adozione di Grace, anno ${annoDelPrimoPagamento(ieri())}` }] });
     expect(JSON.stringify(caricata.body)).not.toContain("Segreto");
     expect(await statoRichiesta(r)).toBe("sostenuta");
     const adozione = await prisma.adozione.findFirstOrThrow({ where: { richiesta_id: r.id }, include: { annualita: true, sostenitore: true } });
-    expect(adozione).toMatchObject({ stato: "attiva", importo_annuale_centesimi: 18000, sostenitore: { utente_id: mario.id }, annualita: [{ stato: "pagata", anno: Number(ieri().slice(0, 4)) }] });
+    expect(adozione).toMatchObject({ stato: "attiva", importo_annuale_centesimi: 18000, sostenitore: { utente_id: mario.id }, annualita: [{ stato: "pagata", anno: annoDelPrimoPagamento(ieri()) }] });
     expect((await prisma.ruoloUtente.findMany({ where: { utente_id: mario.id } })).map((x) => x.ruolo)).toEqual(["sostenitore"]);
     expect(postino.di(mario.email)).toEqual(["istruzioni-bonifico", "conferma-donazione"]);
     await quietanza(mario.bearer, body.id, 18000).expect(409);
@@ -126,7 +127,7 @@ describe("donare con bonifico (SOS-05)", () => {
       const importo = tipo === "adozione" ? 18000 : 25000;
       const esiti = await Promise.all(impegni.map((d, i) => quietanza(due[i]!.bearer, d, importo)));
       expect(esiti.map((e) => e.status)).toEqual([201, 201]);
-      const crediti = esiti.map((e) => e.body.credito).filter(Boolean);
+      const crediti = esiti.flatMap((e) => e.body.crediti);
       expect(crediti).toHaveLength(1);
       expect(crediti[0]).toMatchObject({ importoCentesimi: importo, stato: "attivo" });
       expect(await prisma.quotaDonazione.count({ where: { richiesta_id: r.id } })).toBe(1);
@@ -141,18 +142,23 @@ describe("donare con bonifico (SOS-05)", () => {
     const esiti = await Promise.all([quietanza(a.bearer, d1, 18000), quietanza(c.bearer, d2, 18000)]);
     expect(esiti.map((e) => e.status)).toEqual([201, 201]);
     expect(await prisma.adozione.count({ where: { bambino_id: b, stato: "attiva" } })).toBe(1);
-    expect(esiti.filter((e) => e.body.credito)).toHaveLength(1);
+    expect(esiti.flatMap((e) => e.body.crediti)).toHaveLength(1);
   });
 
-  it("due richieste perse nello stesso bonifico: un credito e una segnalazione, niente si perde", async () => {
+  it("due richieste perse nello stesso bonifico: un credito per ognuna, la voce fissa va a buon fine (FR-CAR-02)", async () => {
     const [r1, r2] = [await richiesta("carrozzina"), await richiesta("adozione")];
     const [lento, veloce] = [await persona("Lento"), await persona("Veloce")];
-    const suo = await impegno(lento.bearer, r1.codice, r2.codice);
+    const suo = (await checkout(lento.bearer, [{ voce: r1.codice }, { voce: r2.codice }, { voce: id.galline, importoCentesimi: 1000 }]).expect(201)).body.id;
     await quietanza(veloce.bearer, await impegno(veloce.bearer, r1.codice, r2.codice), 43000).expect(201);
-    const { body } = await quietanza(lento.bearer, suo, 43000).expect(201);
-    expect(body.credito.importoCentesimi).toBe(25000);
-    expect(await prisma.segnalazione.count({ where: { record_id: suo, tipo: "richiesta_gia_sostenuta" } })).toBe(1);
-    expect(postino.arrivate.at(-1)!.testo).toContain("l'associazione ti contatterà");
+    const { body } = await quietanza(lento.bearer, suo, 44000).expect(201);
+    expect(body.crediti.map((c: { importoCentesimi: number; categoria: string }) => [c.importoCentesimi, c.categoria])).toEqual([[25000, `Carrozzina ${corsa}`], [18000, `Adozione ${corsa}`]]);
+    expect(body.quote.filter((q: { statoAiuto: string | null }) => q.statoAiuto === "in_attesa_di_consegna")).toHaveLength(1);
+    expect(await prisma.segnalazione.count({ where: { record_id: suo } })).toBe(0);
+    const { testo } = postino.arrivate.at(-1)!;
+    expect(testo).toMatch(/250,00.*Carrozzina[^]*180,00.*Adozione/);
+    expect(testo).not.toContain("ti contatterà");
+    expect((await annulla(suo, admin)).status).toBe(200);
+    expect(await prisma.creditoSolidale.count({ where: { donazione_id: suo } })).toBe(0);
   });
 
   it("importo diverso: il di più va in cassa, il di meno è una segnalazione (AC-05)", async () => {
@@ -162,6 +168,44 @@ describe("donare con bonifico (SOS-05)", () => {
     const meno = await impegno(bearer, (await richiesta()).codice);
     await quietanza(bearer, meno, 10000).expect(201);
     expect(await prisma.segnalazione.count({ where: { record_id: meno, tipo: "quietanza_importo_minore" } })).toBe(1);
+  });
+
+  it("l'amministratore registra il bonifico visto sul conto, senza quietanza (AC-09)", async () => {
+    const [chi, tardi] = [await persona("Conto"), await persona("Tardi")];
+    const r = await richiesta();
+    const [d, d2] = [await impegno(chi.bearer, r.codice), await impegno(tardi.bearer, r.codice)];
+    const ricevuto = (donazione: string, bearer: string, corpo: object = {}) => request(http).post(`/api/v1/donazioni/${donazione}/pagamento-ricevuto`).set("Authorization", bearer).send({ importoCentesimi: 24000, data: ieri(), ...corpo });
+    await ricevuto(d, chi.bearer).expect(403);
+    await ricevuto(d, (await persona("Vera", ["volontario"])).bearer).expect(403);
+    await ricevuto(d, admin, { data: "2099-01-01" }).expect(400);
+    await ricevuto(d, admin, { importoCentesimi: 0 }).expect(400);
+    await ricevuto("0190a000-0000-7000-8000-000000000000", admin).expect(404);
+    // La quietanza e la registrazione insieme: ne vale una sola.
+    const insieme = await Promise.all([ricevuto(d, admin), ricevuto(d, admin)]);
+    expect(insieme.map((x) => x.status).sort()).toEqual([200, 409]);
+    expect(insieme.find((x) => x.status === 200)!.body).toMatchObject({ stato: "dichiarata", conQuietanza: false, importoCentesimi: 24000, crediti: [] });
+    expect(await statoRichiesta(r)).toBe("sostenuta");
+    expect(await prisma.segnalazione.count({ where: { record_id: d, tipo: "quietanza_importo_minore" } })).toBe(1);
+    expect(postino.di(chi.email)).toEqual(["istruzioni-bonifico", "conferma-donazione"]);
+    expect((await prisma.ruoloUtente.findMany({ where: { utente_id: chi.id } })).map((x) => x.ruolo)).toEqual(["sostenitore"]);
+    expect((await prisma.registroModifiche.findFirstOrThrow({ where: { record_id: d, campo: "stato" }, include: { utente: true } })).utente!.nome).toBe("Anna");
+    await quietanza(chi.bearer, d, 25000).expect(409);
+    expect((await ricevuto(d2, admin, { importoCentesimi: 25000 }).expect(200)).body.crediti).toHaveLength(1);
+  });
+
+  it("chi dona annulla il bonifico non ancora fatto, e solo il suo (AC-08)", async () => {
+    const [chi, altro] = [await persona("Ripensa"), await persona("Altro")];
+    const r = await richiesta();
+    const annullaMia = (donazione: string, bearer: string) => request(http).post(`/api/v1/me/donazioni/${donazione}/annullamento`).set("Authorization", bearer);
+    const d = await impegno(chi.bearer, r.codice);
+    await annullaMia(d, altro.bearer).expect(403);
+    expect((await annullaMia(d, chi.bearer).expect(200)).body).toMatchObject({ stato: "annullata", motivoAnnullamento: expect.stringContaining("Annullata") });
+    await annullaMia(d, chi.bearer).expect(409);
+    expect(await prisma.preferito.count({ where: { utente_id: chi.id, richiesta_id: r.id } })).toBe(1);
+    const d2 = await impegno(chi.bearer, r.codice); // può ripensarci di nuovo
+    await quietanza(chi.bearer, d2, 25000).expect(201);
+    await annullaMia(d2, chi.bearer).expect(409);
+    expect(await statoRichiesta(r)).toBe("sostenuta");
   });
 
   it("voce fissa: resta in attesa di consegna e disponibile per altri (FR-INT-08)", async () => {
@@ -231,14 +275,22 @@ describe("donare con bonifico (SOS-05)", () => {
     expect((await prisma.donazione.findUniqueOrThrow({ where: { id: d } })).stato).toBe("dichiarata");
   });
 
-  it("dati fiscali: errori chiari, avente diritto in causale, codice fiscale non sostituibile (SOS-02)", async () => {
+  it("dati fiscali: errori chiari, avente diritto in causale, codice fiscale cambiato con un avviso (SOS-02, FR-SEC-02)", async () => {
     const mario = await persona("Mario");
     const salva = (dati: object) => request(http).patch("/api/v1/me/dati-fiscali").set("Authorization", mario.bearer).send(dati);
     expect((await salva({ codiceFiscale: "RSSMRA85T10A562A" }).expect(400)).body.errors[0].campo).toBe("codiceFiscale");
     expect((await salva({ aventeDiritto: { nome: "Luca", cognome: "Rossi", codiceFiscale: CF } }).expect(400)).body.errors[0].campo).toBe("aventeDiritto.codiceFiscale");
     await salva({ codiceFiscale: CF, opposizioneAgenziaEntrate: true }).expect(200);
     const altro = "RSSMRA86T10A562";
-    await salva({ codiceFiscale: altro + carattereDiControllo(altro) }).expect(409);
+    const prima = await impegno(mario.bearer, (await richiesta()).codice);
+    expect(postino.di(mario.email)).not.toContain("codice-fiscale-cambiato");
+    const nuovo = altro + carattereDiControllo(altro);
+    expect((await salva({ codiceFiscale: nuovo }).expect(200)).body.codiceFiscale).toBe(nuovo);
+    await salva({ codiceFiscale: nuovo, telefono: "+39 333 1234567" }).expect(200); // niente di nuovo, niente avviso
+    expect(postino.di(mario.email).filter((m) => m === "codice-fiscale-cambiato")).toHaveLength(1);
+    expect(postino.arrivate.find((e) => e.modello === "codice-fiscale-cambiato")!.testo).not.toContain(nuovo);
+    expect((await prisma.donazione.findUniqueOrThrow({ where: { id: prima } })).avente_diritto_cf).toBe(CF); // le donazioni già fatte non cambiano
+    await salva({ codiceFiscale: CF }).expect(200);
     await salva({ aventeDiritto: { nome: "Mario", cognome: "Rossi", codiceFiscale: CF } }).expect(200);
     const { body } = await checkout(mario.bearer, [{ voce: (await richiesta()).codice }]).expect(201);
     expect(body.causale).toContain(`CF ${CF} - MARIO ROSSI -`);

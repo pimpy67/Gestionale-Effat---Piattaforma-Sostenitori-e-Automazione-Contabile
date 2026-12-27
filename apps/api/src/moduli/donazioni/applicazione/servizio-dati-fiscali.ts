@@ -1,7 +1,9 @@
-import { ConflictException, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { type CampoNonValido, ErroreValidazione } from "../../../comune/errori/errore-validazione";
+import { InvioEmail } from "../../notifiche/applicazione/invio-email";
 import { type DatiFiscali, RepositorySostenitori } from "../dati/repository-sostenitori";
-import { erroreCodiceFiscale, normalizzaCodiceFiscale } from "../dominio/codice-fiscale";
+import { detrazioneCambiata, erroreCodiceFiscale, normalizzaCodiceFiscale } from "../dominio/codice-fiscale";
+import { codiceFiscaleCambiato } from "./modelli-email";
 
 export interface ModificaDatiFiscali {
   codiceFiscale?: string;
@@ -11,9 +13,13 @@ export interface ModificaDatiFiscali {
 }
 
 // I dati per la certificazione (SOS-02, FR-FIS-01): facoltativi, ma se ci sono devono essere giusti.
+// Il codice fiscale lo cambia chi dona, con un'email di avviso; vale per le donazioni nuove (FR-SEC-02).
 @Injectable()
 export class ServizioDatiFiscali {
-  constructor(private readonly repository: RepositorySostenitori) {}
+  constructor(
+    private readonly repository: RepositorySostenitori,
+    private readonly email: InvioEmail,
+  ) {}
 
   leggi(utenteId: string) {
     return this.repository.persona(utenteId);
@@ -37,7 +43,8 @@ export class ServizioDatiFiscali {
       Object.assign(dati, { avente_diritto_nome: n.trim(), avente_diritto_cognome: c.trim(), avente_diritto_cf: cf });
     }
     if (errori.length) throw new ErroreValidazione(errori);
-    if (!(await this.repository.salva(utenteId, dati))) throw new ConflictException("Il codice fiscale è già registrato: per cambiarlo scrivi all'associazione.");
+    const { prima, dopo } = await this.repository.salva(utenteId, dati);
+    if (detrazioneCambiata(prima, dopo)) await this.email.invia({ indirizzo: dopo.email, destinatario: { sostenitoreId: dopo.id }, ...codiceFiscaleCambiato(dopo.nome ?? nome) });
     return this.repository.persona(utenteId);
   }
 }

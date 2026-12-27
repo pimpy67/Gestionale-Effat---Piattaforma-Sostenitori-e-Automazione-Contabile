@@ -77,8 +77,8 @@ export class RepositoryAdozioni {
     });
   }
 
-  async segnaPromemoria(annualitaId: string, inviati: number): Promise<boolean> {
-    return (await this.prisma.annualitaAdozione.updateMany({ where: { id: annualitaId, stato: "in_attesa", promemoria_inviati: inviati }, data: { promemoria_inviati: inviati + 1 } })).count > 0;
+  async segnaPromemoria(annualitaId: string, inviati: number, quale: number): Promise<boolean> {
+    return (await this.prisma.annualitaAdozione.updateMany({ where: { id: annualitaId, stato: "in_attesa", promemoria_inviati: inviati }, data: { promemoria_inviati: quale } })).count > 0;
   }
 
   async segnaNonRinnovate(finoAllAnno: number): Promise<number> {

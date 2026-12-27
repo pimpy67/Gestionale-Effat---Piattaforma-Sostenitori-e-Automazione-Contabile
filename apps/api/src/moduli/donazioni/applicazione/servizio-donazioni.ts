@@ -10,8 +10,8 @@ import { oggiInItalia } from "../../famiglie/dominio/uscita";
 import { InvioEmail } from "../../notifiche/applicazione/invio-email";
 import { RepositoryCarrello } from "../../richieste/dati/repository-carrello";
 import { erroreImporto, leggiVoce } from "../../richieste/dominio/carrello";
-import { RepositoryDonazioni, type VoceDaPagare } from "../dati/repository-donazioni";
-import { decadeIl, erroreDataBonifico } from "../dominio/impegni";
+import { type DonazioneConSostenitore, RepositoryDonazioni, type VoceDaPagare } from "../dati/repository-donazioni";
+import { decadeIl, erroreDataBonifico, MOTIVO_ANNULLATA_DA_CHI_DONA } from "../dominio/impegni";
 import { ImpostazioniDonazioni } from "./impostazioni-donazioni";
 import * as modelli from "./modelli-email";
 import { nomeQuota } from "./voci";
@@ -65,15 +65,13 @@ export class ServizioDonazioni {
     const donazione = await this.trova(id);
     if (donazione.sostenitore.utente_id !== chi.id) throw new ForbiddenException("Questo bonifico non è tuo.");
     if (donazione.stato !== "impegno") throw giaCaricata();
-    const adesso = this.orologio.adesso();
-    const errore = erroreDataBonifico(data, oggiInItalia(adesso));
-    if (errore) throw new ErroreValidazione([{ campo: "data", messaggio: errore }]);
+    const adesso = this.controllaData(data);
     const tipo = riconosciTipoScansione(file);
     if (!tipo) throw new BadRequestException("La quietanza deve essere un PDF, un JPG o un PNG.");
     const percorso = await this.archivio.salva(`quietanze/${randomUUID()}.${tipo.estensione}`, file);
     let esito;
     try {
-      esito = await this.repository.registraQuietanza(id, chi.id, { percorso, importoCentesimi, giorno: new Date(data) }, adesso);
+      esito = await this.repository.registraPagamento(id, chi.id, { percorso, importoCentesimi, giorno: new Date(data) }, adesso);
     } catch (problema) {
       await this.archivio.elimina(percorso);
       throw problema;
@@ -82,13 +80,40 @@ export class ServizioDonazioni {
       await this.archivio.elimina(percorso);
       throw giaCaricata();
     }
-    const d = esito.donazione;
+    await this.ringrazia(esito.donazione);
+    return esito.donazione;
+  }
+
+  // L'amministratore ha visto il bonifico sul conto e la quietanza manca: vale come la quietanza (SOS-05 AC-09).
+  async pagamentoRicevuto(id: string, importoCentesimi: number, data: string, autoreId: string) {
+    await this.trova(id);
+    const adesso = this.controllaData(data);
+    const esito = await this.repository.registraPagamento(id, autoreId, { percorso: null, importoCentesimi, giorno: new Date(data) }, adesso);
+    if (esito.esito === "non_in_attesa") throw new ConflictException("Il pagamento è già registrato, o la donazione non è più in attesa.");
+    await this.ringrazia(esito.donazione);
+    return esito.donazione;
+  }
+
+  // Chi ha scelto il bonifico ci ripensa prima di farlo (SOS-05 AC-08).
+  async annullaMia(id: string, chi: Identita) {
+    const donazione = await this.mia(id, chi);
+    if (!(await this.repository.chiudiImpegno(donazione, MOTIVO_ANNULLATA_DA_CHI_DONA, chi.id))) throw new ConflictException("Il pagamento è già registrato, o la donazione è già annullata: per cambiarla scrivi all'associazione.");
+    return this.trova(id);
+  }
+
+  private controllaData(data: string): Date {
+    const adesso = this.orologio.adesso();
+    const errore = erroreDataBonifico(data, oggiInItalia(adesso));
+    if (errore) throw new ErroreValidazione([{ campo: "data", messaggio: errore }]);
+    return adesso;
+  }
+
+  private ringrazia(d: DonazioneConSostenitore): Promise<void> {
     const senzaDestinazione = d.quote.filter((q) => !q.richiesta && !q.annualita_adozione && !q.categoria && q.capitolo.nome !== "Cassa sostegno Effatà");
-    const credito = d.credito_solidale && { importo: d.credito_solidale.importo_centesimi, scade: d.credito_solidale.scade_il };
+    const crediti = d.crediti_solidali.map((c) => ({ importo: c.importo_centesimi, categoria: c.categoria.nome, scade: c.scade_il }));
     const voci = d.quote.filter((q) => !senzaDestinazione.includes(q)).map(nomeQuota);
-    const testo = modelli.confermaDonazione(nomeDi(d), d.importo_centesimi, voci, credito, senzaDestinazione.length > (credito ? 1 : 0), this.link(d.id));
-    await this.email.invia({ indirizzo: d.sostenitore.email, destinatario: { sostenitoreId: d.sostenitore_id }, ...testo });
-    return d;
+    const testo = modelli.confermaDonazione(nomeDi(d), d.importo_centesimi, voci, crediti, senzaDestinazione.length > crediti.length, this.link(d.id));
+    return this.email.invia({ indirizzo: d.sostenitore.email, destinatario: { sostenitoreId: d.sostenitore_id }, ...testo });
   }
 
   // La quietanza è un dato sensibile: la apre chi l'ha caricata o l'amministratore (FR-RUO-02).

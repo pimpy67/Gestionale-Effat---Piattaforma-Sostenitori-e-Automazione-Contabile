@@ -57,8 +57,7 @@ export class RepositoryCrediti {
         if (count === 0) return "non_attivo" as const;
         const sostegno = await sostieni(tx, richiesta.id, credito.donazione.sostenitore_id, adesso);
         if (!sostegno) throw new GiaSostenuta(); // annulla anche l'uso del credito
-        const quota = await quotaDelCredito(tx, credito);
-        await tx.quotaDonazione.update({ where: { id: quota }, data: { richiesta_id: richiesta.id, ...sostegno } });
+        await tx.quotaDonazione.update({ where: { id: credito.quota_donazione_id }, data: { richiesta_id: richiesta.id, ...sostegno } });
         await registra(tx, utenteId, "credito_solidale", credito.id, "stato", "attivo", `usato: ${codice}`);
         return "usato" as const;
       })
@@ -73,7 +72,7 @@ export class RepositoryCrediti {
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.creditoSolidale.updateMany({ where: { id: credito.id, stato: "attivo", scade_il: { lte: adesso } }, data: { stato: "scaduto" } });
       if (count === 0) return false;
-      await tx.quotaDonazione.update({ where: { id: await quotaDelCredito(tx, credito) }, data: { capitolo_id: await capitolo(tx, CAPITOLO_CASA_FAMIGLIA) } });
+      await tx.quotaDonazione.update({ where: { id: credito.quota_donazione_id }, data: { capitolo_id: await capitolo(tx, CAPITOLO_CASA_FAMIGLIA) } });
       return true;
     });
   }
@@ -84,9 +83,3 @@ export class RepositoryCrediti {
 }
 
 class GiaSostenuta extends Error {}
-
-// La quota rimasta senza destinazione quando la richiesta è stata persa.
-async function quotaDelCredito(tx: Prisma.TransactionClient, credito: Credito): Promise<string> {
-  const senzaDestinazione = { richiesta_id: null, intervento_id: null, annualita_adozione_id: null, categoria_id: null };
-  return (await tx.quotaDonazione.findFirstOrThrow({ where: { donazione_id: credito.donazione_id, importo_centesimi: credito.importo_centesimi, ...senzaDestinazione }, orderBy: { id: "asc" }, select: { id: true } })).id;
-}
