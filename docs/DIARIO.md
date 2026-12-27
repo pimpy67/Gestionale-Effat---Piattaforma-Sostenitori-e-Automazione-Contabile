@@ -1244,3 +1244,20 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Verifica**
 - Stessi passi dell'API della CI ripetuti in una copia pulita, senza `.env`: unit 610 su 610, e2e 107 su 107, build e avvio riusciti.
+
+## 27/12/2026 (sesta parte) – Risposte di Andrea su M2
+
+**Deciso da Andrea (quaderno)**
+- Il volontario cancella le bozze create da lui, finché non sono approvate.
+- Il carrello passa nei preferiti anche quando la sessione scade, non solo con "Esci" (SOS-03 AC-06).
+- Le notizie possono avere una foto generale (viaggio, villaggio, scuola, casa famiglia): il PRD la prevedeva già (FR-INF-01).
+- Per approvare serve la scheda del bambino confermata. Niente pagina delle famiglie per il volontario. L'email delle bozze si fa in M5.
+
+**Fatto**
+- Bozze: chi le ha create si legge dal registro delle modifiche; il pulsante compare solo a chi può cancellare.
+- Carrello: chi rientra senza altre sessioni aperte lo ritrova nei preferiti. Chi si registra da ospite lo tiene nel carrello (SOS-01 AC-08).
+- Foto di una notizia: una sola, JPG o PNG, con link firmato. Chi la carica conferma che non ci sono minori riconoscibili senza consenso, come per i contenuti social senza beneficiario (FR-CON-01). Sostituita o tolta, il file si elimina.
+- Migrazione nuova: `20261227100000_foto_notizia`.
+
+**Verifica**
+- E2e: 108 su 108. Unit API: 612 su 612. Web: 131 su 131. Prova nel browser su un database temporaneo, senza errori.
