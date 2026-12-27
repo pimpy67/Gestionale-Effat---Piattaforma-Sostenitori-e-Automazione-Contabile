@@ -1318,8 +1318,8 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 - In `docker-compose.prod.yml` mancavano IBAN e intestatario: aggiunti insieme alle variabili di Stripe.
 
 **Da fare**
-- Prova con lo Stripe vero in modalità di prova: serve la chiave `sk_test_` nel file `.env`.
 - Prima dell'apertura (M7): il calendario solidale usa lo stesso account Stripe. Controllare che ignori i pagamenti del gestionale; il gestionale ignora già i suoi.
 
 **Verifica**
 - E2e: 138 su 138. Unit API: 663 su 663. Web: 145 su 145. Prova nel browser su un database temporaneo, con una pagina di pagamento finta al posto di Stripe.
+- Prova con lo Stripe vero in modalità di prova: Andrea ha pagato 180 euro con la carta finta. Il controllo periodico ha registrato la donazione prima del ritorno di chi ha pagato, e al ritorno non si è duplicata. La notifica firmata si prova con Stripe quando il gestionale sarà su un server raggiungibile da internet.
