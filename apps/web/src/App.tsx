@@ -18,6 +18,7 @@ import AreaRiservata from "./pagine/area-riservata/AreaRiservata";
 import Accesso from "./pagine/area-riservata/accesso/Accesso";
 import ConfermaEmail from "./pagine/area-riservata/accesso/ConfermaEmail";
 import ConfermaNuovaEmail from "./pagine/area-riservata/accesso/ConfermaNuovaEmail";
+import Padrini from "./pagine/amministrazione/padrini/Padrini";
 import Profilo from "./pagine/area-riservata/profilo/Profilo";
 import EntraOspite from "./pagine/area-riservata/accesso/EntraOspite";
 import NuovaPassword from "./pagine/area-riservata/accesso/NuovaPassword";
@@ -249,6 +250,14 @@ export default function App() {
               element={
                 <PaginaAmministratore>
                   <Adozioni />
+                </PaginaAmministratore>
+              }
+            />
+            <Route
+              path="/amministrazione/padrini"
+              element={
+                <PaginaAmministratore>
+                  <Padrini />
                 </PaginaAmministratore>
               }
             />

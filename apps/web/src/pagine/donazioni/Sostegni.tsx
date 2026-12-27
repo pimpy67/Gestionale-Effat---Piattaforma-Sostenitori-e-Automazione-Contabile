@@ -37,7 +37,8 @@ export function Sostegni() {
       <IonButton routerLink="/donazioni" fill="outline">
         {t("donazioni.titolo")}
       </IonButton>
-      {dati && dati.adozioni.length + dati.interventi.length === 0 && <p>{t("sostegni.nessuno")}</p>}
+      {dati?.bambinoDaTrovare && <Avviso tipo="attenzione">{t("sostegni.bambinoDaTrovare")}</Avviso>}
+      {dati && !dati.bambinoDaTrovare && dati.adozioni.length + dati.interventi.length === 0 && <p>{t("sostegni.nessuno")}</p>}
       {dati && dati.adozioni.length > 0 && (
         <>
           <h3>{t("sostegni.adozioni")}</h3>

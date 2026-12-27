@@ -1469,6 +1469,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sostenitori": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aggiunge un padrino storico, senza account */
+        post: operations["PadriniController_crea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sostenitori/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Corregge un padrino storico senza account */
+        patch: operations["PadriniController_aggiorna"];
+        trace?: never;
+    };
+    "/api/v1/abbinamenti": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** I padrini storici senza bambino, oppure tutti */
+        get: operations["PadriniController_elenca"];
+        put?: never;
+        /** Collega il padrino al bambino, con la conferma della referente: nasce l'adozione attiva (AC-04) */
+        post: operations["PadriniController_abbina"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/abbinamenti/bambini": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** I bambini attivi senza padrino */
+        get: operations["PadriniController_bambini"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notizie": {
         parameters: {
             query?: never;
@@ -2273,7 +2342,7 @@ export interface components {
             /** @description Uno per ogni richiesta già sostenuta da altri (FR-CAR-02) */
             crediti: components["schemas"]["CreditoBreveRisposta"][];
             sostenitore: string;
-            email: string;
+            email: string | null;
         };
         PaginaDonazioniAmministratoreRisposta: {
             items: components["schemas"]["DonazioneAmministratoreRisposta"][];
@@ -2331,6 +2400,8 @@ export interface components {
             dal: string;
         };
         SostegniRisposta: {
+            /** @description Padrino storico non ancora abbinato (SOS-07 AC-07) */
+            bambinoDaTrovare: boolean;
             adozioni: components["schemas"]["AdozioneMiaRisposta"][];
             interventi: components["schemas"]["InterventoMioRisposta"][];
         };
@@ -2378,7 +2449,7 @@ export interface components {
             importoAnnualeCentesimi: number;
             annualita: components["schemas"]["AnnualitaRisposta"][];
             sostenitore: string;
-            email: string;
+            email: string | null;
             motivoChiusura: string | null;
         };
         PaginaAdozioniRisposta: {
@@ -2423,6 +2494,75 @@ export interface components {
             page: number;
             pageSize: number;
             totalItems: number;
+        };
+        PadrinoDto: {
+            nome: string;
+            cognome: string;
+            /** @description Se c'è, il padrino ritrova il suo bambino quando si registra */
+            email?: string | null;
+            telefono?: string | null;
+            /** @description Quello che si sa del bambino: è un indizio, non un abbinamento (AMM-09 AC-02) */
+            indizi?: string | null;
+            /** @description true per aggiungerlo anche se c'è già una persona con lo stesso nome */
+            confermaDoppione?: boolean;
+        };
+        BambinoAbbinatoRisposta: {
+            codice: string | null;
+            nome: string;
+        };
+        PadrinoRisposta: {
+            id: string;
+            nome: string;
+            cognome: string;
+            email: string | null;
+            telefono: string | null;
+            indizi: string | null;
+            /** @description Ha un account: i suoi dati li cambia lui */
+            registrato: boolean;
+            bambini: components["schemas"]["BambinoAbbinatoRisposta"][];
+        };
+        ModificaPadrinoDto: {
+            nome?: string;
+            cognome?: string;
+            /** @description Se c'è, il padrino ritrova il suo bambino quando si registra */
+            email?: string | null;
+            telefono?: string | null;
+            /** @description Quello che si sa del bambino: è un indizio, non un abbinamento (AMM-09 AC-02) */
+            indizi?: string | null;
+        };
+        PaginaPadriniRisposta: {
+            items: components["schemas"]["PadrinoRisposta"][];
+            page: number;
+            pageSize: number;
+            totalItems: number;
+        };
+        BambinoLiberoRisposta: {
+            codice: string;
+            nome: string;
+            cognome: string | null;
+            eta: number;
+            villaggio: string;
+            /** @description Ha una richiesta di adozione aperta: con l'abbinamento si chiude */
+            inVetrina: boolean;
+        };
+        PaginaBambiniLiberiRisposta: {
+            items: components["schemas"]["BambinoLiberoRisposta"][];
+            page: number;
+            pageSize: number;
+            totalItems: number;
+        };
+        AbbinamentoDto: {
+            sostenitoreId: string;
+            /** @example BAM-0215 */
+            codiceBambino: string;
+            /** @example 2021 */
+            dal: number;
+            /** @example 2026 */
+            ultimoAnnoPagato: number;
+            /** @example 18000 */
+            importoCentesimi: number;
+            /** @description La referente ha confermato che il bambino è il suo (AMM-09 AC-04) */
+            confermatoDallaReferente: boolean;
         };
         NotiziaRisposta: {
             id: string;
@@ -5209,6 +5349,162 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    PadriniController_crea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PadrinoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PadrinoRisposta"];
+                };
+            };
+            /** @description Possibile doppione: stesso nome e cognome */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PadriniController_aggiorna: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModificaPadrinoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PadrinoRisposta"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ha già un account */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PadriniController_elenca: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Campo di ordinamento; con "-" davanti è decrescente */
+                sort?: string;
+                testo?: string;
+                /** @description true: anche i padrini già collegati a un bambino */
+                tutti?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaPadriniRisposta"];
+                };
+            };
+        };
+    };
+    PadriniController_abbina: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AbbinamentoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PadrinoRisposta"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Il bambino ha già un padrino o è uscito dal programma */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PadriniController_bambini: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Campo di ordinamento; con "-" davanti è decrescente */
+                sort?: string;
+                testo?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaBambiniLiberiRisposta"];
+                };
             };
         };
     };
