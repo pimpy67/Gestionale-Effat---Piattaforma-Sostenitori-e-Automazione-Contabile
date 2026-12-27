@@ -196,7 +196,7 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
     expect(body.adozioni).toHaveLength(1);
     expect(body.adozioni[0]).toMatchObject({ nomeBambino: "Grace", distretto: "Lira", compleanno: "05-09", consensoFoto: true, annualita: [{ stato: "pagata" }] });
     for (const segreto of ["Segreto", "Villaggiosegreto", "2018"]) expect(text).not.toContain(segreto);
-    expect((await chiama("get", "me/sostegni", altro.bearer).expect(200)).body).toEqual({ adozioni: [], interventi: [] });
+    expect((await chiama("get", "me/sostegni", altro.bearer).expect(200)).body).toEqual({ bambinoDaTrovare: false, adozioni: [], interventi: [] });
     const anno = Number(new Date(Date.now() - GIORNO).toISOString().slice(0, 4));
     expect((await chiama("get", "me/riepiloghi", chi.bearer).expect(200)).body).toEqual([{ anno, totaleCentesimi: 18000 }]);
     expect((await chiama("get", `me/donazioni?anno=${anno - 3}`, chi.bearer).expect(200)).body.totalItems).toBe(0);

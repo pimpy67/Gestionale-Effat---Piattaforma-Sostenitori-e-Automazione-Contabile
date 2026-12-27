@@ -42,6 +42,10 @@ export class RepositoryAdozioni {
     return this.prisma.adozione.findMany({ where: { sostenitore: { utente_id: utenteId } }, include: DETTAGLI, orderBy: [{ stato: "asc" }, { inizio: "desc" }] });
   }
 
+  async padrinoStorico(utenteId: string): Promise<boolean> {
+    return (await this.prisma.sostenitore.count({ where: { utente_id: utenteId, padrino_storico: true } })) > 0;
+  }
+
   // Gli interventi finanziati da questa persona, senza gli altri finanziatori (FR-VIS-01).
   interventiDi(utenteId: string) {
     return this.prisma.intervento.findMany({

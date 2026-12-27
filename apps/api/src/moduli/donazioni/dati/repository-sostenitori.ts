@@ -44,3 +44,9 @@ export async function sostenitoreDi(tx: Prisma.TransactionClient, utenteId: stri
   if (inArchivio.utente_id || !utente.email_confermata_il) throw new ConflictException("Questa email è già collegata a un altro sostenitore: scrivi all'associazione.");
   return tx.sostenitore.update({ where: { id: inArchivio.id }, data: { utente_id: utenteId } });
 }
+
+// Chi dona dal gestionale ha un account, quindi un'email: manca solo a certi padrini storici (AMM-09).
+export function emailDi(sostenitore: { email: string | null }): string {
+  if (!sostenitore.email) throw new Error("Questo sostenitore non ha un'email.");
+  return sostenitore.email;
+}

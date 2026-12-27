@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { type CampoNonValido, ErroreValidazione } from "../../../comune/errori/errore-validazione";
 import { InvioEmail } from "../../notifiche/applicazione/invio-email";
-import { type DatiFiscali, RepositorySostenitori } from "../dati/repository-sostenitori";
+import { emailDi, type DatiFiscali, RepositorySostenitori } from "../dati/repository-sostenitori";
 import { detrazioneCambiata, erroreCodiceFiscale, normalizzaCodiceFiscale } from "../dominio/codice-fiscale";
 import { codiceFiscaleCambiato } from "./modelli-email";
 
@@ -44,7 +44,7 @@ export class ServizioDatiFiscali {
     }
     if (errori.length) throw new ErroreValidazione(errori);
     const { prima, dopo } = await this.repository.salva(utenteId, dati);
-    if (detrazioneCambiata(prima, dopo)) await this.email.invia({ indirizzo: dopo.email, destinatario: { sostenitoreId: dopo.id }, ...codiceFiscaleCambiato(dopo.nome ?? nome) });
+    if (detrazioneCambiata(prima, dopo)) await this.email.invia({ indirizzo: emailDi(dopo), destinatario: { sostenitoreId: dopo.id }, ...codiceFiscaleCambiato(dopo.nome ?? nome) });
     return this.repository.persona(utenteId);
   }
 }

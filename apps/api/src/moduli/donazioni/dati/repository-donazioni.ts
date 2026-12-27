@@ -7,7 +7,7 @@ import { scadenzaCredito } from "../dominio/crediti";
 import { differenza } from "../dominio/impegni";
 import type { VoceCarta } from "../dominio/voci-carta";
 import { CAPITOLO_CASSA, capitolo, riapri, segnala, sostieni } from "./sostegno";
-import { sostenitoreDi } from "./repository-sostenitori";
+import { emailDi, sostenitoreDi } from "./repository-sostenitori";
 
 const BENEFICIARIO = { bambino: { select: { codice: true, nome: true } } };
 export const DETTAGLI = {
@@ -117,7 +117,7 @@ export class RepositoryDonazioni {
       const pronte = await prepara(tx, chi.id, voci);
       if (typeof pronte === "string") return pronte;
       return {
-        email: chi.email,
+        email: emailDi(chi),
         voci: pronte.quote.map((q, i) => {
           const { categoria, codiceRichiesta, codiceBambino } = pronte.perCausale[i]!;
           const chiave = q.richiesta_id ? { tipo: "richiesta" as const, id: q.richiesta_id } : q.categoria_id ? { tipo: "categoria" as const, id: q.categoria_id } : { tipo: "annualita" as const, id: q.annualita_adozione_id! };

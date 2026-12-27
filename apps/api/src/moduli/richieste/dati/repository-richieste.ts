@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { ConflictException, Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { PrismaService } from "../../../comune/database/prisma.service";
 import { prossimoCodice } from "../../../comune/database/codici";
@@ -126,6 +126,9 @@ export class RepositoryRichieste {
       // Blocca la riga del bambino: un'uscita nello stesso momento aspetta, e poi chiude anche questa richiesta.
       const [bambino] = await tx.$queryRaw<{ stato: string }[]>`SELECT b.stato::text AS stato FROM bambino b JOIN richiesta r ON r.bambino_id = b.id WHERE r.id = ${id}::uuid FOR SHARE OF b`;
       if (bambino && bambino.stato !== "attivo") return null;
+      // Un bambino ha un solo padrino (FR-ADO-01): chi pagasse avrebbe solo un credito.
+      const giaAdottato = await tx.richiesta.count({ where: { id, categoria: { adozione: true }, bambino: { adozioni: { some: { stato: "attiva" } } } } });
+      if (giaAdottato) throw new ConflictException("Il bambino ha già un padrino: la richiesta di adozione non si può approvare.");
       const { count } = await tx.richiesta.updateMany({ where: { id, stato: "bozza", storia: { not: "" } }, data: { stato: "aperta", approvata_il: new Date(), nota_rimando: null } });
       if (count === 0) return null;
       const codice = await prossimoCodice(tx, "RIC");

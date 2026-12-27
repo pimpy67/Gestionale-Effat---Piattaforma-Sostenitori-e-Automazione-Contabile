@@ -36,8 +36,9 @@ export class SostegniController {
   @ApiOkResponse({ type: SostegniRisposta })
   async sostegni(@IdentitaCorrente() chi: Identita): Promise<SostegniRisposta> {
     const adesso = new Date();
-    const { adozioni, interventi } = await this.adozioni.sostegni(chi.id);
+    const { adozioni, interventi, bambinoDaTrovare } = await this.adozioni.sostegni(chi.id);
     return {
+      bambinoDaTrovare,
       adozioni: adozioni.map((a) => adozioneMia(a, this.adozioni.rinnovabile(a), adesso)),
       interventi: interventi.map((i) => ({ id: i.id, categoria: i.categoria.nome, titolo: i.richiesta?.titolo ?? null, nomeBambino: i.bambino?.nome ?? null, stato: i.stato, dal: i.creato_il.toISOString() })),
     };

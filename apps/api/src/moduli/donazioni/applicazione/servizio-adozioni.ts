@@ -47,7 +47,7 @@ export class ServizioAdozioni {
 
   async sostegni(utenteId: string) {
     const [adozioni, interventi] = await Promise.all([this.repository.diUtente(utenteId), this.repository.interventiDi(utenteId)]);
-    return { adozioni, interventi };
+    return { adozioni, interventi, bambinoDaTrovare: adozioni.length === 0 && (await this.repository.padrinoStorico(utenteId)) };
   }
 
   // L'annualità che il padrino può pagare: prima quella rimasta indietro, poi l'anno prossimo (FR-ADO-04).
@@ -75,6 +75,7 @@ export class ServizioAdozioni {
     let promemoria = 0;
     for (const adozione of anno === null ? [] : await this.repository.attivePrimaDel(anno)) {
       const annualita = await this.repository.apriAnnualita(adozione, anno!);
+      if (!adozione.sostenitore.utente_id) continue; // senza account non può rinnovare da qui
       if (!(await this.preferenze.accetta(adozione.sostenitore.utente_id, "promemoria"))) continue; // FR-COM-01
       const quale = annualita.stato === "in_attesa" ? promemoriaDovuto(oggi, annualita.promemoria_inviati) : null;
       if (!quale || !(await this.repository.segnaPromemoria(annualita.id, annualita.promemoria_inviati, quale))) continue;
@@ -87,8 +88,9 @@ export class ServizioAdozioni {
 
   private oggi = () => oggiInItalia(this.orologio.adesso());
 
-  private manda(a: AdozioneCompleta, testo: { modello: string; oggetto: string; testo: string }): Promise<void> {
-    return this.email.invia({ indirizzo: a.sostenitore.email, destinatario: { sostenitoreId: a.sostenitore_id }, ...testo });
+  // A chi non ha un account il gestionale non scrive: lo segue l'associazione (FR-STO-02).
+  private async manda(a: AdozioneCompleta, testo: { modello: string; oggetto: string; testo: string }): Promise<void> {
+    if (a.sostenitore.utente_id && a.sostenitore.email) await this.email.invia({ indirizzo: a.sostenitore.email, destinatario: { sostenitoreId: a.sostenitore_id }, ...testo });
   }
 }
 

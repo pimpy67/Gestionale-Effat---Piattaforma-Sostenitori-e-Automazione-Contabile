@@ -1,4 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
+import { emailDi } from "../dati/repository-sostenitori";
 import { CodaLavori } from "../../../comune/coda/coda-lavori";
 import { dopo, GIORNO, Orologio } from "../../../comune/orologio/orologio";
 import { InvioEmail } from "../../notifiche/applicazione/invio-email";
@@ -43,6 +44,6 @@ export class PromemoriaImpegni {
   }
 
   private manda(d: DonazioneConSostenitore, testo: { modello: string; oggetto: string; testo: string }): Promise<void> {
-    return this.email.invia({ indirizzo: d.sostenitore.email, destinatario: { sostenitoreId: d.sostenitore_id }, ...testo });
+    return this.email.invia({ indirizzo: emailDi(d.sostenitore), destinatario: { sostenitoreId: d.sostenitore_id }, ...testo });
   }
 }

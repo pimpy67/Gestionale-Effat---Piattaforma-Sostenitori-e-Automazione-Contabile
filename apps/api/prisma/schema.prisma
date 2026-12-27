@@ -310,7 +310,7 @@ model Sostenitore {
   cognome                    String?
   ragione_sociale            String?
   codice_fiscale             String?
-  email                      String          @unique
+  email                      String?         @unique // vuota per i padrini storici che non ne hanno una (ASS-04)
   telefono                   String?
   provincia                  String?
   avente_diritto_nome        String?

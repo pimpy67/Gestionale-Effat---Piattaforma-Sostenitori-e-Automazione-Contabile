@@ -4,6 +4,7 @@ import { PrismaService } from "../../../comune/database/prisma.service";
 import { registra, registraCambi } from "../../../comune/database/registro-modifiche";
 import type { Ordinamento } from "../../../comune/paginazione/paginazione";
 import { AzioneVolontario, FontePermessi } from "../../../comune/sicurezza/identita";
+import { collegaPadrinoStorico } from "../../donazioni/dati/collega-account";
 
 const CON_RUOLI = { ruoli: { select: { ruolo: true } }, permessi: { select: { azione: true } } } satisfies Prisma.UtenteInclude;
 export type UtenteCompleto = Prisma.UtenteGetPayload<{ include: typeof CON_RUOLI }>;
@@ -111,7 +112,10 @@ export class RepositoryUtenti {
   }
 
   async confermaEmail(id: string, adesso: Date): Promise<void> {
-    await this.prisma.utente.updateMany({ where: { id, email_confermata_il: null }, data: { email_confermata_il: adesso } });
+    await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.utente.updateMany({ where: { id, email_confermata_il: null }, data: { email_confermata_il: adesso } });
+      if (count) await collegaPadrinoStorico(tx, id);
+    });
   }
 
   async registraTentativoFallito(id: string, soglia: number, bloccoFinoAl: Date): Promise<void> {
@@ -171,6 +175,7 @@ export class RepositoryUtenti {
           await tx.sostenitore.update({ where: { id: sostenitore.id }, data: { email } });
           await registraCambi(tx, id, "sostenitore", sostenitore, { email });
         }
+        if (!sostenitore) await collegaPadrinoStorico(tx, id);
         // I link già mandati alla vecchia casella non aprono più l'account.
         await tx.tokenMonouso.updateMany({ where: { utente_id: id, usato_il: null }, data: { usato_il: adesso } });
       });

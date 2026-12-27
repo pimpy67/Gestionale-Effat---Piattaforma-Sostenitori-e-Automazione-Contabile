@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { emailDi } from "../dati/repository-sostenitori";
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import type { StatoDonazione } from "@prisma/client";
 import { ArchivioFile } from "../../../comune/archivio/archivio-file";
@@ -58,7 +59,7 @@ export class ServizioDonazioni {
       const { donazione } = risultato;
       const completa = (await this.repository.trova(donazione.id))!;
       const testo = modelli.istruzioniBonifico(nomeDi(completa), conto, donazione.importo_centesimi, donazione.causale!, donazione.quote.map(nomeQuota), decadeIl(donazione.creato_il), this.link(donazione.id));
-      await this.email.invia({ indirizzo: completa.sostenitore.email, destinatario: { sostenitoreId: donazione.sostenitore_id }, ...testo });
+      await this.email.invia({ indirizzo: emailDi(completa.sostenitore), destinatario: { sostenitoreId: donazione.sostenitore_id }, ...testo });
     }
     return risultato.donazione;
   }
@@ -175,5 +176,5 @@ export function ringraziamento(d: DonazioneConSostenitore, urlApp: string): Emai
   const crediti = d.crediti_solidali.map((c) => ({ importo: c.importo_centesimi, categoria: c.categoria.nome, scade: c.scade_il }));
   const voci = d.quote.filter((q) => !senzaDestinazione.includes(q)).map(nomeQuota);
   const testo = modelli.confermaDonazione(nomeDi(d), d.importo_centesimi, voci, crediti, senzaDestinazione.length > crediti.length, `${urlApp}/donazioni/${d.id}`);
-  return { indirizzo: d.sostenitore.email, destinatario: { sostenitoreId: d.sostenitore_id }, ...testo };
+  return { indirizzo: emailDi(d.sostenitore), destinatario: { sostenitoreId: d.sostenitore_id }, ...testo };
 }

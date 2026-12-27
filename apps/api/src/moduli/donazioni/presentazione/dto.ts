@@ -157,7 +157,7 @@ export class VerificaPagamentoRisposta {
 
 export class DonazioneAmministratoreRisposta extends DonazioneRisposta {
   @ApiProperty() sostenitore!: string;
-  @ApiProperty() email!: string;
+  @ApiProperty({ type: String, nullable: true }) email!: string | null;
 }
 
 export class PaginaDonazioniRisposta {

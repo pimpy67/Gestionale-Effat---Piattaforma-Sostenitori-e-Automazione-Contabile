@@ -4386,6 +4386,280 @@
         ]
       }
     },
+    "/api/v1/sostenitori": {
+      "post": {
+        "operationId": "PadriniController_crea",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PadrinoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PadrinoRisposta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Possibile doppione: stesso nome e cognome"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Aggiunge un padrino storico, senza account",
+        "tags": [
+          "padrini storici"
+        ]
+      }
+    },
+    "/api/v1/sostenitori/{id}": {
+      "patch": {
+        "operationId": "PadriniController_aggiorna",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModificaPadrinoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PadrinoRisposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "Ha già un account"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Corregge un padrino storico senza account",
+        "tags": [
+          "padrini storici"
+        ]
+      }
+    },
+    "/api/v1/abbinamenti": {
+      "get": {
+        "operationId": "PadriniController_elenca",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "testo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tutti",
+            "required": false,
+            "in": "query",
+            "description": "true: anche i padrini già collegati a un bambino",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaPadriniRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "I padrini storici senza bambino, oppure tutti",
+        "tags": [
+          "padrini storici"
+        ]
+      },
+      "post": {
+        "operationId": "PadriniController_abbina",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbbinamentoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PadrinoRisposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "Il bambino ha già un padrino o è uscito dal programma"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Collega il padrino al bambino, con la conferma della referente: nasce l'adozione attiva (AC-04)",
+        "tags": [
+          "padrini storici"
+        ]
+      }
+    },
+    "/api/v1/abbinamenti/bambini": {
+      "get": {
+        "operationId": "PadriniController_bambini",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "testo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaBambiniLiberiRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "I bambini attivi senza padrino",
+        "tags": [
+          "padrini storici"
+        ]
+      }
+    },
     "/api/v1/notizie": {
       "get": {
         "operationId": "NotizieController_elenca",
@@ -6930,7 +7204,8 @@
             "type": "string"
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -7154,6 +7429,10 @@
       "SostegniRisposta": {
         "type": "object",
         "properties": {
+          "bambinoDaTrovare": {
+            "type": "boolean",
+            "description": "Padrino storico non ancora abbinato (SOS-07 AC-07)"
+          },
           "adozioni": {
             "type": "array",
             "items": {
@@ -7168,6 +7447,7 @@
           }
         },
         "required": [
+          "bambinoDaTrovare",
           "adozioni",
           "interventi"
         ]
@@ -7330,7 +7610,8 @@
             "type": "string"
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "motivoChiusura": {
             "type": "string",
@@ -7519,6 +7800,247 @@
           "page",
           "pageSize",
           "totalItems"
+        ]
+      },
+      "PadrinoDto": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "cognome": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "Se c'è, il padrino ritrova il suo bambino quando si registra"
+          },
+          "telefono": {
+            "type": "string",
+            "nullable": true
+          },
+          "indizi": {
+            "type": "string",
+            "nullable": true,
+            "description": "Quello che si sa del bambino: è un indizio, non un abbinamento (AMM-09 AC-02)"
+          },
+          "confermaDoppione": {
+            "type": "boolean",
+            "description": "true per aggiungerlo anche se c'è già una persona con lo stesso nome"
+          }
+        },
+        "required": [
+          "nome",
+          "cognome"
+        ]
+      },
+      "BambinoAbbinatoRisposta": {
+        "type": "object",
+        "properties": {
+          "codice": {
+            "type": "string",
+            "nullable": true
+          },
+          "nome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "codice",
+          "nome"
+        ]
+      },
+      "PadrinoRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "cognome": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "telefono": {
+            "type": "string",
+            "nullable": true
+          },
+          "indizi": {
+            "type": "string",
+            "nullable": true
+          },
+          "registrato": {
+            "type": "boolean",
+            "description": "Ha un account: i suoi dati li cambia lui"
+          },
+          "bambini": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BambinoAbbinatoRisposta"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "cognome",
+          "email",
+          "telefono",
+          "indizi",
+          "registrato",
+          "bambini"
+        ]
+      },
+      "ModificaPadrinoDto": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "cognome": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "Se c'è, il padrino ritrova il suo bambino quando si registra"
+          },
+          "telefono": {
+            "type": "string",
+            "nullable": true
+          },
+          "indizi": {
+            "type": "string",
+            "nullable": true,
+            "description": "Quello che si sa del bambino: è un indizio, non un abbinamento (AMM-09 AC-02)"
+          }
+        }
+      },
+      "PaginaPadriniRisposta": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PadrinoRisposta"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "totalItems": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
+        ]
+      },
+      "BambinoLiberoRisposta": {
+        "type": "object",
+        "properties": {
+          "codice": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "cognome": {
+            "type": "string",
+            "nullable": true
+          },
+          "eta": {
+            "type": "number"
+          },
+          "villaggio": {
+            "type": "string"
+          },
+          "inVetrina": {
+            "type": "boolean",
+            "description": "Ha una richiesta di adozione aperta: con l'abbinamento si chiude"
+          }
+        },
+        "required": [
+          "codice",
+          "nome",
+          "cognome",
+          "eta",
+          "villaggio",
+          "inVetrina"
+        ]
+      },
+      "PaginaBambiniLiberiRisposta": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BambinoLiberoRisposta"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "totalItems": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
+        ]
+      },
+      "AbbinamentoDto": {
+        "type": "object",
+        "properties": {
+          "sostenitoreId": {
+            "type": "string"
+          },
+          "codiceBambino": {
+            "type": "string",
+            "example": "BAM-0215"
+          },
+          "dal": {
+            "type": "number",
+            "example": 2021
+          },
+          "ultimoAnnoPagato": {
+            "type": "number",
+            "example": 2026
+          },
+          "importoCentesimi": {
+            "type": "number",
+            "example": 18000
+          },
+          "confermatoDallaReferente": {
+            "type": "boolean",
+            "description": "La referente ha confermato che il bambino è il suo (AMM-09 AC-04)"
+          }
+        },
+        "required": [
+          "sostenitoreId",
+          "codiceBambino",
+          "dal",
+          "ultimoAnnoPagato",
+          "importoCentesimi",
+          "confermatoDallaReferente"
         ]
       },
       "NotiziaRisposta": {

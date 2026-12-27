@@ -86,7 +86,7 @@ export class ServizioRegistrazione {
     }
     await this.utenti.confermaEmail(utente.id, adesso);
     await this.utenti.registraAccesso(utente.id, adesso);
-    return this.sessioni.apriPerUtente(utente);
+    return this.sessioni.apriPerUtente((await this.utenti.trovaPerId(utente.id))!); // riletto: un padrino storico è diventato sostenitore
   }
 
   // Link scaduto: se ne chiede un altro (SOS-01 AC-06).

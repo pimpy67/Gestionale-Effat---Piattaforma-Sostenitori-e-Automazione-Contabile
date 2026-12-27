@@ -112,7 +112,7 @@ export class AdozioneMiaRisposta extends AdozioneRisposta {
 }
 export class AdozioneAmministratoreRisposta extends AdozioneRisposta {
   @ApiProperty() sostenitore!: string;
-  @ApiProperty() email!: string;
+  @ApiProperty({ type: String, nullable: true }) email!: string | null;
   @ApiProperty({ type: String, nullable: true }) motivoChiusura!: string | null;
 }
 export class PaginaAdozioniRisposta {
@@ -131,6 +131,7 @@ export class InterventoMioRisposta {
   @ApiProperty() dal!: string;
 }
 export class SostegniRisposta {
+  @ApiProperty({ description: "Padrino storico non ancora abbinato (SOS-07 AC-07)" }) bambinoDaTrovare!: boolean;
   @ApiProperty({ type: [AdozioneMiaRisposta] }) adozioni!: AdozioneMiaRisposta[];
   @ApiProperty({ type: [InterventoMioRisposta] }) interventi!: InterventoMioRisposta[];
 }
