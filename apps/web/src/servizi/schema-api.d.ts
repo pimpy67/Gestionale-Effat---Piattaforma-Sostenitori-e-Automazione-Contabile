@@ -859,7 +859,7 @@ export interface paths {
         get: operations["RichiesteController_trova"];
         put?: never;
         post?: never;
-        /** Cancella una bozza */
+        /** Cancella una bozza; il volontario solo quelle create da lui */
         delete: operations["RichiesteController_elimina"];
         options?: never;
         head?: never;
@@ -1505,6 +1505,8 @@ export interface components {
             /** @description La famiglia del beneficiario, per aprirne la scheda */
             famigliaId: string;
             creatoIl: string;
+            /** @description Chi legge può cancellarla: è una bozza, e il volontario l'ha creata lui */
+            cancellabile: boolean;
         };
         ElencoRichiesteRisposta: {
             items: components["schemas"]["RichiestaRisposta"][];

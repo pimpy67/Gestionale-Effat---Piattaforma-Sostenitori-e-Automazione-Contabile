@@ -18,7 +18,7 @@ const ELENCO = "/amministrazione/richieste";
 
 // Scheda di una richiesta (AMM-01 AC-06): la bozza si corregge, si approva o si cancella; dopo si correggono testi e foto,
 // e il costo fino al primo pagamento (AC-04). Una richiesta chiusa si legge soltanto.
-// Il volontario abilitato corregge solo le bozze: approvare e cancellare spetta all'amministratore (AC-03).
+// Il volontario abilitato corregge solo le bozze e cancella solo le sue: approvare spetta all'amministratore (AC-03).
 export default function SchedaRichiesta() {
   const { t } = useTranslation();
   const { id = "" } = useParams();
@@ -121,6 +121,10 @@ export default function SchedaRichiesta() {
                     ]}
                     onDidDismiss={() => setChiediApprova(false)}
                   />
+                </>
+              )}
+              {richiesta.cancellabile && (
+                <>
                   <div className="pagina-modulo">
                     <IonButton color="danger" fill="outline" disabled={modifica.inCorso} onClick={() => setChiediCancella(true)}>
                       {t("richieste.cancella")}

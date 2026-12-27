@@ -2621,7 +2621,7 @@
             "bearer": []
           }
         ],
-        "summary": "Cancella una bozza",
+        "summary": "Cancella una bozza; il volontario solo quelle create da lui",
         "tags": [
           "richieste"
         ]
@@ -4631,6 +4631,10 @@
           },
           "creatoIl": {
             "type": "string"
+          },
+          "cancellabile": {
+            "type": "boolean",
+            "description": "Chi legge può cancellarla: è una bozza, e il volontario l'ha creata lui"
           }
         },
         "required": [
@@ -4644,7 +4648,8 @@
           "categoria",
           "beneficiario",
           "famigliaId",
-          "creatoIl"
+          "creatoIl",
+          "cancellabile"
         ]
       },
       "ElencoRichiesteRisposta": {

@@ -92,6 +92,12 @@ export class RepositoryRichieste {
     });
   }
 
+  // Chi ha creato una richiesta sta nel registro delle modifiche, scritto insieme alla richiesta.
+  async createDa(ids: string[], utenteId: string): Promise<string[]> {
+    const righe = await this.prisma.registroModifiche.findMany({ where: { tabella: "richiesta", campo: "creazione", record_id: { in: ids }, utente_id: utenteId }, select: { record_id: true } });
+    return righe.map((r) => r.record_id);
+  }
+
   // null se lo stato non è tra quelli ammessi: la condizione è nella scrittura, così un'approvazione o un pagamento nel frattempo non vengono scavalcati.
   aggiorna(id: string, dati: Partial<DatiRichiesta>, stati: StatoRichiesta[], autoreId: string): Promise<RichiestaCompleta | null> {
     return this.prisma.$transaction(async (tx) => {

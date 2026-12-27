@@ -280,17 +280,24 @@ describe("richieste di sostegno in bozza (AMM-01, FR-CAT-01)", () => {
     }
   });
 
-  it("il volontario abilitato prepara e corregge le bozze, ma non approva, non cancella e non tocca le approvate", async () => {
+  it("il volontario abilitato prepara, corregge e cancella le sue bozze, ma non approva e non tocca quelle degli altri e le approvate", async () => {
     const v = "volontario-abilitato";
     const { body: bozza } = await chiama("post", "", v).send(valida()).expect(201);
     await chiama("patch", `/${bozza.id}`, v).send({ storia: "Vuole studiare." }).expect(200);
     await chiama("patch", `/${bozza.id}/foto`, v).send({ contenutoIds: [] }).expect(200);
     await chiama("post", `/${bozza.id}/approvazione`, v).expect(403);
-    await chiama("delete", `/${bozza.id}`, v).expect(403);
+    expect(bozza.cancellabile).toBe(true);
+    const { body: altrui } = await chiama("post", "", "admin").send(valida()).expect(201);
+    expect((await chiama("get", `/${altrui.id}`, v).expect(200)).body.cancellabile).toBe(false);
+    await chiama("delete", `/${altrui.id}`, v).expect(403);
+    const { body: sbagliata } = await chiama("post", "", v).send(valida()).expect(201);
+    await chiama("delete", `/${sbagliata.id}`, v).expect(204);
+    await chiama("get", `/${sbagliata.id}`, v).expect(404);
     expect((await prisma.registroModifiche.findFirstOrThrow({ where: { record_id: bozza.id, campo: "creazione" } })).utente_id).toBe(id[v]);
 
     await prisma.richiesta.update({ where: { id: bozza.id }, data: { stato: "aperta" } });
-    await chiama("get", `/${bozza.id}`, v).expect(200);
+    expect((await chiama("get", `/${bozza.id}`, v).expect(200)).body.cancellabile).toBe(false);
+    await chiama("delete", `/${bozza.id}`, v).expect(403);
     await chiama("patch", `/${bozza.id}`, v).send({ storia: "Altro" }).expect(403);
     await chiama("patch", `/${bozza.id}/foto`, v).send({ contenutoIds: [] }).expect(403);
 

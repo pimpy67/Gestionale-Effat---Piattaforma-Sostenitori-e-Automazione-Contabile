@@ -62,9 +62,18 @@ export class ServizioRichieste {
     return aggiornata;
   }
 
-  async elimina(id: string, autoreId: string): Promise<void> {
-    const { titolo } = await this.trova(id);
-    if (!(await this.repository.eliminaBozza(id, titolo, autoreId))) throw new ConflictException(SOLO_BOZZE);
+  // Quali di queste può cancellare chi le legge: solo bozze, e il volontario solo le sue.
+  async cancellabili(righe: RichiestaCompleta[], autore: Autore): Promise<Set<string>> {
+    const bozze = righe.filter((r) => r.stato === "bozza").map((r) => r.id);
+    return new Set(autore.amministratore || bozze.length === 0 ? bozze : await this.repository.createDa(bozze, autore.id));
+  }
+
+  async elimina(id: string, autore: Autore): Promise<void> {
+    const richiesta = await this.trova(id);
+    verificaAutore(richiesta.stato, autore);
+    if (richiesta.stato !== "bozza") throw new ConflictException(SOLO_BOZZE);
+    if (!(await this.cancellabili([richiesta], autore)).has(id)) throw new ForbiddenException("Puoi cancellare solo le bozze create da te.");
+    if (!(await this.repository.eliminaBozza(id, richiesta.titolo, autore.id))) throw new ConflictException(SOLO_BOZZE);
   }
 
   async foto(id: string) {

@@ -87,6 +87,7 @@ export class RichiestaRisposta {
   @ApiProperty({ type: BeneficiarioRisposta }) beneficiario!: BeneficiarioRisposta;
   @ApiProperty({ type: String, description: "La famiglia del beneficiario, per aprirne la scheda" }) famigliaId!: string;
   @ApiProperty({ type: String }) creatoIl!: string;
+  @ApiProperty({ type: Boolean, description: "Chi legge può cancellarla: è una bozza, e il volontario l'ha creata lui" }) cancellabile!: boolean;
 }
 
 export class RimandoDto {

@@ -44,7 +44,7 @@ const categorie = [
 ];
 const joseph = { tipo: "bambino", id: "b1", codice: "BAM-0002", nome: "Joseph", villaggio: "Lira", dataNascita: "2016-03-14" };
 const bozza = {
-  id: "r1", codice: null, stato: "bozza", titolo: "La scuola di Joseph", storia: "", costoCentesimi: 18000, notaRimando: null as string | null,
+  id: "r1", codice: null, stato: "bozza", titolo: "La scuola di Joseph", storia: "", costoCentesimi: 18000, notaRimando: null as string | null, cancellabile: true,
   categoria: { id: "c1", nome: "Adozione scolastica" }, beneficiario: joseph, famigliaId: "f1", creatoIl: "2026-12-26T10:00:00.000Z",
 };
 const ok = (data: unknown, status = 200) => ({ data, response: new Response(null, { status }) }) as never;
@@ -131,7 +131,7 @@ describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
 
   it("approva solo dopo la conferma, e non con modifiche da salvare", async () => {
     mostra("/amministrazione/richieste/r1");
-    vi.mocked(api.POST).mockResolvedValue(ok({ ...bozza, stato: "aperta", codice: "RIC-0042" }));
+    vi.mocked(api.POST).mockResolvedValue(ok({ ...bozza, stato: "aperta", codice: "RIC-0042", cancellabile: false }));
     await screen.findByRole("option", { name: "Adozione scolastica" });
     scrivi("Storia", "Vuole studiare.");
     expect(await screen.findByText(/Hai modifiche non salvate/)).toBeInTheDocument();
@@ -159,13 +159,17 @@ describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
     expect(await screen.findByText("Modifiche salvate.")).toBeInTheDocument();
   });
 
-  it("il volontario corregge la bozza, ma non approva, non cancella e non apre la scheda della famiglia", async () => {
+  it("il volontario corregge la bozza, ma non approva e non apre la scheda della famiglia; cancella solo le sue", async () => {
     chi.ruoli = ["volontario"];
     mostra("/amministrazione/richieste/r1");
     expect(await screen.findByRole("form")).toBeInTheDocument();
     expect(screen.queryByText("Approva la richiesta")).not.toBeInTheDocument();
-    expect(screen.queryByText("Cancella la bozza")).not.toBeInTheDocument();
+    expect(screen.getByText("Cancella la bozza")).toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    cleanup();
+    mostra("/amministrazione/richieste/r1", { ...bozza, cancellabile: false });
+    expect(await screen.findByRole("form")).toBeInTheDocument();
+    expect(screen.queryByText("Cancella la bozza")).not.toBeInTheDocument();
   });
 
   it("l'amministratore rimanda la bozza con una nota", async () => {
