@@ -1,7 +1,7 @@
 import { IonButton } from "@ionic/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { Avviso } from "../../componenti/Avviso";
 import { Caricamento } from "../../componenti/Caricamento";
 import { PaginaGestione } from "../../componenti/PaginaGestione";
@@ -14,12 +14,13 @@ import { AnnullaDonazione } from "./AnnullaDonazione";
 import { FormQuietanza } from "./FormQuietanza";
 import { Segnala } from "./Segnala";
 
-// Una donazione (SOS-05, SOS-08): prima della quietanza i dati per il bonifico, poi a che punto è l'aiuto.
+// Una donazione (SOS-04, SOS-05, SOS-08): prima della quietanza i dati per il bonifico, poi a che punto è l'aiuto.
 export default function SchedaDonazione() {
   const { t } = useTranslation();
   const { id = "" } = useParams();
   const { aggiornaProfilo } = useSessione();
   const { dati, setDati, errore } = useLettura(() => api.GET("/api/v1/me/donazioni/{id}", { params: { path: { id } } }), id);
+  const daStripe = (useLocation().state as { grazie?: boolean } | null)?.grazie === true;
   const [ringrazia, setRingrazia] = useState(false);
   const [copiato, setCopiato] = useState<string | null>(null);
 
@@ -53,7 +54,7 @@ export default function SchedaDonazione() {
           <p>
             {t(`donazioni.stati.${dati.stato}`)} · {dataLeggibile(dati.data)}
           </p>
-          {ringrazia && <Avviso tipo="successo">{t("donazioni.grazie")}</Avviso>}
+          {(ringrazia || daStripe) && <Avviso tipo="successo">{t("donazioni.grazie")}</Avviso>}
           {dati.crediti.filter((c) => c.stato === "attivo").map((c) => (
             <Avviso key={c.id} tipo="attenzione">
               {t("donazioni.conCredito", { categoria: c.categoria, importo: inEuro(c.importoCentesimi), data: dataLeggibile(c.scadeIl) })} <Link to="/crediti">{t("crediti.apri")}</Link>

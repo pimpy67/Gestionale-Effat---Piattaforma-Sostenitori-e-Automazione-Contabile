@@ -562,14 +562,16 @@
   "dona": {
     "titolo": "Dona",
     "scelto": "Quello che hai scelto",
-    "bonifico": "Paga con bonifico",
-    "spiegaBonifico": "Dopo la conferma vedi l'IBAN e la causale già pronta, e te li mandiamo anche per email. Poi carichi la quietanza della tua banca.",
+    "comePaghi": "Come vuoi pagare",
+    "spiegaCarta": "Con carta o Satispay la donazione è confermata subito. Paghi sulla pagina sicura di Stripe: i dati della carta non passano da noi.",
+    "paga": "Paga con carta o Satispay",
+    "spiegaBonifico": "Preferisci il bonifico? Dopo la conferma vedi l'IBAN e la causale già pronta, e te li mandiamo anche per email. Poi carichi la quietanza della tua banca.",
     "accetto": "Ho letto come funziona la mia donazione e accetto.",
     "conferma": "Conferma e vedi i dati del bonifico",
     "senzaCodice": "Senza codice fiscale la donazione è valida ma non riceverai la certificazione per la detrazione.",
     "regola": {
       "titolo": "Come funziona la tua donazione",
-      "conclusione": "La donazione si conclude solo con il pagamento: con il bonifico, quando carichi la quietanza o l'associazione vede il bonifico sul conto.",
+      "conclusione": "La donazione si conclude solo con il pagamento: subito con la carta; con il bonifico, quando carichi la quietanza o l'associazione vede il bonifico sul conto.",
       "primo": "Una richiesta non si prenota: la sostiene chi dona per primo.",
       "credito": "Se un'altra persona arriva prima, il tuo dono diventa un credito solidale: lo usi per un'altra richiesta dello stesso tipo e dello stesso importo. Non si rimborsa e non si cede.",
       "scadenza": "Se le richieste già sostenute sono più di una, hai un credito per ognuna. Ogni credito vale un mese: se non lo usi, va al sostentamento dei bambini della casa famiglia Effatà."
@@ -589,6 +591,13 @@
       "salva": "Salva i dati",
       "salvati": "Dati salvati."
     }
+  },
+  "pagamento": {
+    "titolo": "Il tuo pagamento",
+    "controllo": "Un momento: controlliamo il pagamento…",
+    "nonRiuscito": "Il pagamento non risulta concluso, quindi non abbiamo registrato nulla. Se hai pagato, aspetta un minuto e controlla di nuovo; altrimenti trovi tutto nel carrello.",
+    "ricontrolla": "Controlla di nuovo",
+    "annullato": "Pagamento annullato: non è stato addebitato nulla. Quello che hai scelto è ancora qui."
   },
   "donazioni": {
     "titolo": "Le tue donazioni",
@@ -689,7 +698,7 @@
     "chiusa": "chiusa il {{data}}",
     "senzaFoto": "La famiglia non ha dato il consenso alle foto: vedi lo stato e le date.",
     "rinnova": "Rinnova per il {{anno}}",
-    "rinnovoSpiega": "Rinnovi l'adozione di {{nome}} per il {{anno}}: {{importo}}, con bonifico.",
+    "rinnovoSpiega": "Rinnovi l'adozione di {{nome}} per il {{anno}}: {{importo}}, da pagare con carta o con bonifico.",
     "avvisoMinore": "Le foto ritraggono un minore: sono per te. Non pubblicarle e non condividerle.",
     "annualita": {
       "in_attesa": "da pagare",
@@ -744,6 +753,7 @@
       "quietanza_importo_minore": "Importo più basso delle voci scelte",
       "richiesta_gia_sostenuta": "Richiesta già sostenuta da un'altra persona",
       "rinnovo_da_verificare": "Rinnovo da verificare",
+      "pagamento_da_verificare": "Pagamento con carta da verificare",
       "errore_segnalato": "Errore segnalato dal sostenitore",
       "copia_certificazione": "Richiesta copia della certificazione",
       "email_non_consegnata": "Email non consegnata"

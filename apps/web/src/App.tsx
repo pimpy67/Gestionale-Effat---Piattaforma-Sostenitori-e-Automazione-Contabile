@@ -24,6 +24,7 @@ import Registrazione from "./pagine/area-riservata/accesso/Registrazione";
 import Crediti from "./pagine/donazioni/Crediti";
 import Dona from "./pagine/donazioni/Dona";
 import Donazioni from "./pagine/donazioni/Donazioni";
+import Pagamento from "./pagine/donazioni/Pagamento";
 import SchedaDonazione from "./pagine/donazioni/SchedaDonazione";
 import SchedaSostegno from "./pagine/donazioni/SchedaSostegno";
 import Carrello from "./pagine/vetrina/Carrello";
@@ -181,6 +182,14 @@ export default function App() {
               element={
                 <PaginaProtetta>
                   <Dona />
+                </PaginaProtetta>
+              }
+            />
+            <Route
+              path="/pagamento"
+              element={
+                <PaginaProtetta>
+                  <Pagamento />
                 </PaginaProtetta>
               }
             />

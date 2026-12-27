@@ -3,11 +3,13 @@ import type { ReactNode } from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../../servizi/api";
+import { vaiA } from "../../servizi/vai";
 import Adozioni from "../amministrazione/donazioni/Adozioni";
 import DonazioniAmministratore from "../amministrazione/donazioni/Donazioni";
 import Crediti from "./Crediti";
 import Dona from "./Dona";
 import Donazioni from "./Donazioni";
+import Pagamento from "./Pagamento";
 import SchedaDonazione from "./SchedaDonazione";
 import SchedaSostegno from "./SchedaSostegno";
 import { Sostegni } from "./Sostegni";
@@ -34,6 +36,7 @@ vi.mock("@ionic/react", async (originale) => ({
   ),
 }));
 vi.mock("../../servizi/api", () => ({ api: { GET: vi.fn(), POST: vi.fn(), PATCH: vi.fn(), DELETE: vi.fn() } }));
+vi.mock("../../servizi/vai", () => ({ vaiA: vi.fn() }));
 const aggiornaProfilo = vi.hoisted(() => vi.fn());
 vi.mock("../../sessione/ContestoSessione", () => ({ useSessione: () => ({ stato: { fase: "autenticato", profilo: { ruoli: ["simpatizzante"] } }, aggiornaProfilo }) }));
 
@@ -57,6 +60,7 @@ function mostra(percorso: string) {
     <MemoryRouter initialEntries={[percorso]}>
       <Routes>
         <Route path="/dona" element={<Dona />} />
+        <Route path="/pagamento" element={<Pagamento />} />
         <Route path="/donazioni" element={<Donazioni />} />
         <Route path="/donazioni/:id" element={<SchedaDonazione />} />
         <Route path="/crediti" element={<Crediti />} />
@@ -108,6 +112,35 @@ describe("donazioni e area del sostenitore", () => {
     expect(rotta).toBe("/api/v1/checkout");
     expect(corpo.body).toEqual({ voci: [{ voce: "RIC-0042" }], metodo: "bonifico", regolaAccettata: true }); // la richiesta già sostenuta resta fuori
     expect(corpo.params.header["idempotency-key"]).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it("con la carta si va sulla pagina di Stripe; se non è disponibile resta tutto com'è", async () => {
+    mostra("/dona?pagamento=annullato");
+    expect(await screen.findByText(/non è stato addebitato nulla/)).toBeInTheDocument();
+    const paga = await screen.findByRole("button", { name: "Paga con carta o Satispay" });
+    expect(paga).toBeDisabled();
+    fireEvent.click(screen.getByLabelText(/Ho letto come funziona/));
+    vi.mocked(api.POST).mockResolvedValueOnce({ error: { detail: "Il pagamento con carta non è disponibile, riprova tra poco." }, response: new Response(null, { status: 503 }) } as never);
+    fireEvent.click(paga);
+    expect(await screen.findByText(/riprova tra poco/)).toBeInTheDocument();
+    expect(vaiA).not.toHaveBeenCalled();
+    vi.mocked(api.POST).mockResolvedValueOnce(ok({ urlPagamento: "https://stripe.invalid/cs_1" }));
+    fireEvent.click(paga);
+    await waitFor(() => expect(vaiA).toHaveBeenCalledWith("https://stripe.invalid/cs_1"));
+    expect(vi.mocked(api.POST).mock.calls[1]![1]).toMatchObject({ body: { metodo: "carta", regolaAccettata: true } });
+  });
+
+  it("ritorno da Stripe: se non è pagato lo dice, poi ringrazia e mostra la donazione", async () => {
+    risposte["/api/v1/me/donazioni/{id}"] = { ...registrata, stato: "confermata", metodo: "carta", crediti: [] };
+    vi.mocked(api.POST).mockResolvedValueOnce(ok({ donazioneId: null }));
+    mostra("/pagamento?sessione=cs_test_1");
+    expect(await screen.findByText(/non abbiamo registrato nulla/)).toBeInTheDocument();
+    vi.mocked(api.POST).mockResolvedValueOnce(ok({ donazioneId: "d1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Controlla di nuovo" }));
+    expect(await screen.findByText(/Grazie di cuore/)).toBeInTheDocument();
+    expect(screen.getByText(/Confermata/)).toBeInTheDocument();
+    expect(aggiornaProfilo).toHaveBeenCalled();
+    expect(api.POST).toHaveBeenCalledWith("/api/v1/me/pagamenti/{sessione}/verifica", { params: { path: { sessione: "cs_test_1" } } });
   });
 
   it("dati fiscali: la persona che ha diritto alla detrazione si aggiunge solo se serve", async () => {
@@ -200,7 +233,7 @@ describe("donazioni e area del sostenitore", () => {
     expect(conferma).toBeDisabled();
     fireEvent.click(lista.getByLabelText(/Ho letto/));
     fireEvent.click(conferma);
-    await waitFor(() => expect(api.POST).toHaveBeenCalledWith("/api/v1/me/adozioni/{id}/rinnovo", { params: { path: { id: "a1" } }, body: { regolaAccettata: true } }));
+    await waitFor(() => expect(api.POST).toHaveBeenCalledWith("/api/v1/me/adozioni/{id}/rinnovo", { params: { path: { id: "a1" } }, body: { regolaAccettata: true, metodo: "bonifico" } }));
   });
 
   it("foto e notizie del bambino, con l'avviso che la foto ritrae un minore", async () => {

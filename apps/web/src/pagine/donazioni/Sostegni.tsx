@@ -1,15 +1,15 @@
-import { IonButton, IonCheckbox } from "@ionic/react";
+import { IonButton } from "@ionic/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Avviso } from "../../componenti/Avviso";
 import { Caricamento } from "../../componenti/Caricamento";
 import { api, type Schemi } from "../../servizi/api";
 import { dataLeggibile, giornoEMese, oggi } from "../../servizi/date";
 import { inEuro } from "../../servizi/importi";
-import { useInvio } from "../../servizi/useInvio";
 import { useLettura } from "../../servizi/useLettura";
-import { ComeFunziona } from "./ComeFunziona";
+import { ScegliMetodo } from "./ScegliMetodo";
+import { usePagamento } from "./usePagamento";
 
 type Adozione = Schemi["AdozioneMiaRisposta"];
 
@@ -95,26 +95,11 @@ function RigaAdozione({ adozione: a }: { adozione: Adozione }) {
 
 function Rinnovo({ adozione }: { adozione: Adozione }) {
   const { t } = useTranslation();
-  const naviga = useNavigate();
-  const invio = useInvio();
-  const [accettata, setAccettata] = useState(false);
-
-  async function conferma() {
-    const esito = await invio.invia(() => api.POST("/api/v1/me/adozioni/{id}/rinnovo", { params: { path: { id: adozione.id } }, body: { regolaAccettata: accettata } }));
-    if (esito.ok && esito.data) naviga(`/donazioni/${esito.data.id}`);
-  }
-
+  const { paga, inCorso, errore } = usePagamento();
   return (
     <div>
       <p>{t("sostegni.rinnovoSpiega", { nome: adozione.nomeBambino, anno: adozione.annoDaRinnovare, importo: inEuro(adozione.importoAnnualeCentesimi) })}</p>
-      <ComeFunziona />
-      <IonCheckbox className="casella-modulo" labelPlacement="end" justify="start" checked={accettata} onIonChange={(e) => setAccettata(e.detail.checked)}>
-        {t("dona.accetto")}
-      </IonCheckbox>
-      {invio.errore && <Avviso tipo="errore">{invio.errore}</Avviso>}
-      <IonButton size="small" disabled={!accettata || invio.inCorso} onClick={() => void conferma()}>
-        {t("dona.conferma")}
-      </IonButton>
+      <ScegliMetodo inCorso={inCorso} errore={errore} paga={(metodo) => void paga(() => api.POST("/api/v1/me/adozioni/{id}/rinnovo", { params: { path: { id: adozione.id } }, body: { regolaAccettata: true, metodo } }))} />
     </div>
   );
 }

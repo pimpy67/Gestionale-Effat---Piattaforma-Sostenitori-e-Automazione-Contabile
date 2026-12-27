@@ -1,44 +1,40 @@
-import { IonButton, IonCheckbox } from "@ionic/react";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Avviso } from "../../componenti/Avviso";
 import { Caricamento } from "../../componenti/Caricamento";
 import { PaginaGestione } from "../../componenti/PaginaGestione";
 import { api } from "../../servizi/api";
 import { inEuro } from "../../servizi/importi";
-import { useInvio } from "../../servizi/useInvio";
 import { useLettura } from "../../servizi/useLettura";
 import { titoloRichiesta } from "../vetrina/testi";
 import { useSelezione } from "../vetrina/useSelezione";
-import { ComeFunziona } from "./ComeFunziona";
 import { DatiFiscali } from "./DatiFiscali";
+import { ScegliMetodo } from "./ScegliMetodo";
+import { type Metodo, usePagamento } from "./usePagamento";
 
-// Dal carrello al bonifico (SOS-05): dati, regola da accettare, conferma. La carta arriva con Stripe (SOS-04).
+// Dal carrello al pagamento: dati, regola da accettare, carta (SOS-04) o bonifico (SOS-05).
 export default function Dona() {
   const { t } = useTranslation();
-  const naviga = useNavigate();
+  const annullato = useSearchParams()[0].get("pagamento") === "annullato"; // tornato indietro da Stripe
   const { selezione, errore } = useSelezione();
   const fiscali = useLettura(() => api.GET("/api/v1/me/dati-fiscali"), "dati");
-  const invio = useInvio();
-  const [accettata, setAccettata] = useState(false);
+  const pagamento = usePagamento();
   const chiave = useRef<string | null>(null); // la stessa conferma ripetuta non crea due impegni
   const voci = selezione?.carrello.voci.filter((v) => v.disponibile) ?? [];
 
-  async function conferma() {
+  async function paga(metodo: Metodo) {
     chiave.current ??= crypto.randomUUID();
-    const body = { voci: voci.map((v) => ({ voce: v.voce, ...(v.richiesta ? {} : { importoCentesimi: v.importoCentesimi ?? undefined }) })), metodo: "bonifico" as const, regolaAccettata: accettata };
-    const esito = await invio.invia(() => api.POST("/api/v1/checkout", { body, params: { header: { "idempotency-key": chiave.current! } } }));
-    if (!esito.ok || !esito.data) return;
-    chiave.current = null; // la pagina resta viva: la prossima donazione è un'altra
-    setAccettata(false);
-    naviga(`/donazioni/${esito.data.id}`, { replace: true });
+    const body = { voci: voci.map((v) => ({ voce: v.voce, ...(v.richiesta ? {} : { importoCentesimi: v.importoCentesimi ?? undefined }) })), metodo, regolaAccettata: true };
+    const ok = await pagamento.paga(() => api.POST("/api/v1/checkout", { body, params: { header: { "idempotency-key": chiave.current! } } }), { replace: true });
+    if (ok) chiave.current = null; // la pagina resta viva: la prossima donazione è un'altra
   }
 
   const problema = errore ?? fiscali.errore;
   return (
     <PaginaGestione titolo={t("dona.titolo")} indietro="/carrello">
       <h1>{t("dona.titolo")}</h1>
+      {annullato && <Avviso tipo="attenzione">{t("pagamento.annullato")}</Avviso>}
       {problema && <Avviso tipo="errore">{problema}</Avviso>}
       {(!selezione || !fiscali.dati) && !problema && <Caricamento testo={t("comune.caricamento")} />}
       {selezione && voci.length === 0 && (
@@ -61,16 +57,8 @@ export default function Dona() {
           </p>
           <DatiFiscali dati={fiscali.dati} salvati={fiscali.setDati} />
           {!fiscali.dati.codiceFiscale && !fiscali.dati.aventeDiritto && <Avviso tipo="attenzione">{t("dona.senzaCodice")}</Avviso>}
-          <h2>{t("dona.bonifico")}</h2>
-          <p>{t("dona.spiegaBonifico")}</p>
-          <ComeFunziona aperto />
-          <IonCheckbox className="casella-modulo" labelPlacement="end" justify="start" checked={accettata} onIonChange={(e) => setAccettata(e.detail.checked)}>
-            {t("dona.accetto")}
-          </IonCheckbox>
-          {invio.errore && <Avviso tipo="errore">{invio.errore}</Avviso>}
-          <IonButton disabled={!accettata || invio.inCorso} onClick={() => void conferma()}>
-            {t("dona.conferma")}
-          </IonButton>
+          <h2>{t("dona.comePaghi")}</h2>
+          <ScegliMetodo aperta inCorso={pagamento.inCorso} errore={pagamento.errore} paga={(metodo) => void paga(metodo)} />
         </>
       )}
     </PaginaGestione>
