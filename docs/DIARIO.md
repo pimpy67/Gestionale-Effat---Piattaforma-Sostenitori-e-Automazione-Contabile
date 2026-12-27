@@ -1376,3 +1376,33 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Verifica**
 - E2e: 152 su 152. Unit API: 665 su 665. La parte web non è cambiata.
+
+## 27/12/2026 (tredicesima parte) – Inizio di M4: interventi, checklist e prove (VOL-01, FR-INT-03)
+
+**Fatto**
+- Pagina "Interventi e prove" per l'amministratore e il volontario che può caricare le prove: gli aiuti pagati, dal più vecchio, con le prove che mancano.
+- Ogni voce della checklist si completa con una o più foto o PDF, fino a 20 file alla volta. Con l'ultima prova l'intervento diventa rendicontato.
+- Chi ha donato apre il suo aiuto dall'area riservata e vede le prove. Senza il consenso della famiglia vede solo stato e date.
+- L'amministratore nasconde o elimina una prova sbagliata: nel registro resta chi l'ha caricata e chi l'ha tolta.
+- La checklist si copia nell'intervento quando nasce: cambiarla nella categoria vale solo per gli interventi nuovi.
+- Corretto: il padrino di un bambino avrebbe visto anche le prove di aiuti pagati da altri. Ora le vede solo chi ha pagato (FR-VIS-01).
+- Migrazione `20261228000000_checklist_intervento`, provata su una copia temporanea del database.
+
+**Scelte da confermare**
+- Una categoria senza checklist chiede almeno la "Foto della consegna", altrimenti l'intervento non si chiuderebbe mai.
+- Contratto e fattura sono visibili a chi ha donato, come dice FR-INT-03, e possono contenere nomi.
+- Il volontario carica le foto ma non le rilegge: le foto riservate le apre solo l'amministratore (FR-FOTO-01).
+
+**Risposte di Andrea nel quaderno**
+- Confermate le scelte sui padrini storici, sui promemoria che si possono spegnere e sull'avviso per le richieste salvate (partenza al pagamento, ospiti compresi).
+- Newsletter e novità si attivano e si annullano dal profilo: è già così.
+- IBAN e detrazione: da chiarire prima di M5.
+
+**Da proporre nel PRD (cap. 12)**
+- `prova`: una riga per ogni voce richiesta, con il nome copiato; la prova può non avere ancora contenuti (0..N) e la voce di origine può mancare (0..1).
+
+**Resta in M4**
+- Consegne delle voci fisse (FR-INT-08), "Cose da fare" con la presa in carico (VOL-03), collegamento del bot.
+
+**Verifica**
+- E2e: 160 su 160. Unit API: 667 su 667. Web: 161 su 161. Prova nel browser su un database temporaneo, senza errori.
