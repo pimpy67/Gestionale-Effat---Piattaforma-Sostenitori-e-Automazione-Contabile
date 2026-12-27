@@ -216,7 +216,7 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
     await il("2030-11-01");
     await il("2030-11-30");
     expect(postino.di(puntuale.email, "promemoria-rinnovo")).toHaveLength(1);
-    const rinnova = (bearer: string, regolaAccettata = true) => chiama("post", `me/adozioni/${puntuale.adozione}/rinnovo`, bearer, { regolaAccettata });
+    const rinnova = (bearer: string, regolaAccettata = true) => chiama("post", `me/adozioni/${puntuale.adozione}/rinnovo`, bearer, { regolaAccettata, metodo: "bonifico" });
     await rinnova(assente.bearer).expect(403);
     await rinnova(puntuale.bearer, false).expect(400);
     const { body } = await rinnova(puntuale.bearer).expect(201);
@@ -262,7 +262,7 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
     expect((await chiama("get", "me/sostegni", nuovo.bearer).expect(200)).text).not.toContain(vecchio.email);
     const [chiusa] = (await chiama("get", "me/sostegni", vecchio.bearer).expect(200)).body.adozioni;
     expect(chiusa).toMatchObject({ stato: "chiusa", annoDaRinnovare: null, compleanno: null });
-    await chiama("post", `me/adozioni/${vecchio.adozione}/rinnovo`, vecchio.bearer, { regolaAccettata: true }).expect(409);
+    await chiama("post", `me/adozioni/${vecchio.adozione}/rinnovo`, vecchio.bearer, { regolaAccettata: true, metodo: "bonifico" }).expect(409);
     await chiama("get", `bambini/${vecchio.bambino.codice}/contenuti`, (await persona("Curioso")).bearer).expect(404);
   });
 

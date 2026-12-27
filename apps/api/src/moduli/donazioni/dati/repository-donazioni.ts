@@ -1,10 +1,11 @@
 import { Injectable } from "@nestjs/common";
-import { Prisma, type StatoDonazione } from "@prisma/client";
+import { Prisma, type Sostenitore, type StatoDonazione } from "@prisma/client";
 import { PrismaService } from "../../../comune/database/prisma.service";
 import { registra } from "../../../comune/database/registro-modifiche";
 import { causaleStandard, type VoceCausale } from "../dominio/causale";
 import { scadenzaCredito } from "../dominio/crediti";
 import { differenza } from "../dominio/impegni";
+import type { VoceCarta } from "../dominio/voci-carta";
 import { CAPITOLO_CASSA, capitolo, riapri, segnala, sostieni } from "./sostegno";
 import { sostenitoreDi } from "./repository-sostenitori";
 
@@ -35,6 +36,12 @@ export interface Pagamento {
   importoCentesimi: number;
   giorno: Date;
 }
+export interface PagamentoCarta {
+  pagamentoId: string;
+  importoCentesimi: number;
+  metodo: "carta" | "satispay";
+  giorno: Date;
+}
 export type EsitoPagamento = { esito: "dichiarata"; donazione: DonazioneConSostenitore } | { esito: "non_in_attesa" };
 
 @Injectable()
@@ -49,38 +56,11 @@ export class RepositoryDonazioni {
       const ripetuta = chiaveCheckout ? await tx.donazione.findUnique({ where: { chiave_checkout: chiaveCheckout }, include: DETTAGLI }) : null;
       if (ripetuta) return { esito: "ripetuto", donazione: ripetuta };
 
-      const quote: Prisma.QuotaDonazioneUncheckedCreateWithoutDonazioneInput[] = [];
-      const perCausale: VoceCausale[] = [];
-      const inAttesa = { donazione: { sostenitore_id: chi.id, stato: "impegno" as const } };
-      for (const voce of voci) {
-        if ("richiestaId" in voce) {
-          const r = await tx.richiesta.findUniqueOrThrow({ where: { id: voce.richiestaId }, include: { categoria: true, ...BENEFICIARIO } });
-          if (r.stato !== "aperta") return { esito: "non_disponibile" };
-          if (await tx.quotaDonazione.count({ where: { richiesta_id: r.id, ...inAttesa } })) return { esito: "gia_in_attesa" };
-          quote.push({ richiesta_id: r.id, capitolo_id: r.categoria.capitolo_id, importo_centesimi: r.costo_centesimi });
-          perCausale.push({ adozione: r.categoria.adozione, codiceBambino: r.bambino?.codice ?? null, codiceRichiesta: r.codice, categoria: r.categoria.nome });
-        } else if ("categoriaId" in voce) {
-          const c = await tx.categoria.findUniqueOrThrow({ where: { id: voce.categoriaId } });
-          quote.push({ categoria_id: c.id, capitolo_id: c.capitolo_id, importo_centesimi: voce.importoCentesimi });
-          perCausale.push({ adozione: false, codiceBambino: null, codiceRichiesta: null, categoria: c.nome });
-        } else {
-          const a = await tx.annualitaAdozione.findFirst({
-            where: { id: voce.annualitaId, stato: { not: "pagata" }, adozione: { stato: "attiva", sostenitore_id: chi.id } },
-            include: { adozione: { include: { ...BENEFICIARIO, richiesta: { include: { categoria: true } } } } },
-          });
-          if (!a) return { esito: "non_disponibile" };
-          if (await tx.quotaDonazione.count({ where: { annualita_adozione_id: a.id, ...inAttesa } })) return { esito: "gia_in_attesa" };
-          // I padrini storici non hanno una richiesta di origine: l'adozione è quella scolastica.
-          const capitoloId = a.adozione.richiesta?.categoria.capitolo_id ?? (await capitolo(tx, "Adozioni scolastiche"));
-          quote.push({ annualita_adozione_id: a.id, capitolo_id: capitoloId, importo_centesimi: a.importo_centesimi });
-          perCausale.push({ adozione: true, codiceBambino: a.adozione.bambino.codice, codiceRichiesta: null, categoria: "Adozione" });
-        }
-      }
+      const pronte = await prepara(tx, chi.id, voci);
+      if (typeof pronte === "string") return { esito: pronte };
+      const { quote, perCausale } = pronte;
 
-      const altro = chi.avente_diritto_cf !== null;
-      const avente = altro
-        ? { nome: chi.avente_diritto_nome, cognome: chi.avente_diritto_cognome, codiceFiscale: chi.avente_diritto_cf }
-        : { nome: chi.nome, cognome: chi.cognome, codiceFiscale: chi.codice_fiscale };
+      const { altro, ...avente } = aventeDiritto(chi);
       const donazione = await tx.donazione.create({
         data: {
           sostenitore_id: chi.id,
@@ -99,10 +79,7 @@ export class RepositoryDonazioni {
         },
         include: DETTAGLI,
       });
-      // Quello che ora è nell'impegno non serve più nel carrello.
-      const richieste = quote.flatMap((q) => q.richiesta_id ?? []);
-      const categorie = quote.flatMap((q) => q.categoria_id ?? []);
-      await tx.carrello.deleteMany({ where: { utente_id: utenteId, OR: [{ richiesta_id: { in: richieste } }, { categoria_id: { in: categorie } }] } });
+      await togliDalCarrello(tx, utenteId, quote);
       return { esito: "creato", donazione };
     });
   }
@@ -125,31 +102,71 @@ export class RepositoryDonazioni {
       if (inCassa) await tx.quotaDonazione.create({ data: { donazione_id: id, capitolo_id: await capitolo(tx, CAPITOLO_CASSA), importo_centesimi: inCassa } });
       if (mancanti) await segnala(tx, "quietanza_importo_minore", `Il bonifico è più basso delle voci scelte: mancano ${(mancanti / 100).toFixed(2)} euro.`, id);
 
-      // Sempre nello stesso ordine: due bonifici con le stesse richieste non si bloccano a vicenda.
-      const conRichiesta = donazione.quote.filter((q) => q.richiesta).sort((a, b) => ordine(a.richiesta!).localeCompare(ordine(b.richiesta!)));
-      const perse: typeof conRichiesta = [];
-      for (const quota of conRichiesta) {
-        const sostegno = await sostieni(tx, quota.richiesta_id!, donazione.sostenitore_id, dati.giorno);
-        if (sostegno) await tx.quotaDonazione.update({ where: { id: quota.id }, data: sostegno });
-        else perse.push(quota);
-      }
-      for (const quota of perse) {
-        // Un credito per ogni richiesta già sostenuta da altri, con il suo tipo e il suo importo (FR-CAR-02).
-        await tx.quotaDonazione.update({ where: { id: quota.id }, data: { richiesta_id: null } });
-        await tx.creditoSolidale.create({ data: { donazione_id: id, quota_donazione_id: quota.id, categoria_id: quota.richiesta!.categoria_id, importo_centesimi: quota.importo_centesimi, scade_il: scadenzaCredito(adesso) } });
-      }
-
-      for (const quota of donazione.quote.filter((q) => q.annualita_adozione_id)) {
-        const { count: pagata } = await tx.annualitaAdozione.updateMany({ where: { id: quota.annualita_adozione_id!, stato: { not: "pagata" }, adozione: { stato: "attiva" } }, data: { stato: "pagata" } });
-        if (!pagata) {
-          await tx.quotaDonazione.update({ where: { id: quota.id }, data: { annualita_adozione_id: null } });
-          await segnala(tx, "rinnovo_da_verificare", "Rinnovo pagato per un anno già pagato o per un'adozione chiusa: decidi la destinazione.", id);
-        }
-      }
+      await assegna(tx, donazione, dati.giorno, adesso);
       const { utente_id } = donazione.sostenitore;
       if (utente_id) await diventaSostenitore(tx, utente_id);
       await registra(tx, autoreId, "donazione", id, "stato", "impegno", dati.percorso ? "dichiarata" : "dichiarata: bonifico visto sul conto");
       return { esito: "dichiarata", donazione: await tx.donazione.findUniqueOrThrow({ where: { id }, include: CON_SOSTENITORE }) };
+    });
+  }
+
+  // Che cosa si sta per pagare con la carta, con i prezzi del server. Nella pagina di Stripe solo tipo e codice.
+  preparaCarta(utenteId: string, voci: VoceDaPagare[]): Promise<{ email: string; voci: (VoceCarta & { nome: string })[] } | "non_disponibile" | "gia_in_attesa"> {
+    return this.prisma.$transaction(async (tx) => {
+      const chi = await sostenitoreDi(tx, utenteId);
+      const pronte = await prepara(tx, chi.id, voci);
+      if (typeof pronte === "string") return pronte;
+      return {
+        email: chi.email,
+        voci: pronte.quote.map((q, i) => {
+          const { categoria, codiceRichiesta, codiceBambino } = pronte.perCausale[i]!;
+          const chiave = q.richiesta_id ? { tipo: "richiesta" as const, id: q.richiesta_id } : q.categoria_id ? { tipo: "categoria" as const, id: q.categoria_id } : { tipo: "annualita" as const, id: q.annualita_adozione_id! };
+          return { ...chiave, importo: q.importo_centesimi, nome: [categoria, codiceRichiesta ?? codiceBambino].filter(Boolean).join(" ") };
+        }),
+      };
+    });
+  }
+
+  async idPerPagamento(pagamentoId: string): Promise<string | null> {
+    return (await this.prisma.donazione.findUnique({ where: { stripe_id: pagamentoId }, select: { id: true } }))?.id ?? null;
+  }
+
+  // Il pagamento con carta è riuscito: la donazione nasce già confermata (SOS-04 AC-01). I soldi sono arrivati, quindi
+  // si registra sempre: quello che nel frattempo non è più possibile diventa credito o segnalazione (AC-03).
+  registraCarta(utenteId: string, voci: VoceCarta[], dati: PagamentoCarta, adesso: Date): Promise<{ nuova: boolean; donazione: DonazioneConSostenitore }> {
+    return this.prisma.$transaction(async (tx) => {
+      const chi = await sostenitoreDi(tx, utenteId); // mette in fila le conferme dello stesso pagamento (AC-04)
+      const gia = await tx.donazione.findUnique({ where: { stripe_id: dati.pagamentoId }, include: CON_SOSTENITORE });
+      if (gia) return { nuova: false, donazione: gia };
+
+      const quote: Quota[] = [];
+      for (const voce of voci) quote.push(await quotaPagata(tx, voce, chi.id));
+      const { altro: _, ...avente } = aventeDiritto(chi);
+      const donazione = await tx.donazione.create({
+        data: {
+          sostenitore_id: chi.id,
+          importo_centesimi: dati.importoCentesimi,
+          metodo: dati.metodo,
+          stato: "confermata",
+          pagata_il: dati.giorno,
+          confermata_il: adesso,
+          stripe_id: dati.pagamentoId,
+          regola_accettata_il: adesso, // senza accettarla la pagina di pagamento non si apre
+          avente_diritto_nome: avente.nome,
+          avente_diritto_cognome: avente.cognome,
+          avente_diritto_cf: avente.codiceFiscale,
+          quote: { create: quote },
+        },
+        include: { quote: { include: { richiesta: true } } },
+      });
+      if (quote.some((q) => !q.richiesta_id && !q.categoria_id && !q.annualita_adozione_id)) {
+        await segnala(tx, "pagamento_da_verificare", "Pagamento con carta per una voce che non c'è più: decidi la destinazione.", donazione.id);
+      }
+      await assegna(tx, donazione, dati.giorno, adesso);
+      await togliDalCarrello(tx, utenteId, quote);
+      await diventaSostenitore(tx, utenteId);
+      await registra(tx, utenteId, "donazione", donazione.id, "stato", null, "confermata: pagamento con carta");
+      return { nuova: true, donazione: await tx.donazione.findUniqueOrThrow({ where: { id: donazione.id }, include: CON_SOSTENITORE }) };
     });
   }
 
@@ -224,6 +241,97 @@ export class RepositoryDonazioni {
       return true;
     });
   }
+}
+
+type Tx = Prisma.TransactionClient;
+type Quota = Prisma.QuotaDonazioneUncheckedCreateWithoutDonazioneInput;
+
+// Le voci scelte diventano quote, con i prezzi del server e solo se si possono ancora pagare.
+async function prepara(tx: Tx, sostenitoreId: string, voci: VoceDaPagare[]): Promise<{ quote: Quota[]; perCausale: VoceCausale[] } | "non_disponibile" | "gia_in_attesa"> {
+  const quote: Quota[] = [];
+  const perCausale: VoceCausale[] = [];
+  const inAttesa = { donazione: { sostenitore_id: sostenitoreId, stato: "impegno" as const } };
+  for (const voce of voci) {
+    if ("richiestaId" in voce) {
+      const r = await tx.richiesta.findUniqueOrThrow({ where: { id: voce.richiestaId }, include: { categoria: true, ...BENEFICIARIO } });
+      if (r.stato !== "aperta") return "non_disponibile";
+      if (await tx.quotaDonazione.count({ where: { richiesta_id: r.id, ...inAttesa } })) return "gia_in_attesa";
+      quote.push({ richiesta_id: r.id, capitolo_id: r.categoria.capitolo_id, importo_centesimi: r.costo_centesimi });
+      perCausale.push({ adozione: r.categoria.adozione, codiceBambino: r.bambino?.codice ?? null, codiceRichiesta: r.codice, categoria: r.categoria.nome });
+    } else if ("categoriaId" in voce) {
+      const c = await tx.categoria.findUniqueOrThrow({ where: { id: voce.categoriaId } });
+      quote.push({ categoria_id: c.id, capitolo_id: c.capitolo_id, importo_centesimi: voce.importoCentesimi });
+      perCausale.push({ adozione: false, codiceBambino: null, codiceRichiesta: null, categoria: c.nome });
+    } else {
+      const a = await tx.annualitaAdozione.findFirst({
+        where: { id: voce.annualitaId, stato: { not: "pagata" }, adozione: { stato: "attiva", sostenitore_id: sostenitoreId } },
+        include: { adozione: { include: { ...BENEFICIARIO, richiesta: { include: { categoria: true } } } } },
+      });
+      if (!a) return "non_disponibile";
+      if (await tx.quotaDonazione.count({ where: { annualita_adozione_id: a.id, ...inAttesa } })) return "gia_in_attesa";
+      // I padrini storici non hanno una richiesta di origine: l'adozione è quella scolastica.
+      const capitoloId = a.adozione.richiesta?.categoria.capitolo_id ?? (await capitolo(tx, "Adozioni scolastiche"));
+      quote.push({ annualita_adozione_id: a.id, capitolo_id: capitoloId, importo_centesimi: a.importo_centesimi });
+      perCausale.push({ adozione: true, codiceBambino: a.adozione.bambino.codice, codiceRichiesta: null, categoria: "Adozione" });
+    }
+  }
+  return { quote, perCausale };
+}
+
+// La quota di una voce già pagata con la carta: se nel frattempo è sparita, i soldi restano in cassa.
+async function quotaPagata(tx: Tx, { tipo, id, importo }: VoceCarta, sostenitoreId: string): Promise<Quota> {
+  if (tipo === "richiesta") {
+    const r = await tx.richiesta.findUnique({ where: { id }, include: { categoria: true } });
+    if (r) return { richiesta_id: id, capitolo_id: r.categoria.capitolo_id, importo_centesimi: importo };
+  } else if (tipo === "categoria") {
+    const c = await tx.categoria.findUnique({ where: { id } });
+    if (c) return { categoria_id: id, capitolo_id: c.capitolo_id, importo_centesimi: importo };
+  } else {
+    const a = await tx.annualitaAdozione.findFirst({ where: { id, adozione: { sostenitore_id: sostenitoreId } }, include: { adozione: { include: { richiesta: { include: { categoria: true } } } } } });
+    if (a) return { annualita_adozione_id: id, capitolo_id: a.adozione.richiesta?.categoria.capitolo_id ?? (await capitolo(tx, "Adozioni scolastiche")), importo_centesimi: importo };
+  }
+  return { capitolo_id: await capitolo(tx, CAPITOLO_CASSA), importo_centesimi: importo };
+}
+
+type DonazionePagata = Prisma.DonazioneGetPayload<{ include: { quote: { include: { richiesta: true } } } }>;
+
+// Chi paga per primo sostiene la richiesta; per ognuna già sostenuta da altri nasce un credito (FR-CAR-01, FR-CAR-02).
+async function assegna(tx: Tx, donazione: DonazionePagata, giorno: Date, adesso: Date): Promise<void> {
+  // Sempre nello stesso ordine: due bonifici con le stesse richieste non si bloccano a vicenda.
+  const conRichiesta = donazione.quote.filter((q) => q.richiesta).sort((a, b) => ordine(a.richiesta!).localeCompare(ordine(b.richiesta!)));
+  const perse: typeof conRichiesta = [];
+  for (const quota of conRichiesta) {
+    const sostegno = await sostieni(tx, quota.richiesta_id!, donazione.sostenitore_id, giorno);
+    if (sostegno) await tx.quotaDonazione.update({ where: { id: quota.id }, data: sostegno });
+    else perse.push(quota);
+  }
+  for (const quota of perse) {
+    // Un credito per ogni richiesta già sostenuta da altri, con il suo tipo e il suo importo (FR-CAR-02).
+    await tx.quotaDonazione.update({ where: { id: quota.id }, data: { richiesta_id: null } });
+    await tx.creditoSolidale.create({ data: { donazione_id: donazione.id, quota_donazione_id: quota.id, categoria_id: quota.richiesta!.categoria_id, importo_centesimi: quota.importo_centesimi, scade_il: scadenzaCredito(adesso) } });
+  }
+
+  for (const quota of donazione.quote.filter((q) => q.annualita_adozione_id)) {
+    const { count: pagata } = await tx.annualitaAdozione.updateMany({ where: { id: quota.annualita_adozione_id!, stato: { not: "pagata" }, adozione: { stato: "attiva" } }, data: { stato: "pagata" } });
+    if (!pagata) {
+      await tx.quotaDonazione.update({ where: { id: quota.id }, data: { annualita_adozione_id: null } });
+      await segnala(tx, "rinnovo_da_verificare", "Rinnovo pagato per un anno già pagato o per un'adozione chiusa: decidi la destinazione.", donazione.id);
+    }
+  }
+}
+
+// Chi ha diritto alla detrazione; "altro" se non è chi dona (FR-FIS-01).
+function aventeDiritto(chi: Sostenitore) {
+  return chi.avente_diritto_cf !== null
+    ? { altro: true, nome: chi.avente_diritto_nome, cognome: chi.avente_diritto_cognome, codiceFiscale: chi.avente_diritto_cf }
+    : { altro: false, nome: chi.nome, cognome: chi.cognome, codiceFiscale: chi.codice_fiscale };
+}
+
+// Quello che è stato scelto o pagato non serve più nel carrello.
+async function togliDalCarrello(tx: Tx, utenteId: string, quote: Quota[]): Promise<void> {
+  const richieste = quote.flatMap((q) => q.richiesta_id ?? []);
+  const categorie = quote.flatMap((q) => q.categoria_id ?? []);
+  await tx.carrello.deleteMany({ where: { utente_id: utenteId, OR: [{ richiesta_id: { in: richieste } }, { categoria_id: { in: categorie } }] } });
 }
 
 class AiutoInCorso extends Error {}

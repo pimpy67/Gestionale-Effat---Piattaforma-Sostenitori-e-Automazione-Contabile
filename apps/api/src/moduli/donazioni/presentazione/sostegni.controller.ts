@@ -7,10 +7,11 @@ import type { Identita } from "../../../comune/sicurezza/identita";
 import { vetrinaRisposta } from "../../richieste/presentazione/vetrina.controller";
 import { ServizioAdozioni } from "../applicazione/servizio-adozioni";
 import { ServizioCrediti } from "../applicazione/servizio-crediti";
+import { ServizioCarta } from "../applicazione/servizio-carta";
 import { ServizioDonazioni } from "../applicazione/servizio-donazioni";
 import { RepositoryRiepilogo } from "../dati/repository-riepilogo";
-import { chiaveValida, ID } from "./donazioni.controller";
-import { donazioneRisposta, ImpegnoRisposta } from "./dto";
+import { chiaveValida, ID, RispostaCheckout } from "./donazioni.controller";
+import { donazioneRisposta, ImpegnoRisposta, PaginaPagamentoRisposta } from "./dto";
 import {
   AdozioneAmministratoreRisposta, adozioneAmministratore, adozioneMia, AnnualitaRisposta, ChiusuraDto, CreditoMioRisposta, creditoAmministratore, creditoRisposta, ElencoAdozioniDto, ElencoCreditiDto,
   PaginaAdozioniRisposta, PaginaCreditiRisposta, PaginaSegnalazioniRisposta, RichiestaCertificazioneDto, RinnovoDto, SegnalazioneDto, SostegniRisposta, TotaleAnnoRisposta, UsaCreditoDto,
@@ -26,6 +27,7 @@ export class SostegniController {
     private readonly adozioni: ServizioAdozioni,
     private readonly crediti: ServizioCrediti,
     private readonly donazioni: ServizioDonazioni,
+    private readonly carta: ServizioCarta,
     private readonly riepilogo: RepositoryRiepilogo,
   ) {}
 
@@ -42,14 +44,15 @@ export class SostegniController {
   }
 
   @Post("adozioni/:id/rinnovo")
-  @ApiOperation({ summary: "Rinnova l'adozione con bonifico: poi si carica la quietanza come per ogni donazione (FR-ADO-04)" })
-  @ApiCreatedResponse({ type: ImpegnoRisposta })
+  @ApiOperation({ summary: "Rinnova l'adozione, con carta o con bonifico (FR-ADO-04)" })
+  @RispostaCheckout()
   @ApiForbiddenResponse()
   @ApiConflictResponse({ description: "Anno già pagato, bonifico già in attesa o adozione chiusa" })
   @ApiHeader({ name: "idempotency-key", required: false, description: "La stessa chiave restituisce lo stesso impegno, senza doppioni" })
-  async rinnova(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string, @Body() { regolaAccettata }: RinnovoDto, @Headers("idempotency-key") chiave?: string): Promise<ImpegnoRisposta> {
+  async rinnova(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string, @Body() { regolaAccettata, metodo }: RinnovoDto, @Headers("idempotency-key") chiave?: string): Promise<ImpegnoRisposta | PaginaPagamentoRisposta> {
     if (!regolaAccettata) throw new ErroreValidazione([{ campo: "regolaAccettata", messaggio: "Per donare leggi e accetta “Come funziona la tua donazione”." }]);
     const annualitaId = await this.adozioni.annualitaDaPagare(id, chi.id);
+    if (metodo === "carta") return { urlPagamento: await this.carta.paga(chi.id, [{ annualitaId }]) };
     return { ...donazioneRisposta(await this.donazioni.creaImpegno(chi.id, [{ annualitaId }], chiaveValida(chiave))), conto: this.donazioni.conto };
   }
 

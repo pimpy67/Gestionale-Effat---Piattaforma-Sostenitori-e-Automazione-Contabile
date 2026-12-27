@@ -4,6 +4,7 @@ import { NestFactory } from "@nestjs/core";
 import { PromemoriaOspiti } from "./moduli/accessi/applicazione/promemoria-ospiti";
 import { PromemoriaImpegni } from "./moduli/donazioni/applicazione/promemoria-impegni";
 import { ServizioAdozioni } from "./moduli/donazioni/applicazione/servizio-adozioni";
+import { ServizioCarta } from "./moduli/donazioni/applicazione/servizio-carta";
 import { ServizioCrediti } from "./moduli/donazioni/applicazione/servizio-crediti";
 import { LavoroEmail } from "./moduli/notifiche/applicazione/lavoro-email";
 import { WorkerModule } from "./worker.module";
@@ -17,6 +18,7 @@ async function avvia(): Promise<void> {
   await app.get(PromemoriaImpegni).avvia();
   await app.get(ServizioCrediti).avvia();
   await app.get(ServizioAdozioni).avvia();
+  await app.get(ServizioCarta).avvia();
   Logger.log("Worker avviato: consegna le email in coda e manda i promemoria a ospiti e donatori.", "Worker");
 }
 

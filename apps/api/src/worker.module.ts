@@ -8,12 +8,15 @@ import { ImpostazioniAccessi } from "./moduli/accessi/applicazione/impostazioni-
 import { PromemoriaOspiti } from "./moduli/accessi/applicazione/promemoria-ospiti";
 import { RepositoryOspiti } from "./moduli/accessi/dati/repository-ospiti";
 import { ImpostazioniDonazioni } from "./moduli/donazioni/applicazione/impostazioni-donazioni";
+import { Pagamenti } from "./moduli/donazioni/applicazione/pagamenti";
 import { PromemoriaImpegni } from "./moduli/donazioni/applicazione/promemoria-impegni";
 import { ServizioAdozioni } from "./moduli/donazioni/applicazione/servizio-adozioni";
+import { ServizioCarta } from "./moduli/donazioni/applicazione/servizio-carta";
 import { ServizioCrediti } from "./moduli/donazioni/applicazione/servizio-crediti";
 import { RepositoryAdozioni } from "./moduli/donazioni/dati/repository-adozioni";
 import { RepositoryCrediti } from "./moduli/donazioni/dati/repository-crediti";
 import { RepositoryDonazioni } from "./moduli/donazioni/dati/repository-donazioni";
+import { PagamentiStripe } from "./moduli/donazioni/infrastruttura/pagamenti-stripe";
 import { NotificheModule } from "./moduli/notifiche/notifiche.module";
 
 // Modulo del worker: lavori lenti e pianificati (cap. 10.2), senza API HTTP.
@@ -21,6 +24,6 @@ import { NotificheModule } from "./moduli/notifiche/notifiche.module";
 // Degli accessi prende solo quello che serve: AccessiModule porterebbe le rotte e le guardie dell'API.
 @Module({
   imports: [ConfigModule.forRoot(opzioniConfigurazione), DatabaseModule, CodaModule, OrologioModule, NotificheModule],
-  providers: [ImpostazioniAccessi, RepositoryOspiti, PromemoriaOspiti, ImpostazioniDonazioni, RepositoryDonazioni, PromemoriaImpegni, RepositoryCrediti, ServizioCrediti, RepositoryAdozioni, ServizioAdozioni],
+  providers: [ImpostazioniAccessi, RepositoryOspiti, PromemoriaOspiti, ImpostazioniDonazioni, RepositoryDonazioni, PromemoriaImpegni, RepositoryCrediti, ServizioCrediti, RepositoryAdozioni, ServizioAdozioni, ServizioCarta, { provide: Pagamenti, useClass: PagamentiStripe }],
 })
 export class WorkerModule {}

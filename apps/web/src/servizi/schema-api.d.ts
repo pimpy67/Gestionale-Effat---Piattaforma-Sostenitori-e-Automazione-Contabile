@@ -1017,8 +1017,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Prende l'impegno con bonifico: IBAN e causale pronta, anche per email. Non prenota le richieste (FR-CAR-01) */
+        /** Con carta: la pagina di Stripe dove pagare. Con bonifico: l'impegno, con IBAN e causale. Non prenota le richieste (FR-CAR-01) */
         post: operations["DonazioniController_checkout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/pagamenti/{sessione}/verifica": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Al ritorno da Stripe: se il pagamento è riuscito registra la donazione, una volta sola (SOS-04) */
+        post: operations["DonazioniController_verifica"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1145,6 +1162,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/webhook/stripe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Conferma firmata da Stripe: registrata una sola volta, anche se arriva più volte */
+        post: operations["WebhookController_stripe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/sostegni": {
         parameters: {
             query?: never;
@@ -1171,7 +1205,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Rinnova l'adozione con bonifico: poi si carica la quietanza come per ogni donazione (FR-ADO-04) */
+        /** Rinnova l'adozione, con carta o con bonifico (FR-ADO-04) */
         post: operations["SostegniController_rinnova"];
         delete?: never;
         options?: never;
@@ -2048,25 +2082,6 @@ export interface components {
             aventeDiritto?: components["schemas"]["AventeDirittoDto"] | null;
             opposizioneAgenziaEntrate?: boolean;
         };
-        VoceCheckoutDto: {
-            /**
-             * @description Il codice della richiesta, oppure l'id della voce fissa
-             * @example RIC-0042
-             */
-            voce: string;
-            /** @description Solo per le voci fisse, in centesimi */
-            importoCentesimi?: number;
-        };
-        CheckoutDto: {
-            voci: components["schemas"]["VoceCheckoutDto"][];
-            /**
-             * @description La carta arriva con Stripe (SOS-04)
-             * @enum {string}
-             */
-            metodo: "bonifico";
-            /** @description Ha letto e accettato "Come funziona la tua donazione" (SOS-05 AC-07) */
-            regolaAccettata: boolean;
-        };
         QuotaRisposta: {
             nome: string;
             importoCentesimi: number;
@@ -2103,6 +2118,33 @@ export interface components {
             crediti: components["schemas"]["CreditoBreveRisposta"][];
             /** @description Dove fare il bonifico */
             conto: components["schemas"]["ContoRisposta"] | null;
+        };
+        PaginaPagamentoRisposta: {
+            /** @description La pagina sicura di Stripe */
+            urlPagamento: string;
+        };
+        VoceCheckoutDto: {
+            /**
+             * @description Il codice della richiesta, oppure l'id della voce fissa
+             * @example RIC-0042
+             */
+            voce: string;
+            /** @description Solo per le voci fisse, in centesimi */
+            importoCentesimi?: number;
+        };
+        CheckoutDto: {
+            voci: components["schemas"]["VoceCheckoutDto"][];
+            /**
+             * @description carta comprende Satispay: si sceglie nella pagina di Stripe
+             * @enum {string}
+             */
+            metodo: "carta" | "bonifico";
+            /** @description Ha letto e accettato "Come funziona la tua donazione" (SOS-05 AC-07) */
+            regolaAccettata: boolean;
+        };
+        VerificaPagamentoRisposta: {
+            /** @description null se il pagamento non è riuscito, o non ancora */
+            donazioneId: string | null;
         };
         DonazioneRisposta: {
             id: string;
@@ -2207,6 +2249,8 @@ export interface components {
         };
         RinnovoDto: {
             regolaAccettata: boolean;
+            /** @enum {string} */
+            metodo: "carta" | "bonifico";
         };
         CreditoMioRisposta: {
             id: string;
@@ -4318,7 +4362,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description La stessa chiave restituisce lo stesso impegno, senza doppioni */
+                /** @description Solo per il bonifico: la stessa chiave restituisce lo stesso impegno, senza doppioni */
                 "idempotency-key"?: string;
             };
             path?: never;
@@ -4335,11 +4379,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ImpegnoRisposta"];
+                    "application/json": components["schemas"]["ImpegnoRisposta"] | components["schemas"]["PaginaPagamentoRisposta"];
                 };
             };
             /** @description Richiesta già sostenuta, o bonifico già in attesa per la stessa voce */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DonazioniController_verifica: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessione: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificaPagamentoRisposta"];
+                };
+            };
+            /** @description Pagamento di un'altra persona */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4593,6 +4665,32 @@ export interface operations {
             };
         };
     };
+    WebhookController_stripe: {
+        parameters: {
+            query?: never;
+            header: {
+                "stripe-signature": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Firma non valida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     SostegniController_sostegni: {
         parameters: {
             query?: never;
@@ -4635,7 +4733,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ImpegnoRisposta"];
+                    "application/json": components["schemas"]["ImpegnoRisposta"] | components["schemas"]["PaginaPagamentoRisposta"];
                 };
             };
             403: {

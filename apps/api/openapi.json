@@ -3097,7 +3097,7 @@
             "name": "idempotency-key",
             "required": false,
             "in": "header",
-            "description": "La stessa chiave restituisce lo stesso impegno, senza doppioni",
+            "description": "Solo per il bonifico: la stessa chiave restituisce lo stesso impegno, senza doppioni",
             "schema": {
               "type": "string"
             }
@@ -3119,7 +3119,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ImpegnoRisposta"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ImpegnoRisposta"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PaginaPagamentoRisposta"
+                    }
+                  ]
                 }
               }
             }
@@ -3133,7 +3140,46 @@
             "bearer": []
           }
         ],
-        "summary": "Prende l'impegno con bonifico: IBAN e causale pronta, anche per email. Non prenota le richieste (FR-CAR-01)",
+        "summary": "Con carta: la pagina di Stripe dove pagare. Con bonifico: l'impegno, con IBAN e causale. Non prenota le richieste (FR-CAR-01)",
+        "tags": [
+          "donazioni"
+        ]
+      }
+    },
+    "/api/v1/me/pagamenti/{sessione}/verifica": {
+      "post": {
+        "operationId": "DonazioniController_verifica",
+        "parameters": [
+          {
+            "name": "sessione",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificaPagamentoRisposta"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pagamento di un'altra persona"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Al ritorno da Stripe: se il pagamento è riuscito registra la donazione, una volta sola (SOS-04)",
         "tags": [
           "donazioni"
         ]
@@ -3581,6 +3627,33 @@
         ]
       }
     },
+    "/api/v1/webhook/stripe": {
+      "post": {
+        "operationId": "WebhookController_stripe",
+        "parameters": [
+          {
+            "name": "stripe-signature",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Firma non valida"
+          }
+        },
+        "summary": "Conferma firmata da Stripe: registrata una sola volta, anche se arriva più volte",
+        "tags": [
+          "donazioni"
+        ]
+      }
+    },
     "/api/v1/me/sostegni": {
       "get": {
         "operationId": "SostegniController_sostegni",
@@ -3646,7 +3719,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ImpegnoRisposta"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ImpegnoRisposta"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PaginaPagamentoRisposta"
+                    }
+                  ]
                 }
               }
             }
@@ -3663,7 +3743,7 @@
             "bearer": []
           }
         ],
-        "summary": "Rinnova l'adozione con bonifico: poi si carica la quietanza come per ogni donazione (FR-ADO-04)",
+        "summary": "Rinnova l'adozione, con carta o con bonifico (FR-ADO-04)",
         "tags": [
           "area del sostenitore"
         ]
@@ -6280,50 +6360,6 @@
           }
         }
       },
-      "VoceCheckoutDto": {
-        "type": "object",
-        "properties": {
-          "voce": {
-            "type": "string",
-            "example": "RIC-0042",
-            "description": "Il codice della richiesta, oppure l'id della voce fissa"
-          },
-          "importoCentesimi": {
-            "type": "number",
-            "description": "Solo per le voci fisse, in centesimi"
-          }
-        },
-        "required": [
-          "voce"
-        ]
-      },
-      "CheckoutDto": {
-        "type": "object",
-        "properties": {
-          "voci": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/VoceCheckoutDto"
-            }
-          },
-          "metodo": {
-            "type": "string",
-            "enum": [
-              "bonifico"
-            ],
-            "description": "La carta arriva con Stripe (SOS-04)"
-          },
-          "regolaAccettata": {
-            "type": "boolean",
-            "description": "Ha letto e accettato \"Come funziona la tua donazione\" (SOS-05 AC-07)"
-          }
-        },
-        "required": [
-          "voci",
-          "metodo",
-          "regolaAccettata"
-        ]
-      },
       "QuotaRisposta": {
         "type": "object",
         "properties": {
@@ -6470,6 +6506,76 @@
           "quote",
           "crediti",
           "conto"
+        ]
+      },
+      "PaginaPagamentoRisposta": {
+        "type": "object",
+        "properties": {
+          "urlPagamento": {
+            "type": "string",
+            "description": "La pagina sicura di Stripe"
+          }
+        },
+        "required": [
+          "urlPagamento"
+        ]
+      },
+      "VoceCheckoutDto": {
+        "type": "object",
+        "properties": {
+          "voce": {
+            "type": "string",
+            "example": "RIC-0042",
+            "description": "Il codice della richiesta, oppure l'id della voce fissa"
+          },
+          "importoCentesimi": {
+            "type": "number",
+            "description": "Solo per le voci fisse, in centesimi"
+          }
+        },
+        "required": [
+          "voce"
+        ]
+      },
+      "CheckoutDto": {
+        "type": "object",
+        "properties": {
+          "voci": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoceCheckoutDto"
+            }
+          },
+          "metodo": {
+            "type": "string",
+            "enum": [
+              "carta",
+              "bonifico"
+            ],
+            "description": "carta comprende Satispay: si sceglie nella pagina di Stripe"
+          },
+          "regolaAccettata": {
+            "type": "boolean",
+            "description": "Ha letto e accettato \"Come funziona la tua donazione\" (SOS-05 AC-07)"
+          }
+        },
+        "required": [
+          "voci",
+          "metodo",
+          "regolaAccettata"
+        ]
+      },
+      "VerificaPagamentoRisposta": {
+        "type": "object",
+        "properties": {
+          "donazioneId": {
+            "type": "string",
+            "nullable": true,
+            "description": "null se il pagamento non è riuscito, o non ancora"
+          }
+        },
+        "required": [
+          "donazioneId"
         ]
       },
       "DonazioneRisposta": {
@@ -6872,10 +6978,18 @@
         "properties": {
           "regolaAccettata": {
             "type": "boolean"
+          },
+          "metodo": {
+            "type": "string",
+            "enum": [
+              "carta",
+              "bonifico"
+            ]
           }
         },
         "required": [
-          "regolaAccettata"
+          "regolaAccettata",
+          "metodo"
         ]
       },
       "CreditoMioRisposta": {

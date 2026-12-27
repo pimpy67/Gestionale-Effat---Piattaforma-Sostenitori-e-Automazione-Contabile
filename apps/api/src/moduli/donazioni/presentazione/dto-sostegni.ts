@@ -9,6 +9,7 @@ import { oggiInItalia } from "../../famiglie/dominio/uscita";
 import { RichiestaVetrinaRisposta } from "../../richieste/presentazione/vetrina.controller";
 import type { AdozioneCompleta } from "../dati/repository-adozioni";
 import type { Credito } from "../dati/repository-crediti";
+import { METODI } from "./dto";
 
 const CREDITI = ["attivo", "usato", "scaduto"] as const;
 const ADOZIONI = ["attiva", "chiusa"] as const;
@@ -45,6 +46,10 @@ export class ChiusuraDto {
 
 export class RinnovoDto {
   @ApiProperty() @IsBoolean() regolaAccettata!: boolean;
+
+  @ApiProperty({ enum: METODI })
+  @IsIn(METODI, { message: "Scegli carta o bonifico." })
+  metodo!: (typeof METODI)[number];
 }
 
 export class SegnalazioneDto {

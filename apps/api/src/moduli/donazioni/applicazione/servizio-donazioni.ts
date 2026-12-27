@@ -7,10 +7,11 @@ import { Orologio } from "../../../comune/orologio/orologio";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { riconosciTipoScansione, tipoDaPercorso } from "../../famiglie/dominio/scansione";
 import { oggiInItalia } from "../../famiglie/dominio/uscita";
-import { InvioEmail } from "../../notifiche/applicazione/invio-email";
+import { type EmailDaInviare, InvioEmail } from "../../notifiche/applicazione/invio-email";
 import { RepositoryCarrello } from "../../richieste/dati/repository-carrello";
 import { erroreImporto, leggiVoce } from "../../richieste/dominio/carrello";
 import { type DonazioneConSostenitore, RepositoryDonazioni, type VoceDaPagare } from "../dati/repository-donazioni";
+import { CAPITOLO_CASSA } from "../dati/sostegno";
 import { decadeIl, erroreDataBonifico, MOTIVO_ANNULLATA_DA_CHI_DONA } from "../dominio/impegni";
 import { ImpostazioniDonazioni } from "./impostazioni-donazioni";
 import * as modelli from "./modelli-email";
@@ -21,7 +22,7 @@ export interface VoceCheckout {
   importoCentesimi?: number;
 }
 
-// Donare con bonifico (SOS-05): impegno, quietanza, annullamento. Il pagamento con carta userà le stesse regole.
+// Donare con bonifico (SOS-05): impegno, quietanza, annullamento. La carta è in servizio-carta.ts.
 @Injectable()
 export class ServizioDonazioni {
   constructor(
@@ -37,12 +38,13 @@ export class ServizioDonazioni {
     return this.impostazioni.iban ? { iban: this.impostazioni.iban, intestatario: this.impostazioni.intestatario } : null;
   }
 
-  async impegna(utenteId: string, voci: VoceCheckout[], regolaAccettata: boolean, chiave: string | null) {
+  // I controlli prima di pagare, uguali per bonifico e carta.
+  async leggiVoci(voci: VoceCheckout[], regolaAccettata: boolean): Promise<VoceDaPagare[]> {
     if (!regolaAccettata) throw new ErroreValidazione([{ campo: "regolaAccettata", messaggio: "Per donare leggi e accetta “Come funziona la tua donazione”." }]);
     if (new Set(voci.map((v) => v.voce)).size !== voci.length) throw new BadRequestException("La stessa voce compare due volte.");
     const daPagare: VoceDaPagare[] = [];
     for (const voce of voci) daPagare.push(await this.controlla(voce));
-    return this.creaImpegno(utenteId, daPagare, chiave);
+    return daPagare;
   }
 
   async creaImpegno(utenteId: string, daPagare: VoceDaPagare[], chiave: string | null) {
@@ -80,7 +82,7 @@ export class ServizioDonazioni {
       await this.archivio.elimina(percorso);
       throw giaCaricata();
     }
-    await this.ringrazia(esito.donazione);
+    await this.email.invia(ringraziamento(esito.donazione, this.impostazioni.urlApp));
     return esito.donazione;
   }
 
@@ -90,7 +92,7 @@ export class ServizioDonazioni {
     const adesso = this.controllaData(data);
     const esito = await this.repository.registraPagamento(id, autoreId, { percorso: null, importoCentesimi, giorno: new Date(data) }, adesso);
     if (esito.esito === "non_in_attesa") throw new ConflictException("Il pagamento è già registrato, o la donazione non è più in attesa.");
-    await this.ringrazia(esito.donazione);
+    await this.email.invia(ringraziamento(esito.donazione, this.impostazioni.urlApp));
     return esito.donazione;
   }
 
@@ -106,14 +108,6 @@ export class ServizioDonazioni {
     const errore = erroreDataBonifico(data, oggiInItalia(adesso));
     if (errore) throw new ErroreValidazione([{ campo: "data", messaggio: errore }]);
     return adesso;
-  }
-
-  private ringrazia(d: DonazioneConSostenitore): Promise<void> {
-    const senzaDestinazione = d.quote.filter((q) => !q.richiesta && !q.annualita_adozione && !q.categoria && q.capitolo.nome !== "Cassa sostegno Effatà");
-    const crediti = d.crediti_solidali.map((c) => ({ importo: c.importo_centesimi, categoria: c.categoria.nome, scade: c.scade_il }));
-    const voci = d.quote.filter((q) => !senzaDestinazione.includes(q)).map(nomeQuota);
-    const testo = modelli.confermaDonazione(nomeDi(d), d.importo_centesimi, voci, crediti, senzaDestinazione.length > crediti.length, this.link(d.id));
-    return this.email.invia({ indirizzo: d.sostenitore.email, destinatario: { sostenitoreId: d.sostenitore_id }, ...testo });
   }
 
   // La quietanza è un dato sensibile: la apre chi l'ha caricata o l'amministratore (FR-RUO-02).
@@ -174,3 +168,12 @@ export class ServizioDonazioni {
 
 const giaCaricata = () => new ConflictException("La quietanza è già stata caricata, o la donazione non è più in attesa.");
 export const nomeDi = (d: { sostenitore: { nome: string | null; ragione_sociale: string | null } }) => d.sostenitore.nome ?? d.sostenitore.ragione_sociale ?? "";
+
+// Conferma e ringraziamento, uguali per bonifico e carta (FR-RING-01).
+export function ringraziamento(d: DonazioneConSostenitore, urlApp: string): EmailDaInviare {
+  const senzaDestinazione = d.quote.filter((q) => !q.richiesta && !q.annualita_adozione && !q.categoria && q.capitolo.nome !== CAPITOLO_CASSA);
+  const crediti = d.crediti_solidali.map((c) => ({ importo: c.importo_centesimi, categoria: c.categoria.nome, scade: c.scade_il }));
+  const voci = d.quote.filter((q) => !senzaDestinazione.includes(q)).map(nomeQuota);
+  const testo = modelli.confermaDonazione(nomeDi(d), d.importo_centesimi, voci, crediti, senzaDestinazione.length > crediti.length, `${urlApp}/donazioni/${d.id}`);
+  return { indirizzo: d.sostenitore.email, destinatario: { sostenitoreId: d.sostenitore_id }, ...testo };
+}

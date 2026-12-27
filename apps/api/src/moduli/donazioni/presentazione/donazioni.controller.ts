@@ -1,17 +1,19 @@
-import { BadRequestException, Body, Controller, Get, Headers, HttpCode, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query, StreamableFile, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { applyDecorators, BadRequestException, Body, Controller, Get, Headers, HttpCode, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query, StreamableFile, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
-import { ApiBearerAuth, ApiBody, ApiConflictResponse, ApiConsumes, ApiCreatedResponse, ApiForbiddenResponse, ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { ApiBearerAuth, ApiBody, ApiConflictResponse, ApiConsumes, ApiCreatedResponse, ApiExtraModels, ApiForbiddenResponse, ApiHeader, ApiOkResponse, ApiOperation, ApiTags, getSchemaPath } from "@nestjs/swagger";
 import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { DIMENSIONE_MASSIMA_SCANSIONE } from "../../famiglie/dominio/scansione";
+import { ServizioCarta } from "../applicazione/servizio-carta";
 import { ServizioDatiFiscali } from "../applicazione/servizio-dati-fiscali";
 import { ServizioDonazioni } from "../applicazione/servizio-donazioni";
 import {
   AnnullamentoDto, CheckoutDto, DatiFiscaliDto, DatiFiscaliRisposta, DonazioneAmministratoreRisposta, donazioneAmministratore, DonazioneRisposta, donazioneRisposta,
-  ElencoDonazioniDto, ImpegnoRisposta, PaginaDonazioniAmministratoreRisposta, PaginaDonazioniRisposta, PagamentoDto,
+  ElencoDonazioniDto, ImpegnoRisposta, PaginaDonazioniAmministratoreRisposta, PaginaDonazioniRisposta, PagamentoDto, PaginaPagamentoRisposta, VerificaPagamentoRisposta,
 } from "./dto";
 
 export const ID = new ParseUUIDPipe({ exceptionFactory: () => new NotFoundException("Non trovato.") });
+const SESSIONE = /^cs_[A-Za-z0-9_]{5,250}$/;
 const CHIAVE = /^[A-Za-z0-9-]{8,100}$/;
 
 export function chiaveValida(chiave: string | undefined): string | null {
@@ -20,7 +22,11 @@ export function chiaveValida(chiave: string | undefined): string | null {
   return chiave;
 }
 
-// Donare con bonifico (SOS-05). Chi dona vede solo le proprie donazioni (FR-VIS-01).
+// La risposta cambia con il metodo: la pagina di Stripe per la carta, l'impegno per il bonifico.
+export const RispostaCheckout = () =>
+  applyDecorators(ApiExtraModels(ImpegnoRisposta, PaginaPagamentoRisposta), ApiCreatedResponse({ schema: { oneOf: [{ $ref: getSchemaPath(ImpegnoRisposta) }, { $ref: getSchemaPath(PaginaPagamentoRisposta) }] } }));
+
+// Donare con carta (SOS-04) o con bonifico (SOS-05). Chi dona vede solo le proprie donazioni (FR-VIS-01).
 @ApiTags("donazioni")
 @ApiBearerAuth()
 @Controller()
@@ -28,6 +34,7 @@ export class DonazioniController {
   constructor(
     private readonly donazioni: ServizioDonazioni,
     private readonly fiscali: ServizioDatiFiscali,
+    private readonly carta: ServizioCarta,
   ) {}
 
   @Get("me/dati-fiscali")
@@ -48,12 +55,26 @@ export class DonazioniController {
 
   @Post("checkout")
   @Ruoli("simpatizzante", "sostenitore")
-  @ApiOperation({ summary: "Prende l'impegno con bonifico: IBAN e causale pronta, anche per email. Non prenota le richieste (FR-CAR-01)" })
-  @ApiHeader({ name: "idempotency-key", required: false, description: "La stessa chiave restituisce lo stesso impegno, senza doppioni" })
-  @ApiCreatedResponse({ type: ImpegnoRisposta })
+  @ApiOperation({ summary: "Con carta: la pagina di Stripe dove pagare. Con bonifico: l'impegno, con IBAN e causale. Non prenota le richieste (FR-CAR-01)" })
+  @ApiHeader({ name: "idempotency-key", required: false, description: "Solo per il bonifico: la stessa chiave restituisce lo stesso impegno, senza doppioni" })
+  @RispostaCheckout()
   @ApiConflictResponse({ description: "Richiesta già sostenuta, o bonifico già in attesa per la stessa voce" })
-  async checkout(@IdentitaCorrente() chi: Identita, @Body() dati: CheckoutDto, @Headers("idempotency-key") chiave?: string): Promise<ImpegnoRisposta> {
-    return { ...donazioneRisposta(await this.donazioni.impegna(chi.id, dati.voci, dati.regolaAccettata, chiaveValida(chiave))), conto: this.donazioni.conto };
+  async checkout(@IdentitaCorrente() chi: Identita, @Body() dati: CheckoutDto, @Headers("idempotency-key") chiave?: string): Promise<ImpegnoRisposta | PaginaPagamentoRisposta> {
+    const valida = chiaveValida(chiave);
+    const voci = await this.donazioni.leggiVoci(dati.voci, dati.regolaAccettata);
+    if (dati.metodo === "carta") return { urlPagamento: await this.carta.paga(chi.id, voci) };
+    return { ...donazioneRisposta(await this.donazioni.creaImpegno(chi.id, voci, valida)), conto: this.donazioni.conto };
+  }
+
+  @Post("me/pagamenti/:sessione/verifica")
+  @HttpCode(200)
+  @Ruoli("simpatizzante", "sostenitore")
+  @ApiOperation({ summary: "Al ritorno da Stripe: se il pagamento è riuscito registra la donazione, una volta sola (SOS-04)" })
+  @ApiOkResponse({ type: VerificaPagamentoRisposta })
+  @ApiForbiddenResponse({ description: "Pagamento di un'altra persona" })
+  async verifica(@IdentitaCorrente() chi: Identita, @Param("sessione") sessione: string): Promise<VerificaPagamentoRisposta> {
+    if (!SESSIONE.test(sessione)) throw new NotFoundException("Pagamento non trovato.");
+    return { donazioneId: await this.carta.verifica(sessione, chi) };
   }
 
   @Get("me/donazioni")

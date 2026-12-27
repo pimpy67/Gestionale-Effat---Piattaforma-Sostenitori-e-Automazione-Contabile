@@ -11,7 +11,7 @@ import { LavoroEmail } from "./moduli/notifiche/applicazione/lavoro-email";
 
 // Avvio dell'API (cap. 14.1).
 async function avvia(): Promise<void> {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true }); // la firma di Stripe si verifica sul corpo originale
   configuraApp(app);
   app.enableShutdownHooks(); // a ogni rilascio si chiudono bene coda e database
 

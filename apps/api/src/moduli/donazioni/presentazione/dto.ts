@@ -9,6 +9,8 @@ import { nomeQuota } from "../applicazione/voci";
 const IMPORTO = { message: "Scrivi un importo in euro maggiore di zero." };
 export const STATI = ["impegno", "dichiarata", "confermata", "annullata"] as const;
 
+export const METODI = ["carta", "bonifico"] as const;
+
 export class VoceCheckoutDto {
   @ApiProperty({ example: "RIC-0042", description: "Il codice della richiesta, oppure l'id della voce fissa" })
   @IsString()
@@ -32,9 +34,9 @@ export class CheckoutDto {
   @Type(() => VoceCheckoutDto)
   voci!: VoceCheckoutDto[];
 
-  @ApiProperty({ enum: ["bonifico"], description: "La carta arriva con Stripe (SOS-04)" })
-  @IsIn(["bonifico"], { message: "Per ora si può donare con bonifico." })
-  metodo!: "bonifico";
+  @ApiProperty({ enum: METODI, description: "carta comprende Satispay: si sceglie nella pagina di Stripe" })
+  @IsIn(METODI, { message: "Scegli carta o bonifico." })
+  metodo!: (typeof METODI)[number];
 
   @ApiProperty({ description: "Ha letto e accettato \"Come funziona la tua donazione\" (SOS-05 AC-07)" })
   @IsBoolean()
@@ -143,6 +145,14 @@ export class DonazioneRisposta {
 
 export class ImpegnoRisposta extends DonazioneRisposta {
   @ApiProperty({ type: ContoRisposta, nullable: true, description: "Dove fare il bonifico" }) conto!: ContoRisposta | null;
+}
+
+export class PaginaPagamentoRisposta {
+  @ApiProperty({ description: "La pagina sicura di Stripe" }) urlPagamento!: string;
+}
+
+export class VerificaPagamentoRisposta {
+  @ApiProperty({ type: String, nullable: true, description: "null se il pagamento non è riuscito, o non ancora" }) donazioneId!: string | null;
 }
 
 export class DonazioneAmministratoreRisposta extends DonazioneRisposta {
