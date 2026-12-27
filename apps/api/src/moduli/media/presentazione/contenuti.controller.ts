@@ -25,7 +25,7 @@ export class ContenutiController {
   constructor(private readonly servizio: ServizioMedia) {}
 
   @Get(":codice/contenuti")
-  @Ruoli("amministratore", "volontario", "sostenitore")
+  @Ruoli("amministratore", "volontario", "simpatizzante", "sostenitore")
   @ApiOperation({ summary: "Foto (o notizie, con tipo=notizia) del bambino che chi chiama può vedere, paginate." })
   @ApiOkResponse({ type: ElencoContenutiRisposta })
   async elenca(

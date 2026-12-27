@@ -48,3 +48,46 @@ export function impegnoDecaduto(nome: string, importo: number, link: string): Te
     testo: `Ciao ${nome},\n\nnon abbiamo ricevuto la quietanza del bonifico di ${euro(importo)}, quindi la donazione è stata annullata. Quello che avevi scelto è di nuovo nei tuoi preferiti:\n${link}\n\nSe invece il bonifico lo hai fatto, rispondi a questa email: lo cerchiamo insieme.${FIRMA}`,
   };
 }
+
+export function creditoDisponibile(nome: string, importo: number, categoria: string, scade: Date, compatibili: number, inScadenza: boolean, link: string): TestoEmail {
+  const scelta = compatibili
+    ? `Oggi ${compatibili === 1 ? "c'è una richiesta" : `ci sono ${compatibili} richieste`} che puoi sostenere senza un nuovo pagamento. Scegli da qui:\n${link}`
+    : `In questo momento non ci sono richieste dello stesso tipo e importo: appena ne arriva una la trovi qui:\n${link}`;
+  return {
+    modello: inScadenza ? "credito-in-scadenza" : "credito-settimanale",
+    oggetto: inScadenza ? "Il tuo credito solidale sta per scadere" : "Hai un credito solidale da usare",
+    testo: `Ciao ${nome},\n\nhai un credito solidale di ${euro(importo)} (${categoria}), valido fino al ${giorno(scade)}.\n\n${scelta}\n\nSe non lo usi, il tuo dono va al sostentamento dei bambini della casa famiglia Effatà.${FIRMA}`,
+  };
+}
+
+export function creditoUsato(nome: string, importo: number, voce: string, link: string): TestoEmail {
+  return {
+    modello: "credito-usato",
+    oggetto: "Grazie: il tuo credito solidale è arrivato a destinazione",
+    testo: `Ciao ${nome},\n\ngrazie! Con il tuo credito solidale di ${euro(importo)} hai sostenuto:\n- ${voce}\n\nPuoi seguire il tuo aiuto da qui:\n${link}\n\n${NON_FISCALE}${FIRMA}`,
+  };
+}
+
+export function creditoScaduto(nome: string, importo: number): TestoEmail {
+  return {
+    modello: "credito-scaduto",
+    oggetto: "Il tuo dono aiuta la casa famiglia Effatà",
+    testo: `Ciao ${nome},\n\nil tuo credito solidale di ${euro(importo)} è scaduto. Il tuo dono non va perso: lo abbiamo destinato al sostentamento dei bambini della casa famiglia Effatà.\n\nGrazie di cuore per la tua generosità.${FIRMA}`,
+  };
+}
+
+export function promemoriaRinnovo(nome: string, bambino: string, anno: number, importo: number, link: string): TestoEmail {
+  return {
+    modello: "promemoria-rinnovo",
+    oggetto: `Rinnova l'adozione di ${bambino} per il ${anno}`,
+    testo: `Ciao ${nome},\n\ngrazie per il sostegno che dai a ${bambino}. Per continuare anche nel ${anno} puoi rinnovare l'adozione, ${euro(importo)}, da qui:\n${link}\n\nSe hai già fatto il bonifico, carica la quietanza nelle tue donazioni. Se non puoi continuare, rispondi a questa email: ci aiuti a trovare per ${bambino} un altro sostenitore.${FIRMA}`,
+  };
+}
+
+export function adozioneChiusa(nome: string, bambino: string, link: string): TestoEmail {
+  return {
+    modello: "adozione-chiusa",
+    oggetto: `Grazie per quello che hai fatto per ${bambino}`,
+    testo: `Ciao ${nome},\n\nla tua adozione di ${bambino} si è conclusa. Grazie di cuore: il tuo sostegno ha fatto la differenza.\n\nNella tua area riservata ritrovi foto e notizie fino a oggi. Se vuoi, puoi scoprire un'altra richiesta:\n${link}${FIRMA}`,
+  };
+}

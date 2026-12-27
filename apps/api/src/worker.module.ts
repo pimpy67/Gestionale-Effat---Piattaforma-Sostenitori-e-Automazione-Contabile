@@ -9,6 +9,10 @@ import { PromemoriaOspiti } from "./moduli/accessi/applicazione/promemoria-ospit
 import { RepositoryOspiti } from "./moduli/accessi/dati/repository-ospiti";
 import { ImpostazioniDonazioni } from "./moduli/donazioni/applicazione/impostazioni-donazioni";
 import { PromemoriaImpegni } from "./moduli/donazioni/applicazione/promemoria-impegni";
+import { ServizioAdozioni } from "./moduli/donazioni/applicazione/servizio-adozioni";
+import { ServizioCrediti } from "./moduli/donazioni/applicazione/servizio-crediti";
+import { RepositoryAdozioni } from "./moduli/donazioni/dati/repository-adozioni";
+import { RepositoryCrediti } from "./moduli/donazioni/dati/repository-crediti";
 import { RepositoryDonazioni } from "./moduli/donazioni/dati/repository-donazioni";
 import { NotificheModule } from "./moduli/notifiche/notifiche.module";
 
@@ -17,6 +21,6 @@ import { NotificheModule } from "./moduli/notifiche/notifiche.module";
 // Degli accessi prende solo quello che serve: AccessiModule porterebbe le rotte e le guardie dell'API.
 @Module({
   imports: [ConfigModule.forRoot(opzioniConfigurazione), DatabaseModule, CodaModule, OrologioModule, NotificheModule],
-  providers: [ImpostazioniAccessi, RepositoryOspiti, PromemoriaOspiti, ImpostazioniDonazioni, RepositoryDonazioni, PromemoriaImpegni],
+  providers: [ImpostazioniAccessi, RepositoryOspiti, PromemoriaOspiti, ImpostazioniDonazioni, RepositoryDonazioni, PromemoriaImpegni, RepositoryCrediti, ServizioCrediti, RepositoryAdozioni, ServizioAdozioni],
 })
 export class WorkerModule {}

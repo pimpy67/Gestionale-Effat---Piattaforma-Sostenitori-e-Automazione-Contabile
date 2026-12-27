@@ -24,7 +24,7 @@ export class ServizioCategorie {
     return this.repository.elencaCapitoli();
   }
 
-  async crea(dati: { nome: string; tipo: TipoCategoria; gruppo?: string | null; costoListinoCentesimi?: number | null; capitoloId: string; inVetrina?: boolean }, autoreId: string) {
+  async crea(dati: { nome: string; tipo: TipoCategoria; gruppo?: string | null; costoListinoCentesimi?: number | null; capitoloId: string; inVetrina?: boolean; adozione?: boolean }, autoreId: string) {
     if (!costoValido(dati.costoListinoCentesimi)) throw new BadRequestException(COSTO_NON_VALIDO);
     await this.verificaCapitolo(dati.capitoloId);
     try {
@@ -117,5 +117,6 @@ function confrontaCategoria(prima: CategoriaConVoci, dati: DatiCategoriaCompleti
   dif("costo_listino_centesimi", prima.costo_listino_centesimi, dati.costoListinoCentesimi);
   dif("capitolo_id", prima.capitolo_id, dati.capitoloId);
   dif("in_vetrina", prima.in_vetrina, dati.inVetrina);
+  dif("adozione", prima.adozione, dati.adozione);
   return cambi;
 }

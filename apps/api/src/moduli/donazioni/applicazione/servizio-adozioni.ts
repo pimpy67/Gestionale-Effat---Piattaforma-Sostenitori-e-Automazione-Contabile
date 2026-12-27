@@ -1,0 +1,99 @@
+import { ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { CodaLavori } from "../../../comune/coda/coda-lavori";
+import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
+import { Orologio } from "../../../comune/orologio/orologio";
+import { oggiInItalia } from "../../famiglie/dominio/uscita";
+import { InvioEmail } from "../../notifiche/applicazione/invio-email";
+import { type AdozioneCompleta, type FiltriAdozioni, RepositoryAdozioni } from "../dati/repository-adozioni";
+import { annoDaRinnovare, erroreDataChiusura, promemoriaDovuto, ultimoAnnoScaduto } from "../dominio/rinnovi";
+import { ImpostazioniDonazioni } from "./impostazioni-donazioni";
+import * as modelli from "./modelli-email";
+import { nomeDi } from "./servizio-donazioni";
+
+// Adozioni: chiusura, riaffido e rinnovo annuale (AMM-03, FR-ADO-01..04).
+@Injectable()
+export class ServizioAdozioni {
+  private readonly logger = new Logger("Adozioni");
+
+  constructor(
+    private readonly repository: RepositoryAdozioni,
+    private readonly email: InvioEmail,
+    private readonly impostazioni: ImpostazioniDonazioni,
+    private readonly orologio: Orologio,
+    private readonly coda: CodaLavori,
+  ) {}
+
+  elenca(filtri: FiltriAdozioni, pagina: number, dimensione: number) {
+    return this.repository.elenca(filtri, pagina, dimensione);
+  }
+
+  async trova(id: string): Promise<AdozioneCompleta> {
+    const adozione = await this.repository.trova(id);
+    if (!adozione) throw new NotFoundException("Adozione non trovata.");
+    return adozione;
+  }
+
+  async chiudi(id: string, data: string, motivo: string, autoreId: string): Promise<AdozioneCompleta> {
+    const adozione = await this.trova(id);
+    if (adozione.stato === "chiusa") throw giaChiusa();
+    const errore = erroreDataChiusura(data, adozione.inizio.toISOString().slice(0, 10), this.oggi());
+    if (errore) throw new ErroreValidazione([{ campo: "data", messaggio: errore }]);
+    if (!(await this.repository.chiudi(id, new Date(data), motivo.trim(), autoreId))) throw giaChiusa();
+    await this.manda(adozione, modelli.adozioneChiusa(nomeDi(adozione), adozione.bambino.nome, `${this.impostazioni.urlApp}/vetrina`));
+    return this.trova(id);
+  }
+
+  async sostegni(utenteId: string) {
+    const [adozioni, interventi] = await Promise.all([this.repository.diUtente(utenteId), this.repository.interventiDi(utenteId)]);
+    return { adozioni, interventi };
+  }
+
+  // L'annualità che il padrino può pagare: prima quella rimasta indietro, poi l'anno prossimo (FR-ADO-04).
+  async annualitaDaPagare(id: string, utenteId: string): Promise<string> {
+    const adozione = await this.trova(id);
+    if (adozione.sostenitore.utente_id !== utenteId) throw new ForbiddenException("Questa adozione non è tua.");
+    if (adozione.stato === "chiusa") throw giaChiusa();
+    const anno = annoRinnovabile(adozione, this.oggi());
+    if (anno === null) throw new ConflictException("L'anno è già pagato: il rinnovo si apre a dicembre.");
+    return (await this.repository.apriAnnualita(adozione, anno)).id;
+  }
+
+  rinnovabile(adozione: AdozioneCompleta): number | null {
+    return adozione.stato === "attiva" ? annoRinnovabile(adozione, this.oggi()) : null;
+  }
+
+  async avvia(): Promise<void> {
+    await this.coda.pianifica("rinnovi-adozioni", "0 9 * * *", () => this.controlla());
+  }
+
+  // Ogni giorno: promemoria a dicembre e gennaio, poi le annualità non pagate diventano "non rinnovate".
+  async controlla(): Promise<void> {
+    const oggi = this.oggi();
+    const anno = annoDaRinnovare(oggi);
+    let promemoria = 0;
+    for (const adozione of anno === null ? [] : await this.repository.attivePrimaDel(anno)) {
+      const annualita = await this.repository.apriAnnualita(adozione, anno!);
+      if (annualita.stato !== "in_attesa" || !promemoriaDovuto(oggi, annualita.promemoria_inviati)) continue;
+      if (!(await this.repository.segnaPromemoria(annualita.id, annualita.promemoria_inviati))) continue;
+      await this.manda(adozione, modelli.promemoriaRinnovo(nomeDi(adozione), adozione.bambino.nome, anno!, annualita.importo_centesimi, `${this.impostazioni.urlApp}/area-riservata`));
+      promemoria++;
+    }
+    const nonRinnovate = await this.repository.segnaNonRinnovate(ultimoAnnoScaduto(oggi));
+    if (promemoria + nonRinnovate > 0) this.logger.log(`Promemoria di rinnovo: ${promemoria}. Non rinnovate: ${nonRinnovate}.`);
+  }
+
+  private oggi = () => oggiInItalia(this.orologio.adesso());
+
+  private manda(a: AdozioneCompleta, testo: { modello: string; oggetto: string; testo: string }): Promise<void> {
+    return this.email.invia({ indirizzo: a.sostenitore.email, destinatario: { sostenitoreId: a.sostenitore_id }, ...testo });
+  }
+}
+
+const giaChiusa = () => new ConflictException("Questa adozione è già chiusa.");
+
+function annoRinnovabile(adozione: AdozioneCompleta, oggi: string): number | null {
+  const indietro = adozione.annualita.find((a) => a.stato !== "pagata");
+  if (indietro) return indietro.anno;
+  const anno = annoDaRinnovare(oggi);
+  return anno !== null && !adozione.annualita.some((a) => a.anno === anno) ? anno : null;
+}

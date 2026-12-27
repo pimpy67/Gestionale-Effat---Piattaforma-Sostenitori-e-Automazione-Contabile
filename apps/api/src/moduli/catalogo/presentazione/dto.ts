@@ -33,6 +33,11 @@ export class CreaCategoriaDto {
   @IsOptional()
   @IsBoolean()
   inVetrina?: boolean;
+
+  @ApiPropertyOptional({ description: "Il pagamento apre un'adozione annuale (FR-ADO-04); solo per le richieste personali." })
+  @IsOptional()
+  @IsBoolean()
+  adozione?: boolean;
 }
 
 export class AggiornaCategoriaDto {
@@ -68,6 +73,11 @@ export class AggiornaCategoriaDto {
   @IsOptional()
   @IsBoolean()
   inVetrina?: boolean;
+
+  @ApiPropertyOptional({ description: "Il pagamento apre un'adozione annuale (FR-ADO-04); solo per le richieste personali." })
+  @IsOptional()
+  @IsBoolean()
+  adozione?: boolean;
 }
 
 export class VoceChecklistDto {
@@ -124,5 +134,6 @@ export class CategoriaRisposta {
   @ApiProperty({ type: Number, nullable: true }) costoListinoCentesimi!: number | null;
   @ApiProperty() capitoloId!: string;
   @ApiProperty() inVetrina!: boolean;
+  @ApiProperty() adozione!: boolean;
   @ApiProperty({ type: [VoceChecklistRisposta] }) vociChecklist!: VoceChecklistRisposta[];
 }

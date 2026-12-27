@@ -6,7 +6,7 @@ export interface ChiGuarda {
   aggiornaSchede: boolean;
   // Oppure con quello di preparare le richieste, per scegliere le foto della vetrina (AMM-01).
   preparaRichieste: boolean;
-  // Il padrino ha un'adozione attiva per il bambino della foto.
+  // Il padrino ha un'adozione attiva per il bambino della foto, oppure chiusa dopo che la foto è arrivata (FR-ADO-03).
   padrinoDelBambino: boolean;
 }
 

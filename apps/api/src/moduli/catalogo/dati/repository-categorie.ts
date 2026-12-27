@@ -15,6 +15,7 @@ export interface DatiCategoria {
   costoListinoCentesimi?: number | null;
   capitoloId?: string;
   inVetrina?: boolean;
+  adozione?: boolean;
 }
 
 export function eCollisione(errore: unknown): boolean {
@@ -64,6 +65,7 @@ export class RepositoryCategorie {
           costo_listino_centesimi: dati.costoListinoCentesimi ?? null,
           capitolo_id: dati.capitoloId,
           in_vetrina: dati.inVetrina ?? true,
+          adozione: dati.adozione ?? false,
         },
         include: CON_VOCI,
       });
@@ -84,6 +86,7 @@ export class RepositoryCategorie {
           costo_listino_centesimi: dati.costoListinoCentesimi,
           capitolo_id: dati.capitoloId,
           in_vetrina: dati.inVetrina,
+          adozione: dati.adozione,
         },
         include: CON_VOCI,
       });

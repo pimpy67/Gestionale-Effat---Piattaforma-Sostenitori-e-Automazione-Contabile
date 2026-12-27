@@ -31,10 +31,10 @@ async function main() {
 
   // Categorie e checklist (FR-CAT-01, FR-INT-03)
   const adozioneScolastica = await prisma.categoria.create({
-    data: { nome: "Adozione scolastica", tipo: "richiesta_personale", capitolo_id: adozioni.id, costo_listino_centesimi: euro(180) },
+    data: { nome: "Adozione scolastica", tipo: "richiesta_personale", adozione: true, capitolo_id: adozioni.id, costo_listino_centesimi: euro(180) },
   });
   await prisma.categoria.create({
-    data: { nome: "Adozione in casa famiglia", tipo: "richiesta_personale", capitolo_id: gestioneCasa.id, costo_listino_centesimi: euro(180) },
+    data: { nome: "Adozione in casa famiglia", tipo: "richiesta_personale", adozione: true, capitolo_id: gestioneCasa.id, costo_listino_centesimi: euro(180) },
   });
   const casa = await prisma.categoria.create({
     data: {

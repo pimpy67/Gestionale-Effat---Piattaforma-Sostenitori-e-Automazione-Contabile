@@ -46,6 +46,7 @@ export class CategorieController {
         costoListinoCentesimi: dati.costoListinoCentesimi,
         capitoloId: dati.capitoloId,
         inVetrina: dati.inVetrina,
+        adozione: dati.adozione,
       },
       identita.id,
     );
@@ -67,6 +68,7 @@ export class CategorieController {
         costoListinoCentesimi: dati.costoListinoCentesimi,
         capitoloId: dati.capitoloId,
         inVetrina: dati.inVetrina,
+        adozione: dati.adozione,
       },
       identita.id,
     );
@@ -123,6 +125,7 @@ function categoriaRisposta(riga: CategoriaConVoci): CategoriaRisposta {
     costoListinoCentesimi: riga.costo_listino_centesimi,
     capitoloId: riga.capitolo_id,
     inVetrina: riga.in_vetrina,
+    adozione: riga.adozione,
     vociChecklist: riga.voci_checklist.map((v) => ({ id: v.id, nome: v.nome, ordine: v.ordine })),
   };
 }
