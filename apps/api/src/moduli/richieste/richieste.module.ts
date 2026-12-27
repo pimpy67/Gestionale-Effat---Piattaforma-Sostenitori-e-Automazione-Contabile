@@ -13,5 +13,6 @@ import { RichiesteController } from "./presentazione/richieste.controller";
   // La vetrina per prima, altrimenti /richieste/vetrina verrebbe letta come /richieste/{id}.
   controllers: [VetrinaController, RichiesteController, CarrelloController],
   providers: [ServizioRichieste, RepositoryRichieste, RepositoryVetrina, ServizioCarrello, RepositoryCarrello],
+  exports: [RepositoryCarrello],
 })
 export class RichiesteModule {}

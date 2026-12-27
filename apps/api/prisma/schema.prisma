@@ -567,6 +567,7 @@ model Categoria {
   gruppo                  String? // es. "Animali" per le specie (FR-CAT-01)
   costo_listino_centesimi Int?          // vuoto = importo libero
   in_vetrina              Boolean       @default(true)
+  adozione                Boolean       @default(false) // il pagamento apre un'adozione annuale (FR-ADO-04)
   creato_il               DateTime      @default(now()) @db.Timestamptz(6)
   aggiornato_il           DateTime      @updatedAt @db.Timestamptz(6)
 
@@ -763,6 +764,9 @@ model Donazione {
   confermata_il            DateTime?       @db.Timestamptz(6)
   stripe_id                String?         @unique
   causale                  String?         @db.VarChar(140)
+  chiave_checkout          String?         @unique // la stessa conferma inviata due volte non crea doppioni (cap. 11.3)
+  regola_accettata_il      DateTime?       @db.Timestamptz(6) // "Come funziona la tua donazione" (FR-CAR-02)
+  promemoria_il            DateTime?       @db.Timestamptz(6) // promemoria della quietanza (SOS-05 AC-03)
   // copia dei dati dell'avente diritto al momento del pagamento (cap. 12.5)
   avente_diritto_nome      String?
   avente_diritto_cognome   String?
@@ -833,6 +837,7 @@ model CreditoSolidale {
   categoria_id        String       @db.Uuid
   importo_centesimi   Int
   scade_il            DateTime     @db.Timestamptz(6)
+  ultimo_avviso_il    DateTime?    @db.Timestamptz(6) // email settimanale (FR-CAR-03)
   stato               StatoCredito @default(attivo)
   richiesta_utilizzo_id String?    @unique @db.Uuid
   usato_il            DateTime?    @db.Timestamptz(6)

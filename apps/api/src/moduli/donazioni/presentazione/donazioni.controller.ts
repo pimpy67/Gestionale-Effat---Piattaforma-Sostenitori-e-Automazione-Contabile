@@ -1,0 +1,134 @@
+import { BadRequestException, Body, Controller, Get, Headers, HttpCode, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query, StreamableFile, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
+import { ApiBearerAuth, ApiBody, ApiConflictResponse, ApiConsumes, ApiCreatedResponse, ApiForbiddenResponse, ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
+import type { Identita } from "../../../comune/sicurezza/identita";
+import { DIMENSIONE_MASSIMA_SCANSIONE } from "../../famiglie/dominio/scansione";
+import { ServizioDatiFiscali } from "../applicazione/servizio-dati-fiscali";
+import { ServizioDonazioni } from "../applicazione/servizio-donazioni";
+import {
+  AnnullamentoDto, CheckoutDto, DatiFiscaliDto, DatiFiscaliRisposta, DonazioneAmministratoreRisposta, donazioneAmministratore, DonazioneRisposta, donazioneRisposta,
+  ElencoDonazioniDto, ImpegnoRisposta, PaginaDonazioniAmministratoreRisposta, PaginaDonazioniRisposta, QuietanzaDto,
+} from "./dto";
+
+export const ID = new ParseUUIDPipe({ exceptionFactory: () => new NotFoundException("Non trovato.") });
+const CHIAVE = /^[A-Za-z0-9-]{8,100}$/;
+
+export function chiaveValida(chiave: string | undefined): string | null {
+  if (chiave === undefined) return null;
+  if (!CHIAVE.test(chiave)) throw new BadRequestException("Idempotency-Key non valida.");
+  return chiave;
+}
+
+// Donare con bonifico (SOS-05). Chi dona vede solo le proprie donazioni (FR-VIS-01).
+@ApiTags("donazioni")
+@ApiBearerAuth()
+@Controller()
+export class DonazioniController {
+  constructor(
+    private readonly donazioni: ServizioDonazioni,
+    private readonly fiscali: ServizioDatiFiscali,
+  ) {}
+
+  @Get("me/dati-fiscali")
+  @Ruoli("simpatizzante", "sostenitore")
+  @ApiOperation({ summary: "I miei dati per la certificazione (SOS-02)" })
+  @ApiOkResponse({ type: DatiFiscaliRisposta })
+  async datiFiscali(@IdentitaCorrente() chi: Identita): Promise<DatiFiscaliRisposta> {
+    return datiFiscaliRisposta(await this.fiscali.leggi(chi.id));
+  }
+
+  @Patch("me/dati-fiscali")
+  @Ruoli("simpatizzante", "sostenitore")
+  @ApiOperation({ summary: "Completa i miei dati; il codice fiscale già registrato non si cambia da qui (FR-SEC-02)" })
+  @ApiOkResponse({ type: DatiFiscaliRisposta })
+  @ApiConflictResponse({ description: "Codice fiscale già registrato" })
+  async salvaDatiFiscali(@IdentitaCorrente() chi: Identita, @Body() dati: DatiFiscaliDto): Promise<DatiFiscaliRisposta> {
+    return datiFiscaliRisposta(await this.fiscali.salva(chi.id, dati));
+  }
+
+  @Post("checkout")
+  @Ruoli("simpatizzante", "sostenitore")
+  @ApiOperation({ summary: "Prende l'impegno con bonifico: IBAN e causale pronta, anche per email. Non prenota le richieste (FR-CAR-01)" })
+  @ApiHeader({ name: "Idempotency-Key", required: false, description: "La stessa chiave restituisce lo stesso impegno, senza doppioni" })
+  @ApiCreatedResponse({ type: ImpegnoRisposta })
+  @ApiConflictResponse({ description: "Richiesta già sostenuta, o bonifico già in attesa per la stessa voce" })
+  async checkout(@IdentitaCorrente() chi: Identita, @Body() dati: CheckoutDto, @Headers("idempotency-key") chiave?: string): Promise<ImpegnoRisposta> {
+    return { ...donazioneRisposta(await this.donazioni.impegna(chi.id, dati.voci, dati.regolaAccettata, chiaveValida(chiave))), conto: this.donazioni.conto };
+  }
+
+  @Get("me/donazioni")
+  @Ruoli("simpatizzante", "sostenitore")
+  @ApiOperation({ summary: "Le mie donazioni, le più recenti per prime (SOS-08)" })
+  @ApiOkResponse({ type: PaginaDonazioniRisposta })
+  async mie(@IdentitaCorrente() chi: Identita, @Query() { page, pageSize, stato, anno }: ElencoDonazioniDto): Promise<PaginaDonazioniRisposta> {
+    const { totale, righe } = await this.donazioni.elenca({ utenteId: chi.id, stato, anno }, page, pageSize);
+    return { items: righe.map(donazioneRisposta), page, pageSize, totalItems: totale };
+  }
+
+  @Get("me/donazioni/:id")
+  @Ruoli("simpatizzante", "sostenitore")
+  @ApiOperation({ summary: "Una mia donazione, con i dati per il bonifico" })
+  @ApiOkResponse({ type: ImpegnoRisposta })
+  @ApiForbiddenResponse()
+  async mia(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string): Promise<ImpegnoRisposta> {
+    return { ...donazioneRisposta(await this.donazioni.mia(id, chi)), conto: this.donazioni.conto };
+  }
+
+  @Post("donazioni/:id/quietanza")
+  @Ruoli("simpatizzante", "sostenitore")
+  @ApiOperation({ summary: "Carica la quietanza (PDF, JPG o PNG, fino a 10 MB): la donazione è dichiarata (FR-DON-01)" })
+  @ApiConsumes("multipart/form-data")
+  @ApiBody({
+    schema: {
+      type: "object",
+      required: ["quietanza", "importoCentesimi", "data"],
+      properties: { quietanza: { type: "string", format: "binary" }, importoCentesimi: { type: "integer", example: 18000 }, data: { type: "string", example: "2027-01-10" } },
+    },
+  })
+  @ApiCreatedResponse({ type: DonazioneRisposta })
+  @ApiForbiddenResponse({ description: "Impegno di un altro sostenitore" })
+  @ApiConflictResponse({ description: "Quietanza già caricata" })
+  @UseInterceptors(FileInterceptor("quietanza", { limits: { fileSize: DIMENSIONE_MASSIMA_SCANSIONE, files: 1 } }))
+  async quietanza(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string, @UploadedFile() file: { buffer: Buffer } | undefined, @Body() dati: QuietanzaDto): Promise<DonazioneRisposta> {
+    if (!file) throw new BadRequestException("Manca il file della quietanza.");
+    return donazioneRisposta(await this.donazioni.caricaQuietanza(id, chi, file.buffer, dati.importoCentesimi, dati.data));
+  }
+
+  @Get("donazioni/:id/quietanza")
+  @Ruoli("simpatizzante", "sostenitore", "amministratore")
+  @ApiOperation({ summary: "Il file della quietanza: solo chi l'ha caricata e l'amministratore; ogni lettura è registrata" })
+  @ApiOkResponse({ content: { "application/pdf": {}, "image/jpeg": {}, "image/png": {} } })
+  async leggiQuietanza(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string): Promise<StreamableFile> {
+    const { contenuto, tipo } = await this.donazioni.leggiQuietanza(id, chi);
+    return new StreamableFile(contenuto, { type: tipo.mime, disposition: `inline; filename="quietanza.${tipo.estensione}"` });
+  }
+
+  @Get("donazioni")
+  @Ruoli("amministratore")
+  @ApiOperation({ summary: "Tutte le donazioni, anche appena dichiarate (NFR-18)" })
+  @ApiOkResponse({ type: PaginaDonazioniAmministratoreRisposta })
+  async elenca(@Query() { page, pageSize, stato, anno }: ElencoDonazioniDto): Promise<PaginaDonazioniAmministratoreRisposta> {
+    const { totale, righe } = await this.donazioni.elenca({ stato, anno }, page, pageSize);
+    return { items: righe.map(donazioneAmministratore), page, pageSize, totalItems: totale };
+  }
+
+  @Post("donazioni/:id/annullamento")
+  @HttpCode(200)
+  @Ruoli("amministratore")
+  @ApiOperation({ summary: "Annulla la donazione con il motivo e riapre le richieste; non si cancella nulla (FR-DON-02)" })
+  @ApiOkResponse({ type: DonazioneAmministratoreRisposta })
+  @ApiConflictResponse({ description: "Donazione confermata, già annullata, o aiuto già partito" })
+  async annulla(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string, @Body() { motivo }: AnnullamentoDto): Promise<DonazioneAmministratoreRisposta> {
+    return donazioneAmministratore(await this.donazioni.annulla(id, motivo, chi.id));
+  }
+}
+
+function datiFiscaliRisposta({ sostenitore: s }: Awaited<ReturnType<ServizioDatiFiscali["leggi"]>>): DatiFiscaliRisposta {
+  return {
+    codiceFiscale: s?.codice_fiscale ?? null,
+    telefono: s?.telefono ?? null,
+    aventeDiritto: s?.avente_diritto_cf ? { nome: s.avente_diritto_nome ?? "", cognome: s.avente_diritto_cognome ?? "", codiceFiscale: s.avente_diritto_cf } : null,
+    opposizioneAgenziaEntrate: s?.opposizione_agenzia_entrate ?? false,
+  };
+}

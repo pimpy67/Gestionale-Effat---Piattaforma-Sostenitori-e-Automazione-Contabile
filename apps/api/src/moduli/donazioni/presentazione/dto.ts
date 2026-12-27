@@ -1,0 +1,187 @@
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { Type } from "class-transformer";
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsIn, IsInt, IsISO8601, IsOptional, IsString, Length, Matches, Max, MaxLength, Min, ValidateNested } from "class-validator";
+import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
+import type { DonazioneCompleta, DonazioneConSostenitore } from "../dati/repository-donazioni";
+import { decadeIl } from "../dominio/impegni";
+import { nomeQuota } from "../applicazione/voci";
+
+const IMPORTO = { message: "Scrivi un importo in euro maggiore di zero." };
+export const STATI = ["impegno", "dichiarata", "confermata", "annullata"] as const;
+
+export class VoceCheckoutDto {
+  @ApiProperty({ example: "RIC-0042", description: "Il codice della richiesta, oppure l'id della voce fissa" })
+  @IsString()
+  @MaxLength(40)
+  voce!: string;
+
+  @ApiPropertyOptional({ description: "Solo per le voci fisse, in centesimi" })
+  @IsOptional()
+  @IsInt(IMPORTO)
+  @Min(1, IMPORTO)
+  @Max(100_000_000, { message: "L'importo è troppo alto." })
+  importoCentesimi?: number;
+}
+
+export class CheckoutDto {
+  @ApiProperty({ type: [VoceCheckoutDto] })
+  @IsArray()
+  @ArrayMinSize(1, { message: "Il carrello è vuoto." })
+  @ArrayMaxSize(50, { message: "Troppe voci in una sola donazione." })
+  @ValidateNested({ each: true })
+  @Type(() => VoceCheckoutDto)
+  voci!: VoceCheckoutDto[];
+
+  @ApiProperty({ enum: ["bonifico"], description: "La carta arriva con Stripe (SOS-04)" })
+  @IsIn(["bonifico"], { message: "Per ora si può donare con bonifico." })
+  metodo!: "bonifico";
+
+  @ApiProperty({ description: "Ha letto e accettato \"Come funziona la tua donazione\" (SOS-05 AC-07)" })
+  @IsBoolean()
+  regolaAccettata!: boolean;
+}
+
+export class QuietanzaDto {
+  @Type(() => Number)
+  @IsInt(IMPORTO)
+  @Min(1, IMPORTO)
+  @Max(100_000_000, { message: "L'importo è troppo alto." })
+  importoCentesimi!: number;
+
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: "Scrivi la data del bonifico." })
+  @IsISO8601({ strict: true }, { message: "Scrivi la data del bonifico." })
+  data!: string;
+}
+
+export class AnnullamentoDto {
+  @ApiProperty({ example: "La quietanza non corrisponde a un bonifico reale" })
+  @IsString()
+  @Matches(/\S/, { message: "Scrivi il motivo." })
+  @Length(1, 500, { message: "Scrivi il motivo, al massimo 500 caratteri." })
+  motivo!: string;
+}
+
+export class ElencoDonazioniDto extends ParametriPaginazione {
+  @ApiPropertyOptional({ enum: STATI })
+  @IsOptional()
+  @IsIn(STATI)
+  stato?: (typeof STATI)[number];
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(2000)
+  @Max(2100)
+  anno?: number;
+}
+
+export class AventeDirittoDto {
+  @ApiProperty() @IsString() @Matches(/\S/, { message: "Scrivi il nome." }) @MaxLength(100) nome!: string;
+  @ApiProperty() @IsString() @Matches(/\S/, { message: "Scrivi il cognome." }) @MaxLength(100) cognome!: string;
+  @ApiProperty() @IsString() @MaxLength(30) codiceFiscale!: string;
+}
+
+export class DatiFiscaliDto {
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(30) codiceFiscale?: string;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  @IsOptional()
+  @Matches(/^$|^\+?[0-9 ./-]{6,25}$/, { message: "Il numero di telefono non è valido." })
+  telefono?: string | null;
+
+  @ApiPropertyOptional({ type: AventeDirittoDto, nullable: true, description: "null = la detrazione spetta a chi dona" })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => AventeDirittoDto)
+  aventeDiritto?: AventeDirittoDto | null;
+
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() opposizioneAgenziaEntrate?: boolean;
+}
+
+export class DatiFiscaliRisposta {
+  @ApiProperty({ type: String, nullable: true }) codiceFiscale!: string | null;
+  @ApiProperty({ type: String, nullable: true }) telefono!: string | null;
+  @ApiProperty({ type: AventeDirittoDto, nullable: true }) aventeDiritto!: AventeDirittoDto | null;
+  @ApiProperty() opposizioneAgenziaEntrate!: boolean;
+}
+
+export class ContoRisposta {
+  @ApiProperty() iban!: string;
+  @ApiProperty() intestatario!: string;
+}
+
+export class QuotaRisposta {
+  @ApiProperty() nome!: string;
+  @ApiProperty() importoCentesimi!: number;
+  @ApiProperty({ type: String, nullable: true, description: "pagato, in_corso, realizzato, rendicontato; in_attesa_di_consegna per una voce fissa; null per le altre" }) statoAiuto!: string | null;
+}
+
+export class CreditoBreveRisposta {
+  @ApiProperty() id!: string;
+  @ApiProperty() importoCentesimi!: number;
+  @ApiProperty({ enum: ["attivo", "usato", "scaduto"] }) stato!: string;
+  @ApiProperty() scadeIl!: string;
+}
+
+export class DonazioneRisposta {
+  @ApiProperty() id!: string;
+  @ApiProperty() importoCentesimi!: number;
+  @ApiProperty() metodo!: string;
+  @ApiProperty({ enum: STATI }) stato!: string;
+  @ApiProperty({ description: "La data del bonifico; per un impegno, quando è stato preso" }) data!: string;
+  @ApiProperty({ type: String, nullable: true }) causale!: string | null;
+  @ApiProperty({ type: String, nullable: true, description: "Solo per un impegno: entro quando caricare la quietanza" }) decadeIl!: string | null;
+  @ApiProperty({ type: String, nullable: true }) motivoAnnullamento!: string | null;
+  @ApiProperty() conQuietanza!: boolean;
+  @ApiProperty({ type: [QuotaRisposta] }) quote!: QuotaRisposta[];
+  @ApiProperty({ type: CreditoBreveRisposta, nullable: true }) credito!: CreditoBreveRisposta | null;
+}
+
+export class ImpegnoRisposta extends DonazioneRisposta {
+  @ApiProperty({ type: ContoRisposta, nullable: true, description: "Dove fare il bonifico" }) conto!: ContoRisposta | null;
+}
+
+export class DonazioneAmministratoreRisposta extends DonazioneRisposta {
+  @ApiProperty() sostenitore!: string;
+  @ApiProperty() email!: string;
+}
+
+export class PaginaDonazioniRisposta {
+  @ApiProperty({ type: [DonazioneRisposta] }) items!: DonazioneRisposta[];
+  @ApiProperty() page!: number;
+  @ApiProperty() pageSize!: number;
+  @ApiProperty() totalItems!: number;
+}
+
+export class PaginaDonazioniAmministratoreRisposta {
+  @ApiProperty({ type: [DonazioneAmministratoreRisposta] }) items!: DonazioneAmministratoreRisposta[];
+  @ApiProperty() page!: number;
+  @ApiProperty() pageSize!: number;
+  @ApiProperty() totalItems!: number;
+}
+
+export function donazioneRisposta(d: DonazioneCompleta): DonazioneRisposta {
+  return {
+    id: d.id,
+    importoCentesimi: d.importo_centesimi,
+    metodo: d.metodo,
+    stato: d.stato,
+    data: d.pagata_il.toISOString(),
+    causale: d.causale,
+    decadeIl: d.stato === "impegno" ? decadeIl(d.creato_il).toISOString() : null,
+    motivoAnnullamento: d.motivo_annullamento,
+    conQuietanza: d.quietanza !== null,
+    quote: d.quote.map((q) => ({
+      nome: nomeQuota(q),
+      importoCentesimi: q.importo_centesimi,
+      statoAiuto: d.stato === "impegno" || d.stato === "annullata" ? null : (q.intervento?.stato ?? (q.categoria ? "in_attesa_di_consegna" : null)),
+    })),
+    credito: d.credito_solidale && { id: d.credito_solidale.id, importoCentesimi: d.credito_solidale.importo_centesimi, stato: d.credito_solidale.stato, scadeIl: d.credito_solidale.scade_il.toISOString() },
+  };
+}
+
+export function donazioneAmministratore(d: DonazioneConSostenitore): DonazioneAmministratoreRisposta {
+  const { nome, cognome, ragione_sociale, email } = d.sostenitore;
+  return { ...donazioneRisposta(d), sostenitore: ragione_sociale ?? `${nome ?? ""} ${cognome ?? ""}`.trim(), email };
+}
