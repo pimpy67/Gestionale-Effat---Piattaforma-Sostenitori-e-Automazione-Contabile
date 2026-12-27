@@ -1323,3 +1323,19 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 **Verifica**
 - E2e: 138 su 138. Unit API: 663 su 663. Web: 145 su 145. Prova nel browser su un database temporaneo, con una pagina di pagamento finta al posto di Stripe.
 - Prova con lo Stripe vero in modalità di prova: Andrea ha pagato 180 euro con la carta finta. Il controllo periodico ha registrato la donazione prima del ritorno di chi ha pagato, e al ritorno non si è duplicata. La notifica firmata si prova con Stripe quando il gestionale sarà su un server raggiungibile da internet.
+
+## 27/12/2026 (decima parte) – Profilo del sostenitore (SOS-09)
+
+**Fatto**
+- Pagina "Il tuo profilo": nome e cognome, dati per la detrazione, email da ricevere, cambio email, cambio password, verifica in due passaggi, richiesta di cancellazione.
+- Cambio email: serve la password. Il link arriva alla nuova email e un avviso alla vecchia; fino alla conferma si entra con la vecchia.
+- La richiesta di cancellazione arriva all'amministratore tra le segnalazioni. Chi la manda legge che i dati delle donazioni restano 10 anni.
+- Nome, cognome ed email cambiano anche nell'anagrafica di chi dona.
+
+**Scelte da confermare**
+- Chi non ha ancora scelto riceve promemoria e novità, ma non la newsletter. Le email di novità e la newsletter non ci sono ancora: per ora il gestionale conserva la scelta.
+- Si possono spegnere il promemoria del rinnovo e l'email settimanale del credito. L'avviso che un credito sta per scadere, i promemoria della quietanza e le conferme partono sempre.
+- Cambio IBAN con approvazione (AC-03): non fatto. Oggi il gestionale non raccoglie IBAN; arrivano con gli estratti conto (M5). Proposta: farlo allora.
+
+**Verifica**
+- E2e: 144 su 144. Unit API: 663 su 663. Web: 151 su 151. Prova nel browser su un database temporaneo, senza errori.
