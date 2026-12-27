@@ -1538,6 +1538,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/interventi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gli aiuti pagati, con le prove che mancano: prima i più vecchi */
+        get: operations["InterventiController_elenca"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/interventi/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Un intervento con la sua checklist */
+        get: operations["InterventiController_leggi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Segna a che punto è l'aiuto, finché non è rendicontato */
+        patch: operations["InterventiController_stato"];
+        trace?: never;
+    };
+    "/api/v1/interventi/{id}/prove/{provaId}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Carica una foto o un PDF per una voce della checklist (AC-01, AC-02) */
+        post: operations["InterventiController_carica"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/interventi/{id}/file/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Elimina una prova caricata per errore (AC-07) */
+        delete: operations["InterventiController_elimina"];
+        options?: never;
+        head?: never;
+        /** Nasconde una prova caricata per errore, o la mostra di nuovo (AC-07) */
+        patch: operations["InterventiController_nascondi"];
+        trace?: never;
+    };
+    "/api/v1/me/interventi/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Un aiuto che ho sostenuto, con le prove (SOS-07 AC-02) */
+        get: operations["InterventiController_mio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notizie": {
         parameters: {
             query?: never;
@@ -2563,6 +2650,81 @@ export interface components {
             importoCentesimi: number;
             /** @description La referente ha confermato che il bambino è il suo (AMM-09 AC-04) */
             confermatoDallaReferente: boolean;
+        };
+        InterventoRigaRisposta: {
+            id: string;
+            categoria: string;
+            titolo: string | null;
+            /** @enum {string} */
+            stato: "pagato" | "in_corso" | "realizzato" | "rendicontato";
+            dal: string;
+            rendicontatoIl: string | null;
+            codiceRichiesta: string | null;
+            /** @description Il nome del bambino con il codice, o il codice della famiglia */
+            beneficiario: string;
+            villaggio: string | null;
+            proveMancanti: string[];
+        };
+        PaginaInterventiRisposta: {
+            items: components["schemas"]["InterventoRigaRisposta"][];
+            page: number;
+            pageSize: number;
+            totalItems: number;
+        };
+        FileProvaRisposta: {
+            id: string;
+            /** @enum {string} */
+            tipo: "foto" | "documento";
+            nascosto: boolean;
+            testo: string | null;
+            creatoIl: string;
+        };
+        ProvaRisposta: {
+            id: string;
+            nome: string;
+            /** @description Quando è arrivata la prima prova; null se manca */
+            completataIl: string | null;
+            file: components["schemas"]["FileProvaRisposta"][];
+        };
+        InterventoRisposta: {
+            id: string;
+            categoria: string;
+            titolo: string | null;
+            /** @enum {string} */
+            stato: "pagato" | "in_corso" | "realizzato" | "rendicontato";
+            dal: string;
+            rendicontatoIl: string | null;
+            codiceRichiesta: string | null;
+            /** @description Il nome del bambino con il codice, o il codice della famiglia */
+            beneficiario: string;
+            villaggio: string | null;
+            proveMancanti: string[];
+            /** @description false: chi dona vede solo lo stato e le date (VOL-01 AC-03) */
+            consensoFoto: boolean;
+            prove: components["schemas"]["ProvaRisposta"][];
+        };
+        StatoInterventoDto: {
+            /**
+             * @description "Rendicontato" non si sceglie: arriva con l'ultima prova
+             * @enum {string}
+             */
+            stato: "pagato" | "in_corso" | "realizzato";
+        };
+        NascondiProvaDto: {
+            nascosto: boolean;
+        };
+        InterventoSostenutoRisposta: {
+            id: string;
+            categoria: string;
+            titolo: string | null;
+            /** @enum {string} */
+            stato: "pagato" | "in_corso" | "realizzato" | "rendicontato";
+            dal: string;
+            rendicontatoIl: string | null;
+            nomeBambino: string | null;
+            /** @description false: si vedono stato e date ma non le foto (SOS-07 AC-03) */
+            consensoFoto: boolean;
+            prove: components["schemas"]["ProvaRisposta"][];
         };
         NotiziaRisposta: {
             id: string;
@@ -5505,6 +5667,230 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PaginaBambiniLiberiRisposta"];
                 };
+            };
+        };
+    };
+    InterventiController_elenca: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Campo di ordinamento; con "-" davanti è decrescente */
+                sort?: string;
+                mostra?: "da_rendicontare" | "rendicontati";
+                /** @description Nome o codice del bambino, codice della famiglia, villaggio, tipo di aiuto, codice o titolo della richiesta */
+                testo?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaInterventiRisposta"];
+                };
+            };
+        };
+    };
+    InterventiController_leggi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterventoRisposta"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InterventiController_stato: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatoInterventoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterventoRisposta"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Già rendicontato */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InterventiController_carica: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                provaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description JPG, PNG o PDF, fino a 10 MB
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterventoRisposta"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InterventiController_elimina: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterventoRisposta"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InterventiController_nascondi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NascondiProvaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterventoRisposta"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InterventiController_mio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterventoSostenutoRisposta"];
+                };
+            };
+            /** @description Non esiste, o non l'ho sostenuto io */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

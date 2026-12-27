@@ -878,5 +878,58 @@
     "importo": "Quota annuale in euro",
     "referente": "La referente ha confermato che {{nome}} è il suo bambino",
     "conferma": "Conferma il collegamento"
+  },
+  "interventi": {
+    "titolo": "Interventi e prove",
+    "scheda": "Intervento",
+    "spiega": "Gli aiuti già pagati. Quando arrivano tutte le prove richieste, l'aiuto risulta rendicontato e chi ha donato vede le foto.",
+    "viste": {
+      "da_rendicontare": "Con prove mancanti",
+      "rendicontati": "Rendicontati"
+    },
+    "cerca": "Cerca per nome, codice, villaggio o tipo di aiuto",
+    "trovati_one": "{{count}} intervento",
+    "trovati_other": "{{count}} interventi",
+    "trovati_many": "{{count}} interventi",
+    "pagatoIl": "pagato il {{data}}",
+    "mancano": "Mancano: {{prove}}",
+    "stato": "A che punto è",
+    "completo": "Rendicontato il {{data}}: ci sono tutte le prove.",
+    "senzaConsenso": "La famiglia non ha dato il consenso alle foto per chi dona. Le prove si caricano lo stesso, ma chi ha donato vede solo lo stato e le date, e le foto non si possono aprire.",
+    "prove": "Prove richieste",
+    "proveNota": "Chi ha donato vede subito quello che carichi. Controlla che le foto siano di questo aiuto.",
+    "manca": "Manca ancora.",
+    "arrivata_one": "{{count}} file, dal {{data}}",
+    "arrivata_other": "{{count}} file, dal {{data}}",
+    "arrivata_many": "{{count}} file, dal {{data}}",
+    "fileDi": "File di: {{nome}}",
+    "apriFoto": "Apri la foto",
+    "apriDocumento": "Apri il documento",
+    "nascosta": "nascosta a chi ha donato",
+    "nascondi": "Nascondi",
+    "mostra": "Mostra di nuovo",
+    "elimina": "Elimina",
+    "eliminaDavvero": "Sì, elimina per sempre",
+    "file": "Foto o PDF per: {{nome}}",
+    "carica": "Carica",
+    "riprova": "Riprova",
+    "avanzamento": "Carico {{fatti}} di {{totale}}…",
+    "caricati_one": "{{count}} file caricato.",
+    "caricati_other": "{{count}} file caricati.",
+    "caricati_many": "{{count}} file caricati.",
+    "nonCaricati": "Non caricati: {{nomi}}. Si possono caricare solo foto JPG o PNG e PDF, fino a 10 MB. Se il file va bene, riprova.",
+    "troppi": "Al massimo {{massimo}} file alla volta."
+  },
+  "aiuto": {
+    "titolo": "Il tuo aiuto",
+    "dal": "donato il {{data}}",
+    "stati": {
+      "pagato": "Abbiamo ricevuto la tua donazione: l'aiuto sta per partire.",
+      "in_corso": "L'aiuto è in corso.",
+      "realizzato": "L'aiuto è arrivato: aspettiamo le ultime prove.",
+      "rendicontato": "L'aiuto è arrivato. Grazie!"
+    },
+    "arrivata": "Arrivata il {{data}}",
+    "inAttesa": "Ancora in attesa."
   }
 }

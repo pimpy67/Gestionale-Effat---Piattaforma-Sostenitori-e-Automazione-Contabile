@@ -18,6 +18,9 @@ import AreaRiservata from "./pagine/area-riservata/AreaRiservata";
 import Accesso from "./pagine/area-riservata/accesso/Accesso";
 import ConfermaEmail from "./pagine/area-riservata/accesso/ConfermaEmail";
 import ConfermaNuovaEmail from "./pagine/area-riservata/accesso/ConfermaNuovaEmail";
+import Interventi from "./pagine/amministrazione/interventi/Interventi";
+import SchedaIntervento from "./pagine/amministrazione/interventi/SchedaIntervento";
+import SchedaAiuto from "./pagine/donazioni/SchedaAiuto";
 import Padrini from "./pagine/amministrazione/padrini/Padrini";
 import Profilo from "./pagine/area-riservata/profilo/Profilo";
 import EntraOspite from "./pagine/area-riservata/accesso/EntraOspite";
@@ -227,6 +230,30 @@ export default function App() {
                 <PaginaProtetta>
                   <Crediti />
                 </PaginaProtetta>
+              }
+            />
+            <Route
+              path="/sostegni/aiuti/:id"
+              element={
+                <PaginaProtetta>
+                  <SchedaAiuto />
+                </PaginaProtetta>
+              }
+            />
+            <Route
+              path="/amministrazione/interventi"
+              element={
+                <PaginaAmministratore permesso="carica_prove">
+                  <Interventi />
+                </PaginaAmministratore>
+              }
+            />
+            <Route
+              path="/amministrazione/interventi/:id"
+              element={
+                <PaginaAmministratore permesso="carica_prove">
+                  <SchedaIntervento />
+                </PaginaAmministratore>
               }
             />
             <Route

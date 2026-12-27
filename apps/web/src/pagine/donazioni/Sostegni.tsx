@@ -58,7 +58,7 @@ export function Sostegni() {
             {dati.interventi.map((i) => (
               <li key={i.id}>
                 <div>
-                  {i.titolo ?? i.categoria} <span className="nota">{[i.titolo && i.categoria, i.nomeBambino, dataLeggibile(i.dal)].filter(Boolean).join(" · ")}</span>
+                  <Link to={`/sostegni/aiuti/${i.id}`}>{i.titolo ?? i.categoria}</Link> <span className="nota">{[i.titolo && i.categoria, i.nomeBambino, dataLeggibile(i.dal)].filter(Boolean).join(" · ")}</span>
                 </div>
                 <span>{t(`sostegni.stati.${i.stato}`)}</span>
               </li>
