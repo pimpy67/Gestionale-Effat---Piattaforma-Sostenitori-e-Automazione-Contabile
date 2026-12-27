@@ -57,7 +57,7 @@ describe("scheda della categoria (FR-CAT-01, FR-INT-04)", () => {
     expect(await screen.findByText("Modifiche salvate.")).toBeInTheDocument();
     expect(api.PATCH).toHaveBeenCalledWith("/api/v1/categorie/{id}", {
       ...percorso,
-      body: { nome: "Materassi", gruppo: null, tipo: "voce_fissa", costoListinoCentesimi: 3550, capitoloId: "cap1", inVetrina: true },
+      body: { nome: "Materassi", gruppo: null, tipo: "voce_fissa", costoListinoCentesimi: 3550, capitoloId: "cap1", inVetrina: true, adozione: false },
     });
   });
 

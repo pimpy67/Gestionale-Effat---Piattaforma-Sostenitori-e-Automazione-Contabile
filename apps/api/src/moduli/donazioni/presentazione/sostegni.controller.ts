@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, HttpCode, NotFoundException, Param, Post, Query } from "@nestjs/common";
-import { ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiHeader, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
 import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
 import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
@@ -46,6 +46,7 @@ export class SostegniController {
   @ApiCreatedResponse({ type: ImpegnoRisposta })
   @ApiForbiddenResponse()
   @ApiConflictResponse({ description: "Anno già pagato, bonifico già in attesa o adozione chiusa" })
+  @ApiHeader({ name: "idempotency-key", required: false, description: "La stessa chiave restituisce lo stesso impegno, senza doppioni" })
   async rinnova(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string, @Body() { regolaAccettata }: RinnovoDto, @Headers("idempotency-key") chiave?: string): Promise<ImpegnoRisposta> {
     if (!regolaAccettata) throw new ErroreValidazione([{ campo: "regolaAccettata", messaggio: "Per donare leggi e accetta “Come funziona la tua donazione”." }]);
     const annualitaId = await this.adozioni.annualitaDaPagare(id, chi.id);

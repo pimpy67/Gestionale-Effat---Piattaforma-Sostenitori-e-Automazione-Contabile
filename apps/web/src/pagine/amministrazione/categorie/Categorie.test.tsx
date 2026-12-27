@@ -86,7 +86,7 @@ describe("elenco delle categorie (FR-CAT-01)", () => {
     fireEvent.submit(screen.getByRole("form"));
     expect(await screen.findByText("scheda")).toBeInTheDocument();
     expect(api.POST).toHaveBeenCalledWith("/api/v1/categorie", {
-      body: { nome: "Capre", gruppo: null, tipo: "voce_fissa", costoListinoCentesimi: 4500, capitoloId: "cap1", inVetrina: true },
+      body: { nome: "Capre", gruppo: null, tipo: "voce_fissa", costoListinoCentesimi: 4500, capitoloId: "cap1", inVetrina: true, adozione: false },
     });
   });
 

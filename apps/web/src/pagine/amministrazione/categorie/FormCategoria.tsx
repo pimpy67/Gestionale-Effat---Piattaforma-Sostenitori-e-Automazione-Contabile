@@ -32,6 +32,7 @@ export function FormCategoria({ titolo, iniziale, invio, testoSalva, salva, chil
   const [costo, setCosto] = useState(perCampo(iniziale?.costoListinoCentesimi ?? null));
   const [capitoloId, setCapitoloId] = useState(iniziale?.capitoloId ?? "");
   const [inVetrina, setInVetrina] = useState(iniziale?.inVetrina ?? true);
+  const [adozione, setAdozione] = useState(iniziale?.adozione ?? false);
   const [capitoli, setCapitoli] = useState<Capitolo[]>([]);
   const [errori, setErrori] = useState<{ nome?: string; costo?: string; capitolo?: string }>({});
   const { invia: leggi, errore: erroreCapitoli } = useInvio();
@@ -58,7 +59,7 @@ export function FormCategoria({ titolo, iniziale, invio, testoSalva, salva, chil
     };
     setErrori(trovati);
     if (costoListinoCentesimi === undefined || trovati.costo || trovati.nome || trovati.capitolo) return;
-    salva({ nome: nome.trim(), gruppo: gruppo.trim() || null, tipo, costoListinoCentesimi, capitoloId, inVetrina });
+    salva({ nome: nome.trim(), gruppo: gruppo.trim() || null, tipo, costoListinoCentesimi, capitoloId, inVetrina, adozione: adozione && tipo === "richiesta_personale" });
   }
 
   return (
@@ -111,6 +112,14 @@ export function FormCategoria({ titolo, iniziale, invio, testoSalva, salva, chil
         {t("categorie.inVetrina")}
       </IonCheckbox>
       <p className="nota">{t("categorie.notaVetrina")}</p>
+      {tipo === "richiesta_personale" && (
+        <>
+          <IonCheckbox className="casella-modulo" labelPlacement="end" justify="start" checked={adozione} onIonChange={(e) => setAdozione(e.detail.checked)}>
+            {t("categorie.adozione")}
+          </IonCheckbox>
+          <p className="nota">{t("categorie.notaAdozione")}</p>
+        </>
+      )}
       {invio.errore && <Avviso tipo="errore">{invio.errore}</Avviso>}
       {children}
       <IonButton type="submit" disabled={invio.inCorso}>

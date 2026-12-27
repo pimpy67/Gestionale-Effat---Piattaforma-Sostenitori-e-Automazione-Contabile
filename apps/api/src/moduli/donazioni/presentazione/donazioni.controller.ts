@@ -50,7 +50,7 @@ export class DonazioniController {
   @Post("checkout")
   @Ruoli("simpatizzante", "sostenitore")
   @ApiOperation({ summary: "Prende l'impegno con bonifico: IBAN e causale pronta, anche per email. Non prenota le richieste (FR-CAR-01)" })
-  @ApiHeader({ name: "Idempotency-Key", required: false, description: "La stessa chiave restituisce lo stesso impegno, senza doppioni" })
+  @ApiHeader({ name: "idempotency-key", required: false, description: "La stessa chiave restituisce lo stesso impegno, senza doppioni" })
   @ApiCreatedResponse({ type: ImpegnoRisposta })
   @ApiConflictResponse({ description: "Richiesta già sostenuta, o bonifico già in attesa per la stessa voce" })
   async checkout(@IdentitaCorrente() chi: Identita, @Body() dati: CheckoutDto, @Headers("idempotency-key") chiave?: string): Promise<ImpegnoRisposta> {

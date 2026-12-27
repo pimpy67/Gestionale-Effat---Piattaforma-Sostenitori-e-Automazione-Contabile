@@ -7,6 +7,8 @@ import Categorie from "./pagine/amministrazione/categorie/Categorie";
 import SchedaCategoria from "./pagine/amministrazione/categorie/SchedaCategoria";
 import Famiglie from "./pagine/amministrazione/famiglie/Famiglie";
 import SchedaFamiglia from "./pagine/amministrazione/famiglie/SchedaFamiglia";
+import Adozioni from "./pagine/amministrazione/donazioni/Adozioni";
+import DonazioniAmministratore from "./pagine/amministrazione/donazioni/Donazioni";
 import Notizie from "./pagine/amministrazione/notizie/Notizie";
 import Richieste from "./pagine/amministrazione/richieste/Richieste";
 import SchedaRichiesta from "./pagine/amministrazione/richieste/SchedaRichiesta";
@@ -19,6 +21,11 @@ import EntraOspite from "./pagine/area-riservata/accesso/EntraOspite";
 import NuovaPassword from "./pagine/area-riservata/accesso/NuovaPassword";
 import PasswordDimenticata from "./pagine/area-riservata/accesso/PasswordDimenticata";
 import Registrazione from "./pagine/area-riservata/accesso/Registrazione";
+import Crediti from "./pagine/donazioni/Crediti";
+import Dona from "./pagine/donazioni/Dona";
+import Donazioni from "./pagine/donazioni/Donazioni";
+import SchedaDonazione from "./pagine/donazioni/SchedaDonazione";
+import SchedaSostegno from "./pagine/donazioni/SchedaSostegno";
 import Carrello from "./pagine/vetrina/Carrello";
 import RichiestaInVetrina from "./pagine/vetrina/RichiestaInVetrina";
 import Vetrina from "./pagine/vetrina/Vetrina";
@@ -166,6 +173,62 @@ export default function App() {
               element={
                 <PaginaAmministratore permesso="prepara_richieste">
                   <SchedaRichiesta />
+                </PaginaAmministratore>
+              }
+            />
+            <Route
+              path="/dona"
+              element={
+                <PaginaProtetta>
+                  <Dona />
+                </PaginaProtetta>
+              }
+            />
+            <Route
+              path="/donazioni"
+              element={
+                <PaginaProtetta>
+                  <Donazioni />
+                </PaginaProtetta>
+              }
+            />
+            <Route
+              path="/donazioni/:id"
+              element={
+                <PaginaProtetta>
+                  <SchedaDonazione />
+                </PaginaProtetta>
+              }
+            />
+            <Route
+              path="/crediti"
+              element={
+                <PaginaProtetta>
+                  <Crediti />
+                </PaginaProtetta>
+              }
+            />
+            <Route
+              path="/sostegni/:codice"
+              element={
+                <PaginaProtetta>
+                  <SchedaSostegno />
+                </PaginaProtetta>
+              }
+            />
+            <Route
+              path="/amministrazione/donazioni"
+              element={
+                <PaginaAmministratore>
+                  <DonazioniAmministratore />
+                </PaginaAmministratore>
+              }
+            />
+            <Route
+              path="/amministrazione/adozioni"
+              element={
+                <PaginaAmministratore>
+                  <Adozioni />
                 </PaginaAmministratore>
               }
             />

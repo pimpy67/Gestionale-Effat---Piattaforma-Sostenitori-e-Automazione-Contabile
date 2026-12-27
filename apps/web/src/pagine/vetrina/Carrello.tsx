@@ -5,15 +5,18 @@ import { Avviso } from "../../componenti/Avviso";
 import { Caricamento } from "../../componenti/Caricamento";
 import { PaginaGestione } from "../../componenti/PaginaGestione";
 import { inEuro } from "../../servizi/importi";
+import { puoDonare } from "../../sessione/PaginaAmministratore";
+import { ComeFunziona } from "../donazioni/ComeFunziona";
 import { useSessione } from "../../sessione/ContestoSessione";
 import { titoloRichiesta } from "./testi";
 import { useSelezione, type VoceScelta } from "./useSelezione";
 
-// Il carrello solidale e i preferiti (SOS-03, FR-SOS-02). Il pagamento arriva con SOS-04 e SOS-05.
+// Il carrello solidale e i preferiti (SOS-03, FR-SOS-02). Da qui si passa alla donazione (SOS-05).
 export default function Carrello() {
   const { t } = useTranslation();
   const { stato } = useSessione();
   const { attiva, selezione, errore, inCorso, metti, togli, dimentica } = useSelezione();
+  const dona = stato.fase === "autenticato" && puoDonare(stato.profilo);
   const ospite = stato.fase === "autenticato" && stato.profilo.tipo === "ospite";
 
   const titolo = (v: VoceScelta) => (v.richiesta ? titoloRichiesta(t, v.richiesta) : v.categoria.nome);
@@ -65,7 +68,10 @@ export default function Carrello() {
                 <strong>{t("carrello.totale", { importo: inEuro(selezione.carrello.totaleCentesimi) })}</strong>
               </p>
               <p className="nota">{t("carrello.nonPrenota")}</p>
-              {ospite ? <IonButton routerLink="/registrazione">{t("vetrina.registratiPerDonare")}</IonButton> : <p>{t("carrello.pagamentoInArrivo")}</p>}
+              {ospite ? <IonButton routerLink="/registrazione">{t("vetrina.registratiPerDonare")}</IonButton> : null}
+              {dona && selezione.carrello.totaleCentesimi > 0 && <IonButton routerLink="/dona">{t("dona.titolo")}</IonButton>}
+              {!ospite && !dona && <p className="nota">{t("carrello.nonDonatore")}</p>}
+              <ComeFunziona />
             </>
           )}
           <h2>{t("carrello.preferiti")}</h2>

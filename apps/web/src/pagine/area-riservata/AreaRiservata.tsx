@@ -3,10 +3,10 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useSessione } from "../../sessione/ContestoSessione";
 import { ElencoNotizie } from "../vetrina/ElencoNotizie";
-import { puoGestire } from "../../sessione/PaginaAmministratore";
+import { Sostegni } from "../donazioni/Sostegni";
+import { puoDonare, puoGestire } from "../../sessione/PaginaAmministratore";
 
-// Pagina provvisoria dell'area riservata: mostra chi è entrato e permette di uscire.
-// Le sezioni vere (SOS-07, SOS-08, profilo) arriveranno con i loro moduli.
+// L'area riservata: le sezioni dipendono dai ruoli. Chi dona trova i suoi sostegni (SOS-07); il profilo arriverà con SOS-09.
 export default function AreaRiservata() {
   const { t } = useTranslation();
   const { stato, esci } = useSessione();
@@ -45,6 +45,12 @@ export default function AreaRiservata() {
         {profilo.ruoli.includes("amministratore") && (
           <IonButton routerLink="/amministrazione/notizie">{t("notizie.titolo")}</IonButton>
         )}
+        {profilo.ruoli.includes("amministratore") && (
+          <IonButton routerLink="/amministrazione/donazioni">{t("gestioneDonazioni.titolo")}</IonButton>
+        )}
+        {profilo.ruoli.includes("amministratore") && (
+          <IonButton routerLink="/amministrazione/adozioni">{t("adozioni.titolo")}</IonButton>
+        )}
         {puoGestire(profilo, "prepara_richieste") && (
           <IonButton routerLink="/amministrazione/richieste">{t("richieste.titolo")}</IonButton>
         )}
@@ -54,7 +60,7 @@ export default function AreaRiservata() {
         <IonButton routerLink="/vetrina" fill="outline">
           {t("vetrina.apri")}
         </IonButton>
-        <p>{t("areaRiservata.inCostruzione")}</p>
+        {puoDonare(profilo) && <Sostegni />}
         <ElencoNotizie />
       </IonContent>
     </IonPage>

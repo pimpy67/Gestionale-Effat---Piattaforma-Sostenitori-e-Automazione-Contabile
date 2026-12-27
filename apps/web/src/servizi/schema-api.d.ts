@@ -990,6 +990,348 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/dati-fiscali": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** I miei dati per la certificazione (SOS-02) */
+        get: operations["DonazioniController_datiFiscali"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Completa i miei dati; il codice fiscale già registrato non si cambia da qui (FR-SEC-02) */
+        patch: operations["DonazioniController_salvaDatiFiscali"];
+        trace?: never;
+    };
+    "/api/v1/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prende l'impegno con bonifico: IBAN e causale pronta, anche per email. Non prenota le richieste (FR-CAR-01) */
+        post: operations["DonazioniController_checkout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/donazioni": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Le mie donazioni, le più recenti per prime (SOS-08) */
+        get: operations["DonazioniController_mie"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/donazioni/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Una mia donazione, con i dati per il bonifico */
+        get: operations["DonazioniController_mia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/donazioni/{id}/quietanza": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Il file della quietanza: solo chi l'ha caricata e l'amministratore; ogni lettura è registrata */
+        get: operations["DonazioniController_leggiQuietanza"];
+        put?: never;
+        /** Carica la quietanza (PDF, JPG o PNG, fino a 10 MB): la donazione è dichiarata (FR-DON-01) */
+        post: operations["DonazioniController_quietanza"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/donazioni": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tutte le donazioni, anche appena dichiarate (NFR-18) */
+        get: operations["DonazioniController_elenca"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/donazioni/{id}/annullamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Annulla la donazione con il motivo e riapre le richieste; non si cancella nulla (FR-DON-02) */
+        post: operations["DonazioniController_annulla"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/sostegni": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Le mie adozioni, con gli anni pagati, e gli interventi che ho sostenuto (SOS-07) */
+        get: operations["SostegniController_sostegni"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/adozioni/{id}/rinnovo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rinnova l'adozione con bonifico: poi si carica la quietanza come per ogni donazione (FR-ADO-04) */
+        post: operations["SostegniController_rinnova"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/crediti": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** I miei crediti solidali, con le richieste compatibili (SOS-06) */
+        get: operations["SostegniController_mieiCrediti"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/crediti/{id}/utilizzo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Usa il credito per una richiesta dello stesso tipo e importo, senza un nuovo pagamento */
+        post: operations["SostegniController_usaCredito"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/riepiloghi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quanto ho donato ogni anno: donazioni dichiarate e confermate (SOS-08 AC-07) */
+        get: operations["SostegniController_riepiloghi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/segnalazioni": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Segnala un errore all'amministratore (SOS-08 AC-03) */
+        post: operations["SostegniController_segnala"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/richieste-certificazione": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chiede una copia della certificazione di un anno (SOS-08 AC-04) */
+        post: operations["SostegniController_certificazione"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/adozioni": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Le adozioni con le annualità; anche solo quelle non rinnovate (AMM-03 AC-06) */
+        get: operations["GestioneSostegniController_elencaAdozioni"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/adozioni/{id}/annualita": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gli anni di un'adozione: pagati, in attesa, non rinnovati */
+        get: operations["GestioneSostegniController_annualita"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/adozioni/{id}/chiusura": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chiude l'adozione con data e motivo: il bambino torna disponibile (AMM-03 AC-01) */
+        post: operations["GestioneSostegniController_chiudi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crediti": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** I crediti solidali, dal più vicino alla scadenza */
+        get: operations["GestioneSostegniController_elencaCrediti"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/segnalazioni": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quello che l'amministratore deve controllare: differenze di importo, errori segnalati, copie della certificazione */
+        get: operations["GestioneSostegniController_segnalazioni"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/segnalazioni/{id}/chiusura": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Segna la segnalazione come risolta */
+        post: operations["GestioneSostegniController_chiudiSegnalazione"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notizie": {
         parameters: {
             query?: never;
@@ -1424,6 +1766,7 @@ export interface components {
             costoListinoCentesimi: number | null;
             capitoloId: string;
             inVetrina: boolean;
+            adozione: boolean;
             vociChecklist: components["schemas"]["VoceChecklistRisposta"][];
         };
         CreaCategoriaDto: {
@@ -1439,6 +1782,8 @@ export interface components {
             capitoloId: string;
             /** @default true */
             inVetrina: boolean;
+            /** @description Il pagamento apre un'adozione annuale (FR-ADO-04); solo per le richieste personali. */
+            adozione?: boolean;
         };
         AggiornaCategoriaDto: {
             nome?: string;
@@ -1449,6 +1794,8 @@ export interface components {
             capitoloId?: string;
             /** @description false nasconde la categoria dalla vetrina e dal bot. */
             inVetrina?: boolean;
+            /** @description Il pagamento apre un'adozione annuale (FR-ADO-04); solo per le richieste personali. */
+            adozione?: boolean;
         };
         VoceChecklistDto: {
             /** @example Foto della consegna */
@@ -1648,6 +1995,256 @@ export interface components {
              * @example RIC-0042
              */
             voce: string;
+        };
+        AventeDirittoDto: {
+            nome: string;
+            cognome: string;
+            codiceFiscale: string;
+        };
+        DatiFiscaliRisposta: {
+            codiceFiscale: string | null;
+            telefono: string | null;
+            aventeDiritto: components["schemas"]["AventeDirittoDto"] | null;
+            opposizioneAgenziaEntrate: boolean;
+        };
+        DatiFiscaliDto: {
+            codiceFiscale?: string;
+            telefono?: string | null;
+            /** @description null = la detrazione spetta a chi dona */
+            aventeDiritto?: components["schemas"]["AventeDirittoDto"] | null;
+            opposizioneAgenziaEntrate?: boolean;
+        };
+        VoceCheckoutDto: {
+            /**
+             * @description Il codice della richiesta, oppure l'id della voce fissa
+             * @example RIC-0042
+             */
+            voce: string;
+            /** @description Solo per le voci fisse, in centesimi */
+            importoCentesimi?: number;
+        };
+        CheckoutDto: {
+            voci: components["schemas"]["VoceCheckoutDto"][];
+            /**
+             * @description La carta arriva con Stripe (SOS-04)
+             * @enum {string}
+             */
+            metodo: "bonifico";
+            /** @description Ha letto e accettato "Come funziona la tua donazione" (SOS-05 AC-07) */
+            regolaAccettata: boolean;
+        };
+        QuotaRisposta: {
+            nome: string;
+            importoCentesimi: number;
+            /** @description pagato, in_corso, realizzato, rendicontato; in_attesa_di_consegna per una voce fissa; null per le altre */
+            statoAiuto: string | null;
+        };
+        CreditoBreveRisposta: {
+            id: string;
+            importoCentesimi: number;
+            /** @enum {string} */
+            stato: "attivo" | "usato" | "scaduto";
+            scadeIl: string;
+        };
+        ContoRisposta: {
+            iban: string;
+            intestatario: string;
+        };
+        ImpegnoRisposta: {
+            id: string;
+            importoCentesimi: number;
+            metodo: string;
+            /** @enum {string} */
+            stato: "impegno" | "dichiarata" | "confermata" | "annullata";
+            /** @description La data del bonifico; per un impegno, quando è stato preso */
+            data: string;
+            causale: string | null;
+            /** @description Solo per un impegno: entro quando caricare la quietanza */
+            decadeIl: string | null;
+            motivoAnnullamento: string | null;
+            conQuietanza: boolean;
+            quote: components["schemas"]["QuotaRisposta"][];
+            credito: components["schemas"]["CreditoBreveRisposta"] | null;
+            /** @description Dove fare il bonifico */
+            conto: components["schemas"]["ContoRisposta"] | null;
+        };
+        DonazioneRisposta: {
+            id: string;
+            importoCentesimi: number;
+            metodo: string;
+            /** @enum {string} */
+            stato: "impegno" | "dichiarata" | "confermata" | "annullata";
+            /** @description La data del bonifico; per un impegno, quando è stato preso */
+            data: string;
+            causale: string | null;
+            /** @description Solo per un impegno: entro quando caricare la quietanza */
+            decadeIl: string | null;
+            motivoAnnullamento: string | null;
+            conQuietanza: boolean;
+            quote: components["schemas"]["QuotaRisposta"][];
+            credito: components["schemas"]["CreditoBreveRisposta"] | null;
+        };
+        PaginaDonazioniRisposta: {
+            items: components["schemas"]["DonazioneRisposta"][];
+            page: number;
+            pageSize: number;
+            totalItems: number;
+        };
+        DonazioneAmministratoreRisposta: {
+            id: string;
+            importoCentesimi: number;
+            metodo: string;
+            /** @enum {string} */
+            stato: "impegno" | "dichiarata" | "confermata" | "annullata";
+            /** @description La data del bonifico; per un impegno, quando è stato preso */
+            data: string;
+            causale: string | null;
+            /** @description Solo per un impegno: entro quando caricare la quietanza */
+            decadeIl: string | null;
+            motivoAnnullamento: string | null;
+            conQuietanza: boolean;
+            quote: components["schemas"]["QuotaRisposta"][];
+            credito: components["schemas"]["CreditoBreveRisposta"] | null;
+            sostenitore: string;
+            email: string;
+        };
+        PaginaDonazioniAmministratoreRisposta: {
+            items: components["schemas"]["DonazioneAmministratoreRisposta"][];
+            page: number;
+            pageSize: number;
+            totalItems: number;
+        };
+        AnnullamentoDto: {
+            /** @example La quietanza non corrisponde a un bonifico reale */
+            motivo: string;
+        };
+        AnnualitaRisposta: {
+            anno: number;
+            importoCentesimi: number;
+            /** @enum {string} */
+            stato: "in_attesa" | "pagata" | "non_rinnovata";
+        };
+        AdozioneMiaRisposta: {
+            id: string;
+            /** @enum {string} */
+            stato: "attiva" | "chiusa";
+            inizio: string;
+            fine: string | null;
+            codiceBambino: string | null;
+            nomeBambino: string;
+            importoAnnualeCentesimi: number;
+            annualita: components["schemas"]["AnnualitaRisposta"][];
+            eta: number;
+            distretto: string;
+            /** @description Giorno e mese, "MM-GG", mai l'anno; solo con il consenso (FR-ADO-05) */
+            compleanno: string | null;
+            scuola: string | null;
+            classe: string | null;
+            /** @description L'anno che si può pagare adesso */
+            annoDaRinnovare: number | null;
+            /** @description false: si vedono stato e date ma non le foto (SOS-07 AC-03) */
+            consensoFoto: boolean;
+        };
+        InterventoMioRisposta: {
+            id: string;
+            categoria: string;
+            titolo: string | null;
+            nomeBambino: string | null;
+            /** @enum {string} */
+            stato: "pagato" | "in_corso" | "realizzato" | "rendicontato";
+            dal: string;
+        };
+        SostegniRisposta: {
+            adozioni: components["schemas"]["AdozioneMiaRisposta"][];
+            interventi: components["schemas"]["InterventoMioRisposta"][];
+        };
+        RinnovoDto: {
+            regolaAccettata: boolean;
+        };
+        CreditoMioRisposta: {
+            id: string;
+            /** @enum {string} */
+            stato: "attivo" | "usato" | "scaduto";
+            importoCentesimi: number;
+            categoria: string;
+            scadeIl: string;
+            /** @description Il codice della richiesta sostenuta con il credito */
+            usatoPer: string | null;
+            /** @description Stesso tipo e stesso importo */
+            compatibili: components["schemas"]["RichiestaVetrinaRisposta"][];
+        };
+        UsaCreditoDto: {
+            /** @example RIC-0042 */
+            richiesta: string;
+        };
+        TotaleAnnoRisposta: {
+            anno: number;
+            totaleCentesimi: number;
+        };
+        SegnalazioneDto: {
+            testo: string;
+            donazioneId?: string;
+        };
+        RichiestaCertificazioneDto: {
+            /** @example 2026 */
+            anno: number;
+        };
+        AdozioneAmministratoreRisposta: {
+            id: string;
+            /** @enum {string} */
+            stato: "attiva" | "chiusa";
+            inizio: string;
+            fine: string | null;
+            codiceBambino: string | null;
+            nomeBambino: string;
+            importoAnnualeCentesimi: number;
+            annualita: components["schemas"]["AnnualitaRisposta"][];
+            sostenitore: string;
+            email: string;
+            motivoChiusura: string | null;
+        };
+        PaginaAdozioniRisposta: {
+            items: components["schemas"]["AdozioneAmministratoreRisposta"][];
+            page: number;
+            pageSize: number;
+            totalItems: number;
+        };
+        ChiusuraDto: {
+            /** @example 2026-12-31 */
+            data: string;
+            /** @example Mancato rinnovo */
+            motivo: string;
+        };
+        CreditoAmministratoreRisposta: {
+            id: string;
+            /** @enum {string} */
+            stato: "attivo" | "usato" | "scaduto";
+            importoCentesimi: number;
+            categoria: string;
+            scadeIl: string;
+            /** @description Il codice della richiesta sostenuta con il credito */
+            usatoPer: string | null;
+            sostenitore: string;
+        };
+        PaginaCreditiRisposta: {
+            items: components["schemas"]["CreditoAmministratoreRisposta"][];
+            page: number;
+            pageSize: number;
+            totalItems: number;
+        };
+        SegnalazioneRisposta: {
+            id: string;
+            tipo: string;
+            descrizione: string;
+            creataIl: string;
+            persona: string | null;
+            email: string | null;
+        };
+        PaginaSegnalazioniRisposta: {
+            items: components["schemas"]["SegnalazioneRisposta"][];
+            page: number;
+            pageSize: number;
+            totalItems: number;
         };
         NotiziaRisposta: {
             id: string;
@@ -3621,6 +4218,592 @@ export interface operations {
                 content?: never;
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DonazioniController_datiFiscali: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatiFiscaliRisposta"];
+                };
+            };
+        };
+    };
+    DonazioniController_salvaDatiFiscali: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DatiFiscaliDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatiFiscaliRisposta"];
+                };
+            };
+            /** @description Codice fiscale già registrato */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DonazioniController_checkout: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description La stessa chiave restituisce lo stesso impegno, senza doppioni */
+                "idempotency-key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpegnoRisposta"];
+                };
+            };
+            /** @description Richiesta già sostenuta, o bonifico già in attesa per la stessa voce */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DonazioniController_mie: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Campo di ordinamento; con "-" davanti è decrescente */
+                sort?: string;
+                stato?: "impegno" | "dichiarata" | "confermata" | "annullata";
+                anno?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaDonazioniRisposta"];
+                };
+            };
+        };
+    };
+    DonazioniController_mia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpegnoRisposta"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DonazioniController_leggiQuietanza: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                    "image/jpeg": unknown;
+                    "image/png": unknown;
+                };
+            };
+        };
+    };
+    DonazioniController_quietanza: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    quietanza: string;
+                    /** @example 18000 */
+                    importoCentesimi: number;
+                    /** @example 2027-01-10 */
+                    data: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DonazioneRisposta"];
+                };
+            };
+            /** @description Impegno di un altro sostenitore */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Quietanza già caricata */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DonazioniController_elenca: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Campo di ordinamento; con "-" davanti è decrescente */
+                sort?: string;
+                stato?: "impegno" | "dichiarata" | "confermata" | "annullata";
+                anno?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaDonazioniAmministratoreRisposta"];
+                };
+            };
+        };
+    };
+    DonazioniController_annulla: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnullamentoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DonazioneAmministratoreRisposta"];
+                };
+            };
+            /** @description Donazione confermata, già annullata, o aiuto già partito */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SostegniController_sostegni: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SostegniRisposta"];
+                };
+            };
+        };
+    };
+    SostegniController_rinnova: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description La stessa chiave restituisce lo stesso impegno, senza doppioni */
+                "idempotency-key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RinnovoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpegnoRisposta"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Anno già pagato, bonifico già in attesa o adozione chiusa */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SostegniController_mieiCrediti: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditoMioRisposta"][];
+                };
+            };
+        };
+    };
+    SostegniController_usaCredito: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UsaCreditoDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Credito già usato o scaduto, richiesta non compatibile o già sostenuta */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SostegniController_riepiloghi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TotaleAnnoRisposta"][];
+                };
+            };
+        };
+    };
+    SostegniController_segnala: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SegnalazioneDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SostegniController_certificazione: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RichiestaCertificazioneDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GestioneSostegniController_elencaAdozioni: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Campo di ordinamento; con "-" davanti è decrescente */
+                sort?: string;
+                stato?: "attiva" | "chiusa";
+                /** @description Solo le adozioni attive con un anno non rinnovato (AMM-03 AC-06) */
+                nonRinnovate?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaAdozioniRisposta"];
+                };
+            };
+        };
+    };
+    GestioneSostegniController_annualita: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnualitaRisposta"][];
+                };
+            };
+        };
+    };
+    GestioneSostegniController_chiudi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChiusuraDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdozioneAmministratoreRisposta"];
+                };
+            };
+            /** @description Adozione già chiusa */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GestioneSostegniController_elencaCrediti: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Campo di ordinamento; con "-" davanti è decrescente */
+                sort?: string;
+                stato?: "attivo" | "usato" | "scaduto";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaCreditiRisposta"];
+                };
+            };
+        };
+    };
+    GestioneSostegniController_segnalazioni: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Campo di ordinamento; con "-" davanti è decrescente */
+                sort?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaSegnalazioniRisposta"];
+                };
+            };
+        };
+    };
+    GestioneSostegniController_chiudiSegnalazione: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };

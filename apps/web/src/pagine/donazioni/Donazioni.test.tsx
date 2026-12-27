@@ -1,0 +1,186 @@
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { api } from "../../servizi/api";
+import Adozioni from "../amministrazione/donazioni/Adozioni";
+import DonazioniAmministratore from "../amministrazione/donazioni/Donazioni";
+import Crediti from "./Crediti";
+import Dona from "./Dona";
+import Donazioni from "./Donazioni";
+import SchedaDonazione from "./SchedaDonazione";
+import SchedaSostegno from "./SchedaSostegno";
+import { Sostegni } from "./Sostegni";
+
+vi.mock("../../componenti/PaginaGestione", () => ({ PaginaGestione: ({ children }: { children: ReactNode }) => <>{children}</> }));
+vi.mock("../../servizi/useLinkFoto", () => ({ useLinkFoto: (ids: string[]) => Object.fromEntries(ids.map((id) => [id, `https://file.invalid/${id}`])) }));
+vi.mock("@ionic/react", async (originale) => ({
+  ...(await originale<object>()),
+  useIonViewWillEnter: vi.fn(),
+  IonButton: ({ children, routerLink, ...r }: { children: ReactNode; routerLink?: string; disabled?: boolean; onClick?: () => void; "aria-label"?: string; type?: "submit" }) =>
+    routerLink ? <a href={routerLink}>{children}</a> : <button type={r.type ?? "button"} disabled={r.disabled} aria-label={r["aria-label"]} onClick={r.onClick}>{children}</button>,
+  IonCheckbox: ({ children, checked, onIonChange }: { children: ReactNode; checked: boolean; onIonChange: (e: unknown) => void }) => (
+    <label>
+      <input type="checkbox" checked={checked} onChange={(e) => onIonChange({ detail: { checked: e.target.checked } })} />
+      {children}
+    </label>
+  ),
+}));
+vi.mock("../../servizi/api", () => ({ api: { GET: vi.fn(), POST: vi.fn(), PATCH: vi.fn(), DELETE: vi.fn() } }));
+const aggiornaProfilo = vi.hoisted(() => vi.fn());
+vi.mock("../../sessione/ContestoSessione", () => ({ useSessione: () => ({ stato: { fase: "autenticato", profilo: { ruoli: ["simpatizzante"] } }, aggiornaProfilo }) }));
+
+const ok = (data: unknown) => ({ data, response: new Response(null, { status: 200 }) }) as never;
+const richiesta = { codice: "RIC-0042", sostenuta: false, nome: "Grace", eta: 7, titolo: "La scuola di Grace" };
+const impegno = {
+  id: "d1", stato: "impegno", metodo: "bonifico", importoCentesimi: 18000, data: "2027-01-10T10:00:00.000Z", decadeIl: "2027-02-09T10:00:00.000Z", causale: "Erogazione liberale - ADOZIONE BAM-0123",
+  quote: [{ nome: "Adozione di Grace", importoCentesimi: 18000, statoAiuto: null }], credito: null, motivoAnnullamento: null, conQuietanza: false, conto: { iban: "IT00X", intestatario: "Effatà Italia ODV" },
+};
+const registrata = { ...impegno, stato: "dichiarata", decadeIl: null, causale: null, credito: { id: "c1", importoCentesimi: 18000, scadeIl: "2027-02-10T10:00:00.000Z", stato: "attivo" } };
+const adozione = {
+  id: "a1", stato: "attiva", inizio: "2026-03-01", fine: null, codiceBambino: "BAM-0123", nomeBambino: "Grace", importoAnnualeCentesimi: 18000, annualita: [{ anno: 2026, importoCentesimi: 18000, stato: "pagata" }, { anno: 2027, importoCentesimi: 18000, stato: "non_rinnovata" }],
+  eta: 8, distretto: "Lira", compleanno: "05-09", scuola: "Lira Primary", classe: "P3", annoDaRinnovare: 2027, consensoFoto: false, sostenitore: "Anna Rossi", email: "anna@esempio.invalid", motivoChiusura: null,
+};
+const pagina = (items: object[]) => ({ items, page: 1, pageSize: 20, totalItems: items.length });
+let risposte: Record<string, unknown>;
+
+function mostra(percorso: string) {
+  vi.mocked(api.GET).mockImplementation(((rotta: string, opzioni?: { params?: { query?: { tipo?: string } } }) => Promise.resolve(ok(risposte[`${rotta}?${opzioni?.params?.query?.tipo}`] ?? risposte[rotta]))) as never);
+  render(
+    <MemoryRouter initialEntries={[percorso]}>
+      <Routes>
+        <Route path="/dona" element={<Dona />} />
+        <Route path="/donazioni" element={<Donazioni />} />
+        <Route path="/donazioni/:id" element={<SchedaDonazione />} />
+        <Route path="/crediti" element={<Crediti />} />
+        <Route path="/area" element={<Sostegni />} />
+        <Route path="/sostegni/:codice" element={<SchedaSostegno />} />
+        <Route path="/gestione" element={<DonazioniAmministratore />} />
+        <Route path="/adozioni" element={<Adozioni />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+describe("donazioni e area del sostenitore", () => {
+  beforeEach(() => {
+    risposte = {
+      "/api/v1/me/carrello": { voci: [{ voce: "RIC-0042", disponibile: true, categoria: { id: "c", nome: "Adozione" }, richiesta, importoCentesimi: 18000 }, { voce: "RIC-0043", disponibile: false, categoria: { id: "c", nome: "Adozione" }, richiesta, importoCentesimi: 18000 }], totaleCentesimi: 18000 },
+      "/api/v1/me/preferiti": [],
+      "/api/v1/me/dati-fiscali": { codiceFiscale: null, telefono: null, aventeDiritto: null, opposizioneAgenziaEntrate: false },
+      "/api/v1/me/donazioni/{id}": impegno,
+      "/api/v1/me/donazioni": pagina([registrata]),
+      "/api/v1/me/riepiloghi": [{ anno: 2026, totaleCentesimi: 25000 }],
+      "/api/v1/me/crediti": [{ id: "c1", stato: "attivo", importoCentesimi: 18000, categoria: "Adozione", scadeIl: "2027-02-10T10:00:00.000Z", usatoPer: null, compatibili: [richiesta] }],
+      "/api/v1/me/sostegni": { adozioni: [adozione], interventi: [{ id: "i1", categoria: "Carrozzina", titolo: null, nomeBambino: "Joseph", stato: "in_corso", dal: "2027-01-10T10:00:00.000Z" }] },
+      "/api/v1/donazioni": pagina([{ ...registrata, conQuietanza: true, sostenitore: "Anna Rossi", email: "anna@esempio.invalid" }]),
+      "/api/v1/segnalazioni": pagina([{ id: "s1", tipo: "errore_segnalato", descrizione: "Importo sbagliato", creataIl: "2027-01-10T10:00:00.000Z", persona: "Anna Rossi", email: "anna@esempio.invalid" }]),
+      "/api/v1/adozioni": pagina([adozione]),
+      "/api/v1/bambini/{codice}/contenuti?foto": pagina([{ id: "f1", tipo: "foto", testo: null, creatoIl: "2027-01-10T10:00:00.000Z" }]),
+      "/api/v1/bambini/{codice}/contenuti?notizia": pagina([{ id: "n1", tipo: "notizia", testo: "Grace ha imparato a leggere.", creatoIl: "2027-01-10T10:00:00.000Z" }]),
+      "/api/v1/bambini/{codice}/contenuti?pagella": pagina([]),
+    };
+    vi.mocked(api.POST).mockResolvedValue(ok(impegno));
+    vi.mocked(api.PATCH).mockResolvedValue(ok(risposte["/api/v1/me/dati-fiscali"]));
+  });
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("si conferma solo dopo aver accettato la regola; senza codice fiscale avvisa ma lascia donare", async () => {
+    mostra("/dona");
+    const conferma = await screen.findByRole("button", { name: /Conferma e vedi/ });
+    expect(screen.getByText(/non riceverai la certificazione/)).toBeInTheDocument();
+    expect(screen.getByText("Come funziona la tua donazione").closest("details")).toHaveAttribute("open");
+    expect(conferma).toBeDisabled();
+    fireEvent.click(screen.getByLabelText(/Ho letto come funziona/));
+    fireEvent.click(conferma);
+    expect(await screen.findByText("IT00X")).toBeInTheDocument();
+    const [rotta, corpo] = vi.mocked(api.POST).mock.calls[0]! as unknown as [string, { body: object; params: { header: Record<string, string> } }];
+    expect(rotta).toBe("/api/v1/checkout");
+    expect(corpo.body).toEqual({ voci: [{ voce: "RIC-0042" }], metodo: "bonifico", regolaAccettata: true }); // la richiesta già sostenuta resta fuori
+    expect(corpo.params.header["idempotency-key"]).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it("dati fiscali: la persona che ha diritto alla detrazione si aggiunge solo se serve", async () => {
+    mostra("/dona");
+    const modulo = within(await screen.findByRole("form", { name: "I tuoi dati per la detrazione" }));
+    expect(modulo.queryByText("Nome della persona")).not.toBeInTheDocument();
+    fireEvent.click(modulo.getByRole("button", { name: "Salva i dati" }));
+    await waitFor(() => expect(api.PATCH).toHaveBeenCalledWith("/api/v1/me/dati-fiscali", { body: { telefono: null, aventeDiritto: null, opposizioneAgenziaEntrate: false } }));
+  });
+
+  it("quietanza: senza file non parte, poi ringrazia e mostra il credito", async () => {
+    mostra("/donazioni/d1");
+    expect(await screen.findByText("Erogazione liberale - ADOZIONE BAM-0123")).toBeInTheDocument();
+    const carica = screen.getByRole("button", { name: "Carica la quietanza" });
+    fireEvent.click(carica);
+    expect(await screen.findByText("Scegli il file della quietanza.")).toBeInTheDocument();
+    expect(api.POST).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText(/Quietanza \(PDF/), { target: { files: [new File(["%PDF"], "q.pdf", { type: "application/pdf" })] } });
+    vi.mocked(api.POST).mockResolvedValue(ok(registrata));
+    fireEvent.click(carica);
+    expect(await screen.findByText(/Grazie di cuore/)).toBeInTheDocument();
+    expect(screen.getByText(/Hai un credito solidale di 180,00/)).toBeInTheDocument();
+    expect(screen.queryByText("IT00X")).not.toBeInTheDocument();
+    expect(aggiornaProfilo).toHaveBeenCalled();
+    const { body } = vi.mocked(api.POST).mock.calls[0]![1] as unknown as { body: FormData };
+    expect(body.get("importoCentesimi")).toBe("18000");
+  });
+
+  it("storico: totale dell'anno, filtro e copia della certificazione", async () => {
+    mostra("/donazioni");
+    fireEvent.change(await screen.findByLabelText("Anno"), { target: { value: "2026" } });
+    expect(await screen.findByText(/Totale donato nel 2026: 250,00/)).toBeInTheDocument();
+    await waitFor(() => expect(api.GET).toHaveBeenCalledWith("/api/v1/me/donazioni", { params: { query: { page: 1, anno: 2026 } } }));
+    fireEvent.click(screen.getByRole("button", { name: "Richiedi copia della certificazione 2026" }));
+    expect(await screen.findByText("Richiesta inviata per il 2026.")).toBeInTheDocument();
+    expect(api.POST).toHaveBeenCalledWith("/api/v1/me/richieste-certificazione", { body: { anno: 2026 } });
+  });
+
+  it("il credito si usa con un clic per una richiesta compatibile", async () => {
+    mostra("/crediti");
+    fireEvent.click(await screen.findByRole("button", { name: "Usa il credito per: La scuola di Grace" }));
+    expect(await screen.findByText(/arrivato a destinazione/)).toBeInTheDocument();
+    expect(api.POST).toHaveBeenCalledWith("/api/v1/me/crediti/{id}/utilizzo", { params: { path: { id: "c1" } }, body: { richiesta: "RIC-0042" } });
+  });
+
+  it("ciò che sostengo: compleanno senza anno, avviso senza consenso alle foto, rinnovo", async () => {
+    mostra("/area");
+    const lista = within(await screen.findByRole("list", { name: "Le tue adozioni" }));
+    expect(lista.getByText(/8 anni · Lira · Lira Primary · P3 · compleanno: 9 maggio/)).toBeInTheDocument();
+    expect(lista.getByText(/non ha dato il consenso alle foto/)).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "I tuoi aiuti" })).getByRole("listitem")).toHaveTextContent(/Carrozzina.*Joseph.*In corso/);
+    fireEvent.click(lista.getByRole("button", { name: "Rinnova per il 2027" }));
+    const conferma = lista.getByRole("button", { name: /Conferma e vedi/ });
+    expect(conferma).toBeDisabled();
+    fireEvent.click(lista.getByLabelText(/Ho letto/));
+    fireEvent.click(conferma);
+    await waitFor(() => expect(api.POST).toHaveBeenCalledWith("/api/v1/me/adozioni/{id}/rinnovo", { params: { path: { id: "a1" } }, body: { regolaAccettata: true } }));
+  });
+
+  it("foto e notizie del bambino, con l'avviso che la foto ritrae un minore", async () => {
+    mostra("/sostegni/BAM-0123");
+    expect(await screen.findByText("Grace ha imparato a leggere.")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Apri e scarica la foto" })).toHaveAttribute("href", "https://file.invalid/f1");
+    expect(screen.getByText(/ritraggono un minore/)).toBeInTheDocument();
+  });
+
+  it("amministratore: annulla solo con un motivo e chiude le segnalazioni", async () => {
+    mostra("/gestione");
+    fireEvent.click(await screen.findByRole("button", { name: "Annulla la donazione di Anna Rossi" }));
+    const modulo = screen.getByRole("form", { name: "Annulla la donazione" });
+    expect(within(modulo).getByRole("button", { name: "Conferma l'annullamento" })).toBeDisabled();
+    fireEvent.click(await screen.findByRole("button", { name: "Segna come risolta" }));
+    await waitFor(() => expect(api.POST).toHaveBeenCalledWith("/api/v1/segnalazioni/{id}/chiusura", { params: { path: { id: "s1" } } }));
+  });
+
+  it("amministratore: chiude un'adozione non rinnovata con il motivo già proposto", async () => {
+    mostra("/adozioni");
+    fireEvent.click(await screen.findByRole("button", { name: "Chiudi l'adozione di Grace" }));
+    fireEvent.click(screen.getByRole("button", { name: "Conferma la chiusura" }));
+    expect(await screen.findByText("Adozione di Grace chiusa.")).toBeInTheDocument();
+    expect(api.POST).toHaveBeenCalledWith("/api/v1/adozioni/{id}/chiusura", { params: { path: { id: "a1" } }, body: { data: expect.stringMatching(/^\d{4}-\d\d-\d\d$/), motivo: "Mancato rinnovo" } });
+  });
+});

@@ -1,0 +1,71 @@
+import { IonButton, IonCheckbox } from "@ionic/react";
+import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { Avviso } from "../../componenti/Avviso";
+import { CampoTesto } from "../../componenti/CampoTesto";
+import { api, type Schemi } from "../../servizi/api";
+import { useInvio } from "../../servizi/useInvio";
+
+type Dati = Schemi["DatiFiscaliRisposta"];
+
+// I dati per la certificazione (SOS-02): facoltativi, con la spiegazione di cosa si perde senza.
+export function DatiFiscali({ dati, salvati }: { dati: Dati; salvati: (dati: Dati) => void }) {
+  const { t } = useTranslation();
+  const invio = useInvio();
+  const [codiceFiscale, setCodiceFiscale] = useState(dati.codiceFiscale ?? "");
+  const [telefono, setTelefono] = useState(dati.telefono ?? "");
+  const [altro, setAltro] = useState(dati.aventeDiritto !== null);
+  const [nome, setNome] = useState(dati.aventeDiritto?.nome ?? "");
+  const [cognome, setCognome] = useState(dati.aventeDiritto?.cognome ?? "");
+  const [cfAltro, setCfAltro] = useState(dati.aventeDiritto?.codiceFiscale ?? "");
+  const [opposizione, setOpposizione] = useState(dati.opposizioneAgenziaEntrate);
+  const [fatto, setFatto] = useState(false);
+
+  async function salva(evento: FormEvent) {
+    evento.preventDefault();
+    setFatto(false);
+    const body = {
+      ...(dati.codiceFiscale === null && codiceFiscale.trim() ? { codiceFiscale } : {}),
+      telefono: telefono.trim() || null,
+      aventeDiritto: altro ? { nome, cognome, codiceFiscale: cfAltro } : null,
+      opposizioneAgenziaEntrate: opposizione,
+    };
+    const esito = await invio.invia(() => api.PATCH("/api/v1/me/dati-fiscali", { body }));
+    if (!esito.ok || !esito.data) return;
+    setFatto(true);
+    salvati(esito.data);
+  }
+
+  return (
+    <form className="pagina-modulo" onSubmit={(e) => void salva(e)} noValidate aria-label={t("dona.dati.titolo")}>
+      <h2>{t("dona.dati.titolo")}</h2>
+      <p>{t("dona.dati.perche")}</p>
+      {dati.codiceFiscale ? (
+        <p>
+          {t("dona.dati.codiceFiscale")}: <strong>{dati.codiceFiscale}</strong>. <span className="nota">{t("dona.dati.nonCambia")}</span>
+        </p>
+      ) : (
+        <CampoTesto etichetta={t("dona.dati.codiceFiscale")} valore={codiceFiscale} cambia={setCodiceFiscale} name="codiceFiscale" maxlength={20} aiuto={t("dona.dati.facoltativo")} errore={invio.campi.codiceFiscale} />
+      )}
+      <CampoTesto etichetta={t("dona.dati.telefono")} valore={telefono} cambia={setTelefono} name="telefono" type="tel" autocomplete="tel" aiuto={t("dona.dati.facoltativo")} errore={invio.campi.telefono} />
+      <IonCheckbox className="casella-modulo" labelPlacement="end" justify="start" checked={altro} onIonChange={(e) => setAltro(e.detail.checked)}>
+        {t("dona.dati.altro")}
+      </IonCheckbox>
+      {altro && (
+        <>
+          <CampoTesto etichetta={t("dona.dati.nomeAltro")} valore={nome} cambia={setNome} name="nomeAltro" errore={invio.campi["aventeDiritto.nome"]} />
+          <CampoTesto etichetta={t("dona.dati.cognomeAltro")} valore={cognome} cambia={setCognome} name="cognomeAltro" errore={invio.campi["aventeDiritto.cognome"]} />
+          <CampoTesto etichetta={t("dona.dati.cfAltro")} valore={cfAltro} cambia={setCfAltro} name="cfAltro" maxlength={20} errore={invio.campi["aventeDiritto.codiceFiscale"]} />
+        </>
+      )}
+      <IonCheckbox className="casella-modulo" labelPlacement="end" justify="start" checked={opposizione} onIonChange={(e) => setOpposizione(e.detail.checked)}>
+        {t("dona.dati.opposizione")}
+      </IonCheckbox>
+      {invio.errore && <Avviso tipo="errore">{invio.errore}</Avviso>}
+      {fatto && <Avviso tipo="successo">{t("dona.dati.salvati")}</Avviso>}
+      <IonButton type="submit" fill="outline" disabled={invio.inCorso}>
+        {t("dona.dati.salva")}
+      </IonButton>
+    </form>
+  );
+}

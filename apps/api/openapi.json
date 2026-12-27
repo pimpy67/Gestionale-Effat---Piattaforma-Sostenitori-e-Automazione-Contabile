@@ -3027,6 +3027,1050 @@
         ]
       }
     },
+    "/api/v1/me/dati-fiscali": {
+      "get": {
+        "operationId": "DonazioniController_datiFiscali",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatiFiscaliRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "I miei dati per la certificazione (SOS-02)",
+        "tags": [
+          "donazioni"
+        ]
+      },
+      "patch": {
+        "operationId": "DonazioniController_salvaDatiFiscali",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatiFiscaliDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatiFiscaliRisposta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Codice fiscale già registrato"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Completa i miei dati; il codice fiscale già registrato non si cambia da qui (FR-SEC-02)",
+        "tags": [
+          "donazioni"
+        ]
+      }
+    },
+    "/api/v1/checkout": {
+      "post": {
+        "operationId": "DonazioniController_checkout",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": false,
+            "in": "header",
+            "description": "La stessa chiave restituisce lo stesso impegno, senza doppioni",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpegnoRisposta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Richiesta già sostenuta, o bonifico già in attesa per la stessa voce"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Prende l'impegno con bonifico: IBAN e causale pronta, anche per email. Non prenota le richieste (FR-CAR-01)",
+        "tags": [
+          "donazioni"
+        ]
+      }
+    },
+    "/api/v1/me/donazioni": {
+      "get": {
+        "operationId": "DonazioniController_mie",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stato",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "impegno",
+                "dichiarata",
+                "confermata",
+                "annullata"
+              ]
+            }
+          },
+          {
+            "name": "anno",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaDonazioniRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Le mie donazioni, le più recenti per prime (SOS-08)",
+        "tags": [
+          "donazioni"
+        ]
+      }
+    },
+    "/api/v1/me/donazioni/{id}": {
+      "get": {
+        "operationId": "DonazioniController_mia",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpegnoRisposta"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Una mia donazione, con i dati per il bonifico",
+        "tags": [
+          "donazioni"
+        ]
+      }
+    },
+    "/api/v1/donazioni/{id}/quietanza": {
+      "post": {
+        "operationId": "DonazioniController_quietanza",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "quietanza",
+                  "importoCentesimi",
+                  "data"
+                ],
+                "properties": {
+                  "quietanza": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "importoCentesimi": {
+                    "type": "integer",
+                    "example": 18000
+                  },
+                  "data": {
+                    "type": "string",
+                    "example": "2027-01-10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DonazioneRisposta"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Impegno di un altro sostenitore"
+          },
+          "409": {
+            "description": "Quietanza già caricata"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Carica la quietanza (PDF, JPG o PNG, fino a 10 MB): la donazione è dichiarata (FR-DON-01)",
+        "tags": [
+          "donazioni"
+        ]
+      },
+      "get": {
+        "operationId": "DonazioniController_leggiQuietanza",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {},
+              "image/jpeg": {},
+              "image/png": {}
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Il file della quietanza: solo chi l'ha caricata e l'amministratore; ogni lettura è registrata",
+        "tags": [
+          "donazioni"
+        ]
+      }
+    },
+    "/api/v1/donazioni": {
+      "get": {
+        "operationId": "DonazioniController_elenca",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stato",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "impegno",
+                "dichiarata",
+                "confermata",
+                "annullata"
+              ]
+            }
+          },
+          {
+            "name": "anno",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaDonazioniAmministratoreRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tutte le donazioni, anche appena dichiarate (NFR-18)",
+        "tags": [
+          "donazioni"
+        ]
+      }
+    },
+    "/api/v1/donazioni/{id}/annullamento": {
+      "post": {
+        "operationId": "DonazioniController_annulla",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnullamentoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DonazioneAmministratoreRisposta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Donazione confermata, già annullata, o aiuto già partito"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Annulla la donazione con il motivo e riapre le richieste; non si cancella nulla (FR-DON-02)",
+        "tags": [
+          "donazioni"
+        ]
+      }
+    },
+    "/api/v1/me/sostegni": {
+      "get": {
+        "operationId": "SostegniController_sostegni",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SostegniRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Le mie adozioni, con gli anni pagati, e gli interventi che ho sostenuto (SOS-07)",
+        "tags": [
+          "area del sostenitore"
+        ]
+      }
+    },
+    "/api/v1/me/adozioni/{id}/rinnovo": {
+      "post": {
+        "operationId": "SostegniController_rinnova",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": false,
+            "in": "header",
+            "description": "La stessa chiave restituisce lo stesso impegno, senza doppioni",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RinnovoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpegnoRisposta"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": ""
+          },
+          "409": {
+            "description": "Anno già pagato, bonifico già in attesa o adozione chiusa"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rinnova l'adozione con bonifico: poi si carica la quietanza come per ogni donazione (FR-ADO-04)",
+        "tags": [
+          "area del sostenitore"
+        ]
+      }
+    },
+    "/api/v1/me/crediti": {
+      "get": {
+        "operationId": "SostegniController_mieiCrediti",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CreditoMioRisposta"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "I miei crediti solidali, con le richieste compatibili (SOS-06)",
+        "tags": [
+          "area del sostenitore"
+        ]
+      }
+    },
+    "/api/v1/me/crediti/{id}/utilizzo": {
+      "post": {
+        "operationId": "SostegniController_usaCredito",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsaCreditoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": ""
+          },
+          "409": {
+            "description": "Credito già usato o scaduto, richiesta non compatibile o già sostenuta"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Usa il credito per una richiesta dello stesso tipo e importo, senza un nuovo pagamento",
+        "tags": [
+          "area del sostenitore"
+        ]
+      }
+    },
+    "/api/v1/me/riepiloghi": {
+      "get": {
+        "operationId": "SostegniController_riepiloghi",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TotaleAnnoRisposta"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Quanto ho donato ogni anno: donazioni dichiarate e confermate (SOS-08 AC-07)",
+        "tags": [
+          "area del sostenitore"
+        ]
+      }
+    },
+    "/api/v1/me/segnalazioni": {
+      "post": {
+        "operationId": "SostegniController_segnala",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SegnalazioneDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Segnala un errore all'amministratore (SOS-08 AC-03)",
+        "tags": [
+          "area del sostenitore"
+        ]
+      }
+    },
+    "/api/v1/me/richieste-certificazione": {
+      "post": {
+        "operationId": "SostegniController_certificazione",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RichiestaCertificazioneDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Chiede una copia della certificazione di un anno (SOS-08 AC-04)",
+        "tags": [
+          "area del sostenitore"
+        ]
+      }
+    },
+    "/api/v1/adozioni": {
+      "get": {
+        "operationId": "GestioneSostegniController_elencaAdozioni",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stato",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "attiva",
+                "chiusa"
+              ]
+            }
+          },
+          {
+            "name": "nonRinnovate",
+            "required": false,
+            "in": "query",
+            "description": "Solo le adozioni attive con un anno non rinnovato (AMM-03 AC-06)",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaAdozioniRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Le adozioni con le annualità; anche solo quelle non rinnovate (AMM-03 AC-06)",
+        "tags": [
+          "donazioni"
+        ]
+      }
+    },
+    "/api/v1/adozioni/{id}/annualita": {
+      "get": {
+        "operationId": "GestioneSostegniController_annualita",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AnnualitaRisposta"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gli anni di un'adozione: pagati, in attesa, non rinnovati",
+        "tags": [
+          "donazioni"
+        ]
+      }
+    },
+    "/api/v1/adozioni/{id}/chiusura": {
+      "post": {
+        "operationId": "GestioneSostegniController_chiudi",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChiusuraDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdozioneAmministratoreRisposta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Adozione già chiusa"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Chiude l'adozione con data e motivo: il bambino torna disponibile (AMM-03 AC-01)",
+        "tags": [
+          "donazioni"
+        ]
+      }
+    },
+    "/api/v1/crediti": {
+      "get": {
+        "operationId": "GestioneSostegniController_elencaCrediti",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stato",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "attivo",
+                "usato",
+                "scaduto"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaCreditiRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "I crediti solidali, dal più vicino alla scadenza",
+        "tags": [
+          "donazioni"
+        ]
+      }
+    },
+    "/api/v1/segnalazioni": {
+      "get": {
+        "operationId": "GestioneSostegniController_segnalazioni",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaSegnalazioniRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Quello che l'amministratore deve controllare: differenze di importo, errori segnalati, copie della certificazione",
+        "tags": [
+          "donazioni"
+        ]
+      }
+    },
+    "/api/v1/segnalazioni/{id}/chiusura": {
+      "post": {
+        "operationId": "GestioneSostegniController_chiudiSegnalazione",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Segna la segnalazione come risolta",
+        "tags": [
+          "donazioni"
+        ]
+      }
+    },
     "/api/v1/notizie": {
       "get": {
         "operationId": "NotizieController_elenca",
@@ -4413,6 +5457,9 @@
           "inVetrina": {
             "type": "boolean"
           },
+          "adozione": {
+            "type": "boolean"
+          },
           "vociChecklist": {
             "type": "array",
             "items": {
@@ -4428,6 +5475,7 @@
           "costoListinoCentesimi",
           "capitoloId",
           "inVetrina",
+          "adozione",
           "vociChecklist"
         ]
       },
@@ -4463,6 +5511,10 @@
           "inVetrina": {
             "type": "boolean",
             "default": true
+          },
+          "adozione": {
+            "type": "boolean",
+            "description": "Il pagamento apre un'adozione annuale (FR-ADO-04); solo per le richieste personali."
           }
         },
         "required": [
@@ -4499,6 +5551,10 @@
           "inVetrina": {
             "type": "boolean",
             "description": "false nasconde la categoria dalla vetrina e dal bot."
+          },
+          "adozione": {
+            "type": "boolean",
+            "description": "Il pagamento apre un'adozione annuale (FR-ADO-04); solo per le richieste personali."
           }
         }
       },
@@ -5059,6 +6115,993 @@
         },
         "required": [
           "voce"
+        ]
+      },
+      "AventeDirittoDto": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "cognome": {
+            "type": "string"
+          },
+          "codiceFiscale": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "cognome",
+          "codiceFiscale"
+        ]
+      },
+      "DatiFiscaliRisposta": {
+        "type": "object",
+        "properties": {
+          "codiceFiscale": {
+            "type": "string",
+            "nullable": true
+          },
+          "telefono": {
+            "type": "string",
+            "nullable": true
+          },
+          "aventeDiritto": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AventeDirittoDto"
+              }
+            ]
+          },
+          "opposizioneAgenziaEntrate": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "codiceFiscale",
+          "telefono",
+          "aventeDiritto",
+          "opposizioneAgenziaEntrate"
+        ]
+      },
+      "DatiFiscaliDto": {
+        "type": "object",
+        "properties": {
+          "codiceFiscale": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string",
+            "nullable": true
+          },
+          "aventeDiritto": {
+            "nullable": true,
+            "description": "null = la detrazione spetta a chi dona",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AventeDirittoDto"
+              }
+            ]
+          },
+          "opposizioneAgenziaEntrate": {
+            "type": "boolean"
+          }
+        }
+      },
+      "VoceCheckoutDto": {
+        "type": "object",
+        "properties": {
+          "voce": {
+            "type": "string",
+            "example": "RIC-0042",
+            "description": "Il codice della richiesta, oppure l'id della voce fissa"
+          },
+          "importoCentesimi": {
+            "type": "number",
+            "description": "Solo per le voci fisse, in centesimi"
+          }
+        },
+        "required": [
+          "voce"
+        ]
+      },
+      "CheckoutDto": {
+        "type": "object",
+        "properties": {
+          "voci": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoceCheckoutDto"
+            }
+          },
+          "metodo": {
+            "type": "string",
+            "enum": [
+              "bonifico"
+            ],
+            "description": "La carta arriva con Stripe (SOS-04)"
+          },
+          "regolaAccettata": {
+            "type": "boolean",
+            "description": "Ha letto e accettato \"Come funziona la tua donazione\" (SOS-05 AC-07)"
+          }
+        },
+        "required": [
+          "voci",
+          "metodo",
+          "regolaAccettata"
+        ]
+      },
+      "QuotaRisposta": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "importoCentesimi": {
+            "type": "number"
+          },
+          "statoAiuto": {
+            "type": "string",
+            "nullable": true,
+            "description": "pagato, in_corso, realizzato, rendicontato; in_attesa_di_consegna per una voce fissa; null per le altre"
+          }
+        },
+        "required": [
+          "nome",
+          "importoCentesimi",
+          "statoAiuto"
+        ]
+      },
+      "CreditoBreveRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "importoCentesimi": {
+            "type": "number"
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "attivo",
+              "usato",
+              "scaduto"
+            ]
+          },
+          "scadeIl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "importoCentesimi",
+          "stato",
+          "scadeIl"
+        ]
+      },
+      "ContoRisposta": {
+        "type": "object",
+        "properties": {
+          "iban": {
+            "type": "string"
+          },
+          "intestatario": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "iban",
+          "intestatario"
+        ]
+      },
+      "ImpegnoRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "importoCentesimi": {
+            "type": "number"
+          },
+          "metodo": {
+            "type": "string"
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "impegno",
+              "dichiarata",
+              "confermata",
+              "annullata"
+            ]
+          },
+          "data": {
+            "type": "string",
+            "description": "La data del bonifico; per un impegno, quando è stato preso"
+          },
+          "causale": {
+            "type": "string",
+            "nullable": true
+          },
+          "decadeIl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Solo per un impegno: entro quando caricare la quietanza"
+          },
+          "motivoAnnullamento": {
+            "type": "string",
+            "nullable": true
+          },
+          "conQuietanza": {
+            "type": "boolean"
+          },
+          "quote": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotaRisposta"
+            }
+          },
+          "credito": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CreditoBreveRisposta"
+              }
+            ]
+          },
+          "conto": {
+            "nullable": true,
+            "description": "Dove fare il bonifico",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContoRisposta"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "importoCentesimi",
+          "metodo",
+          "stato",
+          "data",
+          "causale",
+          "decadeIl",
+          "motivoAnnullamento",
+          "conQuietanza",
+          "quote",
+          "credito",
+          "conto"
+        ]
+      },
+      "DonazioneRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "importoCentesimi": {
+            "type": "number"
+          },
+          "metodo": {
+            "type": "string"
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "impegno",
+              "dichiarata",
+              "confermata",
+              "annullata"
+            ]
+          },
+          "data": {
+            "type": "string",
+            "description": "La data del bonifico; per un impegno, quando è stato preso"
+          },
+          "causale": {
+            "type": "string",
+            "nullable": true
+          },
+          "decadeIl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Solo per un impegno: entro quando caricare la quietanza"
+          },
+          "motivoAnnullamento": {
+            "type": "string",
+            "nullable": true
+          },
+          "conQuietanza": {
+            "type": "boolean"
+          },
+          "quote": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotaRisposta"
+            }
+          },
+          "credito": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CreditoBreveRisposta"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "importoCentesimi",
+          "metodo",
+          "stato",
+          "data",
+          "causale",
+          "decadeIl",
+          "motivoAnnullamento",
+          "conQuietanza",
+          "quote",
+          "credito"
+        ]
+      },
+      "PaginaDonazioniRisposta": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DonazioneRisposta"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "totalItems": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
+        ]
+      },
+      "DonazioneAmministratoreRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "importoCentesimi": {
+            "type": "number"
+          },
+          "metodo": {
+            "type": "string"
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "impegno",
+              "dichiarata",
+              "confermata",
+              "annullata"
+            ]
+          },
+          "data": {
+            "type": "string",
+            "description": "La data del bonifico; per un impegno, quando è stato preso"
+          },
+          "causale": {
+            "type": "string",
+            "nullable": true
+          },
+          "decadeIl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Solo per un impegno: entro quando caricare la quietanza"
+          },
+          "motivoAnnullamento": {
+            "type": "string",
+            "nullable": true
+          },
+          "conQuietanza": {
+            "type": "boolean"
+          },
+          "quote": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotaRisposta"
+            }
+          },
+          "credito": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CreditoBreveRisposta"
+              }
+            ]
+          },
+          "sostenitore": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "importoCentesimi",
+          "metodo",
+          "stato",
+          "data",
+          "causale",
+          "decadeIl",
+          "motivoAnnullamento",
+          "conQuietanza",
+          "quote",
+          "credito",
+          "sostenitore",
+          "email"
+        ]
+      },
+      "PaginaDonazioniAmministratoreRisposta": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DonazioneAmministratoreRisposta"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "totalItems": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
+        ]
+      },
+      "AnnullamentoDto": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": "string",
+            "example": "La quietanza non corrisponde a un bonifico reale"
+          }
+        },
+        "required": [
+          "motivo"
+        ]
+      },
+      "AnnualitaRisposta": {
+        "type": "object",
+        "properties": {
+          "anno": {
+            "type": "number"
+          },
+          "importoCentesimi": {
+            "type": "number"
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "in_attesa",
+              "pagata",
+              "non_rinnovata"
+            ]
+          }
+        },
+        "required": [
+          "anno",
+          "importoCentesimi",
+          "stato"
+        ]
+      },
+      "AdozioneMiaRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "attiva",
+              "chiusa"
+            ]
+          },
+          "inizio": {
+            "type": "string"
+          },
+          "fine": {
+            "type": "string",
+            "nullable": true
+          },
+          "codiceBambino": {
+            "type": "string",
+            "nullable": true
+          },
+          "nomeBambino": {
+            "type": "string"
+          },
+          "importoAnnualeCentesimi": {
+            "type": "number"
+          },
+          "annualita": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnnualitaRisposta"
+            }
+          },
+          "eta": {
+            "type": "number"
+          },
+          "distretto": {
+            "type": "string"
+          },
+          "compleanno": {
+            "type": "string",
+            "nullable": true,
+            "description": "Giorno e mese, \"MM-GG\", mai l'anno; solo con il consenso (FR-ADO-05)"
+          },
+          "scuola": {
+            "type": "string",
+            "nullable": true
+          },
+          "classe": {
+            "type": "string",
+            "nullable": true
+          },
+          "annoDaRinnovare": {
+            "type": "number",
+            "nullable": true,
+            "description": "L'anno che si può pagare adesso"
+          },
+          "consensoFoto": {
+            "type": "boolean",
+            "description": "false: si vedono stato e date ma non le foto (SOS-07 AC-03)"
+          }
+        },
+        "required": [
+          "id",
+          "stato",
+          "inizio",
+          "fine",
+          "codiceBambino",
+          "nomeBambino",
+          "importoAnnualeCentesimi",
+          "annualita",
+          "eta",
+          "distretto",
+          "compleanno",
+          "scuola",
+          "classe",
+          "annoDaRinnovare",
+          "consensoFoto"
+        ]
+      },
+      "InterventoMioRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "titolo": {
+            "type": "string",
+            "nullable": true
+          },
+          "nomeBambino": {
+            "type": "string",
+            "nullable": true
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "pagato",
+              "in_corso",
+              "realizzato",
+              "rendicontato"
+            ]
+          },
+          "dal": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "categoria",
+          "titolo",
+          "nomeBambino",
+          "stato",
+          "dal"
+        ]
+      },
+      "SostegniRisposta": {
+        "type": "object",
+        "properties": {
+          "adozioni": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdozioneMiaRisposta"
+            }
+          },
+          "interventi": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InterventoMioRisposta"
+            }
+          }
+        },
+        "required": [
+          "adozioni",
+          "interventi"
+        ]
+      },
+      "RinnovoDto": {
+        "type": "object",
+        "properties": {
+          "regolaAccettata": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "regolaAccettata"
+        ]
+      },
+      "CreditoMioRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "attivo",
+              "usato",
+              "scaduto"
+            ]
+          },
+          "importoCentesimi": {
+            "type": "number"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "scadeIl": {
+            "type": "string"
+          },
+          "usatoPer": {
+            "type": "string",
+            "nullable": true,
+            "description": "Il codice della richiesta sostenuta con il credito"
+          },
+          "compatibili": {
+            "description": "Stesso tipo e stesso importo",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RichiestaVetrinaRisposta"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "stato",
+          "importoCentesimi",
+          "categoria",
+          "scadeIl",
+          "usatoPer",
+          "compatibili"
+        ]
+      },
+      "UsaCreditoDto": {
+        "type": "object",
+        "properties": {
+          "richiesta": {
+            "type": "string",
+            "example": "RIC-0042"
+          }
+        },
+        "required": [
+          "richiesta"
+        ]
+      },
+      "TotaleAnnoRisposta": {
+        "type": "object",
+        "properties": {
+          "anno": {
+            "type": "number"
+          },
+          "totaleCentesimi": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "anno",
+          "totaleCentesimi"
+        ]
+      },
+      "SegnalazioneDto": {
+        "type": "object",
+        "properties": {
+          "testo": {
+            "type": "string"
+          },
+          "donazioneId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "testo"
+        ]
+      },
+      "RichiestaCertificazioneDto": {
+        "type": "object",
+        "properties": {
+          "anno": {
+            "type": "number",
+            "example": 2026
+          }
+        },
+        "required": [
+          "anno"
+        ]
+      },
+      "AdozioneAmministratoreRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "attiva",
+              "chiusa"
+            ]
+          },
+          "inizio": {
+            "type": "string"
+          },
+          "fine": {
+            "type": "string",
+            "nullable": true
+          },
+          "codiceBambino": {
+            "type": "string",
+            "nullable": true
+          },
+          "nomeBambino": {
+            "type": "string"
+          },
+          "importoAnnualeCentesimi": {
+            "type": "number"
+          },
+          "annualita": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnnualitaRisposta"
+            }
+          },
+          "sostenitore": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "motivoChiusura": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "stato",
+          "inizio",
+          "fine",
+          "codiceBambino",
+          "nomeBambino",
+          "importoAnnualeCentesimi",
+          "annualita",
+          "sostenitore",
+          "email",
+          "motivoChiusura"
+        ]
+      },
+      "PaginaAdozioniRisposta": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdozioneAmministratoreRisposta"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "totalItems": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
+        ]
+      },
+      "ChiusuraDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "motivo": {
+            "type": "string",
+            "example": "Mancato rinnovo"
+          }
+        },
+        "required": [
+          "data",
+          "motivo"
+        ]
+      },
+      "CreditoAmministratoreRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "attivo",
+              "usato",
+              "scaduto"
+            ]
+          },
+          "importoCentesimi": {
+            "type": "number"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "scadeIl": {
+            "type": "string"
+          },
+          "usatoPer": {
+            "type": "string",
+            "nullable": true,
+            "description": "Il codice della richiesta sostenuta con il credito"
+          },
+          "sostenitore": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "stato",
+          "importoCentesimi",
+          "categoria",
+          "scadeIl",
+          "usatoPer",
+          "sostenitore"
+        ]
+      },
+      "PaginaCreditiRisposta": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreditoAmministratoreRisposta"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "totalItems": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
+        ]
+      },
+      "SegnalazioneRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "descrizione": {
+            "type": "string"
+          },
+          "creataIl": {
+            "type": "string"
+          },
+          "persona": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "descrizione",
+          "creataIl",
+          "persona",
+          "email"
+        ]
+      },
+      "PaginaSegnalazioniRisposta": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SegnalazioneRisposta"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "totalItems": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
         ]
       },
       "NotiziaRisposta": {

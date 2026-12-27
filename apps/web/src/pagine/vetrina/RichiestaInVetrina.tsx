@@ -9,6 +9,7 @@ import { api } from "../../servizi/api";
 import { inEuro } from "../../servizi/importi";
 import { useInvio } from "../../servizi/useInvio";
 import { useLinkFoto } from "../../servizi/useLinkFoto";
+import { ComeFunziona } from "../donazioni/ComeFunziona";
 import { AzioniRichiesta } from "./AzioniRichiesta";
 import { FotoVetrina } from "./FotoVetrina";
 import { InvitoOspite } from "./InvitoOspite";
@@ -64,6 +65,7 @@ export default function RichiestaInVetrina() {
           )}
           {richiesta.storia && <p style={{ whiteSpace: "pre-line" }}>{richiesta.storia}</p>}
           <AzioniRichiesta codice={richiesta.codice} sostenuta={richiesta.sostenuta} />
+          {!richiesta.sostenuta && <ComeFunziona />}
           <InvitoOspite />
           <IonButton href={`https://wa.me/?text=${encodeURIComponent(messaggio)}`} target="_blank" rel="noopener noreferrer" fill="outline">
             {t("vetrina.condividi")}

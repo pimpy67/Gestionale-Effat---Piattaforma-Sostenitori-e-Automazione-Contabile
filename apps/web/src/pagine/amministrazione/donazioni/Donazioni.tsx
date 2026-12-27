@@ -1,0 +1,112 @@
+import { IonButton } from "@ionic/react";
+import { useId, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Avviso } from "../../../componenti/Avviso";
+import { CampoTesto } from "../../../componenti/CampoTesto";
+import { Caricamento } from "../../../componenti/Caricamento";
+import { PaginaGestione } from "../../../componenti/PaginaGestione";
+import { Paginazione } from "../../../componenti/Paginazione";
+import { api } from "../../../servizi/api";
+import { dataLeggibile } from "../../../servizi/date";
+import { inEuro } from "../../../servizi/importi";
+import { useInvio } from "../../../servizi/useInvio";
+import { useLettura } from "../../../servizi/useLettura";
+import { Segnalazioni } from "./Segnalazioni";
+
+const STATI = ["impegno", "dichiarata", "confermata", "annullata"] as const;
+type Stato = (typeof STATI)[number];
+
+// Le donazioni appena arrivano, senza aspettare l'estratto conto (NFR-18), con quietanza e annullamento (FR-DON-02).
+export default function DonazioniAmministratore() {
+  const { t } = useTranslation();
+  const idStato = useId();
+  const [stato, setStato] = useState<Stato | "">("");
+  const [pagina, setPagina] = useState(1);
+  const { dati, errore, ricarica } = useLettura(() => api.GET("/api/v1/donazioni", { params: { query: { page: pagina, stato: stato || undefined } } }), `${pagina}/${stato}`);
+  const azione = useInvio();
+  const [daAnnullare, setDaAnnullare] = useState<string | null>(null);
+  const [motivo, setMotivo] = useState("");
+
+  async function apri(id: string) {
+    const esito = await azione.invia(() => api.GET("/api/v1/donazioni/{id}/quietanza", { params: { path: { id } }, parseAs: "blob" }));
+    if (esito.ok && esito.data instanceof Blob) window.open(URL.createObjectURL(esito.data), "_blank", "noopener");
+  }
+
+  async function annulla(id: string) {
+    const esito = await azione.invia(() => api.POST("/api/v1/donazioni/{id}/annullamento", { params: { path: { id } }, body: { motivo } }));
+    if (!esito.ok) return;
+    setDaAnnullare(null);
+    setMotivo("");
+    await ricarica();
+  }
+
+  const problema = azione.errore ?? errore;
+  return (
+    <PaginaGestione titolo={t("gestioneDonazioni.titolo")} indietro="/area-riservata">
+      <h1>{t("gestioneDonazioni.titolo")}</h1>
+      <Segnalazioni />
+      <div className="campo-file">
+        <label htmlFor={idStato}>{t("gestioneDonazioni.stato")}</label>
+        <select
+          id={idStato}
+          value={stato}
+          onChange={(e) => {
+            setStato(e.target.value as Stato | "");
+            setPagina(1);
+          }}
+        >
+          <option value="">{t("gestioneDonazioni.tutte")}</option>
+          {STATI.map((s) => (
+            <option key={s} value={s}>
+              {t(`donazioni.stati.${s}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+      {problema && <Avviso tipo="errore">{problema}</Avviso>}
+      {!dati && !errore && <Caricamento testo={t("comune.caricamento")} />}
+      {dati && (
+        <>
+          <p role="status">{t("gestioneDonazioni.trovate", { count: dati.totalItems })}</p>
+          <ul className="righe-carrello" aria-label={t("gestioneDonazioni.titolo")}>
+            {dati.items.map((d) => (
+              <li key={d.id}>
+                <div>
+                  <strong>{d.sostenitore}</strong> <span className="nota">{d.email}</span>
+                  <br />
+                  {d.quote.map((q) => `${q.nome} (${inEuro(q.importoCentesimi)})`).join(", ")}
+                  <br />
+                  <span className="nota">{[dataLeggibile(d.data), t(`donazioni.stati.${d.stato}`), d.credito && t("gestioneDonazioni.conCredito", { importo: inEuro(d.credito.importoCentesimi) }), d.motivoAnnullamento].filter(Boolean).join(" · ")}</span>
+                </div>
+                <strong>{inEuro(d.importoCentesimi)}</strong>
+                {d.conQuietanza && (
+                  <IonButton size="small" fill="clear" disabled={azione.inCorso} aria-label={t("gestioneDonazioni.apriQuietanzaDi", { nome: d.sostenitore })} onClick={() => void apri(d.id)}>
+                    {t("gestioneDonazioni.apriQuietanza")}
+                  </IonButton>
+                )}
+                {(d.stato === "impegno" || d.stato === "dichiarata") && daAnnullare !== d.id && (
+                  <IonButton size="small" fill="clear" color="danger" aria-label={t("gestioneDonazioni.annullaDi", { nome: d.sostenitore })} onClick={() => { setDaAnnullare(d.id); setMotivo(""); }}>
+                    {t("gestioneDonazioni.annulla")}
+                  </IonButton>
+                )}
+                {daAnnullare === d.id && (
+                  <form className="pagina-modulo" aria-label={t("gestioneDonazioni.annulla")} noValidate onSubmit={(e) => { e.preventDefault(); void annulla(d.id); }}>
+                    <p>{t("gestioneDonazioni.spiegaAnnulla")}</p>
+                    <CampoTesto etichetta={t("gestioneDonazioni.motivo")} valore={motivo} cambia={setMotivo} name="motivo" maxlength={500} errore={azione.campi.motivo} />
+                    <IonButton type="submit" size="small" color="danger" disabled={azione.inCorso || !motivo.trim()}>
+                      {t("gestioneDonazioni.confermaAnnulla")}
+                    </IonButton>
+                    <IonButton size="small" fill="clear" onClick={() => setDaAnnullare(null)}>
+                      {t("comune.annulla")}
+                    </IonButton>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+          {dati.totalItems > dati.pageSize && <Paginazione pagina={dati.page} dimensione={dati.pageSize} totale={dati.totalItems} vai={setPagina} />}
+        </>
+      )}
+    </PaginaGestione>
+  );
+}

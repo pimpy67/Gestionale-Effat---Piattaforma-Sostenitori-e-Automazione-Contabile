@@ -117,11 +117,11 @@
     "togli": "Togli",
     "totale": "Totale: {{importo}}",
     "nonDisponibile": "Non più disponibile",
-    "pagamentoInArrivo": "Il pagamento non è ancora attivo: il carrello resta salvato.",
     "preferiti": "Preferiti",
     "nessunPreferito": "Nessun preferito. Quando esci, o quando l'accesso scade, quello che hai nel carrello passa qui.",
     "scegliQuanti": "Scegli quanti",
-    "nonPerVolontari": "Il carrello è per chi sostiene. Il tuo account è solo da volontario."
+    "nonPerVolontari": "Il carrello è per chi sostiene. Il tuo account è solo da volontario.",
+    "nonDonatore": "Con questo account non si può donare: usa un account da sostenitore."
   },
   "benvenuto": {
     "titolo": "Scopri come aiutare",
@@ -218,8 +218,7 @@
     "saluto": "Ciao, {{nome}}!",
     "salutoOspite": "Benvenuto!",
     "entratoCome": "Sei entrato come {{email}}.",
-    "ruoli": "Il tuo profilo: {{ruoli}}.",
-    "inCostruzione": "Presto qui troverai ciò che hai sostenuto, le donazioni e i tuoi dati."
+    "ruoli": "Il tuo profilo: {{ruoli}}."
   },
   "ruoli": {
     "ospite": "ospite",
@@ -342,7 +341,9 @@
       "richiesta_personale": "Richiesta personale",
       "voce_fissa": "Voce fissa",
       "solo_social": "Solo social"
-    }
+    },
+    "adozione": "È un'adozione",
+    "notaAdozione": "Chi la sostiene apre un'adozione annuale, da rinnovare ogni anno. Per gli altri aiuti lascia vuoto."
   },
   "richieste": {
     "titolo": "Richieste di sostegno",
@@ -557,5 +558,205 @@
       "carica": "Carica la pagella",
       "caricata": "Pagella caricata."
     }
+  },
+  "dona": {
+    "titolo": "Dona",
+    "scelto": "Quello che hai scelto",
+    "bonifico": "Paga con bonifico",
+    "spiegaBonifico": "Dopo la conferma vedi l'IBAN e la causale già pronta, e te li mandiamo anche per email. Poi carichi la quietanza della tua banca.",
+    "accetto": "Ho letto come funziona la mia donazione e accetto.",
+    "conferma": "Conferma e vedi i dati del bonifico",
+    "senzaCodice": "Senza codice fiscale la donazione è valida ma non riceverai la certificazione per la detrazione.",
+    "regola": {
+      "titolo": "Come funziona la tua donazione",
+      "conclusione": "La donazione si conclude solo con il pagamento: con il bonifico, quando carichi la quietanza.",
+      "primo": "Una richiesta non si prenota: la sostiene chi dona per primo.",
+      "credito": "Se un'altra persona arriva prima, il tuo dono diventa un credito solidale: lo usi per un'altra richiesta dello stesso tipo e dello stesso importo. Non si rimborsa e non si cede.",
+      "scadenza": "Il credito vale un mese. Se non lo usi, va al sostentamento dei bambini della casa famiglia Effatà."
+    },
+    "dati": {
+      "titolo": "I tuoi dati per la detrazione",
+      "perche": "Il codice fiscale serve all'associazione per mandarti la certificazione. Se vuoi, puoi donare anche senza.",
+      "codiceFiscale": "Codice fiscale",
+      "nonCambia": "Per cambiarlo scrivi all'associazione.",
+      "facoltativo": "Facoltativo.",
+      "telefono": "Telefono",
+      "altro": "La detrazione spetta a un'altra persona",
+      "nomeAltro": "Nome della persona",
+      "cognomeAltro": "Cognome della persona",
+      "cfAltro": "Codice fiscale della persona",
+      "opposizione": "Non voglio che i miei dati siano inviati all'Agenzia delle Entrate",
+      "salva": "Salva i dati",
+      "salvati": "Dati salvati."
+    }
+  },
+  "donazioni": {
+    "titolo": "Le tue donazioni",
+    "scheda": "La tua donazione",
+    "di": "Donazione di {{importo}}",
+    "destinazione": "Che cosa sostieni",
+    "grazie": "Grazie di cuore! Abbiamo registrato la tua donazione e ti abbiamo mandato una email di conferma.",
+    "conCredito": "Una richiesta era già stata sostenuta da un'altra persona. Hai un credito solidale di {{importo}}, da usare entro il {{data}}.",
+    "annullata": "Donazione annullata: {{motivo}}",
+    "bonifico": "I dati per il bonifico",
+    "intestatario": "Intestatario",
+    "iban": "IBAN",
+    "importo": "Importo",
+    "causale": "Causale",
+    "copia": "Copia: {{nome}}",
+    "copiaBreve": "Copia",
+    "copiato": "Copiato",
+    "istantaneo": "Se puoi, usa il bonifico istantaneo: costa come quello normale e arriva subito.",
+    "senzaConto": "I dati del conto non sono disponibili in questo momento: riprova più tardi.",
+    "entro": "Carica la quietanza entro il {{data}}, altrimenti la donazione si annulla.",
+    "nonFiscale": "Questa pagina non vale ai fini fiscali: la certificazione la manda l'associazione entro marzo dell'anno dopo.",
+    "totaleAnno": "Totale donato nel {{anno}}: {{importo}}",
+    "anno": "Anno",
+    "tutti": "Tutti gli anni",
+    "nessuna": "Non ci sono donazioni.",
+    "stati": {
+      "impegno": "In attesa della quietanza",
+      "dichiarata": "Registrata",
+      "confermata": "Confermata",
+      "annullata": "Annullata"
+    },
+    "metodi": {
+      "bonifico": "bonifico",
+      "bonifico_ricorrente": "bonifico ricorrente",
+      "carta": "carta",
+      "satispay": "Satispay",
+      "contanti": "contanti",
+      "altro": "altro"
+    },
+    "quietanza": {
+      "titolo": "Hai fatto il bonifico? Carica la quietanza",
+      "spiegazione": "È la ricevuta che ti dà la banca, in PDF o come foto. La vedi solo tu e l'amministratore dell'associazione.",
+      "importo": "Importo del bonifico in euro",
+      "importoNonValido": "Scrivi un importo maggiore di zero, per esempio 180 oppure 180,50.",
+      "data": "Data del bonifico",
+      "file": "Quietanza (PDF, JPG o PNG, fino a 10 MB)",
+      "fileMancante": "Scegli il file della quietanza.",
+      "fileGrande": "Il file supera i 10 MB.",
+      "carica": "Carica la quietanza"
+    },
+    "segnala": {
+      "titolo": "Segnala un errore",
+      "testo": "Che cosa non va?",
+      "invia": "Invia la segnalazione",
+      "fatto": "Grazie: l'associazione ha ricevuto la tua segnalazione."
+    },
+    "certificazione": {
+      "titolo": "Certificazione per la detrazione",
+      "spiegazione": "L'associazione la manda ogni anno entro marzo, per le donazioni dell'anno prima. Se non la trovi, puoi chiederne una copia.",
+      "chiedi": "Richiedi copia della certificazione {{anno}}",
+      "chiesta": "Richiesta inviata per il {{anno}}."
+    }
+  },
+  "crediti": {
+    "titolo": "Credito solidale",
+    "apri": "Vedi il credito",
+    "daUsare_one": "Hai {{count}} credito solidale da usare.",
+    "daUsare_other": "Hai {{count}} crediti solidali da usare.",
+    "daUsare_many": "Hai {{count}} crediti solidali da usare.",
+    "nessuno": "Non hai crediti solidali.",
+    "di": "Credito di {{importo}}",
+    "entro": "da usare entro il {{data}}",
+    "scaduto": "scaduto il {{data}} e destinato alla casa famiglia Effatà",
+    "usatoPer": "usato per {{codice}}",
+    "compatibili": "Richieste che puoi sostenere",
+    "nessunaCompatibile": "In questo momento non ci sono richieste dello stesso tipo e importo. Ti scriviamo ogni settimana finché il credito è valido.",
+    "usa": "Usa il credito",
+    "usaPer": "Usa il credito per: {{nome}}",
+    "usato": "Grazie! Il tuo credito è arrivato a destinazione."
+  },
+  "sostegni": {
+    "titolo": "Ciò che sostieni",
+    "scheda": "Foto e notizie",
+    "nessuno": "Qui troverai ciò che sostieni, dopo la tua prima donazione.",
+    "adozioni": "Le tue adozioni",
+    "interventi": "I tuoi aiuti",
+    "anni_one": "{{count}} anno",
+    "anni_other": "{{count}} anni",
+    "anni_many": "{{count}} anni",
+    "compleanno": "compleanno: {{giorno}}",
+    "chiusa": "chiusa il {{data}}",
+    "senzaFoto": "La famiglia non ha dato il consenso alle foto: vedi lo stato e le date.",
+    "rinnova": "Rinnova per il {{anno}}",
+    "rinnovoSpiega": "Rinnovi l'adozione di {{nome}} per il {{anno}}: {{importo}}, con bonifico.",
+    "avvisoMinore": "Le foto ritraggono un minore: sono per te. Non pubblicarle e non condividerle.",
+    "annualita": {
+      "in_attesa": "da pagare",
+      "pagata": "pagato",
+      "non_rinnovata": "non rinnovato"
+    },
+    "stati": {
+      "pagato": "Pagato",
+      "in_corso": "In corso",
+      "realizzato": "Realizzato",
+      "rendicontato": "Rendicontato",
+      "in_attesa_di_consegna": "In attesa di consegna"
+    },
+    "contenuti": {
+      "foto": "Foto",
+      "notizia": "Notizie",
+      "pagella": "Pagelle",
+      "vuoto": "Ancora niente: appena arriva qualcosa lo trovi qui.",
+      "altFoto": "Foto del {{data}}",
+      "apriFoto": "Apri e scarica la foto",
+      "apriPagella": "Apri la pagella"
+    }
+  },
+  "gestioneDonazioni": {
+    "titolo": "Donazioni",
+    "stato": "Stato",
+    "tutte": "Tutte",
+    "trovate_one": "{{count}} donazione",
+    "trovate_other": "{{count}} donazioni",
+    "trovate_many": "{{count}} donazioni",
+    "conCredito": "credito solidale di {{importo}}",
+    "apriQuietanza": "Apri la quietanza",
+    "apriQuietanzaDi": "Apri la quietanza di {{nome}}",
+    "annulla": "Annulla la donazione",
+    "annullaDi": "Annulla la donazione di {{nome}}",
+    "spiegaAnnulla": "La donazione resta nell'elenco con il motivo, e le richieste tornano disponibili in vetrina.",
+    "motivo": "Motivo",
+    "confermaAnnulla": "Conferma l'annullamento"
+  },
+  "segnalazioni": {
+    "titolo": "Da controllare",
+    "nessuna": "Niente da controllare.",
+    "risolta": "Segna come risolta",
+    "altre_one": "E {{count}} altra.",
+    "altre_other": "E altre {{count}}.",
+    "altre_many": "E altre {{count}}.",
+    "tipi": {
+      "quietanza_importo_minore": "Importo più basso delle voci scelte",
+      "richiesta_gia_sostenuta": "Richiesta già sostenuta da un'altra persona",
+      "rinnovo_da_verificare": "Rinnovo da verificare",
+      "errore_segnalato": "Errore segnalato dal sostenitore",
+      "copia_certificazione": "Richiesta copia della certificazione",
+      "email_non_consegnata": "Email non consegnata"
+    }
+  },
+  "adozioni": {
+    "titolo": "Adozioni",
+    "mostra": "Mostra",
+    "viste": {
+      "attiva": "Attive",
+      "nonRinnovate": "Non rinnovate",
+      "chiusa": "Chiuse"
+    },
+    "trovate_one": "{{count}} adozione",
+    "trovate_other": "{{count}} adozioni",
+    "trovate_many": "{{count}} adozioni",
+    "dal": "dal {{data}}",
+    "chiudi": "Chiudi l'adozione",
+    "chiudiDi": "Chiudi l'adozione di {{nome}}",
+    "spiega": "Il bambino torna disponibile e puoi preparare per lui una nuova richiesta. Il sostenitore riceve un'email di ringraziamento e vede foto e notizie fino alla data di chiusura.",
+    "data": "Data di chiusura",
+    "motivo": "Motivo",
+    "mancatoRinnovo": "Mancato rinnovo",
+    "conferma": "Conferma la chiusura",
+    "fatto": "Adozione di {{nome}} chiusa."
   }
 }

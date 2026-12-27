@@ -11,6 +11,11 @@ export function puoGestire(profilo: Profilo, permesso?: string): boolean {
   return permesso !== undefined && profilo.ruoli.includes("volontario") && profilo.permessi.includes(permesso);
 }
 
+// Chi può donare e ha un'area del sostenitore (cap. 13.2): amministratori e volontari donano con il loro ruolo di sostenitore, se ce l'hanno.
+export function puoDonare(profilo: Profilo): boolean {
+  return profilo.ruoli.some((r) => r === "simpatizzante" || r === "sostenitore");
+}
+
 // Pagine dell'amministratore (cap. 13.2, AMM-08 AC-06): chi ha un altro ruolo vede un avviso.
 // Con "permesso" la pagina si apre anche al volontario che ha quell'azione abilitata.
 // È solo una comodità: il controllo vero lo fa l'API, che risponde 403 (NFR-07).
