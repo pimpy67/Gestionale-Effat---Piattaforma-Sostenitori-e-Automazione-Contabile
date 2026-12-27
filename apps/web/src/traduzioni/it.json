@@ -569,16 +569,16 @@
     "senzaCodice": "Senza codice fiscale la donazione è valida ma non riceverai la certificazione per la detrazione.",
     "regola": {
       "titolo": "Come funziona la tua donazione",
-      "conclusione": "La donazione si conclude solo con il pagamento: con il bonifico, quando carichi la quietanza.",
+      "conclusione": "La donazione si conclude solo con il pagamento: con il bonifico, quando carichi la quietanza o l'associazione vede il bonifico sul conto.",
       "primo": "Una richiesta non si prenota: la sostiene chi dona per primo.",
       "credito": "Se un'altra persona arriva prima, il tuo dono diventa un credito solidale: lo usi per un'altra richiesta dello stesso tipo e dello stesso importo. Non si rimborsa e non si cede.",
-      "scadenza": "Il credito vale un mese. Se non lo usi, va al sostentamento dei bambini della casa famiglia Effatà."
+      "scadenza": "Se le richieste già sostenute sono più di una, hai un credito per ognuna. Ogni credito vale un mese: se non lo usi, va al sostentamento dei bambini della casa famiglia Effatà."
     },
     "dati": {
       "titolo": "I tuoi dati per la detrazione",
       "perche": "Il codice fiscale serve all'associazione per mandarti la certificazione. Se vuoi, puoi donare anche senza.",
       "codiceFiscale": "Codice fiscale",
-      "nonCambia": "Per cambiarlo scrivi all'associazione.",
+      "siCambia": "Se lo cambi, vale per le prossime donazioni. Ti mandiamo un'email di avviso.",
       "facoltativo": "Facoltativo.",
       "telefono": "Telefono",
       "altro": "La detrazione spetta a un'altra persona",
@@ -596,7 +596,14 @@
     "di": "Donazione di {{importo}}",
     "destinazione": "Che cosa sostieni",
     "grazie": "Grazie di cuore! Abbiamo registrato la tua donazione e ti abbiamo mandato una email di conferma.",
-    "conCredito": "Una richiesta era già stata sostenuta da un'altra persona. Hai un credito solidale di {{importo}}, da usare entro il {{data}}.",
+    "conCredito": "Una richiesta ({{categoria}}) era già stata sostenuta da un'altra persona. Hai un credito solidale di {{importo}}, da usare entro il {{data}}.",
+    "annulla": {
+      "titolo": "Hai cambiato idea?",
+      "spiegazione": "Se non hai ancora fatto il bonifico puoi annullare la donazione: quello che avevi scelto torna nei tuoi preferiti. Se il bonifico è già partito non annullarla, carica la quietanza.",
+      "apri": "Annulla la donazione",
+      "conferma": "Non ho fatto il bonifico: annulla",
+      "tieni": "Tieni la donazione"
+    },
     "annullata": "Donazione annullata: {{motivo}}",
     "bonifico": "I dati per il bonifico",
     "intestatario": "Intestatario",
@@ -718,6 +725,10 @@
     "apriQuietanzaDi": "Apri la quietanza di {{nome}}",
     "annulla": "Annulla la donazione",
     "annullaDi": "Annulla la donazione di {{nome}}",
+    "ricevuto": "Pagamento ricevuto",
+    "ricevutoDi": "Pagamento ricevuto da {{nome}}",
+    "spiegaRicevuto": "Usalo quando vedi il bonifico sul conto e la quietanza manca. Vale come la quietanza: il sostegno è assegnato e parte il ringraziamento. La conferma definitiva arriva con l'estratto conto.",
+    "confermaRicevuto": "Registra il pagamento",
     "spiegaAnnulla": "La donazione resta nell'elenco con il motivo, e le richieste tornano disponibili in vetrina.",
     "motivo": "Motivo",
     "confermaAnnulla": "Conferma l'annullamento"

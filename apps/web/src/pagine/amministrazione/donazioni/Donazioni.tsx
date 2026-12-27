@@ -11,6 +11,7 @@ import { dataLeggibile } from "../../../servizi/date";
 import { inEuro } from "../../../servizi/importi";
 import { useInvio } from "../../../servizi/useInvio";
 import { useLettura } from "../../../servizi/useLettura";
+import { PagamentoRicevuto } from "./PagamentoRicevuto";
 import { Segnalazioni } from "./Segnalazioni";
 
 const STATI = ["impegno", "dichiarata", "confermata", "annullata"] as const;
@@ -25,6 +26,7 @@ export default function DonazioniAmministratore() {
   const { dati, errore, ricarica } = useLettura(() => api.GET("/api/v1/donazioni", { params: { query: { page: pagina, stato: stato || undefined } } }), `${pagina}/${stato}`);
   const azione = useInvio();
   const [daAnnullare, setDaAnnullare] = useState<string | null>(null);
+  const [daRegistrare, setDaRegistrare] = useState<string | null>(null);
   const [motivo, setMotivo] = useState("");
 
   async function apri(id: string) {
@@ -76,7 +78,7 @@ export default function DonazioniAmministratore() {
                   <br />
                   {d.quote.map((q) => `${q.nome} (${inEuro(q.importoCentesimi)})`).join(", ")}
                   <br />
-                  <span className="nota">{[dataLeggibile(d.data), t(`donazioni.stati.${d.stato}`), d.credito && t("gestioneDonazioni.conCredito", { importo: inEuro(d.credito.importoCentesimi) }), d.motivoAnnullamento].filter(Boolean).join(" · ")}</span>
+                  <span className="nota">{[dataLeggibile(d.data), t(`donazioni.stati.${d.stato}`), ...d.crediti.map((c) => t("gestioneDonazioni.conCredito", { importo: inEuro(c.importoCentesimi) })), d.motivoAnnullamento].filter(Boolean).join(" · ")}</span>
                 </div>
                 <strong>{inEuro(d.importoCentesimi)}</strong>
                 {d.conQuietanza && (
@@ -84,11 +86,17 @@ export default function DonazioniAmministratore() {
                     {t("gestioneDonazioni.apriQuietanza")}
                   </IonButton>
                 )}
+                {d.stato === "impegno" && daRegistrare !== d.id && (
+                  <IonButton size="small" fill="clear" aria-label={t("gestioneDonazioni.ricevutoDi", { nome: d.sostenitore })} onClick={() => { setDaRegistrare(d.id); setDaAnnullare(null); }}>
+                    {t("gestioneDonazioni.ricevuto")}
+                  </IonButton>
+                )}
                 {(d.stato === "impegno" || d.stato === "dichiarata") && daAnnullare !== d.id && (
-                  <IonButton size="small" fill="clear" color="danger" aria-label={t("gestioneDonazioni.annullaDi", { nome: d.sostenitore })} onClick={() => { setDaAnnullare(d.id); setMotivo(""); }}>
+                  <IonButton size="small" fill="clear" color="danger" aria-label={t("gestioneDonazioni.annullaDi", { nome: d.sostenitore })} onClick={() => { setDaAnnullare(d.id); setDaRegistrare(null); setMotivo(""); }}>
                     {t("gestioneDonazioni.annulla")}
                   </IonButton>
                 )}
+                {daRegistrare === d.id && <PagamentoRicevuto donazione={d} chiudi={() => setDaRegistrare(null)} registrato={() => { setDaRegistrare(null); void ricarica(); }} />}
                 {daAnnullare === d.id && (
                   <form className="pagina-modulo" aria-label={t("gestioneDonazioni.annulla")} noValidate onSubmit={(e) => { e.preventDefault(); void annulla(d.id); }}>
                     <p>{t("gestioneDonazioni.spiegaAnnulla")}</p>

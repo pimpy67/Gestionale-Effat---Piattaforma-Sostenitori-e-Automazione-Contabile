@@ -9,6 +9,7 @@ import { useInvio } from "../../servizi/useInvio";
 type Dati = Schemi["DatiFiscaliRisposta"];
 
 // I dati per la certificazione (SOS-02): facoltativi, con la spiegazione di cosa si perde senza.
+// Il codice fiscale si può cambiare: vale per le donazioni nuove (FR-SEC-02).
 export function DatiFiscali({ dati, salvati }: { dati: Dati; salvati: (dati: Dati) => void }) {
   const { t } = useTranslation();
   const invio = useInvio();
@@ -25,7 +26,7 @@ export function DatiFiscali({ dati, salvati }: { dati: Dati; salvati: (dati: Dat
     evento.preventDefault();
     setFatto(false);
     const body = {
-      ...(dati.codiceFiscale === null && codiceFiscale.trim() ? { codiceFiscale } : {}),
+      ...(codiceFiscale.trim() && codiceFiscale.trim() !== dati.codiceFiscale ? { codiceFiscale } : {}),
       telefono: telefono.trim() || null,
       aventeDiritto: altro ? { nome, cognome, codiceFiscale: cfAltro } : null,
       opposizioneAgenziaEntrate: opposizione,
@@ -33,6 +34,7 @@ export function DatiFiscali({ dati, salvati }: { dati: Dati; salvati: (dati: Dat
     const esito = await invio.invia(() => api.PATCH("/api/v1/me/dati-fiscali", { body }));
     if (!esito.ok || !esito.data) return;
     setFatto(true);
+    setCodiceFiscale(esito.data.codiceFiscale ?? ""); // come l'ha salvato il server
     salvati(esito.data);
   }
 
@@ -40,13 +42,7 @@ export function DatiFiscali({ dati, salvati }: { dati: Dati; salvati: (dati: Dat
     <form className="pagina-modulo" onSubmit={(e) => void salva(e)} noValidate aria-label={t("dona.dati.titolo")}>
       <h2>{t("dona.dati.titolo")}</h2>
       <p>{t("dona.dati.perche")}</p>
-      {dati.codiceFiscale ? (
-        <p>
-          {t("dona.dati.codiceFiscale")}: <strong>{dati.codiceFiscale}</strong>. <span className="nota">{t("dona.dati.nonCambia")}</span>
-        </p>
-      ) : (
-        <CampoTesto etichetta={t("dona.dati.codiceFiscale")} valore={codiceFiscale} cambia={setCodiceFiscale} name="codiceFiscale" maxlength={20} aiuto={t("dona.dati.facoltativo")} errore={invio.campi.codiceFiscale} />
-      )}
+      <CampoTesto etichetta={t("dona.dati.codiceFiscale")} valore={codiceFiscale} cambia={setCodiceFiscale} name="codiceFiscale" maxlength={20} aiuto={t(dati.codiceFiscale ? "dona.dati.siCambia" : "dona.dati.facoltativo")} errore={invio.campi.codiceFiscale} />
       <CampoTesto etichetta={t("dona.dati.telefono")} valore={telefono} cambia={setTelefono} name="telefono" type="tel" autocomplete="tel" aiuto={t("dona.dati.facoltativo")} errore={invio.campi.telefono} />
       <IonCheckbox className="casella-modulo" labelPlacement="end" justify="start" checked={altro} onIonChange={(e) => setAltro(e.detail.checked)}>
         {t("dona.dati.altro")}

@@ -19,6 +19,13 @@ vi.mock("@ionic/react", async (originale) => ({
   useIonViewWillEnter: vi.fn(),
   IonButton: ({ children, routerLink, ...r }: { children: ReactNode; routerLink?: string; disabled?: boolean; onClick?: () => void; "aria-label"?: string; type?: "submit" }) =>
     routerLink ? <a href={routerLink}>{children}</a> : <button type={r.type ?? "button"} disabled={r.disabled} aria-label={r["aria-label"]} onClick={r.onClick}>{children}</button>,
+  IonInput: ({ label, helperText, value, onIonInput }: { label: string; helperText?: string; value: string; onIonInput: (e: unknown) => void }) => (
+    <label>
+      {label}
+      <input value={value} onChange={(e) => onIonInput({ detail: { value: e.target.value } })} />
+      {helperText}
+    </label>
+  ),
   IonCheckbox: ({ children, checked, onIonChange }: { children: ReactNode; checked: boolean; onIonChange: (e: unknown) => void }) => (
     <label>
       <input type="checkbox" checked={checked} onChange={(e) => onIonChange({ detail: { checked: e.target.checked } })} />
@@ -34,9 +41,9 @@ const ok = (data: unknown) => ({ data, response: new Response(null, { status: 20
 const richiesta = { codice: "RIC-0042", sostenuta: false, nome: "Grace", eta: 7, titolo: "La scuola di Grace" };
 const impegno = {
   id: "d1", stato: "impegno", metodo: "bonifico", importoCentesimi: 18000, data: "2027-01-10T10:00:00.000Z", decadeIl: "2027-02-09T10:00:00.000Z", causale: "Erogazione liberale - ADOZIONE BAM-0123",
-  quote: [{ nome: "Adozione di Grace", importoCentesimi: 18000, statoAiuto: null }], credito: null, motivoAnnullamento: null, conQuietanza: false, conto: { iban: "IT00X", intestatario: "Effatà Italia ODV" },
+  quote: [{ nome: "Adozione di Grace", importoCentesimi: 18000, statoAiuto: null }], crediti: [], motivoAnnullamento: null, conQuietanza: false, conto: { iban: "IT00X", intestatario: "Effatà Italia ODV" },
 };
-const registrata = { ...impegno, stato: "dichiarata", decadeIl: null, causale: null, credito: { id: "c1", importoCentesimi: 18000, scadeIl: "2027-02-10T10:00:00.000Z", stato: "attivo" } };
+const registrata = { ...impegno, stato: "dichiarata", decadeIl: null, causale: null, crediti: [{ id: "c1", categoria: "Adozione", importoCentesimi: 18000, scadeIl: "2027-02-10T10:00:00.000Z", stato: "attivo" }, { id: "c2", categoria: "Carrozzina", importoCentesimi: 12000, scadeIl: "2027-02-10T10:00:00.000Z", stato: "attivo" }] };
 const adozione = {
   id: "a1", stato: "attiva", inizio: "2026-03-01", fine: null, codiceBambino: "BAM-0123", nomeBambino: "Grace", importoAnnualeCentesimi: 18000, annualita: [{ anno: 2026, importoCentesimi: 18000, stato: "pagata" }, { anno: 2027, importoCentesimi: 18000, stato: "non_rinnovata" }],
   eta: 8, distretto: "Lira", compleanno: "05-09", scuola: "Lira Primary", classe: "P3", annoDaRinnovare: 2027, consensoFoto: false, sostenitore: "Anna Rossi", email: "anna@esempio.invalid", motivoChiusura: null,
@@ -111,6 +118,41 @@ describe("donazioni e area del sostenitore", () => {
     await waitFor(() => expect(api.PATCH).toHaveBeenCalledWith("/api/v1/me/dati-fiscali", { body: { telefono: null, aventeDiritto: null, opposizioneAgenziaEntrate: false } }));
   });
 
+  it("codice fiscale già salvato: si cambia, e parte solo se è diverso", async () => {
+    risposte["/api/v1/me/dati-fiscali"] = { codiceFiscale: "VECCHIO", telefono: null, aventeDiritto: null, opposizioneAgenziaEntrate: false };
+    mostra("/dona");
+    const modulo = within(await screen.findByRole("form", { name: "I tuoi dati per la detrazione" }));
+    vi.mocked(api.PATCH).mockResolvedValue(ok(risposte["/api/v1/me/dati-fiscali"]));
+    const campo = modulo.getByLabelText(/Codice fiscale.*vale per le prossime donazioni/);
+    expect(campo).toHaveValue("VECCHIO");
+    fireEvent.click(modulo.getByRole("button", { name: "Salva i dati" }));
+    await waitFor(() => expect(api.PATCH).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(api.PATCH).mock.calls[0]![1]).toEqual({ body: { telefono: null, aventeDiritto: null, opposizioneAgenziaEntrate: false } });
+    await modulo.findByText("Dati salvati.");
+    fireEvent.change(campo, { target: { value: "NUOVO" } });
+    fireEvent.click(modulo.getByRole("button", { name: "Salva i dati" }));
+    await waitFor(() => expect(vi.mocked(api.PATCH).mock.calls[1]?.[1]).toMatchObject({ body: { codiceFiscale: "NUOVO" } }));
+  });
+
+  it("chi dona annulla il bonifico non fatto solo dopo una conferma", async () => {
+    mostra("/donazioni/d1");
+    fireEvent.click(await screen.findByRole("button", { name: "Annulla la donazione" }));
+    expect(api.POST).not.toHaveBeenCalled();
+    vi.mocked(api.POST).mockResolvedValue(ok({ ...impegno, stato: "annullata", decadeIl: null, motivoAnnullamento: "Annullata da chi l'ha scelta, prima del bonifico." }));
+    fireEvent.click(screen.getByRole("button", { name: "Non ho fatto il bonifico: annulla" }));
+    expect(await screen.findByText(/Donazione annullata/)).toBeInTheDocument();
+    expect(screen.queryByText("IT00X")).not.toBeInTheDocument();
+    expect(api.POST).toHaveBeenCalledWith("/api/v1/me/donazioni/{id}/annullamento", { params: { path: { id: "d1" } } });
+  });
+
+  it("amministratore: registra il bonifico visto sul conto", async () => {
+    risposte["/api/v1/donazioni"] = pagina([{ ...impegno, sostenitore: "Anna Rossi", email: "anna@esempio.invalid" }]);
+    mostra("/gestione");
+    fireEvent.click(await screen.findByRole("button", { name: "Pagamento ricevuto da Anna Rossi" }));
+    fireEvent.click(within(screen.getByRole("form", { name: "Pagamento ricevuto" })).getByRole("button", { name: "Registra il pagamento" }));
+    await waitFor(() => expect(api.POST).toHaveBeenCalledWith("/api/v1/donazioni/{id}/pagamento-ricevuto", { params: { path: { id: "d1" } }, body: { importoCentesimi: 18000, data: expect.stringMatching(/^\d{4}-\d\d-\d\d$/) } }));
+  });
+
   it("quietanza: senza file non parte, poi ringrazia e mostra il credito", async () => {
     mostra("/donazioni/d1");
     expect(await screen.findByText("Erogazione liberale - ADOZIONE BAM-0123")).toBeInTheDocument();
@@ -122,7 +164,8 @@ describe("donazioni e area del sostenitore", () => {
     vi.mocked(api.POST).mockResolvedValue(ok(registrata));
     fireEvent.click(carica);
     expect(await screen.findByText(/Grazie di cuore/)).toBeInTheDocument();
-    expect(screen.getByText(/Hai un credito solidale di 180,00/)).toBeInTheDocument();
+    expect(screen.getByText(/Adozione.*Hai un credito solidale di 180,00/)).toBeInTheDocument();
+    expect(screen.getByText(/Carrozzina.*Hai un credito solidale di 120,00/)).toBeInTheDocument();
     expect(screen.queryByText("IT00X")).not.toBeInTheDocument();
     expect(aggiornaProfilo).toHaveBeenCalled();
     const { body } = vi.mocked(api.POST).mock.calls[0]![1] as unknown as { body: FormData };

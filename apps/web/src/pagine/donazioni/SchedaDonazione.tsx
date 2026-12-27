@@ -10,6 +10,7 @@ import { dataLeggibile } from "../../servizi/date";
 import { inEuro } from "../../servizi/importi";
 import { useLettura } from "../../servizi/useLettura";
 import { useSessione } from "../../sessione/ContestoSessione";
+import { AnnullaDonazione } from "./AnnullaDonazione";
 import { FormQuietanza } from "./FormQuietanza";
 import { Segnala } from "./Segnala";
 
@@ -53,11 +54,11 @@ export default function SchedaDonazione() {
             {t(`donazioni.stati.${dati.stato}`)} · {dataLeggibile(dati.data)}
           </p>
           {ringrazia && <Avviso tipo="successo">{t("donazioni.grazie")}</Avviso>}
-          {dati.credito?.stato === "attivo" && (
-            <Avviso tipo="attenzione">
-              {t("donazioni.conCredito", { importo: inEuro(dati.credito.importoCentesimi), data: dataLeggibile(dati.credito.scadeIl) })} <Link to="/crediti">{t("crediti.apri")}</Link>
+          {dati.crediti.filter((c) => c.stato === "attivo").map((c) => (
+            <Avviso key={c.id} tipo="attenzione">
+              {t("donazioni.conCredito", { categoria: c.categoria, importo: inEuro(c.importoCentesimi), data: dataLeggibile(c.scadeIl) })} <Link to="/crediti">{t("crediti.apri")}</Link>
             </Avviso>
-          )}
+          ))}
           {dati.motivoAnnullamento && <Avviso tipo="attenzione">{t("donazioni.annullata", { motivo: dati.motivoAnnullamento })}</Avviso>}
           <ul className="righe-carrello" aria-label={t("donazioni.destinazione")}>
             {dati.quote.map((q, i) => (
@@ -95,6 +96,7 @@ export default function SchedaDonazione() {
                   void aggiornaProfilo(); // con la prima donazione si diventa sostenitori
                 }}
               />
+              <AnnullaDonazione id={dati.id} annullata={(d) => setDati({ ...d, conto: dati.conto })} />
             </>
           )}
           {dati.stato !== "impegno" && (
