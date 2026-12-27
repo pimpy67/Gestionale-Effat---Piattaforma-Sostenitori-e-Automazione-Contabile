@@ -36,6 +36,7 @@ export class ServizioSessioni {
     const ruoli = utente.ruoli.map((r) => r.ruolo);
     const durata = haRuoloProtetto(ruoli) ? DURATA_SESSIONE_BREVE : DURATA_SESSIONE_LUNGA;
     const scadenza = dopo(this.orologio.adesso(), durata);
+    await this.sessioni.riponiCarrello({ utenteId: utente.id }, this.orologio.adesso());
     return this.apri({ utenteId: utente.id }, { id: utente.id, tipo: "utente", ruoli }, randomUUID(), scadenza);
   }
 
@@ -43,6 +44,7 @@ export class ServizioSessioni {
   async apriPerOspite(ospite: Ospite): Promise<SessioneAperta> {
     const massimo = dopo(this.orologio.adesso(), DURATA_SESSIONE_LUNGA);
     const scadenza = ospite.scade_il < massimo ? ospite.scade_il : massimo;
+    await this.sessioni.riponiCarrello({ ospiteId: ospite.id }, this.orologio.adesso());
     return this.apri({ ospiteId: ospite.id }, { id: ospite.id, tipo: "ospite", ruoli: ["ospite"] }, randomUUID(), scadenza);
   }
 

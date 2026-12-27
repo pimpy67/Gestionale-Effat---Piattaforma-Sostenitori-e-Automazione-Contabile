@@ -1,11 +1,17 @@
 import { Injectable } from "@nestjs/common";
-import { ScopoToken, Sessione, TokenMonouso } from "@prisma/client";
+import { Prisma, ScopoToken, Sessione, TokenMonouso } from "@prisma/client";
 import { PrismaService } from "../../../comune/database/prisma.service";
 
 export type Titolare = { utenteId: string } | { ospiteId: string };
 
 function colonne(titolare: Titolare) {
   return "utenteId" in titolare ? { utente_id: titolare.utenteId, ospite_id: null } : { utente_id: null, ospite_id: titolare.ospiteId };
+}
+
+async function carrelloNeiPreferiti(tx: Prisma.TransactionClient, di: { utente_id: string } | { ospite_id: string }): Promise<void> {
+  const voci = await tx.carrello.findMany({ where: di, select: { id: true, richiesta_id: true, categoria_id: true } });
+  await tx.preferito.createMany({ data: voci.map(({ richiesta_id, categoria_id }) => ({ ...di, richiesta_id, categoria_id })), skipDuplicates: true });
+  await tx.carrello.deleteMany({ where: { id: { in: voci.map((v) => v.id) } } });
 }
 
 // Sessioni (token di rinnovo) e link monouso: del token si salva solo l'impronta (cap. 12.1, 13.1).
@@ -37,10 +43,18 @@ export class RepositorySessioni {
     await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.sessione.updateMany({ where: { famiglia, revocato_il: null }, data: { revocato_il: adesso } });
       if (count === 0) return;
-      const di = utente_id ? { utente_id } : { ospite_id };
-      const voci = await tx.carrello.findMany({ where: di, select: { id: true, richiesta_id: true, categoria_id: true } });
-      await tx.preferito.createMany({ data: voci.map(({ richiesta_id, categoria_id }) => ({ ...di, richiesta_id, categoria_id })), skipDuplicates: true });
-      await tx.carrello.deleteMany({ where: { id: { in: voci.map((v) => v.id) } } });
+      await carrelloNeiPreferiti(tx, utente_id ? { utente_id } : { ospite_id: ospite_id! });
+    });
+  }
+
+  // Chi rientra dopo che la sessione è scaduta trova il carrello nei preferiti, come se fosse uscito (SOS-03 AC-06).
+  // Resta nel carrello se è ancora dentro da un altro dispositivo, o se entra per la prima volta: arriva dall'accesso ospite (SOS-01 AC-08).
+  async riponiCarrello(titolare: Titolare, adesso: Date): Promise<void> {
+    const di = "utenteId" in titolare ? { utente_id: titolare.utenteId } : { ospite_id: titolare.ospiteId };
+    await this.prisma.$transaction(async (tx) => {
+      if ((await tx.sessione.count({ where: di })) === 0) return;
+      if ((await tx.sessione.count({ where: { ...di, revocato_il: null, scade_il: { gt: adesso } } })) > 0) return;
+      await carrelloNeiPreferiti(tx, di);
     });
   }
 

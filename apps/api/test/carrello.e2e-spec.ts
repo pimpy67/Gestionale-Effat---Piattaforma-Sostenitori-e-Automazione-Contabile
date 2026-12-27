@@ -108,6 +108,16 @@ describe("carrello e preferiti (SOS-03, FR-SOS-02)", () => {
     await metti(utente, codice).expect(204);
     await esci();
     expect(await voci(utente, "carrello")).toEqual([codice]);
+
+    // Senza uscire: se è ancora dentro da un altro dispositivo il carrello resta, a sessione scaduta passa nei preferiti (AC-06).
+    const rientra = () => request(http).post("/api/v1/auth/accesso").send({ email: ospite.email, password: PASSWORD }).expect(200);
+    await rientra();
+    expect(await voci(utente, "carrello")).toEqual([codice]);
+    const { id: utente_id } = await prisma.utente.findUniqueOrThrow({ where: { email: ospite.email } });
+    await prisma.sessione.updateMany({ where: { utente_id }, data: { scade_il: new Date(Date.now() - 1000) } });
+    await rientra();
+    expect(await voci(utente, "carrello")).toEqual([]);
+    expect(await voci(utente, "preferiti")).toContain(codice);
   });
 
   it("la stessa voce sta una volta sola, anche con più clic insieme, e l'importo si aggiorna", async () => {
