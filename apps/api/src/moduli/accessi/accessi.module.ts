@@ -12,6 +12,7 @@ import { ImpostazioniAccessi } from "./applicazione/impostazioni-accessi";
 import { CifraturaPassword, ElencoPasswordViolate } from "./applicazione/porte";
 import { normalizzaEmail } from "./applicazione/segreti";
 import { ServizioAccessi } from "./applicazione/servizio-accessi";
+import { ServizioCambioEmail } from "./applicazione/servizio-cambio-email";
 import { PrimoAmministratore } from "./applicazione/primo-amministratore";
 import { ServizioPassword } from "./applicazione/servizio-password";
 import { ServizioProfilo } from "./applicazione/servizio-profilo";
@@ -64,6 +65,7 @@ function perEmail(richiesta: Record<string, unknown>): string {
     RepositoryOspiti,
     ServizioSessioni,
     ServizioPassword,
+    ServizioCambioEmail,
     PrimoAmministratore,
     ServizioRegistrazione,
     ServizioAccessi,

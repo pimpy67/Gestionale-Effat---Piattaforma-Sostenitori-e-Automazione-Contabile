@@ -93,6 +93,12 @@ export class ProfiloRisposta {
   @ApiPropertyOptional({ description: "Solo per l'ospite: quando scade l'accesso" }) scadeIl?: string;
 }
 
+export class PreferenzeRisposta {
+  @ApiProperty() novita: boolean;
+  @ApiProperty() promemoria: boolean;
+  @ApiProperty() newsletter: boolean;
+}
+
 export function vistaSessione(sessione: SessioneAperta): SessioneRisposta {
   return {
     tokenAccesso: sessione.tokenAccesso,

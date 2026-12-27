@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { Prisma, Ruolo, StatoUtente } from "@prisma/client";
 import { PrismaService } from "../../../comune/database/prisma.service";
+import { registra, registraCambi } from "../../../comune/database/registro-modifiche";
 import type { Ordinamento } from "../../../comune/paginazione/paginazione";
 import { AzioneVolontario, FontePermessi } from "../../../comune/sicurezza/identita";
 
@@ -146,8 +147,52 @@ export class RepositoryUtenti {
     await this.prisma.utente.update({ where: { id }, data: { totp_segreto: null, totp_attivato_il: null } });
   }
 
-  async aggiornaProfilo(id: string, dati: { nome?: string; cognome?: string }): Promise<UtenteCompleto> {
-    return this.prisma.utente.update({ where: { id }, data: dati, include: CON_RUOLI });
+  // Il nome vale anche per l'anagrafica di chi dona, da cui parte la certificazione.
+  aggiornaProfilo(id: string, dati: { nome?: string; cognome?: string }): Promise<UtenteCompleto> {
+    return this.prisma.$transaction(async (tx) => {
+      const { sostenitore, ...prima } = await tx.utente.findUniqueOrThrow({ where: { id }, include: { sostenitore: true } });
+      await registraCambi(tx, id, "utente", prima, dati);
+      if (sostenitore) {
+        await tx.sostenitore.update({ where: { id: sostenitore.id }, data: dati });
+        await registraCambi(tx, id, "sostenitore", sostenitore, dati);
+      }
+      return tx.utente.update({ where: { id }, data: dati, include: CON_RUOLI });
+    });
+  }
+
+  // La nuova email vale per l'accesso e per l'anagrafica. false se nel frattempo è di un'altra persona.
+  async cambiaEmail(id: string, email: string, adesso: Date): Promise<boolean> {
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        const { sostenitore, ...prima } = await tx.utente.findUniqueOrThrow({ where: { id }, include: { sostenitore: true } });
+        await tx.utente.update({ where: { id }, data: { email, email_confermata_il: adesso } });
+        await registraCambi(tx, id, "utente", prima, { email });
+        if (sostenitore) {
+          await tx.sostenitore.update({ where: { id: sostenitore.id }, data: { email } });
+          await registraCambi(tx, id, "sostenitore", sostenitore, { email });
+        }
+        // I link già mandati alla vecchia casella non aprono più l'account.
+        await tx.tokenMonouso.updateMany({ where: { utente_id: id, usato_il: null }, data: { usato_il: adesso } });
+      });
+      return true;
+    } catch (errore) {
+      if (errore instanceof Prisma.PrismaClientKnownRequestError && errore.code === "P2002") return false;
+      throw errore;
+    }
+  }
+
+  // La richiesta arriva fra le cose da controllare dell'amministratore. false se ce n'è già una aperta.
+  segnalaCancellazione(id: string): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM utente WHERE id = ${id}::uuid FOR UPDATE`;
+      const dove = { tipo: "richiesta_cancellazione", tabella: "utente", record_id: id };
+      if (await tx.segnalazione.count({ where: { ...dove, stato: "aperta" } })) return false;
+      const donazioni = await tx.donazione.count({ where: { sostenitore: { utente_id: id } } });
+      const descrizione = donazioni ? "Chiede di cancellare l'account. Ha fatto donazioni: i loro dati si conservano 10 anni." : "Chiede di cancellare l'account. Non ha donazioni.";
+      const { id: segnalazioneId } = await tx.segnalazione.create({ data: { ...dove, descrizione } });
+      await registra(tx, id, "segnalazione", segnalazioneId, "creazione", null, dove.tipo);
+      return true;
+    });
   }
 
   async elenco(filtri: FiltriUtenti, ordinamento: Ordinamento<CampoOrdinamentoUtenti>, salto: number, quanti: number) {

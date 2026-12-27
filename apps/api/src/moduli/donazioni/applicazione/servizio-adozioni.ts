@@ -4,6 +4,7 @@ import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
 import { Orologio } from "../../../comune/orologio/orologio";
 import { oggiInItalia } from "../../famiglie/dominio/uscita";
 import { InvioEmail } from "../../notifiche/applicazione/invio-email";
+import { RepositoryPreferenze } from "../../notifiche/dati/repository-preferenze";
 import { type AdozioneCompleta, type FiltriAdozioni, RepositoryAdozioni } from "../dati/repository-adozioni";
 import { annoDaRinnovare, entroQuando, erroreDataChiusura, promemoriaDovuto, ultimoAnnoScaduto } from "../dominio/rinnovi";
 import { ImpostazioniDonazioni } from "./impostazioni-donazioni";
@@ -21,6 +22,7 @@ export class ServizioAdozioni {
     private readonly impostazioni: ImpostazioniDonazioni,
     private readonly orologio: Orologio,
     private readonly coda: CodaLavori,
+    private readonly preferenze: RepositoryPreferenze,
   ) {}
 
   elenca(filtri: FiltriAdozioni, pagina: number, dimensione: number) {
@@ -73,6 +75,7 @@ export class ServizioAdozioni {
     let promemoria = 0;
     for (const adozione of anno === null ? [] : await this.repository.attivePrimaDel(anno)) {
       const annualita = await this.repository.apriAnnualita(adozione, anno!);
+      if (!(await this.preferenze.accetta(adozione.sostenitore.utente_id, "promemoria"))) continue; // FR-COM-01
       const quale = annualita.stato === "in_attesa" ? promemoriaDovuto(oggi, annualita.promemoria_inviati) : null;
       if (!quale || !(await this.repository.segnaPromemoria(annualita.id, annualita.promemoria_inviati, quale))) continue;
       await this.manda(adozione, modelli.promemoriaRinnovo(nomeDi(adozione), adozione.bambino.nome, anno!, annualita.importo_centesimi, entroQuando(oggi), `${this.impostazioni.urlApp}/area-riservata`));

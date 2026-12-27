@@ -3,6 +3,7 @@ import type { StatoCredito } from "@prisma/client";
 import { CodaLavori } from "../../../comune/coda/coda-lavori";
 import { Orologio } from "../../../comune/orologio/orologio";
 import { InvioEmail } from "../../notifiche/applicazione/invio-email";
+import { RepositoryPreferenze } from "../../notifiche/dati/repository-preferenze";
 import { type Credito, RepositoryCrediti } from "../dati/repository-crediti";
 import { avvisoCredito } from "../dominio/crediti";
 import { ImpostazioniDonazioni } from "./impostazioni-donazioni";
@@ -20,6 +21,7 @@ export class ServizioCrediti {
     private readonly impostazioni: ImpostazioniDonazioni,
     private readonly orologio: Orologio,
     private readonly coda: CodaLavori,
+    private readonly preferenze: RepositoryPreferenze,
   ) {}
 
   elenca(stato: StatoCredito | undefined, pagina: number, dimensione: number) {
@@ -60,7 +62,10 @@ export class ServizioCrediti {
         continue;
       }
       const avviso = avvisoCredito({ creatoIl: credito.creato_il, scadeIl: credito.scade_il, ultimoAvvisoIl: credito.ultimo_avviso_il }, adesso);
-      if (!avviso || !(await this.repository.segnaAvviso(credito, adesso))) continue;
+      if (!avviso) continue;
+      // L'avviso della scadenza parte sempre: chi non lo riceve perde il credito (FR-COM-01).
+      if (avviso === "settimanale" && !(await this.preferenze.accetta(credito.donazione.sostenitore.utente_id, "promemoria"))) continue;
+      if (!(await this.repository.segnaAvviso(credito, adesso))) continue;
       const compatibili = (await this.repository.compatibili(credito)).length;
       await this.manda(credito, modelli.creditoDisponibile(nome, credito.importo_centesimi, credito.categoria.nome, credito.scade_il, compatibili, avviso === "scadenza", `${this.impostazioni.urlApp}/crediti`));
       avvisi++;

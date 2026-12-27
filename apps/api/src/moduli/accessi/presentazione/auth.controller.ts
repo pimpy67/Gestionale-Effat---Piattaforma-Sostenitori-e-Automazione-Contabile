@@ -5,6 +5,7 @@ import type { Request, Response } from "express";
 import { IdentitaFacoltativa, Pubblica } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { ServizioAccessi } from "../applicazione/servizio-accessi";
+import { ServizioCambioEmail } from "../applicazione/servizio-cambio-email";
 import { ServizioPassword } from "../applicazione/servizio-password";
 import { ServizioRegistrazione } from "../applicazione/servizio-registrazione";
 import { ServizioSessioni, SessioneAperta } from "../applicazione/servizio-sessioni";
@@ -44,6 +45,7 @@ export class AuthController {
     private readonly accessi: ServizioAccessi,
     private readonly password: ServizioPassword,
     private readonly sessioni: ServizioSessioni,
+    private readonly cambioEmail: ServizioCambioEmail,
   ) {}
 
   @Post("registrazione")
@@ -70,6 +72,14 @@ export class AuthController {
   async nuovoInvio(@Body() { email }: EmailDto): Promise<MessaggioRisposta> {
     await this.registrazione.nuovoInvioConferma(email);
     return { messaggio: CONTROLLA_EMAIL };
+  }
+
+  @Post("cambio-email/conferma")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: "Conferma la nuova email con il link ricevuto (FR-SEC-02, SOS-09 AC-02)" })
+  @ApiNoContentResponse()
+  async confermaCambioEmail(@Body() { token }: TokenDto): Promise<void> {
+    await this.cambioEmail.conferma(token);
   }
 
   @Post("accesso")

@@ -130,6 +130,31 @@ export class VerificaCodiceDto extends TokenVerificaDto {
   codice: string;
 }
 
+export class CambioEmailDto extends EmailDto {
+  @ApiProperty({ description: "La password attuale" })
+  @IsString({ message: "Scrivi la tua password." })
+  @IsNotEmpty({ message: "Scrivi la tua password." })
+  @MaxLength(LUNGHEZZA_MASSIMA_PASSWORD, { message: "La password non è corretta." })
+  password: string;
+}
+
+export class PreferenzeDto {
+  @ApiPropertyOptional({ description: "Avvisi quando ci sono novità su ciò che si sostiene" })
+  @IsOptional()
+  @IsBoolean()
+  novita?: boolean;
+
+  @ApiPropertyOptional({ description: "Promemoria del rinnovo e dei crediti da usare" })
+  @IsOptional()
+  @IsBoolean()
+  promemoria?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  newsletter?: boolean;
+}
+
 export class ModificaProfiloDto {
   @ApiPropertyOptional()
   @IsOptional()

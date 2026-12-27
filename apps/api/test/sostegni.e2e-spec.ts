@@ -90,7 +90,7 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
     await prisma.richiesta.create({ data: { codice, categoria_id: id[tipo]!, bambino_id: bambino?.id, famiglia_id: bambino ? null : id.famiglia!, titolo: "Aiuto", storia: "Prova", costo_centesimi: costo, stato: "aperta" } });
     return { codice, bambino };
   }
-  const chiama = (metodo: "get" | "post", rotta: string, bearer: string, corpo?: object) => {
+  const chiama = (metodo: "get" | "post" | "patch", rotta: string, bearer: string, corpo?: object) => {
     const r = request(http)[metodo](`/api/v1/${rotta}`).set("Authorization", bearer);
     return corpo ? r.send(corpo) : r;
   };
@@ -170,6 +170,8 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
 
   it("un'email a settimana, l'avviso e poi la casa famiglia (FR-CAR-03, FR-INT-07)", async () => {
     const chi = await conCredito("Mese");
+    const senza = await conCredito("Senza"); // ha spento i promemoria: resta solo l'avviso della scadenza (FR-COM-01)
+    await chiama("patch", "me/preferenze", senza.bearer, { promemoria: false }).expect(200);
     const nato = Date.now();
     const crediti = worker.get(ServizioCrediti);
     for (const giorno of [1, 8, 8, 15, 22, 28, 29]) {
@@ -178,6 +180,7 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
     }
     expect(postino.di(chi.email, "credito-settimanale")).toHaveLength(3);
     expect(postino.di(chi.email, "credito-in-scadenza")).toHaveLength(1);
+    expect([postino.di(senza.email, "credito-settimanale").length, postino.di(senza.email, "credito-in-scadenza").length]).toEqual([0, 1]);
     oggi = new Date(nato + 32 * GIORNO);
     await crediti.controlla();
     await crediti.controlla();
@@ -201,8 +204,9 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
   });
 
   it("rinnovo: due promemoria, pagamento dell'anno nuovo, e chi non paga risulta non rinnovato (FR-ADO-04)", async () => {
-    const [puntuale, assente] = [await conAdozione("Puntuale"), await conAdozione("Assente")];
-    for (const a of [puntuale, assente]) {
+    const [puntuale, assente, senza] = [await conAdozione("Puntuale"), await conAdozione("Assente"), await conAdozione("Senza")];
+    await chiama("patch", "me/preferenze", senza.bearer, { promemoria: false }).expect(200);
+    for (const a of [puntuale, assente, senza]) {
       await prisma.adozione.update({ where: { id: a.adozione }, data: { inizio: new Date("2030-03-01") } });
       await prisma.annualitaAdozione.updateMany({ where: { adozione_id: a.adozione }, data: { anno: 2030 } });
     }
@@ -216,6 +220,7 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
     await il("2030-11-01");
     await il("2030-11-30");
     expect(postino.di(puntuale.email, "promemoria-rinnovo")).toHaveLength(1);
+    expect(postino.di(senza.email, "promemoria-rinnovo")).toHaveLength(0); // FR-COM-01
     const rinnova = (bearer: string, regolaAccettata = true) => chiama("post", `me/adozioni/${puntuale.adozione}/rinnovo`, bearer, { regolaAccettata, metodo: "bonifico" });
     await rinnova(assente.bearer).expect(403);
     await rinnova(puntuale.bearer, false).expect(400);

@@ -35,6 +35,31 @@ export function recuperoPassword(nome: string, link: string): TestoEmail {
   };
 }
 
+export function confermaNuovaEmail(nome: string, link: string): TestoEmail {
+  return {
+    modello: "conferma-nuova-email",
+    oggetto: "Conferma la tua nuova email",
+    testo: `Ciao ${nome},\n\nhai chiesto di usare questo indirizzo per il tuo account Effatà. Per confermare apri questo link entro 24 ore:\n\n${link}\n\nFino ad allora entri con l'email di prima. Se non l'hai chiesto tu, ignora questa email.${FIRMA}`,
+  };
+}
+
+export function avvisoCambioEmail(nome: string, nuova: string, linkProfilo: string): TestoEmail {
+  return {
+    modello: "avviso-cambio-email",
+    oggetto: "Hai chiesto di cambiare email",
+    testo: `Ciao ${nome},\n\nper il tuo account Effatà è stato chiesto di passare a questo indirizzo: ${nuova}\n\nIl cambio vale solo dopo la conferma dalla nuova email.\n\nSe non sei stato tu, cambia subito la password dal tuo profilo e rispondi a questa email:\n${linkProfilo}${FIRMA}`,
+  };
+}
+
+// SOS-09 AC-05: la richiesta è arrivata, e che cosa resta per legge.
+export function cancellazioneRichiesta(nome: string): TestoEmail {
+  return {
+    modello: "cancellazione-richiesta",
+    oggetto: "Abbiamo ricevuto la tua richiesta di cancellazione",
+    testo: `Ciao ${nome},\n\nabbiamo ricevuto la richiesta di cancellare il tuo account: la gestisce una persona dell'associazione, che ti risponderà via email.\n\nSe hai fatto donazioni, i loro dati restano conservati per 10 anni, perché lo chiedono gli obblighi fiscali. Gli altri dati vengono cancellati.\n\nSe non l'hai chiesto tu, o hai cambiato idea, rispondi a questa email.${FIRMA}`,
+  };
+}
+
 export function accessoOspite(link: string, giorni: number): TestoEmail {
   return {
     modello: "accesso-ospite",
