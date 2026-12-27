@@ -12,7 +12,7 @@ Progetto personale di Andrea Pavan per l'ITS (2° anno), sviluppato con la metod
 
 - **M1, accessi:** registrazione, accesso, verifica in due passaggi, ruoli e permessi, app web. Manca la pubblicazione sul server.
 - **M2, beneficiari e richieste:** famiglie, bambini, consensi, categorie, richieste con approvazione, notizie, vetrina, carrello e preferiti.
-- **M3, donazioni (in corso):** pronti bonifico con quietanza, credito solidale, adozioni con rinnovo e area del sostenitore. Mancano, tra l'altro, il pagamento con Stripe e il profilo del sostenitore.
+- **M3, donazioni (in corso):** pronti pagamento con carta (da provare con l'account Stripe), bonifico con quietanza, credito solidale, adozioni con rinnovo e area del sostenitore. Manca, tra l'altro, il profilo del sostenitore.
 
 ## Avviare il database in locale
 

@@ -1306,3 +1306,20 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Verifica**
 - E2e: 131 su 131. Unit API: 655 su 655. Web: 143 su 143. Migrazione provata anche con crediti già presenti. Prova nel browser su un database temporaneo, senza errori.
+
+## 27/12/2026 (nona parte) – Pagamento con carta (SOS-04)
+
+**Fatto**
+- Si dona e si rinnova l'adozione con carta o Satispay, sulla pagina di Stripe. Il bonifico resta come seconda scelta.
+- Finché il pagamento non riesce il gestionale non registra nulla. Le voci scelte viaggiano nei dati del pagamento, con soli codici e importi: nessun nome di bambino e nessun codice fiscale va a Stripe.
+- La conferma arriva da tre strade: notifica firmata di Stripe, ritorno di chi ha pagato, controllo ogni 15 minuti. La donazione si registra una volta sola.
+- Se un'altra persona paga prima, nasce il credito solidale, con la stessa logica del bonifico.
+- Senza chiave la carta è spenta. In sviluppo una chiave vera viene rifiutata.
+- In `docker-compose.prod.yml` mancavano IBAN e intestatario: aggiunti insieme alle variabili di Stripe.
+
+**Da fare**
+- Prova con lo Stripe vero in modalità di prova: serve la chiave `sk_test_` nel file `.env`.
+- Prima dell'apertura (M7): il calendario solidale usa lo stesso account Stripe. Controllare che ignori i pagamenti del gestionale; il gestionale ignora già i suoi.
+
+**Verifica**
+- E2e: 138 su 138. Unit API: 663 su 663. Web: 145 su 145. Prova nel browser su un database temporaneo, con una pagina di pagamento finta al posto di Stripe.
