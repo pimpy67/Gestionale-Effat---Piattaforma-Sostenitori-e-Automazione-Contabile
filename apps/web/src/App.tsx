@@ -18,6 +18,8 @@ import AreaRiservata from "./pagine/area-riservata/AreaRiservata";
 import Accesso from "./pagine/area-riservata/accesso/Accesso";
 import ConfermaEmail from "./pagine/area-riservata/accesso/ConfermaEmail";
 import ConfermaNuovaEmail from "./pagine/area-riservata/accesso/ConfermaNuovaEmail";
+import Consegna from "./pagine/amministrazione/interventi/Consegna";
+import CoseDaFare from "./pagine/amministrazione/interventi/CoseDaFare";
 import Interventi from "./pagine/amministrazione/interventi/Interventi";
 import SchedaIntervento from "./pagine/amministrazione/interventi/SchedaIntervento";
 import SchedaAiuto from "./pagine/donazioni/SchedaAiuto";
@@ -238,6 +240,22 @@ export default function App() {
                 <PaginaProtetta>
                   <SchedaAiuto />
                 </PaginaProtetta>
+              }
+            />
+            <Route
+              path="/amministrazione/cose-da-fare"
+              element={
+                <PaginaAmministratore volontari>
+                  <CoseDaFare />
+                </PaginaAmministratore>
+              }
+            />
+            <Route
+              path="/amministrazione/consegna"
+              element={
+                <PaginaAmministratore permesso="carica_prove">
+                  <Consegna />
+                </PaginaAmministratore>
               }
             />
             <Route

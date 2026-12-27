@@ -83,7 +83,7 @@ describe("donazioni e area del sostenitore", () => {
       "/api/v1/me/donazioni": pagina([registrata]),
       "/api/v1/me/riepiloghi": [{ anno: 2026, totaleCentesimi: 25000 }],
       "/api/v1/me/crediti": [{ id: "c1", stato: "attivo", importoCentesimi: 18000, categoria: "Adozione", scadeIl: "2027-02-10T10:00:00.000Z", usatoPer: null, compatibili: [richiesta] }],
-      "/api/v1/me/sostegni": { adozioni: [adozione], interventi: [{ id: "i1", categoria: "Carrozzina", titolo: null, nomeBambino: "Joseph", stato: "in_corso", dal: "2027-01-10T10:00:00.000Z" }] },
+      "/api/v1/me/sostegni": { adozioni: [adozione], interventi: [{ id: "i1", categoria: "Carrozzina", titolo: null, nomeBambino: "Joseph", stato: "in_corso", dal: "2027-01-10T10:00:00.000Z" }], inAttesa: [{ id: "q1", categoria: "Materassi", importoCentesimi: 2000, dal: "2027-01-12T10:00:00.000Z" }] },
       "/api/v1/donazioni": pagina([{ ...registrata, conQuietanza: true, sostenitore: "Anna Rossi", email: "anna@esempio.invalid" }]),
       "/api/v1/segnalazioni": pagina([{ id: "s1", tipo: "errore_segnalato", descrizione: "Importo sbagliato", creataIl: "2027-01-10T10:00:00.000Z", persona: "Anna Rossi", email: "anna@esempio.invalid" }]),
       "/api/v1/adozioni": pagina([adozione]),
@@ -227,7 +227,9 @@ describe("donazioni e area del sostenitore", () => {
     const lista = within(await screen.findByRole("list", { name: "Le tue adozioni" }));
     expect(lista.getByText(/8 anni · Lira · Lira Primary · P3 · compleanno: 9 maggio/)).toBeInTheDocument();
     expect(lista.getByText(/non ha dato il consenso alle foto/)).toBeInTheDocument();
-    expect(within(screen.getByRole("list", { name: "I tuoi aiuti" })).getByRole("listitem")).toHaveTextContent(/Carrozzina.*Joseph.*In corso/);
+    const aiuti = within(screen.getByRole("list", { name: "I tuoi aiuti" })).getAllByRole("listitem");
+    expect(aiuti[0]).toHaveTextContent(/Materassi.*20,00.*In attesa di consegna/);
+    expect(aiuti[1]).toHaveTextContent(/Carrozzina.*Joseph.*In corso/);
     fireEvent.click(lista.getByRole("button", { name: "Rinnova per il 2027" }));
     const conferma = lista.getByRole("button", { name: /Conferma e vedi/ });
     expect(conferma).toBeDisabled();

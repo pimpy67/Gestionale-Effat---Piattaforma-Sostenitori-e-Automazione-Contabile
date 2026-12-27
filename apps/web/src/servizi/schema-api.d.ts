@@ -1625,6 +1625,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/consegne/in-attesa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Le voci fisse con donazioni che aspettano una consegna */
+        get: operations["VolontariController_inAttesa"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/consegne/famiglie": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cerca la famiglia che ha ricevuto la consegna, senza dati riservati */
+        get: operations["VolontariController_famiglie"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/consegne": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registra una consegna: raccoglie tutte le donazioni di quella voce ancora da rendicontare (VOL-01 AC-04) */
+        post: operations["VolontariController_consegna"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/consegne/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Annulla una consegna registrata per errore, finché non ha prove */
+        delete: operations["VolontariController_annullaConsegna"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cose-da-fare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Le cose da fare che rientrano nei miei permessi, dalla più vecchia (VOL-03) */
+        get: operations["VolontariController_elenca"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cose-da-fare/volontari": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** I volontari a cui si può assegnare una voce */
+        get: operations["VolontariController_volontari"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/interventi/{id}/presa-in-carico": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prendo in carico la voce; l'amministratore la può riassegnare (VOL-03 AC-03) */
+        post: operations["VolontariController_prendi"];
+        /** La voce torna libera: chi l'ha presa, o l'amministratore */
+        delete: operations["VolontariController_lascia"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notizie": {
         parameters: {
             query?: never;
@@ -2486,11 +2606,19 @@ export interface components {
             stato: "pagato" | "in_corso" | "realizzato" | "rendicontato";
             dal: string;
         };
+        InAttesaDiConsegnaRisposta: {
+            id: string;
+            categoria: string;
+            importoCentesimi: number;
+            dal: string;
+        };
         SostegniRisposta: {
             /** @description Padrino storico non ancora abbinato (SOS-07 AC-07) */
             bambinoDaTrovare: boolean;
             adozioni: components["schemas"]["AdozioneMiaRisposta"][];
             interventi: components["schemas"]["InterventoMioRisposta"][];
+            /** @description Voci fisse in attesa di consegna (SOS-07 AC-08) */
+            inAttesa: components["schemas"]["InAttesaDiConsegnaRisposta"][];
         };
         RinnovoDto: {
             regolaAccettata: boolean;
@@ -2653,6 +2781,8 @@ export interface components {
         };
         InterventoRigaRisposta: {
             id: string;
+            /** @description Consegna di una voce fissa: "dal" è il giorno in cui è stata registrata (FR-INT-08) */
+            consegna: boolean;
             categoria: string;
             titolo: string | null;
             /** @enum {string} */
@@ -2688,6 +2818,8 @@ export interface components {
         };
         InterventoRisposta: {
             id: string;
+            /** @description Consegna di una voce fissa: "dal" è il giorno in cui è stata registrata (FR-INT-08) */
+            consegna: boolean;
             categoria: string;
             titolo: string | null;
             /** @enum {string} */
@@ -2715,6 +2847,8 @@ export interface components {
         };
         InterventoSostenutoRisposta: {
             id: string;
+            /** @description Consegna di una voce fissa: "dal" è il giorno in cui è stata registrata (FR-INT-08) */
+            consegna: boolean;
             categoria: string;
             titolo: string | null;
             /** @enum {string} */
@@ -2725,6 +2859,67 @@ export interface components {
             /** @description false: si vedono stato e date ma non le foto (SOS-07 AC-03) */
             consensoFoto: boolean;
             prove: components["schemas"]["ProvaRisposta"][];
+        };
+        VoceInAttesaRisposta: {
+            categoriaId: string;
+            nome: string;
+            donazioni: number;
+            dal: string;
+        };
+        FamigliaConsegnaRisposta: {
+            codice: string;
+            villaggio: string;
+            bambini: string[];
+            /** @description false: chi ha donato vedrà solo la data della consegna, senza foto */
+            consensoFoto: boolean;
+        };
+        ConsegnaDto: {
+            /**
+             * Format: uuid
+             * @description La voce fissa consegnata
+             */
+            categoriaId: string;
+            /**
+             * @description Chi ha ricevuto la consegna: obbligatoria
+             * @example FAM-0045
+             */
+            codiceFamiglia: string;
+        };
+        CosaDaFareRisposta: {
+            /**
+             * @description prove: mancano le prove di un aiuto; scheda: bambino senza aggiornamenti; bozza: richiesta da completare
+             * @enum {string}
+             */
+            tipo: "prove" | "scheda" | "bozza";
+            /** @description L'intervento, il codice del bambino o la richiesta, secondo il tipo */
+            id: string;
+            titolo: string;
+            beneficiario: string | null;
+            villaggio: string | null;
+            /** @description Le prove che mancano, o che cosa correggere nella bozza */
+            dettaglio: string | null;
+            dal: string;
+            /** @description Chi l'ha presa in carico (AC-03) */
+            incaricato: string | null;
+            /** @description L'ho presa in carico io */
+            mia: boolean;
+        };
+        PaginaCoseDaFareRisposta: {
+            items: components["schemas"]["CosaDaFareRisposta"][];
+            page: number;
+            pageSize: number;
+            totalItems: number;
+        };
+        VolontarioRisposta: {
+            id: string;
+            nome: string;
+        };
+        PresaInCaricoDto: {
+            /**
+             * Format: uuid
+             * @description Solo per l'amministratore: il volontario a cui assegnare la voce
+             */
+            utenteId?: string;
         };
         NotiziaRisposta: {
             id: string;
@@ -5887,6 +6082,229 @@ export interface operations {
             };
             /** @description Non esiste, o non l'ho sostenuto io */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VolontariController_inAttesa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoceInAttesaRisposta"][];
+                };
+            };
+        };
+    };
+    VolontariController_famiglie: {
+        parameters: {
+            query: {
+                /** @description Codice, villaggio o nome di un bambino */
+                testo: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamigliaConsegnaRisposta"][];
+                };
+            };
+        };
+    };
+    VolontariController_consegna: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsegnaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterventoRisposta"];
+                };
+            };
+            /** @description Famiglia non trovata */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Nessuna donazione in attesa per questa voce */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VolontariController_annullaConsegna: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ha già delle prove, o non è una consegna */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VolontariController_elenca: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Campo di ordinamento; con "-" davanti è decrescente */
+                sort?: string;
+                tipo?: "prove" | "scheda" | "bozza";
+                villaggio?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaCoseDaFareRisposta"];
+                };
+            };
+        };
+    };
+    VolontariController_volontari: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VolontarioRisposta"][];
+                };
+            };
+        };
+    };
+    VolontariController_prendi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresaInCaricoDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Già presa da un'altra persona, o già rendicontata */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VolontariController_lascia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Non l'ho presa io */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

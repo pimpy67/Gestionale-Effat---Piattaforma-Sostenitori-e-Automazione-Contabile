@@ -38,7 +38,7 @@ export function Sostegni() {
         {t("donazioni.titolo")}
       </IonButton>
       {dati?.bambinoDaTrovare && <Avviso tipo="attenzione">{t("sostegni.bambinoDaTrovare")}</Avviso>}
-      {dati && !dati.bambinoDaTrovare && dati.adozioni.length + dati.interventi.length === 0 && <p>{t("sostegni.nessuno")}</p>}
+      {dati && !dati.bambinoDaTrovare && dati.adozioni.length + dati.interventi.length + dati.inAttesa.length === 0 && <p>{t("sostegni.nessuno")}</p>}
       {dati && dati.adozioni.length > 0 && (
         <>
           <h3>{t("sostegni.adozioni")}</h3>
@@ -51,10 +51,18 @@ export function Sostegni() {
           </ul>
         </>
       )}
-      {dati && dati.interventi.length > 0 && (
+      {dati && dati.interventi.length + dati.inAttesa.length > 0 && (
         <>
           <h3>{t("sostegni.interventi")}</h3>
           <ul className="righe-carrello" aria-label={t("sostegni.interventi")}>
+            {dati.inAttesa.map((q) => (
+              <li key={q.id}>
+                <div>
+                  <strong>{q.categoria}</strong> <span className="nota">{[inEuro(q.importoCentesimi), dataLeggibile(q.dal)].join(" · ")}</span>
+                </div>
+                <span>{t("sostegni.stati.in_attesa_di_consegna")}</span>
+              </li>
+            ))}
             {dati.interventi.map((i) => (
               <li key={i.id}>
                 <div>

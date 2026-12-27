@@ -1,7 +1,7 @@
 import { IonButton } from "@ionic/react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Avviso } from "../../../componenti/Avviso";
 import { Caricamento } from "../../../componenti/Caricamento";
 import { PaginaGestione } from "../../../componenti/PaginaGestione";
@@ -33,9 +33,10 @@ export default function SchedaIntervento() {
       {dati && (
         <>
           <h1>{dati.titolo ?? dati.categoria}</h1>
-          <p>{[dati.beneficiario, dati.villaggio, dati.codiceRichiesta, t("interventi.pagatoIl", { data: dataLeggibile(dati.dal) })].filter(Boolean).join(" · ")}</p>
+          <p>{[dati.beneficiario, dati.villaggio, dati.codiceRichiesta, t(dati.consegna ? "interventi.consegnatoIl" : "interventi.pagatoIl", { data: dataLeggibile(dati.dal) })].filter(Boolean).join(" · ")}</p>
           <Avanzamento intervento={dati} aggiorna={setDati} />
           {!dati.consensoFoto && <Avviso tipo="attenzione">{t("interventi.senzaConsenso")}</Avviso>}
+          {dati.consegna && dati.prove.every((p) => p.file.length === 0) && <AnnullaConsegna id={dati.id} />}
           <h2>{t("interventi.prove")}</h2>
           <p className="nota">{t("interventi.proveNota")}</p>
           {dati.prove.map((p) => (
@@ -69,6 +70,38 @@ function Avanzamento({ intervento, aggiorna }: { intervento: Intervento; aggiorn
         ))}
       </select>
       {errore && <Avviso tipo="errore">{errore}</Avviso>}
+    </div>
+  );
+}
+
+// Una consegna registrata per errore si annulla finché non ha prove: le donazioni tornano in attesa.
+function AnnullaConsegna({ id }: { id: string }) {
+  const { t } = useTranslation();
+  const naviga = useNavigate();
+  const [chiedi, setChiedi] = useState(false);
+  const { invia, inCorso, errore } = useInvio();
+
+  async function annulla() {
+    if ((await invia(() => api.DELETE("/api/v1/consegne/{id}", { params: { path: { id } } }))).ok) naviga("/amministrazione/interventi", { replace: true });
+  }
+  return (
+    <div>
+      {errore && <Avviso tipo="errore">{errore}</Avviso>}
+      {chiedi ? (
+        <>
+          <p>{t("consegne.annullaSpiega")}</p>
+          <IonButton size="small" color="danger" disabled={inCorso} onClick={() => void annulla()}>
+            {t("consegne.annullaDavvero")}
+          </IonButton>
+          <IonButton size="small" fill="clear" onClick={() => setChiedi(false)}>
+            {t("consegne.tieni")}
+          </IonButton>
+        </>
+      ) : (
+        <IonButton size="small" fill="clear" color="danger" onClick={() => setChiedi(true)}>
+          {t("consegne.annulla")}
+        </IonButton>
+      )}
     </div>
   );
 }

@@ -30,6 +30,7 @@ export default function Interventi() {
     <PaginaGestione titolo={t("interventi.titolo")} indietro="/area-riservata">
       <h1>{t("interventi.titolo")}</h1>
       <p>{t("interventi.spiega")}</p>
+      <IonButton routerLink="/amministrazione/consegna">{t("consegne.titolo")}</IonButton>
       <div className="campo-file">
         <label htmlFor={idVista}>{t("adozioni.mostra")}</label>
         <select id={idVista} value={query.mostra} onChange={(e) => setQuery({ ...query, page: 1, mostra: e.target.value as (typeof VISTE)[number] })}>
@@ -57,7 +58,7 @@ export default function Interventi() {
                 <div>
                   <Link to={`/amministrazione/interventi/${i.id}`}>{i.titolo ?? i.categoria}</Link>
                   <br />
-                  <span className="nota">{[i.beneficiario, i.villaggio, i.titolo && i.categoria, t("interventi.pagatoIl", { data: dataLeggibile(i.dal) })].filter(Boolean).join(" · ")}</span>
+                  <span className="nota">{[i.beneficiario, i.villaggio, i.titolo && i.categoria, t(i.consegna ? "interventi.consegnatoIl" : "interventi.pagatoIl", { data: dataLeggibile(i.dal) })].filter(Boolean).join(" · ")}</span>
                   {i.proveMancanti.length > 0 && (
                     <>
                       <br />

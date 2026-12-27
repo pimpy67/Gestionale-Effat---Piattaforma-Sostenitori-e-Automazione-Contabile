@@ -809,7 +809,8 @@
       "errore_segnalato": "Errore segnalato dal sostenitore",
       "copia_certificazione": "Richiesta copia della certificazione",
       "richiesta_cancellazione": "Richiesta di cancellazione dell'account",
-      "email_non_consegnata": "Email non consegnata"
+      "email_non_consegnata": "Email non consegnata",
+      "presa_in_carico_scaduta": "Voce tornata libera in “Cose da fare”"
     }
   },
   "adozioni": {
@@ -918,7 +919,8 @@
     "caricati_other": "{{count}} file caricati.",
     "caricati_many": "{{count}} file caricati.",
     "nonCaricati": "Non caricati: {{nomi}}. Si possono caricare solo foto JPG o PNG e PDF, fino a 10 MB. Se il file va bene, riprova.",
-    "troppi": "Al massimo {{massimo}} file alla volta."
+    "troppi": "Al massimo {{massimo}} file alla volta.",
+    "consegnatoIl": "consegna registrata il {{data}}"
   },
   "aiuto": {
     "titolo": "Il tuo aiuto",
@@ -930,6 +932,62 @@
       "rendicontato": "L'aiuto è arrivato. Grazie!"
     },
     "arrivata": "Arrivata il {{data}}",
-    "inAttesa": "Ancora in attesa."
+    "inAttesa": "Ancora in attesa.",
+    "consegnatoIl": "consegnato il {{data}}"
+  },
+  "consegne": {
+    "titolo": "Registra una consegna",
+    "spiega": "Per gli aiuti che si comprano per più famiglie, come i materassi. La consegna vale per tutte le donazioni di quella voce ancora in attesa: non si contano i pezzi.",
+    "nessuna": "Nessuna donazione aspetta una consegna.",
+    "cosa": "Che cosa avete consegnato?",
+    "donazioni_one": "{{count}} donazione in attesa, dal {{data}}",
+    "donazioni_other": "{{count}} donazioni in attesa, dal {{data}}",
+    "donazioni_many": "{{count}} donazioni in attesa, dal {{data}}",
+    "scegli": "Scegli",
+    "scegliVoce": "Scegli {{nome}}",
+    "voceScelta": "Consegna: {{nome}}",
+    "famigliaScelta": "Famiglia: {{famiglia}}",
+    "cambia": "Cambia",
+    "aChi": "A quale famiglia?",
+    "cercaFamiglia": "Codice, villaggio o nome di un bambino",
+    "nessunaFamiglia": "Nessuna famiglia trovata.",
+    "troppe": "Ce ne sono altre: scrivi qualcosa di più preciso.",
+    "effetto_one": "{{count}} donazione risulterà consegnata. Subito dopo carichi le foto.",
+    "effetto_other": "{{count}} donazioni risulteranno consegnate. Subito dopo carichi le foto.",
+    "effetto_many": "{{count}} donazioni risulteranno consegnate. Subito dopo carichi le foto.",
+    "conferma": "Registra la consegna",
+    "annulla": "Annulla questa consegna",
+    "annullaSpiega": "Le donazioni tornano in attesa di consegna.",
+    "annullaDavvero": "Sì, annulla la consegna",
+    "tieni": "No, tienila"
+  },
+  "cose": {
+    "titolo": "Cose da fare",
+    "spiega": "Le cose su cui puoi lavorare, dalla più vecchia. Quando arriva quello che manca, la voce sparisce da sola.",
+    "senzaPermessi": "Non hai ancora azioni abilitate: chiedi all'amministratore.",
+    "tutte": "Tutte",
+    "tipi": {
+      "prove": "Prove mancanti",
+      "scheda": "Bambino senza aggiornamenti",
+      "bozza": "Richiesta da completare"
+    },
+    "dal": {
+      "prove": "in attesa dal {{data}}",
+      "scheda": "senza novità dal {{data}}",
+      "bozza": "creata il {{data}}"
+    },
+    "villaggio": "Villaggio",
+    "trovate_one": "{{count}} cosa da fare",
+    "trovate_other": "{{count}} cose da fare",
+    "trovate_many": "{{count}} cose da fare",
+    "nota": "Da correggere: {{nota}}",
+    "prendo": "Prendo in carico",
+    "mia": "L'hai presa tu",
+    "presaDa": "Presa da {{nome}}",
+    "lascio": "Lascia libera",
+    "assegna": "Assegna",
+    "aChi": "A chi la assegni?",
+    "scegli": "Scegli una persona",
+    "nessunVolontario": "Nessun volontario può caricare prove"
   }
 }

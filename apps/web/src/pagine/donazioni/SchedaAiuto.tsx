@@ -22,7 +22,7 @@ export default function SchedaAiuto() {
       {dati && (
         <>
           <h1>{dati.titolo ?? dati.categoria}</h1>
-          <p>{[dati.nomeBambino, dati.titolo && dati.categoria, t("aiuto.dal", { data: dataLeggibile(dati.dal) })].filter(Boolean).join(" · ")}</p>
+          <p>{[dati.nomeBambino, dati.titolo && dati.categoria, t(dati.consegna ? "aiuto.consegnatoIl" : "aiuto.dal", { data: dataLeggibile(dati.dal) })].filter(Boolean).join(" · ")}</p>
           <p>
             <strong>{t(`aiuto.stati.${dati.stato}`)}</strong>
           </p>
