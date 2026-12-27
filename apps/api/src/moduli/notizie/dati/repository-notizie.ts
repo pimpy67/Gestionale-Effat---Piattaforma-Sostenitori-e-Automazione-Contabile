@@ -43,12 +43,26 @@ export class RepositoryNotizie {
     });
   }
 
-  cancella(id: string, autoreId: string): Promise<boolean> {
+  // Il percorso della foto di prima, da eliminare dall'archivio. undefined se la notizia non esiste.
+  cambiaFoto(id: string, percorso: string | null, autoreId: string): Promise<string | null | undefined> {
     return this.prisma.$transaction(async (tx) => {
-      const prima = await tx.notizia.findUnique({ where: { id } });
-      if (!prima || (await tx.notizia.deleteMany({ where: { id } })).count === 0) return false;
+      // La riga resta bloccata fino alla fine: due caricamenti insieme non lasciano file orfani.
+      const [prima] = await tx.$queryRaw<{ percorso_foto: string | null }[]>`SELECT percorso_foto FROM notizia WHERE id = ${id}::uuid FOR UPDATE`;
+      if (!prima) return undefined;
+      await tx.notizia.update({ where: { id }, data: { percorso_foto: percorso } });
+      await registraCambi(tx, autoreId, "notizia", { id, ...prima }, { percorso_foto: percorso });
+      return prima.percorso_foto;
+    });
+  }
+
+  // La notizia cancellata, per eliminarne anche la foto. null se non esiste.
+  cancella(id: string, autoreId: string): Promise<Notizia | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const [bloccata] = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM notizia WHERE id = ${id}::uuid FOR UPDATE`;
+      if (!bloccata) return null;
+      const prima = await tx.notizia.delete({ where: { id } });
       await registra(tx, autoreId, "notizia", id, "cancellata", prima.titolo, null);
-      return true;
+      return prima;
     });
   }
 }

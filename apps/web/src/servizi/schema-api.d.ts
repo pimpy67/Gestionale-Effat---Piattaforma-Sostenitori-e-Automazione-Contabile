@@ -1043,6 +1043,24 @@ export interface paths {
         patch: operations["NotizieController_aggiorna"];
         trace?: never;
     };
+    "/api/v1/notizie/{id}/foto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mette o sostituisce la foto della notizia (JPG o PNG, fino a 10 MB) */
+        post: operations["NotizieController_caricaFoto"];
+        /** Toglie la foto dalla notizia */
+        delete: operations["NotizieController_togliFoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/salute": {
         parameters: {
             query?: never;
@@ -1640,6 +1658,8 @@ export interface components {
             pubblicataIl: string;
             /** @example 2027-01-06 */
             fineIl: string | null;
+            /** @description L'immagine si apre con /media/{id}; null = senza foto */
+            fotoId: string | null;
         };
         CreaNotiziaDto: {
             /** @example Campagna di Natale */
@@ -3716,6 +3736,71 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["NotiziaRisposta"];
                 };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    NotizieController_caricaFoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Foto: JPG o PNG, fino a 10 MB
+                     */
+                    file: string;
+                    /**
+                     * @description Conferma che non ci sono minori riconoscibili senza consenso
+                     * @enum {string}
+                     */
+                    senzaMinori: "true";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    NotizieController_togliFoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             404: {
                 headers: {

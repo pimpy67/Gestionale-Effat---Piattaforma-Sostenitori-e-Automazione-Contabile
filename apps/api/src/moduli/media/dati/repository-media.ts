@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../../comune/database/prisma.service";
 import { comeModulo } from "../../famiglie/dati/repository-famiglie";
 import { consensiEffettivi, moduloCorrente } from "../../famiglie/dominio/consensi";
+import { percorsiPossibili } from "../../notizie/dominio/foto-notizia";
 import { ChiGuarda, ConsensiFamiglia, FotoDaVedere, LivelloVisibile } from "../dominio/visibilita";
 
 export type TipoContenuto = "foto" | "notizia" | "pagella";
@@ -32,6 +33,14 @@ export class RepositoryMedia {
       foto: { visibilita: riga.visibilita, nascosta: riga.nascosto },
       consensi: { padrino: consensi.padrino, pubblicazione: consensi.pubblicazione },
     };
+  }
+
+  // La foto di una notizia: la vede chiunque sia entrato finché la notizia si vede, poi solo l'amministratore (FR-INF-01).
+  async trovaFotoNotizia(id: string, chiId: string, oggi: Date): Promise<string | null> {
+    const notizia = await this.prisma.notizia.findFirst({ where: { percorso_foto: { in: percorsiPossibili(id) } }, select: { percorso_foto: true, fine_il: true } });
+    if (!notizia) return null;
+    const visibile = !notizia.fine_il || notizia.fine_il >= oggi || (await this.prisma.ruoloUtente.count({ where: { utente_id: chiId, ruolo: "amministratore" } })) > 0;
+    return visibile ? notizia.percorso_foto : null;
   }
 
   // Ruoli e permessi si leggono dal database a ogni richiesta, così una revoca vale subito.
@@ -109,10 +118,10 @@ export class RepositoryMedia {
 
   // Ogni link richiesto, ogni lettura del file e ogni caricamento finiscono nel registro (NFR-08: chi, quando, cosa).
   // Chi guarda può essere un ospite, che sta in un'altra tabella.
-  async registra(chiId: string, fotoId: string, campo: "accesso" | "creazione", valore: string): Promise<void> {
+  async registra(chiId: string, fotoId: string, campo: "accesso" | "creazione", valore: string, tabella = "contenuto"): Promise<void> {
     const ospite = (await this.prisma.ospite.count({ where: { id: chiId } })) > 0;
     await this.prisma.registroModifiche.create({
-      data: { ...(ospite ? { ospite_id: chiId } : { utente_id: chiId }), tabella: "contenuto", record_id: fotoId, campo, valore_nuovo: valore },
+      data: { ...(ospite ? { ospite_id: chiId } : { utente_id: chiId }), tabella, record_id: fotoId, campo, valore_nuovo: valore },
     });
   }
 }

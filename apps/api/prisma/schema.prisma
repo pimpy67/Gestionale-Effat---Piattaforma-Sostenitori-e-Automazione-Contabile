@@ -692,6 +692,7 @@ model Notizia {
   titolo          String
   testo           String
   link_newsletter String?
+  percorso_foto   String?   // una foto generale, mai di un bambino preciso (FR-INF-01)
   pubblicata_il   DateTime  @db.Timestamptz(6)
   fine_il         DateTime? @db.Timestamptz(6)
   creato_il       DateTime  @default(now()) @db.Timestamptz(6)

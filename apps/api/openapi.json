@@ -3201,6 +3201,96 @@
         ]
       }
     },
+    "/api/v1/notizie/{id}/foto": {
+      "post": {
+        "operationId": "NotizieController_caricaFoto",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file",
+                  "senzaMinori"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Foto: JPG o PNG, fino a 10 MB"
+                  },
+                  "senzaMinori": {
+                    "type": "string",
+                    "enum": [
+                      "true"
+                    ],
+                    "description": "Conferma che non ci sono minori riconoscibili senza consenso"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mette o sostituisce la foto della notizia (JPG o PNG, fino a 10 MB)",
+        "tags": [
+          "notizie"
+        ]
+      },
+      "delete": {
+        "operationId": "NotizieController_togliFoto",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Toglie la foto dalla notizia",
+        "tags": [
+          "notizie"
+        ]
+      }
+    },
     "/api/v1/salute": {
       "get": {
         "operationId": "SaluteController_controlla",
@@ -4995,6 +5085,11 @@
             "type": "string",
             "nullable": true,
             "example": "2027-01-06"
+          },
+          "fotoId": {
+            "type": "string",
+            "nullable": true,
+            "description": "L'immagine si apre con /media/{id}; null = senza foto"
           }
         },
         "required": [
@@ -5003,7 +5098,8 @@
           "testo",
           "link",
           "pubblicataIl",
-          "fineIl"
+          "fineIl",
+          "fotoId"
         ]
       },
       "CreaNotiziaDto": {

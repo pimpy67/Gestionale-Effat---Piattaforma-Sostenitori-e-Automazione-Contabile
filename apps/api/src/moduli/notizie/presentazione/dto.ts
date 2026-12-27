@@ -1,5 +1,5 @@
 import { ApiProperty, PartialType } from "@nestjs/swagger";
-import { IsDateString, IsOptional, IsString, IsUrl, Matches, MaxLength } from "class-validator";
+import { Equals, IsDateString, IsOptional, IsString, IsUrl, Matches, MaxLength } from "class-validator";
 
 const DATA = { message: "La data non è valida (AAAA-MM-GG)." };
 
@@ -32,6 +32,13 @@ export class CreaNotiziaDto {
 
 export class AggiornaNotiziaDto extends PartialType(CreaNotiziaDto, { skipNullProperties: false }) {}
 
+// Come per i contenuti social senza un beneficiario preciso (FR-CON-01): chi carica conferma.
+export class CaricaFotoNotiziaDto {
+  @ApiProperty({ enum: ["true"], description: "Conferma che nella foto non ci sono minori riconoscibili senza consenso" })
+  @Equals("true", { message: "Conferma che nella foto non ci sono minori riconoscibili senza il consenso della famiglia." })
+  senzaMinori!: "true";
+}
+
 export class NotiziaRisposta {
   @ApiProperty({ type: String }) id!: string;
   @ApiProperty({ type: String }) titolo!: string;
@@ -39,4 +46,5 @@ export class NotiziaRisposta {
   @ApiProperty({ type: String, nullable: true }) link!: string | null;
   @ApiProperty({ type: String, format: "date-time" }) pubblicataIl!: string;
   @ApiProperty({ type: String, nullable: true, example: "2027-01-06" }) fineIl!: string | null;
+  @ApiProperty({ type: String, nullable: true, description: "L'immagine si apre con /media/{id}; null = senza foto" }) fotoId!: string | null;
 }

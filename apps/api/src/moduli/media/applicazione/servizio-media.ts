@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { ArchivioFile } from "../../../comune/archivio/archivio-file";
+import { oggiInItalia } from "../../famiglie/dominio/uscita";
 import { riconosciTipoScansione, tipoDaPercorso, TipoScansione } from "../../famiglie/dominio/scansione";
 import { RepositoryMedia, TipoContenuto } from "../dati/repository-media";
 import { DURATA_LINK_MS, firma, verificaFirma } from "../dominio/firma";
@@ -28,10 +29,10 @@ export class ServizioMedia {
   }
 
   async linkFirmato(fotoId: string, chiId: string, adesso: Date): Promise<LinkFirmato> {
-    await this.verificaVisibilita(fotoId, chiId);
+    const { tabella } = await this.verificaVisibilita(fotoId, chiId);
     const scadenza = adesso.getTime() + DURATA_LINK_MS;
     const sigla = firma(fotoId, chiId, scadenza, this.chiave);
-    await this.repository.registra(chiId, fotoId, "accesso", "link richiesto");
+    await this.repository.registra(chiId, fotoId, "accesso", "link richiesto", tabella);
     const query = new URLSearchParams({ chi: chiId, scadenza: String(scadenza), firma: sigla });
     return { url: `/api/v1/media/${fotoId}/file?${query.toString()}`, scadeAlle: new Date(scadenza).toISOString() };
   }
@@ -51,7 +52,7 @@ export class ServizioMedia {
     const tipo = tipoDaPercorso(foto.percorso);
     if (!tipo) throw new NotFoundException("Contenuto non trovato.");
     const contenuto = await this.archivio.leggi(foto.percorso);
-    await this.repository.registra(chiId, fotoId, "accesso", "file letto");
+    await this.repository.registra(chiId, fotoId, "accesso", "file letto", foto.tabella);
     return { contenuto, tipo };
   }
 
@@ -113,11 +114,15 @@ export class ServizioMedia {
   }
 
   // Chi non può vedere la foto riceve "non trovato": così non si scopre che esiste.
-  private async verificaVisibilita(fotoId: string, chiId: string) {
+  private async verificaVisibilita(fotoId: string, chiId: string): Promise<{ percorso: string; tabella: "contenuto" | "notizia" }> {
     const foto = await this.repository.trovaFoto(fotoId);
-    if (!foto) throw new NotFoundException("Contenuto non trovato.");
+    if (!foto) {
+      const percorso = await this.repository.trovaFotoNotizia(fotoId, chiId, new Date(oggiInItalia(new Date())));
+      if (!percorso) throw new NotFoundException("Contenuto non trovato.");
+      return { percorso, tabella: "notizia" };
+    }
     const chi = await this.repository.caricaChi(chiId, foto.bambinoId);
     if (!puoVedere(chi, foto.foto, foto.consensi)) throw new NotFoundException("Contenuto non trovato.");
-    return foto;
+    return { percorso: foto.percorso, tabella: "contenuto" };
   }
 }

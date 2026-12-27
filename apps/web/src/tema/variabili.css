@@ -282,6 +282,15 @@ ion-content {
 .schede-vetrina a {
   color: inherit;
 }
+/* La foto di una notizia: più larga che alta, e non troppo grande sul PC. */
+.foto-notizia {
+  max-width: 30rem;
+}
+
+.foto-notizia .foto-vetrina {
+  aspect-ratio: 3 / 2;
+}
+
 .foto-vetrina {
   display: block;
   width: 100%;

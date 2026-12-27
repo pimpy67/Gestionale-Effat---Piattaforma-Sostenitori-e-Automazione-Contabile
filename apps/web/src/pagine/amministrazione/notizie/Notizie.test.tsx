@@ -21,7 +21,7 @@ vi.mock("@ionic/react", async (originale) => ({
 }));
 vi.mock("../../../servizi/api", () => ({ api: { GET: vi.fn(), POST: vi.fn(), PATCH: vi.fn(), DELETE: vi.fn() } }));
 
-const natale = { id: "n1", titolo: "Campagna di Natale", testo: "Materassi per 20 famiglie", link: "https://effataitalia.it/natale", pubblicataIl: "2026-12-01T10:00:00.000Z", fineIl: "2020-01-06" };
+const natale = { id: "n1", titolo: "Campagna di Natale", testo: "Materassi per 20 famiglie", link: "https://effataitalia.it/natale", pubblicataIl: "2026-12-01T10:00:00.000Z", fineIl: "2020-01-06", fotoId: null };
 const ok = (data: unknown) => ({ data, response: new Response(null, { status: 200 }) }) as never;
 
 describe("notizie (FR-INF-01)", () => {
@@ -54,6 +54,32 @@ describe("notizie (FR-INF-01)", () => {
     expect(api.DELETE).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText("conferma: Cancella"));
     await vi.waitFor(() => expect(api.DELETE).toHaveBeenCalledWith("/api/v1/notizie/{id}", { params: { path: { id: "n1" } } }));
+  });
+
+  it("carica la foto solo dopo la conferma sui minori", async () => {
+    vi.mocked(api.POST).mockResolvedValue(ok(undefined));
+    render(<Notizie />);
+    const riga = within(await screen.findByRole("article", { name: "Campagna di Natale" }));
+    fireEvent.change(riga.getByLabelText(/Aggiungi una foto/), { target: { files: [new File(["x"], "villaggio.jpg", { type: "image/jpeg" })] } });
+    fireEvent.click(riga.getByLabelText(/non ci sono minori riconoscibili/));
+    fireEvent.click(riga.getByText("Carica la foto"));
+    await vi.waitFor(() => expect(api.POST).toHaveBeenCalledWith("/api/v1/notizie/{id}/foto", expect.objectContaining({ params: { path: { id: "n1" } } })));
+    const corpo = (vi.mocked(api.POST).mock.calls[0]![1] as unknown as { body: FormData }).body;
+    expect(corpo.get("senzaMinori")).toBe("true");
+    expect((corpo.get("file") as File).name).toBe("villaggio.jpg");
+    await vi.waitFor(() => expect(riga.queryByText("Carica la foto")).not.toBeInTheDocument());
+  });
+
+  it("mostra la foto nella vetrina e la toglie dalla gestione", async () => {
+    vi.mocked(api.GET).mockImplementation(((rotta: string) =>
+      Promise.resolve(ok(rotta === "/api/v1/media/{id}" ? { url: "/file/foto1", scadeAlle: "2099-01-01T00:00:00.000Z" } : [{ ...natale, fotoId: "foto1" }]))) as never);
+    vi.mocked(api.DELETE).mockResolvedValue(ok(undefined));
+    render(<ElencoNotizie />);
+    expect(await screen.findByRole("img", { name: "Foto della notizia: Campagna di Natale" })).toHaveAttribute("src", "/file/foto1");
+    cleanup();
+    render(<Notizie />);
+    fireEvent.click(await screen.findByText("Togli la foto"));
+    await vi.waitFor(() => expect(api.DELETE).toHaveBeenCalledWith("/api/v1/notizie/{id}/foto", { params: { path: { id: "n1" } } }));
   });
 
   it("nella vetrina mostra le notizie, e niente se non ce ne sono", async () => {

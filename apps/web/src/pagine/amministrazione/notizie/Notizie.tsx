@@ -6,6 +6,8 @@ import { Caricamento } from "../../../componenti/Caricamento";
 import { PaginaGestione } from "../../../componenti/PaginaGestione";
 import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
+import { useLinkFoto } from "../../../servizi/useLinkFoto";
+import { FotoNotizia } from "./FotoNotizia";
 import { FormNotizia, type DatiNotizia } from "./FormNotizia";
 
 type Notizia = Schemi["NotiziaRisposta"];
@@ -16,6 +18,7 @@ export default function Notizie() {
   const [elenco, setElenco] = useState<Notizia[] | null>(null);
   const [aperta, setAperta] = useState<string | null>(null); // l'id di quella che si corregge, o "nuova"
   const [daCancellare, setDaCancellare] = useState<Notizia | null>(null);
+  const link = useLinkFoto(elenco?.flatMap((n) => n.fotoId ?? []) ?? []);
   const { invia: leggi, errore } = useInvio();
   const salvataggio = useInvio();
   const cancellazione = useInvio();
@@ -50,6 +53,7 @@ export default function Notizie() {
     <PaginaGestione titolo={t("notizie.titolo")} indietro="/area-riservata">
       <h1>{t("notizie.titolo")}</h1>
       <p>{t("notizie.spiegazione")}</p>
+      <p className="nota">{t("notizie.foto.dopo")}</p>
       <IonButton onClick={() => setAperta(aperta === "nuova" ? null : "nuova")} aria-expanded={aperta === "nuova"}>
         {t("notizie.nuova")}
       </IonButton>
@@ -66,6 +70,7 @@ export default function Notizie() {
             {t("notizie.pubblicataIl", { data: data(n.pubblicataIl) })}{" "}
             {n.fineIl && t(n.fineIl < oggi ? "notizie.finitaIl" : "notizie.finoAl", { data: data(n.fineIl) })}
           </p>
+          <FotoNotizia notizia={n} url={link[n.fotoId ?? ""]} aggiorna={carica} />
           <IonButton size="small" fill="outline" onClick={() => setAperta(aperta === n.id ? null : n.id)} aria-expanded={aperta === n.id}>
             {t("notizie.correggi")}
           </IonButton>

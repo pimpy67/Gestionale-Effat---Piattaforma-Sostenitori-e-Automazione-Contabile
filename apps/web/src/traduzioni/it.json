@@ -80,7 +80,17 @@
     "pubblicataIl": "Pubblicata il {{data}}.",
     "finoAl": "Si vede fino al {{data}} compreso.",
     "finitaIl": "Non si vede più dal giorno dopo il {{data}}.",
-    "leggi": "Leggi"
+    "leggi": "Leggi",
+    "foto": {
+      "titolo": "Foto di: {{titolo}}",
+      "alt": "Foto della notizia: {{titolo}}",
+      "dopo": "La foto si aggiunge dopo aver pubblicato la notizia: può essere del viaggio, del villaggio, della scuola o della casa famiglia.",
+      "scegli": "Aggiungi una foto (JPG o PNG, fino a 10 MB)",
+      "sostituisci": "Sostituisci la foto (JPG o PNG, fino a 10 MB)",
+      "conferma": "Nella foto non ci sono minori riconoscibili senza il consenso della famiglia.",
+      "carica": "Carica la foto",
+      "togli": "Togli la foto"
+    }
   },
   "vociFisse": {
     "titolo": "Aiuti sempre disponibili",
