@@ -101,8 +101,8 @@ Piattaforma Sostenitori e Automazione Contabile
 | Autori | Andrea Pavan |
 | Cliente reale | Effatà Italia ODV |
 | Contesto | Progetto ITS – 2° anno. Progetto personale che segue la metodologia della traccia “ScuolaChill”. |
-| Versione | 3.5 |
-| Data | 26/12/2026 |
+| Versione | 3.6 |
+| Data | 27/12/2026 |
 | Stato | Validato dal docente (v3.0); in sviluppo (M1) |
 
 ## Storico delle versioni
@@ -136,6 +136,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | 3.3 | 24/12/2026 | Andrea Pavan | Reverse proxy per M1: Nginx, già presente sul server, con certificati Certbot (cap. 9, 10.1, 16); Traefik rinviato a dopo M1. Il PRD lo dava per presente sul server, ma non c'è. |
 | 3.4 | 24/12/2026 | Andrea Pavan | Primo amministratore (FR-REG-06): alla prima accensione, con la variabile ADMIN_EMAIL, il sistema crea l'account amministratore se non esiste ancora; la password si imposta dal link “Password dimenticata”. Serve per il primo rilascio di M1. |
 | 3.5 | 26/12/2026 | Andrea Pavan | Gestione delle categorie (FR-CAT-01, cap. 11.1): amministratore e volontario abilitato gestiscono categorie e checklist; una categoria si nasconde e si cancella solo se non è mai stata usata; una modifica alla checklist vale solo per gli interventi nuovi |
+| 3.6 | 27/12/2026 | Andrea Pavan | Risposte di Andrea su M2: il volontario cancella le bozze create da lui; per approvare serve la scheda del bambino confermata (AMM-01); il carrello passa nei preferiti anche quando la sessione scade (FR-SOS-02); foto generali nelle notizie, con la conferma sui minori (FR-INF-01); il volontario non legge `/famiglie` (cap. 11.1); email delle bozze in M5 (cap. 17.1) |
 
 Lo storico completo, con il dettaglio di ogni versione, è nell’Allegato E; la regola di gestione delle modifiche nell’Allegato A.
 
@@ -439,7 +440,7 @@ Con la v3.2 alcuni acceptance criteria di storie della fase 1 passano in fase 2 
 - **AC-05** · **Dato che** una richiesta è aperta da più di 30 giorni senza sostenitori, **Quando** apro la vista d’insieme, **Allora** la trovo fra le segnalazioni. (FR-IMP-01)
 - **AC-06** · **Dato che** apro una bozza, **Quando** la controllo, **Allora** posso correggere testo, foto, copertina, ordine e costo proposto dal volontario, oppure rimandarla al volontario con una nota.
 
-**Regole collegate.** Pubblicare significa rendere visibile la richiesta nella vetrina del gestionale; la pubblicazione sui social resta al bot. Le bozze da approvare arrivano all’amministratore anche con un’email riassuntiva giornaliera, disattivabile (FR-IMP-01). Il flusso dal bot è descritto nel capitolo 4.2.
+**Regole collegate.** Pubblicare significa rendere visibile la richiesta nella vetrina del gestionale; la pubblicazione sui social resta al bot. Le bozze da approvare arrivano all’amministratore anche con un’email riassuntiva giornaliera, disattivabile (FR-IMP-01). Il volontario abilitato può cancellare le bozze create da lui, finché non sono approvate; l’amministratore può cancellarle tutte. Una richiesta per un bambino si approva solo se la sua scheda è confermata. Il flusso dal bot è descritto nel capitolo 4.2.
 
 ### AMM-02 · Gestire famiglie e bambini
 
@@ -842,7 +843,7 @@ L’amministratore aggiunge o toglie dalla vetrina, dalla dashboard, sia le rich
 
 **FR-REG-06 · Primo amministratore** (ARC-001). Alla prima accensione, se il database non ha ancora un account amministratore e la configurazione indica l'indirizzo `ADMIN_EMAIL` con `ADMIN_NOME` e `ADMIN_COGNOME`, il sistema crea l'account amministratore con quell'email, già confermata, e manda il link per impostare la password (come “Password dimenticata”). Se un amministratore esiste già, la variabile non ha effetto. La password non passa mai dalla configurazione. **Motivazione:** su un database nuovo nessuno potrebbe accedere, e senza un amministratore non c'è chi configura permessi e volontari.
 
-**FR-SOS-02 · Vetrina e carrello solidale** (SOS-03). La vetrina è riservata agli utenti registrati e agli ospiti (FR-REG-05): richieste personali aperte e sostenute negli ultimi 30 giorni, voci fisse, card “Adotta un giorno” verso il calendario solidale. Mettere una richiesta nel carrello **non la prenota**; alla chiusura della sessione il contenuto passa nei **preferiti**, con un avviso se una richiesta salvata viene sostenuta da altri. Filtri, condivisione e comportamenti: SOS-03. **Motivazione:** il pubblico conosce già le storie dai social; la vetrina è il passo successivo per chi vuole seguire da vicino.
+**FR-SOS-02 · Vetrina e carrello solidale** (SOS-03). La vetrina è riservata agli utenti registrati e agli ospiti (FR-REG-05): richieste personali aperte e sostenute negli ultimi 30 giorni, voci fisse, card “Adotta un giorno” verso il calendario solidale. Mettere una richiesta nel carrello **non la prenota**; alla chiusura della sessione il contenuto passa nei **preferiti**, con un avviso se una richiesta salvata viene sostenuta da altri. La sessione si chiude con “Esci” oppure quando scade: in tutti e due i casi il carrello passa nei preferiti. Filtri, condivisione e comportamenti: SOS-03. **Motivazione:** il pubblico conosce già le storie dai social; la vetrina è il passo successivo per chi vuole seguire da vicino.
 
 **FR-PAG-01 · Metodi di pagamento** (SOS-04, SOS-05, SOC-01). Metodo principale: **carta**, tramite un fornitore di pagamenti esterno, con conferma immediata; i dati della carta non passano mai dal gestionale. Ultima scelta: **bonifico**, con IBAN e causale standard e caricamento della quietanza (FR-DON-01). Satispay è offerto dalla stessa pagina di Stripe, insieme alla carta, senza integrazioni in più; PayPal in fase 2.
 
@@ -979,7 +980,7 @@ Il bot social resta un sistema separato, proprietario dei contenuti social; il g
 
 **FR-DASH-03 · Avanzamento e impatto in vetrina** (fase 2; intervista 5, cap. 6.2). L’amministratore sceglie quali obiettivi annuali (FR-DASH-02) mostrare in vetrina, con una barra di avanzamento (es. “Opere della casa famiglia: 12.000 € su 20.000 €”). La vetrina mostra anche contatori di impatto dell’anno, calcolati dagli interventi rendicontati: famiglie aiutate, bambini a scuola, consegne per tipo. Solo totali, nessun dato personale. **Motivazione:** chi dona vuole vedere a che punto è un progetto e quanto ha fatto l’associazione nell’anno.
 
-**FR-INF-01 · Notizie e newsletter nella vetrina** (fase 1). La vetrina ha una sezione “Notizie”, visibile a tutti dall’ospite in poi: avvisi brevi pubblicati dall’amministratore (titolo, testo, una foto pubblica, data di fine; per esempio una campagna di Natale, un evento, il 5×1000) e i collegamenti alle ultime newsletter e ai contenuti pubblicati sul sito dell’associazione (informative, volantini). La newsletter continua a essere creata e inviata da VERIF!CO: il gestionale mostra solo il collegamento. Nell’area riservata il sostenitore ritrova le stesse notizie insieme ai propri contenuti. **Motivazione:** chi arriva dal link della referente scopre anche la vita dell’associazione, non solo le richieste; il gestionale non duplica il sistema di pubblicazione del sito.
+**FR-INF-01 · Notizie e newsletter nella vetrina** (fase 1). La vetrina ha una sezione “Notizie”, visibile a tutti dall’ospite in poi: avvisi brevi pubblicati dall’amministratore (titolo, testo, una foto pubblica, data di fine; per esempio una campagna di Natale, un evento, il 5×1000) e i collegamenti alle ultime newsletter e ai contenuti pubblicati sul sito dell’associazione (informative, volantini). La foto è generale (viaggio, villaggio, scuola, casa famiglia): chi la carica conferma che non ci sono minori riconoscibili senza consenso (FR-CON-01). La newsletter continua a essere creata e inviata da VERIF!CO: il gestionale mostra solo il collegamento. Nell’area riservata il sostenitore ritrova le stesse notizie insieme ai propri contenuti. **Motivazione:** chi arriva dal link della referente scopre anche la vita dell’associazione, non solo le richieste; il gestionale non duplica il sistema di pubblicazione del sito.
 
 # 6. Requisiti non funzionali
 
@@ -1251,7 +1252,8 @@ Le API seguono lo stile REST, rispondono in JSON su HTTPS e hanno un prefisso co
 | `/auth/…` (registrazione, accesso, rinnovo, uscita, password, ospite, verifica in due passaggi) | POST | Tutti | Nessuna risposta rivela se un’email è registrata (FR-SEC-01) |
 | `/me` e `/me/…` (profilo, preferenze, dati fiscali, donazioni, sostegni, crediti, carrello, preferiti) | GET, PATCH, POST, DELETE | Ogni utente, solo sui propri dati | DELETE su preferiti e righe del carrello; `POST /me/richiesta-cancellazione` per il diritto all’oblio (SOS-09) |
 | `/sostenitori` | GET, POST, PATCH | Amministratore | Nessun DELETE: si archivia (`POST /sostenitori/{id}/archiviazione`), per la conservazione decennale dei dati fiscali (NFR-09) |
-| `/famiglie`, `/bambini` | GET, POST, PATCH | Amministratore; Volontario in lettura e, se abilitato ad aggiornare le schede, su scuola, classe e storia | Nessun DELETE: il bambino esce dal programma con data e motivo (AMM-02) |
+| `/famiglie` | GET, POST, PATCH | Solo Amministratore | Nessun DELETE. Il volontario trova i bambini di una famiglia cercando il codice FAM in `/bambini` |
+| `/bambini` | GET, POST, PATCH | Amministratore; Volontario in lettura e, se abilitato ad aggiornare le schede, su scuola, classe e storia | Nessun DELETE: il bambino esce dal programma con data e motivo (AMM-02) |
 | `/bambini/{codice}/contenuti` | GET, POST | Amministratore; Volontario abilitato; Sostenitore abbinato in lettura | Foto, pagelle e notizie, paginate |
 | `/bambini/{codice}/dati-sanitari` | GET, POST, DELETE | Solo Amministratore | Serve il consenso alle informazioni sulla salute; ogni lettura è registrata (FR-RUO-02, NFR-08) |
 | `/media/{id}` | GET, PATCH, DELETE | Chi può vedere il contenuto; PATCH (nascondi) e DELETE solo Amministratore | Restituisce un link firmato che scade dopo 10 minuti (NFR-08) |
@@ -2052,7 +2054,7 @@ Le date si basano su circa 12–15 ore di lavoro a settimana di una sola persona
 | M2 · Beneficiari e vetrina | Famiglie, bambini e moduli di consenso; foto e contenuti con link firmati; categorie con listino e checklist, richieste e voci fisse; vetrina con notizie e newsletter, accesso ospite, carrello e preferiti | 07/02/2027 | Andrea Pavan |
 | M3 · Donazioni | Pagamento con Stripe (carta e Satispay) e conferme; bonifico con quietanza; chi paga per primo e credito solidale; adozioni con annualità, promemoria del rinnovo e mancati rinnovi; conferme e ringraziamenti con Brevo; area del sostenitore con storico e totale dell’anno | 28/02/2027 | Andrea Pavan |
 | M4 · Rendicontazione e bot | Interventi e checklist; prove; “Cose da fare”; API per il bot e collegamento del bot (FR-BOT-01…06) | 21/03/2027 | Andrea Pavan |
-| M5 · Contabilità e vista d’insieme | Importazione dell’estratto conto e abbinamenti; file per VERIF!CO; caricamento mensile del file del calendario solidale; vista d’insieme con numeri e anomalie, ricerca, Scadenze, elenchi esportabili in CSV; impostazioni | 04/04/2027 | Andrea Pavan |
+| M5 · Contabilità e vista d’insieme | Importazione dell’estratto conto e abbinamenti; file per VERIF!CO; caricamento mensile del file del calendario solidale; vista d’insieme con numeri e anomalie, ricerca, Scadenze, elenchi esportabili in CSV; impostazioni; email giornaliera delle bozze da approvare | 04/04/2027 | Andrea Pavan |
 | M6 · Collaudo e consegna ITS | Test di carico (NFR-01) e prova di ripristino (NFR-04); collaudo con amministratore e volontari; prova con tre sostenitori sopra i 60 anni (NFR-10); correzioni. Dati di fantasia e Stripe in modalità di prova | 15/04/2027 | Andrea Pavan, con l’associazione |
 | M7 · Online per l’associazione | Importazione iniziale dei padrini da VERIF!CO e degli elenchi per villaggio (AMM-09); il bot smette di raccogliere dati personali (FR-BOT-07); Stripe in modalità live; apertura al primo villaggio e ai primi sostenitori (cap. 16) | Dopo la consegna, da concordare con la presidente (obiettivo: maggio 2027) | Andrea Pavan, presidente |
 | Fase 2 | Funzionalità della fase 2, secondo le priorità dell’associazione | Dopo l’apertura | Andrea Pavan |

@@ -2,7 +2,7 @@
 
 Piattaforma Sostenitori e Automazione Contabile
 
-*Versione 3.5 – file di accompagnamento a `docs/PRD.md`*
+*Versione 3.6 – file di accompagnamento a `docs/PRD.md`*
 
 Questo file raccoglie le sezioni aggiunte da noi al template del docente e il materiale di lavoro. I riferimenti “cap.” rimandano ai capitoli del PRD.
 
@@ -194,6 +194,7 @@ Le domande che un cliente o un valutatore potrebbe porre sul PRD, con la rispost
 | 3.3 | 24/12/2026 | Andrea Pavan | Reverse proxy per M1: Nginx già presente sul server, con Certbot; Traefik rinviato a dopo M1. Il PRD lo dava per presente sul server, ma il controllo del 24/12 ha trovato solo Nginx. Modifica ai cap. 9, 10.1 e 16. |
 | 3.4 | 24/12/2026 | Andrea Pavan | Primo amministratore (FR-REG-06): creato alla prima accensione con `ADMIN_EMAIL`, password impostata dal link “Password dimenticata”. Serve per il primo rilascio di M1. |
 | 3.5 | 26/12/2026 | Andrea Pavan | Gestione delle categorie (FR-CAT-01): amministratore e volontario abilitato gestiscono categorie e checklist; una categoria si nasconde e si cancella solo se non è mai stata usata; una modifica alla checklist vale solo per gli interventi nuovi. |
+| 3.6 | 27/12/2026 | Andrea Pavan | Risposte di Andrea su M2: il volontario cancella le bozze create da lui; per approvare serve la scheda del bambino confermata (AMM-01); il carrello passa nei preferiti anche quando la sessione scade (FR-SOS-02); foto generali nelle notizie, con la conferma sui minori (FR-INF-01); il volontario non legge `/famiglie` (cap. 11.1); email delle bozze in M5 (cap. 17.1) |
 
 
 # Allegato F – Domande da fare all’associazione
