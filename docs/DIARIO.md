@@ -1360,3 +1360,19 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Verifica**
 - E2e: 151 su 151. Unit API: 665 su 665. Web: 155 su 155. Prova nel browser su un database temporaneo, senza errori.
+
+## 27/12/2026 (dodicesima parte) – Avviso per le richieste salvate (FR-SOS-02)
+
+**Fatto**
+- Chi ha una richiesta nei preferiti riceve un'email quando la sostiene un'altra persona, con carta, bonifico o credito solidale. L'email non dice chi è stato.
+- Una sola email a persona, anche se le richieste salvate sostenute insieme sono più di una.
+- La ricevono gli account attivi e gli ospiti con l'accesso ancora valido.
+- Se l'invio non riesce, il pagamento resta registrato lo stesso.
+
+**Scelte da confermare**
+- L'avviso segue la preferenza "Novità su chi e cosa sostengo": chi la spegne non lo riceve.
+- L'avviso parte quando il pagamento è registrato, non quando qualcuno sceglie il bonifico: l'impegno non prenota la richiesta.
+- Non parte quando l'amministratore collega un padrino storico: è un'adozione che c'era già.
+
+**Verifica**
+- E2e: 152 su 152. Unit API: 665 su 665. La parte web non è cambiata.
