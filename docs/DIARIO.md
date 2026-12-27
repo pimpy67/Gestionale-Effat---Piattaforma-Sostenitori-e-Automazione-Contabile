@@ -1261,3 +1261,27 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Verifica**
 - E2e: 108 su 108. Unit API: 612 su 612. Web: 131 su 131. Prova nel browser su un database temporaneo, senza errori.
+
+## 27/12/2026 (settima parte) – Donazioni con bonifico, credito, adozioni e area del sostenitore (M3)
+
+**Fatto**
+- **Bonifico con quietanza** (SOS-02, SOS-05): dati fiscali facoltativi, regola "Come funziona la tua donazione" da accettare, IBAN e causale già pronti, quietanza con importo e data. Senza quietanza: promemoria dopo 7 giorni, annullamento dopo 30.
+- **Chi paga per primo** (FR-CAR-01): la richiesta va al primo pagamento registrato; chi arriva dopo riceve il credito solidale.
+- **Credito solidale** (SOS-06): si usa con un clic per una richiesta dello stesso tipo e importo; email ogni settimana e avviso prima della scadenza; dopo un mese va alla casa famiglia.
+- **Adozioni** (AMM-03, FR-ADO-02, 03, 04): annualità, due promemoria del rinnovo, "non rinnovata", chiusura con data e motivo, riaffido. L'ex padrino vede foto e notizie solo fino alla chiusura.
+- **Area del sostenitore** (SOS-07, SOS-08): sostegni, foto e notizie, storico, totale dell'anno, segnalazione di un errore, copia della certificazione.
+- Amministratore: pagine Donazioni (quietanza, annullamento, "Da controllare") e Adozioni.
+- Migrazione nuova: `20261227120000_donazioni`. Variabili nuove: `ASSOCIAZIONE_IBAN`, `ASSOCIAZIONE_INTESTATARIO`.
+
+**Scelte da confermare (nel quaderno)**
+- La casella "È un'adozione" nella categoria: il PRD non dice come si riconosce una richiesta che apre un'adozione.
+- Rinnovo: promemoria a dicembre e dal 10 gennaio, "non rinnovata" dal 1° febbraio.
+- Più richieste perse nello stesso bonifico: credito per la più costosa, le altre segnalate all'amministratore.
+- Quietanza più bassa del dovuto: il sostegno vale e l'amministratore riceve una segnalazione.
+- Causale con "-" al posto di "–"; codice fiscale già salvato non modificabile da soli.
+
+**Manca in M3**
+- Carta con Stripe (serve l'account di prova), modifica del profilo (SOS-09), padrini storici inseriti a mano (AMM-09).
+
+**Verifica**
+- E2e: 128 su 128. Unit API: 633 su 633. Web: 140 su 140. Prova nel browser su un database temporaneo con due sostenitori e l'amministratore, senza errori.
