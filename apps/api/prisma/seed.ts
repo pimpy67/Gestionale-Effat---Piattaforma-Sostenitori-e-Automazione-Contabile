@@ -209,6 +209,8 @@ async function main() {
     data: {
       intervento_id: intervento.id,
       voce_checklist_id: casa.voci_checklist[0].id,
+      nome: casa.voci_checklist[0].nome,
+      ordine: casa.voci_checklist[0].ordine,
       contenuti: {
         create: [
           { famiglia_id: famigliaMary.id, autore_id: volontaria.id, invio_bot_id: invio.id, tipo: "foto", percorso_file: "foto/casa-1.jpg", testo_referente: "La casa è finita!" },
@@ -217,6 +219,8 @@ async function main() {
       },
     },
   });
+
+  await prisma.prova.createMany({ data: casa.voci_checklist.slice(1).map((v) => ({ intervento_id: intervento.id, voce_checklist_id: v.id, nome: v.nome, ordine: v.ordine })) });
 
   // Aggiornamento della scheda di Grace: non è una prova (FR-ADO-06)
   await prisma.contenuto.create({

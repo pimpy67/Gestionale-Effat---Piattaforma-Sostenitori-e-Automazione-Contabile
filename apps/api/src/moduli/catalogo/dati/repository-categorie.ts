@@ -123,11 +123,6 @@ export class RepositoryCategorie {
     });
   }
 
-  // Una prova già caricata usa la voce: in quel caso la voce non si cancella.
-  async provePerVoce(voceId: string): Promise<number> {
-    return this.prisma.prova.count({ where: { voce_checklist_id: voceId } });
-  }
-
   async eliminaVoce(voceId: string, nome: string, autoreId: string): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       await tx.voceChecklist.delete({ where: { id: voceId } });

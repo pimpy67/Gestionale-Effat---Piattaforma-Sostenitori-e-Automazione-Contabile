@@ -675,15 +675,18 @@ model Intervento {
 model Prova {
   id                String   @id @default(uuid(7)) @db.Uuid
   intervento_id     String   @db.Uuid
-  voce_checklist_id String   @db.Uuid
+  voce_checklist_id String?  @db.Uuid // la voce da cui è copiata, se c'è ancora
+  nome              String   // copiato quando nasce l'intervento (FR-CAT-01)
+  ordine            Int      @default(0)
   creato_il         DateTime @default(now()) @db.Timestamptz(6)
   aggiornato_il     DateTime @updatedAt @db.Timestamptz(6)
 
   intervento     Intervento    @relation(fields: [intervento_id], references: [id])
-  voce_checklist VoceChecklist @relation(fields: [voce_checklist_id], references: [id])
+  voce_checklist VoceChecklist? @relation(fields: [voce_checklist_id], references: [id])
   contenuti      Contenuto[]
 
   @@unique([intervento_id, voce_checklist_id])
+  @@unique([intervento_id, nome])
   @@map("prova")
 }
 

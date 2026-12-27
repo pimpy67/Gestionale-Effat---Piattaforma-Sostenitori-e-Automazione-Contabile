@@ -83,13 +83,10 @@ export class ServizioCategorie {
     }
   }
 
-  // Una voce già usata da una prova non si cancella: lo storico della rendicontazione resta leggibile.
+  // Gli interventi già pagati tengono la loro copia della checklist: lo storico resta leggibile (FR-CAT-01).
   async eliminaVoce(categoriaId: string, voceId: string, autoreId: string): Promise<void> {
     const voce = await this.repository.trovaVoce(categoriaId, voceId);
     if (!voce) throw new NotFoundException("Voce della checklist non trovata.");
-    if ((await this.repository.provePerVoce(voceId)) > 0) {
-      throw new ConflictException("La voce è già usata da una prova: non si può cancellare.");
-    }
     await this.repository.eliminaVoce(voceId, voce.nome, autoreId);
   }
 

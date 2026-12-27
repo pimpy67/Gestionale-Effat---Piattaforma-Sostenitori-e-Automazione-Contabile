@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { registra } from "../../../comune/database/registro-modifiche";
 import { oggiInItalia } from "../../famiglie/dominio/uscita";
+import { PROVA_PREDEFINITA } from "../../interventi/dominio/avanzamento";
 import { annoDelPrimoPagamento } from "../dominio/rinnovi";
 
 type Tx = Prisma.TransactionClient;
@@ -22,8 +23,11 @@ export async function sostieni(tx: Tx, richiestaId: string, sostenitoreId: strin
   const { count } = await tx.richiesta.updateMany({ where: { id: richiestaId, stato: "aperta" }, data: { stato: "sostenuta", sostenuta_il: new Date() } });
   if (count === 0) return null;
   if (!adozione) {
+    // La checklist si copia: le modifiche di dopo valgono solo per gli interventi nuovi (FR-CAT-01).
+    const voci = await tx.voceChecklist.findMany({ where: { categoria_id: richiesta.categoria_id }, select: { id: true, nome: true, ordine: true } });
+    const prove = voci.length ? voci.map(({ id, nome, ordine }) => ({ voce_checklist_id: id, nome, ordine })) : [{ nome: PROVA_PREDEFINITA, ordine: 1 }];
     const { id } = await tx.intervento.create({
-      data: { categoria_id: richiesta.categoria_id, richiesta_id: richiesta.id, bambino_id: richiesta.bambino_id, famiglia_id: richiesta.famiglia_id, costo_centesimi: richiesta.costo_centesimi },
+      data: { categoria_id: richiesta.categoria_id, richiesta_id: richiesta.id, bambino_id: richiesta.bambino_id, famiglia_id: richiesta.famiglia_id, costo_centesimi: richiesta.costo_centesimi, prove: { create: prove } },
     });
     return { intervento_id: id };
   }
@@ -63,9 +67,12 @@ export async function riapri(tx: Tx, quota: QuotaDaStornare, autoreId: string): 
     await tx.annualitaAdozione.deleteMany({ where: { adozione_id: adozione.id } });
     await tx.adozione.delete({ where: { id: adozione.id } });
   } else if (quota.intervento_id) {
-    const intervento = await tx.intervento.findUniqueOrThrow({ where: { id: quota.intervento_id }, include: { _count: { select: { prove: true, quote: true } } } });
+    // Una prova caricata nello stesso momento aspetta, e poi trova l'intervento chiuso.
+    await tx.$queryRaw`SELECT 1 FROM intervento WHERE id = ${quota.intervento_id}::uuid FOR UPDATE`;
+    const intervento = await tx.intervento.findUniqueOrThrow({ where: { id: quota.intervento_id }, include: { _count: { select: { prove: { where: { contenuti: { some: {} } } }, quote: true } } } });
     if (intervento.stato !== "pagato" || intervento._count.prove > 0 || intervento._count.quote > 1) return false;
     await tx.quotaDonazione.update({ where: { id: quota.id }, data: { intervento_id: null } });
+    await tx.prova.deleteMany({ where: { intervento_id: intervento.id } });
     await tx.intervento.delete({ where: { id: intervento.id } });
   } else return true;
   if (quota.richiesta_id) {

@@ -10,7 +10,8 @@ export type TipoContenuto = "foto" | "notizia" | "pagella";
 
 export interface FotoLetta {
   percorso: string;
-  bambinoId: string;
+  bambinoId: string | null;
+  interventoId: string | null; // valorizzato se è una prova di realizzazione
   creatoIl: Date;
   foto: FotoDaVedere;
   consensi: ConsensiFamiglia;
@@ -25,13 +26,15 @@ export class RepositoryMedia {
   async trovaFoto(id: string): Promise<FotoLetta | null> {
     const riga = await this.prisma.contenuto.findUnique({
       where: { id },
-      include: { bambino: { include: { famiglia: { include: { moduli_consenso: true } } } } },
+      include: { bambino: { include: { famiglia: { include: { moduli_consenso: true } } } }, famiglia: { include: { moduli_consenso: true } }, prova: { select: { intervento_id: true } } },
     });
-    if (!riga?.percorso_file || !riga.bambino) return null;
-    const consensi = consensiEffettivi(moduloCorrente(riga.bambino.famiglia.moduli_consenso.map(comeModulo)));
+    const famiglia = riga?.bambino?.famiglia ?? riga?.famiglia;
+    if (!riga?.percorso_file || !famiglia) return null;
+    const consensi = consensiEffettivi(moduloCorrente(famiglia.moduli_consenso.map(comeModulo)));
     return {
       percorso: riga.percorso_file,
-      bambinoId: riga.bambino.id,
+      bambinoId: riga.bambino_id,
+      interventoId: riga.prova?.intervento_id ?? null,
       creatoIl: riga.creato_il,
       foto: { visibilita: riga.visibilita, nascosta: riga.nascosto },
       consensi: { padrino: consensi.padrino, pubblicazione: consensi.pubblicazione },
@@ -48,11 +51,11 @@ export class RepositoryMedia {
 
   // Ruoli e permessi si leggono dal database a ogni richiesta, così una revoca vale subito.
   // "finoA" è valorizzato solo se l'adozione è chiusa: da quel momento non si vede più nulla di nuovo (FR-ADO-03).
-  async caricaChi(utenteId: string, bambinoId: string): Promise<ChiGuarda & { finoA: Date | null }> {
+  async caricaChi(utenteId: string, bambinoId: string | null): Promise<ChiGuarda & { finoA: Date | null }> {
     const [ruoli, permessi, adozioni] = await Promise.all([
       this.prisma.ruoloUtente.findMany({ where: { utente_id: utenteId }, select: { ruolo: true } }),
       this.prisma.permessoVolontario.findMany({ where: { utente_id: utenteId }, select: { azione: true } }),
-      this.prisma.adozione.findMany({ where: { bambino_id: bambinoId, sostenitore: { utente_id: utenteId } }, select: { stato: true, fine: true }, orderBy: { fine: "desc" } }),
+      bambinoId ? this.prisma.adozione.findMany({ where: { bambino_id: bambinoId, sostenitore: { utente_id: utenteId } }, select: { stato: true, fine: true }, orderBy: { fine: "desc" } }) : [],
     ]);
     const attiva = adozioni.some((a) => a.stato === "attiva");
     const fine = attiva ? null : adozioni[0]?.fine;
@@ -63,6 +66,11 @@ export class RepositoryMedia {
       padrinoDelBambino: adozioni.length > 0,
       finoA: fine ? new Date(fine.getTime() + GIORNO) : null, // il giorno della chiusura è compreso
     };
+  }
+
+  // Le prove le vede solo chi ha finanziato quell'intervento (FR-VIS-01).
+  async haFinanziato(utenteId: string, interventoId: string): Promise<boolean> {
+    return (await this.prisma.quotaDonazione.count({ where: { intervento_id: interventoId, donazione: { stato: { in: ["dichiarata", "confermata"] }, sostenitore: { utente_id: utenteId } } } })) > 0;
   }
 
   // Il bambino con il suo codice BAM-, e i consensi della famiglia.
@@ -77,8 +85,9 @@ export class RepositoryMedia {
   }
 
   // Il filtro di visibilità va nel database, così la paginazione conta solo le foto che si vedono.
-  async elencaContenuti(bambinoId: string, tipo: TipoContenuto, livelli: LivelloVisibile[], pagina: number, dimensione: number, finoA: Date | null = null) {
+  async elencaContenuti(bambinoId: string, tipo: TipoContenuto, livelli: LivelloVisibile[], pagina: number, dimensione: number, finoA: Date | null = null, conProve = true) {
     const where = {
+      ...(conProve ? {} : { prova_id: null }),
       ...(finoA ? { creato_il: { lt: finoA } } : {}),
       bambino_id: bambinoId,
       tipo,

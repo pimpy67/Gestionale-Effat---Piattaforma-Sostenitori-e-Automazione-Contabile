@@ -4660,6 +4660,387 @@
         ]
       }
     },
+    "/api/v1/interventi": {
+      "get": {
+        "operationId": "InterventiController_elenca",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mostra",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "da_rendicontare",
+              "type": "string",
+              "enum": [
+                "da_rendicontare",
+                "rendicontati"
+              ]
+            }
+          },
+          {
+            "name": "testo",
+            "required": false,
+            "in": "query",
+            "description": "Nome o codice del bambino, codice della famiglia, villaggio, tipo di aiuto, codice o titolo della richiesta",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaInterventiRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gli aiuti pagati, con le prove che mancano: prima i più vecchi",
+        "tags": [
+          "interventi"
+        ]
+      }
+    },
+    "/api/v1/interventi/{id}": {
+      "get": {
+        "operationId": "InterventiController_leggi",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterventoRisposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Un intervento con la sua checklist",
+        "tags": [
+          "interventi"
+        ]
+      },
+      "patch": {
+        "operationId": "InterventiController_stato",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatoInterventoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterventoRisposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          },
+          "409": {
+            "description": "Già rendicontato"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Segna a che punto è l'aiuto, finché non è rendicontato",
+        "tags": [
+          "interventi"
+        ]
+      }
+    },
+    "/api/v1/interventi/{id}/prove/{provaId}/file": {
+      "post": {
+        "operationId": "InterventiController_carica",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "provaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "JPG, PNG o PDF, fino a 10 MB"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterventoRisposta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Carica una foto o un PDF per una voce della checklist (AC-01, AC-02)",
+        "tags": [
+          "interventi"
+        ]
+      }
+    },
+    "/api/v1/interventi/{id}/file/{fileId}": {
+      "patch": {
+        "operationId": "InterventiController_nascondi",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NascondiProvaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterventoRisposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Nasconde una prova caricata per errore, o la mostra di nuovo (AC-07)",
+        "tags": [
+          "interventi"
+        ]
+      },
+      "delete": {
+        "operationId": "InterventiController_elimina",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterventoRisposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Elimina una prova caricata per errore (AC-07)",
+        "tags": [
+          "interventi"
+        ]
+      }
+    },
+    "/api/v1/me/interventi/{id}": {
+      "get": {
+        "operationId": "InterventiController_mio",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterventoSostenutoRisposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Non esiste, o non l'ho sostenuto io"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Un aiuto che ho sostenuto, con le prove (SOS-07 AC-02)",
+        "tags": [
+          "interventi"
+        ]
+      }
+    },
     "/api/v1/notizie": {
       "get": {
         "operationId": "NotizieController_elenca",
@@ -8041,6 +8422,310 @@
           "ultimoAnnoPagato",
           "importoCentesimi",
           "confermatoDallaReferente"
+        ]
+      },
+      "InterventoRigaRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "titolo": {
+            "type": "string",
+            "nullable": true
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "pagato",
+              "in_corso",
+              "realizzato",
+              "rendicontato"
+            ]
+          },
+          "dal": {
+            "type": "string"
+          },
+          "rendicontatoIl": {
+            "type": "string",
+            "nullable": true
+          },
+          "codiceRichiesta": {
+            "type": "string",
+            "nullable": true
+          },
+          "beneficiario": {
+            "type": "string",
+            "description": "Il nome del bambino con il codice, o il codice della famiglia"
+          },
+          "villaggio": {
+            "type": "string",
+            "nullable": true
+          },
+          "proveMancanti": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "categoria",
+          "titolo",
+          "stato",
+          "dal",
+          "rendicontatoIl",
+          "codiceRichiesta",
+          "beneficiario",
+          "villaggio",
+          "proveMancanti"
+        ]
+      },
+      "PaginaInterventiRisposta": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InterventoRigaRisposta"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "totalItems": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
+        ]
+      },
+      "FileProvaRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "foto",
+              "documento"
+            ]
+          },
+          "nascosto": {
+            "type": "boolean"
+          },
+          "testo": {
+            "type": "string",
+            "nullable": true
+          },
+          "creatoIl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "nascosto",
+          "testo",
+          "creatoIl"
+        ]
+      },
+      "ProvaRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "completataIl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Quando è arrivata la prima prova; null se manca"
+          },
+          "file": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileProvaRisposta"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "completataIl",
+          "file"
+        ]
+      },
+      "InterventoRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "titolo": {
+            "type": "string",
+            "nullable": true
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "pagato",
+              "in_corso",
+              "realizzato",
+              "rendicontato"
+            ]
+          },
+          "dal": {
+            "type": "string"
+          },
+          "rendicontatoIl": {
+            "type": "string",
+            "nullable": true
+          },
+          "codiceRichiesta": {
+            "type": "string",
+            "nullable": true
+          },
+          "beneficiario": {
+            "type": "string",
+            "description": "Il nome del bambino con il codice, o il codice della famiglia"
+          },
+          "villaggio": {
+            "type": "string",
+            "nullable": true
+          },
+          "proveMancanti": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "consensoFoto": {
+            "type": "boolean",
+            "description": "false: chi dona vede solo lo stato e le date (VOL-01 AC-03)"
+          },
+          "prove": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProvaRisposta"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "categoria",
+          "titolo",
+          "stato",
+          "dal",
+          "rendicontatoIl",
+          "codiceRichiesta",
+          "beneficiario",
+          "villaggio",
+          "proveMancanti",
+          "consensoFoto",
+          "prove"
+        ]
+      },
+      "StatoInterventoDto": {
+        "type": "object",
+        "properties": {
+          "stato": {
+            "type": "string",
+            "enum": [
+              "pagato",
+              "in_corso",
+              "realizzato"
+            ],
+            "description": "\"Rendicontato\" non si sceglie: arriva con l'ultima prova"
+          }
+        },
+        "required": [
+          "stato"
+        ]
+      },
+      "NascondiProvaDto": {
+        "type": "object",
+        "properties": {
+          "nascosto": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "nascosto"
+        ]
+      },
+      "InterventoSostenutoRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "titolo": {
+            "type": "string",
+            "nullable": true
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "pagato",
+              "in_corso",
+              "realizzato",
+              "rendicontato"
+            ]
+          },
+          "dal": {
+            "type": "string"
+          },
+          "rendicontatoIl": {
+            "type": "string",
+            "nullable": true
+          },
+          "nomeBambino": {
+            "type": "string",
+            "nullable": true
+          },
+          "consensoFoto": {
+            "type": "boolean",
+            "description": "false: si vedono stato e date ma non le foto (SOS-07 AC-03)"
+          },
+          "prove": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProvaRisposta"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "categoria",
+          "titolo",
+          "stato",
+          "dal",
+          "rendicontatoIl",
+          "nomeBambino",
+          "consensoFoto",
+          "prove"
         ]
       },
       "NotiziaRisposta": {

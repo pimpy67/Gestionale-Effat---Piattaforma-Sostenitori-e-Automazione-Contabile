@@ -67,7 +67,7 @@ export class ServizioMedia {
     // Notizie e pagelle sono sempre riservate al padrino: a loro si applica solo il livello riservato.
     const livelli = tipo === "foto" ? tutti : tutti.filter((l) => l.visibilita === "riservata");
     if (livelli.length === 0) return { items: [], page: pagina, pageSize: dimensione, totalItems: 0 };
-    const { righe, totale } = await this.repository.elencaContenuti(bambino.id, tipo, livelli, pagina, dimensione, solo(chi) ? chi.finoA : null);
+    const { righe, totale } = await this.repository.elencaContenuti(bambino.id, tipo, livelli, pagina, dimensione, solo(chi) ? chi.finoA : null, !solo(chi)); // il padrino non vede gli altri aiuti ricevuti (FR-VIS-01)
     return { items: righe, page: pagina, pageSize: dimensione, totalItems: totale };
   }
 
@@ -122,7 +122,8 @@ export class ServizioMedia {
       return { percorso, tabella: "notizia" };
     }
     const chi = await this.repository.caricaChi(chiId, foto.bambinoId);
-    if (chi.finoA && foto.creatoIl >= chi.finoA) chi.padrinoDelBambino = false;
+    if (foto.interventoId) chi.padrinoDelBambino = await this.repository.haFinanziato(chiId, foto.interventoId);
+    else if (chi.finoA && foto.creatoIl >= chi.finoA) chi.padrinoDelBambino = false;
     if (!puoVedere(chi, foto.foto, foto.consensi)) throw new NotFoundException("Contenuto non trovato.");
     return { percorso: foto.percorso, tabella: "contenuto" };
   }
