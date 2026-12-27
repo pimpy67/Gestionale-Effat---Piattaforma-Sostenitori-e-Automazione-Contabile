@@ -101,7 +101,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | Autori | Andrea Pavan |
 | Cliente reale | Effatà Italia ODV |
 | Contesto | Progetto ITS – 2° anno. Progetto personale che segue la metodologia della traccia “ScuolaChill”. |
-| Versione | 3.6 |
+| Versione | 3.7 |
 | Data | 27/12/2026 |
 | Stato | Validato dal docente (v3.0); in sviluppo (M1) |
 
@@ -137,6 +137,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | 3.4 | 24/12/2026 | Andrea Pavan | Primo amministratore (FR-REG-06): alla prima accensione, con la variabile ADMIN_EMAIL, il sistema crea l'account amministratore se non esiste ancora; la password si imposta dal link “Password dimenticata”. Serve per il primo rilascio di M1. |
 | 3.5 | 26/12/2026 | Andrea Pavan | Gestione delle categorie (FR-CAT-01, cap. 11.1): amministratore e volontario abilitato gestiscono categorie e checklist; una categoria si nasconde e si cancella solo se non è mai stata usata; una modifica alla checklist vale solo per gli interventi nuovi |
 | 3.6 | 27/12/2026 | Andrea Pavan | Risposte di Andrea su M2: il volontario cancella le bozze create da lui; per approvare serve la scheda del bambino confermata (AMM-01); il carrello passa nei preferiti anche quando la sessione scade (FR-SOS-02); foto generali nelle notizie, con la conferma sui minori (FR-INF-01); il volontario non legge `/famiglie` (cap. 11.1); email delle bozze in M5 (cap. 17.1) |
+| 3.7 | 27/12/2026 | Andrea Pavan | Risposte di Andrea su M3: categorie segnate come “adozione” (FR-CAT-01); promemoria del rinnovo il 1° novembre e il 1° dicembre, non rinnovata dal 1° febbraio, chi adotta da novembre paga l’anno dopo (FR-ADO-04); un credito solidale per ogni richiesta già sostenuta (FR-CAR-02, cap. 12); sostegno valido anche con la quietanza più bassa e annullamento da parte del sostenitore (SOS-05); pagamento registrato dall’amministratore (FR-DON-01); trattino semplice nella causale (FR-SOS-01); codice fiscale modificabile dal sostenitore (FR-SEC-02); moduli ed elenchi veri solo per l’apertura (cap. 7.3); tolta la pausa di fine anno (cap. 17) e nessun prossimo taglio indicato (cap. 17.2) |
 
 Lo storico completo, con il dettaglio di ogni versione, è nell’Allegato E; la regola di gestione delle modifiche nell’Allegato A.
 
@@ -672,9 +673,11 @@ Con la v3.2 alcuni acceptance criteria di storie della fase 1 passano in fase 2 
 - **AC-02** · **Dato che** ho fatto il bonifico, **Quando** carico la quietanza con importo e data, **Allora** la donazione passa a “dichiarata”, le richieste uniche passano a “Sostenuto ✓” e ricevo la conferma di donazione con il ringraziamento. (FR-DON-01, FR-CAR-01)
 - **AC-03** · **Dato che** sono passati 7 giorni senza quietanza, **Quando** il sistema controlla gli impegni aperti, **Allora** ricevo un promemoria; dopo 30 giorni l’impegno decade e il contenuto torna nei miei preferiti. (FR-IMP-01)
 - **AC-04** · **Dato che** la mia quietanza non si ritrova nell’estratto conto del periodo, **Quando** l’amministratore verifica l’anomalia, **Allora** può annullare la donazione e riaprire la richiesta. (FR-DON-02)
-- **AC-05** · **Dato che** l’importo della quietanza è maggiore del carrello, **Quando** la donazione viene confermata, **Allora** la differenza va alla Cassa sostegno Effatà; se è minore, l’amministratore riceve una segnalazione. (FR-INT-06)
+- **AC-05** · **Dato che** l’importo della quietanza è maggiore del carrello, **Quando** la donazione viene confermata, **Allora** la differenza va alla Cassa sostegno Effatà; se è minore, il sostegno vale subito e l’amministratore riceve una segnalazione con la cifra che manca. (FR-INT-06)
 - **AC-06** · **Dato che** l’impegno appartiene a un altro sostenitore, **Quando** provo a caricarvi una quietanza, **Allora** l’operazione viene negata.
 - **AC-07** · **Dato che** sto per donare, con bonifico o con carta, **Quando** arrivo al pagamento, **Allora** vedo spiegato che la donazione si conclude solo con il pagamento o la quietanza, e la regola del credito solidale, e devo accettarla per proseguire. (FR-CAR-02)
+- **AC-08** · **Dato che** non ho ancora caricato la quietanza e il pagamento non è stato registrato, **Quando** annullo la donazione, **Allora** l’impegno si chiude e il contenuto torna nei miei preferiti; dopo la quietanza o la registrazione può annullarla solo l’amministratore. (FR-DON-02)
+- **AC-09** · **Dato che** l’amministratore vede il bonifico sul conto ma la quietanza manca, **Quando** registra il pagamento con importo e data, **Allora** la donazione passa a “dichiarata” con gli stessi effetti della quietanza. (FR-DON-01, FR-CAR-01)
 
 **Regole collegate.** Non si chiede il codice TRN/CRO del bonifico. Il bonifico istantaneo ha lo stesso costo del bonifico ordinario per regolamento europeo e rende la conferma più rapida. Il messaggio “Come funziona la tua donazione” compare nella scheda della richiesta, nel carrello e al pagamento.
 
@@ -727,7 +730,7 @@ Con la v3.2 alcuni acceptance criteria di storie della fase 1 passano in fase 2 
 
 - **AC-01** · **Dato che** apro le preferenze, **Quando** attivo o disattivo avvisi di novità, promemoria, newsletter e, in fase 2, la possibilità di comparire nei post social (FR-COM-02), **Allora** la scelta vale da subito; ringraziamenti, conferme e comunicazioni obbligatorie restano sempre attive. (FR-COM-01)
 - **AC-02** · **Dato che** cambio la mia email, **Quando** confermo, **Allora** ricevo un link di conferma sulla nuova email e un avviso sulla vecchia. (FR-SEC-02)
-- **AC-03** · **Dato che** cambio IBAN o codice fiscale, **Quando** confermo, **Allora** ricevo un avviso e la modifica diventa effettiva solo dopo l’approvazione dell’amministratore. (FR-SEC-02)
+- **AC-03** · **Dato che** cambio IBAN, **Quando** confermo, **Allora** ricevo un avviso e la modifica diventa effettiva solo dopo l’approvazione dell’amministratore; **dato che** cambio codice fiscale, la modifica vale subito, solo per le donazioni nuove, e ricevo un’email di avviso. (FR-SEC-02)
 - **AC-04** · **Dato che** voglio più sicurezza, **Quando** attivo la verifica in due passaggi dal profilo, **Allora** dal successivo accesso mi viene chiesto anche il codice. (FR-SEC-01)
 - **AC-05** · **Dato che** chiedo la cancellazione del mio account, **Quando** confermo, **Allora** la richiesta arriva all’amministratore e vengo informato che i dati delle donazioni restano conservati per gli obblighi fiscali.
 - **AC-06** · **Dato che** provo a modificare i dati di un altro sostenitore, **Quando** invio la richiesta, **Allora** l’operazione viene negata.
@@ -796,7 +799,7 @@ Ogni scelta che le storie lasciano aperta è decisa qui, in modo verificabile, c
 
 **FR-SEC-01 · Password e accesso** (SOS-01, SOS-09). Password di almeno 12 caratteri, rifiutata se presente negli elenchi di password violate; salvata solo in forma non leggibile (cap. 13.1); blocco temporaneo dopo tentativi errati; recupero con link a scadenza e monouso; nessun messaggio che riveli se un’email è registrata; verifica in due passaggi obbligatoria per amministratori e volontari, facoltativa per sostenitori e soci.
 
-**FR-SEC-02 · Modifica dei dati critici** (SOS-09). Cambio email: conferma sulla nuova e avviso alla vecchia. Cambio IBAN o codice fiscale: avviso al sostenitore e conferma dell’amministratore prima che diventi effettivo. Gli altri dati si modificano liberamente.
+**FR-SEC-02 · Modifica dei dati critici** (SOS-09). Cambio email: conferma sulla nuova e avviso alla vecchia. Cambio IBAN: avviso al sostenitore e conferma dell’amministratore prima che diventi effettivo. Cambio codice fiscale, del donante o dell’avente diritto: lo fa il sostenitore da solo, vale subito e parte un’email di avviso; le donazioni già fatte conservano i dati di allora. **Motivazione:** la detrazione può spettare al coniuge o a un altro familiare. Gli altri dati si modificano liberamente.
 
 **FR-ACC-01 · Scadenza dell’accesso per inattività** (fase 2). Senza transazioni economiche per un periodo configurabile (predefinito 12 mesi) l’accesso viene disattivato, con avvisi email nei giorni configurati.
 
@@ -812,7 +815,7 @@ Ogni scelta che le storie lasciano aperta è decisa qui, in modo verificabile, c
 
 **FR-ADO-03 · Cosa vede il sostenitore dopo la chiusura** (AMM-03, SOS-07). Il sostenitore precedente vede le informazioni del bambino e le proprie fino alla data di chiusura, nulla di successivo.
 
-**FR-ADO-04 · Durata e rinnovo dell’adozione** (AMM-03, SOS-07). L’adozione è un impegno annuale ricorrente di 180 €. Il primo pagamento copre l’anno in corso (chi adotta a marzo 2026 paga il 2026); poi il padrino rinnova a fine anno per l’anno successivo, con bonifico, anche ricorrente (codice 12 nel tracciato VERIF!CO), o con carta. Ogni anno è registrato come annualità dell’adozione (anno, importo, stato: in attesa, pagata, non rinnovata). Prima della scadenza il padrino riceve un promemoria; se non rinnova, l’adozione compare fra le Scadenze e l’amministratore la chiude e riaffida il bambino a un altro sostenitore (AMM-03). L’adozione in casa famiglia funziona allo stesso modo, con un importo proprio fissato all’apertura (per esempio per un bambino con disabilità, FR-INT-04) e imputata alla gestione della casa famiglia (FR-INT-02). In fase 2: pagamento ricorrente con carta.
+**FR-ADO-04 · Durata e rinnovo dell’adozione** (AMM-03, SOS-07). L’adozione è un impegno annuale ricorrente di 180 €. Il primo pagamento copre l’anno in corso (chi adotta a marzo 2026 paga il 2026); chi adotta a novembre o dicembre paga già l’anno dopo, e il primo rinnovo gli arriva a novembre dell’anno dopo. Poi il padrino rinnova a fine anno per l’anno successivo, con bonifico, anche ricorrente (codice 12 nel tracciato VERIF!CO), o con carta. Ogni anno è registrato come annualità dell’adozione (anno, importo, stato: in attesa, pagata, non rinnovata). Il padrino riceve un promemoria il 1° novembre e, se non ha ancora pagato, un secondo il 1° dicembre, con l’invito a pagare entro il 10 dicembre. Dal 1° febbraio l’annualità non pagata risulta “non rinnovata”: l’adozione compare fra le Scadenze e l’amministratore la chiude e riaffida il bambino a un altro sostenitore (AMM-03). L’adozione in casa famiglia funziona allo stesso modo, con un importo proprio fissato all’apertura (per esempio per un bambino con disabilità, FR-INT-04) e imputata alla gestione della casa famiglia (FR-INT-02). In fase 2: pagamento ricorrente con carta.
 
 **FR-ADO-05 · Compleanno** (AMM-02). Con il consenso al compleanno (FR-CON-01), il sostenitore vede giorno e mese del compleanno del bambino, mai l’anno di nascita. In fase 2 riceve un’email qualche giorno prima, con l’invito a mandare gli auguri tramite l’associazione.
 
@@ -827,7 +830,7 @@ Ogni scelta che le storie lasciano aperta è decisa qui, in modo verificabile, c
 - L’amministratore aggancia il modulo alla scheda famiglia giusta, carica la foto o la scansione e riporta le **quattro caselle come le ha segnate la famiglia**, con data e nome di chi l’ha raccolto. Il modulo è un dato sensibile (FR-RUO-02).
 - Il sistema applica ogni scopo automaticamente a ogni visualizzazione e pubblicazione, compresa quella del bot, che chiede al gestionale prima di pubblicare. **Senza modulo caricato tutte le caselle valgono “no”**: foto archiviate ma non mostrate, nessuna pubblicazione nella vetrina né sui social, nessun compleanno, nessuna informazione sanitaria registrata. Senza il consenso alla pubblicazione una richiesta di sostegno compare comunque nella vetrina, ma senza foto e con solo nome ed età del bambino: dire no non toglie l’aiuto. Per i contenuti social senza un beneficiario preciso il volontario conferma che non ci sono minori riconoscibili senza consenso.
 - La famiglia può revocare uno o più scopi in qualsiasi momento: la revoca ha effetto immediato anche sui contenuti già caricati.
-- La vista d’insieme mostra le famiglie con e senza modulo caricato. I consensi delle famiglie già seguite si raccolgono **gradualmente** durante le visite della referente; finché il modulo manca, il padrino vede stati e date ma non le foto. Le richieste nuove richiedono il modulo prima dell’approvazione. Per il primo collaudo bastano alcune famiglie con modulo caricato.
+- La vista d’insieme mostra le famiglie con e senza modulo caricato. I consensi delle famiglie già seguite si raccolgono **gradualmente** durante le visite della referente; finché il modulo manca, il padrino vede stati e date ma non le foto. Le richieste nuove richiedono il modulo prima dell’approvazione. Per il collaudo bastano alcune famiglie di fantasia con un modulo finto.
 
 **Motivazione:** il GDPR chiede un consenso specifico per ogni scopo, e i dati sanitari di un minore richiedono un consenso esplicito. Un solo modulo con quattro caselle resta semplice da raccogliere per la referente e permette alla famiglia di scegliere. Il modello va verificato con il referente privacy dell’associazione e con la referente in Uganda (Allegato F, DIP-14).
 
@@ -837,9 +840,11 @@ Ogni scelta che le storie lasciano aperta è decisa qui, in modo verificabile, c
 - **Richieste personali**, per un beneficiario preciso (bambino o famiglia): adozione scolastica, adozione in casa famiglia, operazione chirurgica, carrozzina, costruzione casa, affitto terreno agricolo, acquisto terreno edificabile. Ognuna ha foto pubbliche, storia, costo, codice (RIC-0042) e stato (bozza, aperta, sostenuta, chiusa). Nasce dal bot (🆘 Richiesta di aiuto) o dal gestionale, preparata da un volontario abilitato; l’amministratore la approva. Una richiesta aperta da più di 30 giorni senza sostenitori viene segnalata. Per le operazioni la storia descrive il bisogno in modo generico, mai la diagnosi, anche nei testi social.
 - **Voci fisse**, bisogni sempre presenti e non legati a un beneficiario al momento della donazione: materassi, scarpe, animali (il sostenitore sceglie la specie, ognuna con il suo prezzo: ogni specie è una categoria del gruppo “Animali”, mostrate insieme in vetrina), opere della casa famiglia (importo libero) e sostegno della casa famiglia, che rimanda al calendario solidale (FR-CAN-03). Il sostenitore può indicare “quanti” (es. 3 materassi × 10 € = 30 €) solo per calcolare l’importo: il gestionale registra importo e categoria, non le unità. Il beneficiario si decide alla consegna (FR-INT-08). Un post di richiesta di aiuto per una voce fissa non crea una richiesta nuova, ma rimanda alla voce.
 
+Una categoria di richieste personali può essere segnata come “adozione”: le sue richieste, quando vengono sostenute, aprono un’adozione con rinnovo annuale (FR-ADO-04) e non un intervento.
+
 L’amministratore aggiunge o toglie dalla vetrina, dalla dashboard, sia le richieste sia le voci fisse. Le categorie sono un’unica lista gestita nel gestionale e usata anche dal bot (FR-BOT-03). L’amministratore e il volontario abilitato le aggiungono e le modificano, con la loro checklist (FR-INT-03). Una categoria si nasconde dalla vetrina e dal bot per le nuove richieste (`in_vetrina`); si cancella solo se non è mai stata usata da richieste, interventi, donazioni, crediti o carrelli. Ogni modifica a una categoria o alla sua checklist è registrata con chi, quando, valore precedente e nuovo (FR-IMP-01). La checklist di un intervento si copia nell’intervento quando viene creato: una modifica alla checklist vale solo per gli interventi nuovi, come il costo (FR-INT-04).
 
-**FR-SOS-01 · Causale standard** (SOS-05). Al momento del bonifico il sostenitore trova la causale già compilata da copiare (es. `EROGAZIONE LIBERALE – CF … – ADOZIONE BAM-0102`, `EROGAZIONE LIBERALE – CF … – MATERASSI`), secondo FR-FIS-01.
+**FR-SOS-01 · Causale standard** (SOS-05). Al momento del bonifico il sostenitore trova la causale già compilata da copiare (es. `EROGAZIONE LIBERALE - CF … - ADOZIONE BAM-0102`, `EROGAZIONE LIBERALE - CF … - MATERASSI`), secondo FR-FIS-01. Si usa il trattino semplice, perché quello lungo può essere rifiutato dalle banche.
 
 **FR-REG-06 · Primo amministratore** (ARC-001). Alla prima accensione, se il database non ha ancora un account amministratore e la configurazione indica l'indirizzo `ADMIN_EMAIL` con `ADMIN_NOME` e `ADMIN_COGNOME`, il sistema crea l'account amministratore con quell'email, già confermata, e manda il link per impostare la password (come “Password dimenticata”). Se un amministratore esiste già, la variabile non ha effetto. La password non passa mai dalla configurazione. **Motivazione:** su un database nuovo nessuno potrebbe accedere, e senza un amministratore non c'è chi configura permessi e volontari.
 
@@ -847,19 +852,19 @@ L’amministratore aggiunge o toglie dalla vetrina, dalla dashboard, sia le rich
 
 **FR-PAG-01 · Metodi di pagamento** (SOS-04, SOS-05, SOC-01). Metodo principale: **carta**, tramite un fornitore di pagamenti esterno, con conferma immediata; i dati della carta non passano mai dal gestionale. Ultima scelta: **bonifico**, con IBAN e causale standard e caricamento della quietanza (FR-DON-01). Satispay è offerto dalla stessa pagina di Stripe, insieme alla carta, senza integrazioni in più; PayPal in fase 2.
 
-**FR-CAR-01 · Chi paga per primo** (SOS-03, SOS-04, SOS-05). Vale solo per le richieste personali: le voci fisse non si esauriscono. Una richiesta personale resta disponibile finché non arriva un pagamento: con carta vale la conferma immediata, con bonifico il caricamento della quietanza. Il primo pagamento vince: la richiesta passa a “Sostenuto ✓” e non è più acquistabile.
+**FR-CAR-01 · Chi paga per primo** (SOS-03, SOS-04, SOS-05). Vale solo per le richieste personali: le voci fisse non si esauriscono. Una richiesta personale resta disponibile finché non arriva un pagamento: con carta vale la conferma immediata, con bonifico il caricamento della quietanza o la registrazione del pagamento da parte dell’amministratore (FR-DON-01). Il primo pagamento vince: la richiesta passa a “Sostenuto ✓” e non è più acquistabile.
 
-**FR-CAR-02 · Credito solidale** (SOS-04, SOS-05, SOS-06). Se arriva un secondo pagamento per una richiesta già sostenuta, la donazione diventa un **credito solidale** nell’area riservata del sostenitore, utilizzabile per un’altra richiesta **della stessa tipologia e dello stesso importo**. Il credito non è rimborsabile né cedibile; la regola è spiegata e accettata prima del pagamento (SOS-04 AC-03, SOS-05 AC-07). Finché il credito non viene usato o non scade, la donazione non va a VERIF!CO: entra nel file del mese in cui il credito viene usato o scade, con la destinazione definitiva (FR-VER-02).
+**FR-CAR-02 · Credito solidale** (SOS-04, SOS-05, SOS-06). Se arriva un secondo pagamento per una richiesta già sostenuta, la donazione diventa un **credito solidale** nell’area riservata del sostenitore, utilizzabile per un’altra richiesta **della stessa tipologia e dello stesso importo**. Se in una donazione le richieste già sostenute da altri sono più di una, nasce un credito per ciascuna, con la sua tipologia, il suo importo e il suo stato. Le voci fisse non generano crediti, perché non si esauriscono. Il credito non è rimborsabile né cedibile; la regola è spiegata e accettata prima del pagamento (SOS-04 AC-03, SOS-05 AC-07). Finché tutti i suoi crediti non sono usati o scaduti, la donazione non va a VERIF!CO: entra nel file del mese in cui si chiude l’ultimo, con la destinazione definitiva (FR-VER-02).
 
 **FR-CAR-03 · Scadenza del credito solidale** (SOS-06). Chi ha un credito attivo riceve **un’email ogni settimana** con le richieste compatibili disponibili e un pulsante che porta nell’area riservata per accettarne una dopo l’accesso, più un avviso prima della scadenza. Dopo **1 mese** il credito scade e diventa **erogazione liberale per il sostentamento della casa famiglia Effatà** (FR-INT-07); il sostenitore riceve un’email di ringraziamento che lo informa.
 
-**FR-DON-01 · Quietanza caricata dal sostenitore** (SOS-05). Dopo il bonifico il sostenitore carica nell’area riservata la quietanza della banca, con importo e data: la donazione passa allo stato “dichiarata”. La quietanza è un dato sensibile (FR-RUO-02). Promemoria e decadenza dell’impegno: SOS-05 AC-03 e FR-IMP-01.
+**FR-DON-01 · Quietanza caricata dal sostenitore** (SOS-05). Dopo il bonifico il sostenitore carica nell’area riservata la quietanza della banca, con importo e data: la donazione passa allo stato “dichiarata”. La quietanza è un dato sensibile (FR-RUO-02). Se l’amministratore vede il bonifico sul conto e la quietanza manca, registra lui il pagamento con importo e data: vale come la quietanza, parte il ringraziamento e il registro delle modifiche segna chi l’ha fatto. La conferma definitiva resta all’estratto conto (FR-DON-02). Promemoria e decadenza dell’impegno: SOS-05 AC-03 e FR-IMP-01.
 
 **FR-DON-02 · Conferma e anomalie** (AMM-04, SOS-05). All’importazione mensile dell’estratto conto le donazioni dichiarate vengono ritrovate e passano a “confermate”; solo quelle confermate vanno a VERIF!CO. Una donazione dichiarata non ritrovata diventa un’anomalia: l’amministratore verifica e, se la quietanza non corrisponde a un bonifico reale, annulla la donazione (con il motivo) e riapre la richiesta. Una donazione non viene mai cancellata.
 
 **FR-FIS-01 · Donante e avente diritto alla detrazione** (SOS-02, SOS-05). Nel modulo dati si indica l’avente diritto alla detrazione (nome, cognome, codice fiscale) se diverso dal donante, e l’eventuale opposizione all’invio dei dati all’Agenzia delle Entrate. La causale standard contiene la dicitura “erogazione liberale”, il codice fiscale dell’avente diritto, nome e cognome se non intestatario del conto e il codice dell’adozione o dell’intervento. Vincolo: la causale resta entro 140 caratteri. Il codice fiscale del donante è facoltativo: senza, la donazione è valida ma non riceve la certificazione, e il donatore ne è avvisato prima del pagamento. L’indirizzo non è richiesto.
 
-**FR-RING-01 · Conferme e ringraziamenti automatici** (SOS-04, SOS-05, AMM-03). Alla scelta del bonifico parte un’email con IBAN e causale standard. La **conferma di donazione con il ringraziamento** parte al pagamento con carta o al caricamento della quietanza, e indica che non è valida ai fini fiscali (FR-RIC-01). Alla chiusura di un’adozione parte un’email di ringraziamento per il sostegno dato. I testi sono modelli modificabili dall’amministratore; il bot non invia più ringraziamenti; in caso di errore di invio il sistema ritenta e lo segnala nella vista d’insieme.
+**FR-RING-01 · Conferme e ringraziamenti automatici** (SOS-04, SOS-05, AMM-03). Alla scelta del bonifico parte un’email con IBAN e causale standard. La **conferma di donazione con il ringraziamento** parte al pagamento con carta, al caricamento della quietanza o alla registrazione del pagamento da parte dell’amministratore, e indica che non è valida ai fini fiscali (FR-RIC-01). Alla chiusura di un’adozione parte un’email di ringraziamento per il sostegno dato. I testi sono modelli modificabili dall’amministratore; il bot non invia più ringraziamenti; in caso di errore di invio il sistema ritenta e lo segnala nella vista d’insieme.
 
 **FR-COM-01 · Preferenze di comunicazione** (SOS-09). Il sostenitore sceglie quali comunicazioni ricevere: ringraziamenti, conferme e comunicazioni obbligatorie sempre; avvisi di novità, promemoria e newsletter a scelta.
 
@@ -931,7 +936,7 @@ Il tracciato di importazione di VERIF!CO non ha un campo per il conto di bilanci
 | Segnalazione delle richieste senza sostenitori | 30 giorni |
 | Richieste sostenute mostrate nella vetrina | 30 giorni |
 | Promemoria e decadenza dell’impegno con bonifico | 7 e 30 giorni |
-| Promemoria del rinnovo dell’adozione e termine oltre il quale è non rinnovata (FR-ADO-04) | Da definire con l’associazione (Allegato F) |
+| Promemoria del rinnovo dell’adozione e termine oltre il quale è non rinnovata (FR-ADO-04) | 1° novembre e 1° dicembre (pagamento entro il 10 dicembre); non rinnovata dal 1° febbraio |
 | Scadenza del credito solidale | 1 mese |
 | Bambini senza aggiornamenti in “Cose da fare” | 6 mesi |
 | Scadenza della chiusura annuale | 15 febbraio |
@@ -1073,10 +1078,10 @@ Le **assunzioni** sono ciò che diamo per vero senza poterlo garantire; i **vinc
 | DIP-11 | Google Perspective e OpenAI Moderation (solo nel bot, per i commenti) | Nessuna azione per il gestionale | — |
 | DIP-12 | Risposta dell’assistenza VERIF!CO: tracciato per importare le anagrafiche da file; esportazione in blocco dei PDF delle ricevute; API disponibili | Tracciato anagrafiche: inizio di M5; PDF e API: prima della fase 2 | Andrea Pavan |
 | DIP-13 | Account del fornitore di pagamenti (Stripe) intestato all’associazione, con modalità di prova per il collaudo | Inizio di M3 (pagamenti) | Presidente / Andrea Pavan |
-| DIP-14 | Modulo di consenso della famiglia in italiano e inglese, con una casella per ogni scopo (bozza nell’Allegato I), confrontato con la referente e verificato dal referente privacy dell’associazione | Prima del collaudo della fase 1 | Presidente / referente in Uganda |
+| DIP-14 | Modulo di consenso della famiglia in italiano e inglese, con una casella per ogni scopo (bozza nell’Allegato I), confrontato con la referente e verificato dal referente privacy dell’associazione | Prima dell’apertura (M7): il collaudo usa moduli finti | Presidente / referente in Uganda |
 | DIP-15 | Progetti di VERIF!CO corrispondenti ai quattro conti (Adozioni scolastiche, Casa struttura, Aiuto famiglie in difficoltà, Cure ospedaliere), progetto e conto della gestione della casa famiglia e della Cassa sostegno, e conferma dell’assistenza che il progetto porti il movimento sul conto giusto (FR-INT-02) | Prima del collaudo della fase 1 | Amministratore |
 | DIP-16 | Esportazione da VERIF!CO delle anagrafiche dei padrini e delle donazioni, per l’importazione iniziale (AMM-09) | Prima dell’apertura (M7) | Amministratore |
-| DIP-17 | Elenchi dei bambini del primo villaggio compilati dalla referente, con i moduli di consenso delle famiglie | Prima del collaudo della fase 1 | Referente in Uganda |
+| DIP-17 | Elenchi dei bambini del primo villaggio compilati dalla referente, con i moduli di consenso delle famiglie | Prima dell’apertura (M7): il collaudo usa dati di fantasia | Referente in Uganda |
 | DIP-18 | Accesso del gestionale alle donazioni del calendario solidale tramite token (modifica al sito del calendario) | Fase 2 (import automatico, FR-CAN-03); in fase 1 basta l’esportazione CSV del calendario | Andrea Pavan |
 | DIP-19 | Conto finanziario STRIPE in VERIF!CO, per registrare i pagamenti con carta alla data del pagamento e i versamenti come giroconto (FR-VER-02) | Prima del caricamento delle donazioni Stripe del 2026 | Amministratore |
 | DIP-20 | Parere del commercialista sulle donazioni del calendario (erogazione liberale o raccolta fondi) e sullo schema di registrazione di Stripe | Prima del caricamento delle donazioni Stripe del 2026 | Amministratore |
@@ -1265,7 +1270,7 @@ Le API seguono lo stile REST, rispondono in JSON su HTTPS e hanno un prefisso co
 | `/richieste`, `/voci-fisse` | GET, POST, PATCH, DELETE | Ospite, Simpatizzante e Sostenitore in lettura; Amministratore e Volontario abilitato in scrittura | DELETE solo sulle bozze; `POST /richieste/{id}/approvazione` |
 | `/adozioni` | GET, POST | Amministratore | `POST /adozioni/{id}/chiusura`; `GET /adozioni/{id}/annualita` (anni pagati, in attesa, non rinnovati) |
 | `/checkout` | POST | Simpatizzante e Sostenitore | Crea il pagamento su Stripe (carta o Satispay) o l’impegno con bonifico |
-| `/donazioni` | GET | Amministratore | `POST /donazioni/{id}/quietanza` (Sostenitore titolare); `POST /donazioni/{id}/annullamento` (Amministratore) |
+| `/donazioni` | GET | Amministratore | `POST /donazioni/{id}/quietanza` e `POST /me/donazioni/{id}/annullamento` (Sostenitore titolare); `POST /donazioni/{id}/pagamento-ricevuto` e `POST /donazioni/{id}/annullamento` (Amministratore) |
 | `/crediti` | GET | Amministratore | Il sostenitore usa il proprio credito da `/me/crediti/{id}/utilizzo` |
 | `/interventi` | GET, PATCH | Amministratore; Volontario abilitato | `…/prove` per le prove di realizzazione, `…/presa-in-carico` |
 | `/cose-da-fare` | GET | Volontario; Amministratore (tutte le voci e riassegnazione) | Solo le voci consentite dai permessi (VOL-03) |
@@ -1276,7 +1281,7 @@ Le API seguono lo stile REST, rispondono in JSON su HTTPS e hanno un prefisso co
 | `/storico/importazioni`, `/abbinamenti` | GET, POST | Amministratore | Importazione da VERIF!CO e degli elenchi per villaggio; abbinamento padrino–bambino (AMM-09) |
 | `/me/riepiloghi/{anno}`, `/me/segnalazioni`, `/me/richieste-certificazione` | GET, POST | Sostenitore, sui propri dati | Riepilogo annuale in PDF (fase 2), “Segnala un errore”, “Richiedi copia della certificazione” (SOS-08) |
 | `/me/telegram` | POST, DELETE | Volontario | Codice “Collega Telegram” e scollegamento (VOL-04, cap. 13.1) |
-| `/modifiche-in-attesa` | GET, POST | Amministratore | Approvazione dei cambi di IBAN e codice fiscale (FR-SEC-02) |
+| `/modifiche-in-attesa` | GET, POST | Amministratore | Approvazione dei cambi di IBAN (FR-SEC-02) |
 | `/salute` | GET | Pubblica | Controllo di salute usato dal rilascio e dal monitoraggio (cap. 16) |
 | `/webhook/stripe` | POST | Stripe | Firma verificata; conferma registrata una sola volta |
 | `/bot/…` | GET, POST | Bot, con token e identificativo Telegram | Contratto nel capitolo 11.5 |
@@ -1454,7 +1459,7 @@ Le relazioni, divise per gruppo. Dove c’è “o” (per esempio “bambino o f
 | categoria – quota_donazione | 0..1 – 0..N | Le donazioni per una voce fissa restano legate alla categoria finché la consegna non le collega a un intervento (FR-INT-08) |
 | raccolta_fondi – quota_donazione | 0..1 – 0..N | Le entrate delle campagne esterne (FR-CAN-01) |
 | donazione – quietanza | 1 – 0..1 | Il file del bonifico caricato dal sostenitore (FR-DON-01) |
-| donazione – credito_solidale | 1 – 0..1 | Il secondo pagamento per la stessa richiesta diventa credito (FR-CAR-02) |
+| donazione – credito_solidale | 1 – 0..N | Un credito per ogni richiesta della donazione già sostenuta da altri (FR-CAR-02) |
 | categoria – credito_solidale | 1 – 0..N | La tipologia con cui il credito si può usare (FR-CAR-02) |
 | credito_solidale – richiesta | 0..1 – 0..1 | La richiesta su cui il credito viene usato |
 | **Contabilità e sistema** | | |
@@ -1529,7 +1534,7 @@ erDiagram
   categoria |o--o{ quota_donazione : "attende la consegna"
   raccolta_fondi |o--o{ quota_donazione : riceve
   donazione ||--o| quietanza : ha
-  donazione ||--o| credito_solidale : genera
+  donazione ||--o{ credito_solidale : genera
   categoria ||--o{ credito_solidale : tipologia
   credito_solidale |o--o| richiesta : "usato per"
 
@@ -1677,7 +1682,7 @@ erDiagram
   annualita_adozione |o--o{ quota_donazione : riceve
   capitolo ||--o{ quota_donazione : imputa
   donazione |o--o| quietanza : "ha"
-  donazione |o--o| credito_solidale : genera
+  donazione |o--o{ credito_solidale : genera
   estratto_conto ||--|{ riga_estratto : contiene
   riga_estratto |o--o| donazione : conferma
   utente |o--o{ carrello : riempie
@@ -2043,7 +2048,7 @@ Il PRD è stato consegnato il 9 ottobre 2026 e validato il 28 ottobre (v3.0); lo
 - **consegna ITS (M6):** il gestionale della fase 1 completo, online con accesso limitato e collaudato, con dati di fantasia e Stripe in modalità di prova;
 - **apertura all’associazione (M7):** importazione iniziale, Stripe in modalità live e primi sostenitori, dopo la consegna e senza la scadenza d’esame.
 
-Le date si basano su circa 12–15 ore di lavoro a settimana di una sola persona, con una pausa dal 24/12/2026 al 6/1/2027 e una settimana ridotta a Pasqua (28/03/2027). Il ritardo ha consumato il margine: per questo i tagli del capitolo 17.2 sono già applicati.
+Le date si basano su circa 12–15 ore di lavoro a settimana di una sola persona, con una settimana ridotta a Pasqua (28/03/2027). Il ritardo ha consumato il margine: per questo i tagli del capitolo 17.2 sono già applicati.
 
 ## 17.1 Milestone
 
@@ -2076,7 +2081,7 @@ Il perimetro della fase 1 e della fase 2 è nel capitolo 1.3: la fase 1 copre tu
 
 Restano in fase 1 ma passano a dopo la consegna, prima dell’apertura (M7): l’importazione iniziale da VERIF!CO e degli elenchi per villaggio (AMM-09, FR-STO-01) e la fine della raccolta di dati personali nel bot (FR-BOT-07).
 
-**Taglio se il nuovo piano slitta ancora.** L’accesso ospite (FR-REG-05), già pronto nell’API: il link promozionale porta alla registrazione normale. Altri tagli si decidono alla revisione di ogni milestone, sempre senza toccare i requisiti obbligatori della traccia.
+**Taglio se il nuovo piano slitta ancora.** Nessuna funzione è indicata adesso. I tagli si decidono alla revisione di ogni milestone, sempre senza toccare i requisiti obbligatori della traccia.
 
 # 18. Piano di valutazione
 

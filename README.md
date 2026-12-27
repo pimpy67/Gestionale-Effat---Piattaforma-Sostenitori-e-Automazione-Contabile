@@ -4,11 +4,11 @@
 
 Progetto personale di Andrea Pavan per l'ITS (2° anno), sviluppato con la metodologia della traccia "ScuolaChill": prima il PRD, poi il codice.
 
-> 📄 **[Leggi il PRD v3.6](docs/PRD.md)** · **[Allegati](docs/PRD_allegati.md)** · **Presentazione: [PowerPoint](docs/Presentazione_PRD_v2.1.pptx) · [PDF](docs/Presentazione_PRD_v2.1.pdf)** · **[Diagramma ER](docs/Diagramma_ER_PRD_v2.3.svg)**
+> 📄 **[Leggi il PRD v3.7](docs/PRD.md)** · **[Allegati](docs/PRD_allegati.md)** · **Presentazione: [PowerPoint](docs/Presentazione_PRD_v2.1.pptx) · [PDF](docs/Presentazione_PRD_v2.1.pdf)** · **[Diagramma ER](docs/Diagramma_ER_PRD_v2.3.svg)**
 
 ## Stato del progetto
 
-**Fase attuale: PRD validato (v3.0, oggi alla v3.6), sviluppo della fase 1 in corso.** Le milestone sono nel capitolo 17 del PRD.
+**Fase attuale: PRD validato (v3.0, oggi alla v3.7), sviluppo della fase 1 in corso.** Le milestone sono nel capitolo 17 del PRD.
 
 - **M1, accessi:** registrazione, accesso, verifica in due passaggi, ruoli e permessi, app web. Manca la pubblicazione sul server.
 - **M2, beneficiari e richieste:** famiglie, bambini, consensi, categorie, richieste con approvazione, notizie, vetrina, carrello e preferiti.

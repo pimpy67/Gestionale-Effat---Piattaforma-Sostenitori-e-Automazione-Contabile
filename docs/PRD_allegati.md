@@ -2,7 +2,7 @@
 
 Piattaforma Sostenitori e Automazione Contabile
 
-*Versione 3.6 – file di accompagnamento a `docs/PRD.md`*
+*Versione 3.7 – file di accompagnamento a `docs/PRD.md`*
 
 Questo file raccoglie le sezioni aggiunte da noi al template del docente e il materiale di lavoro. I riferimenti “cap.” rimandano ai capitoli del PRD.
 
@@ -123,7 +123,7 @@ Ogni rischio ha una probabilità e un impatto (basso, medio, alto) e una controm
 
 | ID | Rischio | Probabilità | Impatto | Mitigazione |
 | --- | --- | --- | --- | --- |
-| RIS-01 | Tempi di sviluppo insufficienti per la consegna del 15/04/2027 (una sola persona, 12–15 ore a settimana; M1 con cinque settimane di ritardo) | Alta | Alto | Tagli del cap. 17.2 già applicati con la v3.2, senza toccare i requisiti obbligatori della traccia; consegna ITS (M6) separata dall’apertura all’associazione (M7); revisione a ogni milestone, con l’accesso ospite come prossimo taglio; autenticazione, ruoli e paginazione pronti fin da M1 |
+| RIS-01 | Tempi di sviluppo insufficienti per la consegna del 15/04/2027 (una sola persona, 12–15 ore a settimana; M1 con cinque settimane di ritardo) | Alta | Alto | Tagli del cap. 17.2 già applicati con la v3.2, senza toccare i requisiti obbligatori della traccia; consegna ITS (M6) separata dall’apertura all’associazione (M7); revisione a ogni milestone, dove si decidono gli eventuali altri tagli; autenticazione, ruoli e paginazione pronti fin da M1 |
 | RIS-02 | La fase 1 cresce con le modifiche al bot e il recupero dei dati | Alta | Alto | Perimetro fissato dal PRD validato: ogni aggiunta passa da una nuova versione del PRD (Allegato A); tagli del cap. 17.2; caricamento dalle schermate del gestionale come alternativa al bot |
 | RIS-03 | Poca esperienza con React all’inizio dello sviluppo | Media | Medio | Partire dalle schermate più semplici (accesso, profilo); componenti Ionic già pronti; appoggio al corso parallelo |
 | RIS-04 | Dipendenza da una sola persona (sviluppo, account e credenziali in capo ad Andrea) | Media | Alto | Repository in un’organizzazione GitHub dell’associazione; hosting, dominio e servizi intestati all’associazione; credenziali in un gestore di password condiviso con il presidente; documentazione per il passaggio di consegne (NFR-16) |
@@ -195,6 +195,7 @@ Le domande che un cliente o un valutatore potrebbe porre sul PRD, con la rispost
 | 3.4 | 24/12/2026 | Andrea Pavan | Primo amministratore (FR-REG-06): creato alla prima accensione con `ADMIN_EMAIL`, password impostata dal link “Password dimenticata”. Serve per il primo rilascio di M1. |
 | 3.5 | 26/12/2026 | Andrea Pavan | Gestione delle categorie (FR-CAT-01): amministratore e volontario abilitato gestiscono categorie e checklist; una categoria si nasconde e si cancella solo se non è mai stata usata; una modifica alla checklist vale solo per gli interventi nuovi. |
 | 3.6 | 27/12/2026 | Andrea Pavan | Risposte di Andrea su M2: il volontario cancella le bozze create da lui; per approvare serve la scheda del bambino confermata (AMM-01); il carrello passa nei preferiti anche quando la sessione scade (FR-SOS-02); foto generali nelle notizie, con la conferma sui minori (FR-INF-01); il volontario non legge `/famiglie` (cap. 11.1); email delle bozze in M5 (cap. 17.1) |
+| 3.7 | 27/12/2026 | Andrea Pavan | Risposte di Andrea su M3: categorie segnate come “adozione” (FR-CAT-01); promemoria del rinnovo il 1° novembre e il 1° dicembre, non rinnovata dal 1° febbraio, chi adotta da novembre paga l’anno dopo (FR-ADO-04); un credito solidale per ogni richiesta già sostenuta (FR-CAR-02, cap. 12); sostegno valido anche con la quietanza più bassa e annullamento da parte del sostenitore (SOS-05); pagamento registrato dall’amministratore (FR-DON-01); trattino semplice nella causale (FR-SOS-01); codice fiscale modificabile dal sostenitore (FR-SEC-02); moduli ed elenchi veri solo per l’apertura (cap. 7.3); tolta la pausa di fine anno (cap. 17) e nessun prossimo taglio indicato (cap. 17.2) |
 
 
 # Allegato F – Domande da fare all’associazione
@@ -230,7 +231,7 @@ Le domande al cliente reale e ai suoi consulenti, con risposta e data.
 | VERIF!CO (assistenza): si possono importare le anagrafiche da file? Con quale tracciato? (FR-VER-02) |   |   |
 | La casa famiglia Effatà ha un proprio ID_PROGETTO in VERIF!CO? Su quale progetto e conto va la gestione della casa famiglia (adozioni in casa famiglia, sostegno, crediti scaduti), separata da Casa struttura? (FR-INT-02, FR-INT-07) |   |   |
 | Commercialista: una donazione diventata credito solidale può entrare in VERIF!CO nel mese in cui il credito viene usato o scade (al massimo un mese dopo), con la data del pagamento e la destinazione definitiva? (FR-CAR-02, FR-VER-02) |   |   |
-| Rinnovo dell’adozione: quando parte il promemoria di fine anno, e dopo quanto tempo senza pagamento l’adozione si considera non rinnovata? (FR-ADO-04, FR-IMP-01) |   |   |
+| Rinnovo dell’adozione: quando parte il promemoria di fine anno, e dopo quanto tempo senza pagamento l’adozione si considera non rinnovata? (FR-ADO-04, FR-IMP-01) | Deciso da Andrea: promemoria il 1° novembre e il 1° dicembre, non rinnovata dal 1° febbraio. Da confermare con l’associazione | 27/12/2026 |
 | Quota associativa: come va registrata in VERIF!CO e nella causale? (commercialista, FR-SOC-01) |   |   |
 | Satispay è attivo e usato per il calendario solidale? Dove arrivano i suoi versamenti? (FR-CAN-03) | Sì: passa da Stripe, come la carta, e arriva con i versamenti di Stripe | 01/10/2026 |
 | Esportazione da VERIF!CO di anagrafiche dei padrini, donazioni e note: in quale formato? (AMM-09) | Excel. Movimenti in partita doppia con anagrafica e progetto (formato attuale dal 2025); anagrafiche con codice fiscale, email e note, senza IBAN | 01/10/2026 |
