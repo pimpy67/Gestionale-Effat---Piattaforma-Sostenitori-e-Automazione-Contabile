@@ -1339,3 +1339,24 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Verifica**
 - E2e: 144 su 144. Unit API: 663 su 663. Web: 151 su 151. Prova nel browser su un database temporaneo, senza errori.
+
+## 27/12/2026 (undicesima parte) – Padrini storici inseriti a mano (AMM-09)
+
+**Fatto**
+- Pagina "Padrini storici" per l'amministratore: aggiunge un padrino anche senza email, con quello che si sa del bambino, e lo collega al bambino con la conferma della referente.
+- Tre elenchi: padrini senza bambino, tutti i padrini storici, bambini senza padrino.
+- Il collegamento crea l'adozione attiva con l'ultimo anno pagato. Se l'anno in corso manca, risulta da pagare.
+- La richiesta di adozione del bambino collegato esce dalla vetrina, e una bozza non si può più approvare.
+- Il padrino che si registra e conferma la stessa email ritrova il suo bambino. Se il bambino non è ancora collegato, legge "Stiamo ritrovando il tuo bambino".
+- Migrazione `20261227210000_padrini_storici`: l'email del sostenitore può mancare (ASS-04).
+
+**Scelte da confermare**
+- A chi non ha un account il gestionale non manda email, nemmeno il promemoria del rinnovo: lo segue l'associazione, finché non ci sono gli inviti (FR-STO-02).
+- Si collega solo chi ha pagato quest'anno, l'anno scorso o già l'anno prossimo.
+- Gli anni passati non diventano donazioni: lo storico arriva con l'importazione da VERIF!CO (M7), così non si conta due volte.
+
+**Resta per M7**
+- Importazione da VERIF!CO e degli elenchi per villaggio (AC-01, AC-02 e AC-03).
+
+**Verifica**
+- E2e: 151 su 151. Unit API: 665 su 665. Web: 155 su 155. Prova nel browser su un database temporaneo, senza errori.
