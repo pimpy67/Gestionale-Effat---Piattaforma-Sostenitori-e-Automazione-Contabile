@@ -55,6 +55,7 @@ jobs:
       APP_URL: http://localhost:5173
       JWT_SEGRETO: ci-chiave-di-firma-dei-token-solo-per-i-test
       TOTP_CHIAVE: ci-chiave-del-segreto-totp-solo-per-i-test
+      CHIAVE_LINK_FIRMATI: ci-chiave-dei-link-firmati-solo-per-i-test
       NODE_ENV: test
 
     defaults:

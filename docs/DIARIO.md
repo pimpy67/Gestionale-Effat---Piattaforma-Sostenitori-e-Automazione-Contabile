@@ -1232,3 +1232,15 @@ Il dettaglio di ogni decisione è nel PRD (`docs/PRD.md`), capitolo 5.7.
 
 **Verifica**
 - E2e: 107 su 107. Unit API: 610 su 610. Web: 129 su 129. Prova nel browser su un database temporaneo, senza errori.
+
+## 27/12/2026 (quinta parte) – Verifica di M2 e controlli automatici
+
+**Fatto**
+- Ricontrollata tutta M2 nel browser su un database temporaneo, compresa la ricerca per codice famiglia: nessun errore.
+- I controlli automatici su GitHub fallivano dal 25/12: nel loro ambiente mancava `CHIAVE_LINK_FIRMATI`, richiesta dall'API da quando esistono i link firmati alle foto. Aggiunta con un valore di prova.
+
+**Manca**
+- L'email riassuntiva giornaliera delle bozze da approvare (regole collegate di AMM-01): non è ancora scritta. Si disattiva dalle impostazioni, che arrivano con M5.
+
+**Verifica**
+- Stessi passi dell'API della CI ripetuti in una copia pulita, senza `.env`: unit 610 su 610, e2e 107 su 107, build e avvio riusciti.
