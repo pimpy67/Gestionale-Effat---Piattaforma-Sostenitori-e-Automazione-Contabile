@@ -220,6 +220,57 @@
     "entratoCome": "Sei entrato come {{email}}.",
     "ruoli": "Il tuo profilo: {{ruoli}}."
   },
+  "profilo": {
+    "titolo": "Il tuo profilo",
+    "soloRegistrati": "Il profilo è per chi ha un account: registrati per averne uno.",
+    "dati": {
+      "titolo": "Nome e cognome",
+      "salva": "Salva nome e cognome",
+      "salvati": "Nome e cognome salvati."
+    },
+    "comunicazioni": {
+      "titolo": "Le email che ricevi",
+      "novita": "Novità su chi e cosa sostengo",
+      "promemoria": "Promemoria: rinnovo dell'adozione e crediti da usare",
+      "newsletter": "Newsletter e comunicazioni di Effatà",
+      "sempre": "La scelta vale subito. Conferme, ringraziamenti e avvisi importanti, come un bonifico o un credito che sta per scadere, arrivano sempre."
+    },
+    "email": {
+      "titolo": "Cambia email",
+      "attuale": "Adesso entri con {{email}}.",
+      "nuova": "Nuova email",
+      "password": "La tua password",
+      "salva": "Cambia email",
+      "confermata": "Email confermata: da ora entri con il nuovo indirizzo."
+    },
+    "password": {
+      "titolo": "Cambia password",
+      "attuale": "Password attuale",
+      "salva": "Cambia password",
+      "fatto": "Password cambiata. Sugli altri dispositivi dovrai entrare di nuovo."
+    },
+    "duePassaggi": {
+      "titolo": "Verifica in due passaggi",
+      "spiega": "Se vuoi più sicurezza, oltre alla password ti chiediamo un codice che trovi sul tuo telefono.",
+      "attiva": "È attiva: quando entri ti chiediamo anche il codice dell'app.",
+      "obbligatoria": "Per amministratori e volontari è obbligatoria.",
+      "inizia": "Attiva la verifica",
+      "aggiungi": "Aggiungi Effatà alla tua app di autenticazione, per esempio Google Authenticator o Microsoft Authenticator. Inquadra il codice QR oppure scrivi questa chiave:",
+      "conferma": "Conferma il codice",
+      "disattiva": "Disattiva",
+      "codicePerDisattivare": "Per disattivarla scrivi il codice che vedi adesso nell'app.",
+      "confermaDisattiva": "Disattiva la verifica"
+    },
+    "cancella": {
+      "titolo": "Cancella il tuo account",
+      "spiega": "La richiesta arriva all'associazione, che ti risponde via email. I dati delle donazioni restano conservati per 10 anni, perché lo chiedono gli obblighi fiscali; gli altri dati vengono cancellati.",
+      "chiedi": "Chiedi la cancellazione",
+      "sicuro": "Vuoi davvero chiedere la cancellazione del tuo account?",
+      "conferma": "Sì, manda la richiesta",
+      "no": "No, torna indietro",
+      "inviata": "Richiesta inviata. Ti abbiamo mandato un'email di conferma; finché non ti rispondiamo il tuo account funziona come prima."
+    }
+  },
   "ruoli": {
     "ospite": "ospite",
     "simpatizzante": "simpatizzante",
@@ -756,6 +807,7 @@
       "pagamento_da_verificare": "Pagamento con carta da verificare",
       "errore_segnalato": "Errore segnalato dal sostenitore",
       "copia_certificazione": "Richiesta copia della certificazione",
+      "richiesta_cancellazione": "Richiesta di cancellazione dell'account",
       "email_non_consegnata": "Email non consegnata"
     }
   },

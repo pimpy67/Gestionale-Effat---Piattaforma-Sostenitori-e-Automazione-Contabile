@@ -17,6 +17,8 @@ import Utenti from "./pagine/amministrazione/utenti/Utenti";
 import AreaRiservata from "./pagine/area-riservata/AreaRiservata";
 import Accesso from "./pagine/area-riservata/accesso/Accesso";
 import ConfermaEmail from "./pagine/area-riservata/accesso/ConfermaEmail";
+import ConfermaNuovaEmail from "./pagine/area-riservata/accesso/ConfermaNuovaEmail";
+import Profilo from "./pagine/area-riservata/profilo/Profilo";
 import EntraOspite from "./pagine/area-riservata/accesso/EntraOspite";
 import NuovaPassword from "./pagine/area-riservata/accesso/NuovaPassword";
 import PasswordDimenticata from "./pagine/area-riservata/accesso/PasswordDimenticata";
@@ -40,7 +42,7 @@ import { PaginaProtetta } from "./sessione/PaginaProtetta";
 // Un'unica app per tutti i ruoli (cap. 10.1): le sezioni si aggiungeranno qui,
 // una per area d'uso (vetrina, area riservata, cose da fare, amministrazione).
 // Le pagine riservate vanno avvolte in <PaginaProtetta>, quelle dell'amministratore in <PaginaAmministratore>.
-// /benvenuto è il link promozionale (FR-REG-05); /accesso, /conferma-email, /nuova-password
+// /benvenuto è il link promozionale (FR-REG-05); /accesso, /conferma-email, /conferma-nuova-email, /nuova-password
 // e /ospite sono i percorsi dei link nelle email dell'API.
 export default function App() {
   return (
@@ -79,6 +81,15 @@ export default function App() {
             <Route path="/accesso" element={<Accesso />} />
             <Route path="/registrazione" element={<Registrazione />} />
             <Route path="/conferma-email" element={<ConfermaEmail />} />
+            <Route path="/conferma-nuova-email" element={<ConfermaNuovaEmail />} />
+            <Route
+              path="/profilo"
+              element={
+                <PaginaProtetta>
+                  <Profilo />
+                </PaginaProtetta>
+              }
+            />
             <Route path="/password-dimenticata" element={<PasswordDimenticata />} />
             <Route path="/nuova-password" element={<NuovaPassword />} />
             <Route

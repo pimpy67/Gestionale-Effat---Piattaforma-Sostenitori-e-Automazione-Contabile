@@ -6,7 +6,7 @@ import { ElencoNotizie } from "../vetrina/ElencoNotizie";
 import { Sostegni } from "../donazioni/Sostegni";
 import { puoDonare, puoGestire } from "../../sessione/PaginaAmministratore";
 
-// L'area riservata: le sezioni dipendono dai ruoli. Chi dona trova i suoi sostegni (SOS-07); il profilo arriverà con SOS-09.
+// L'area riservata: le sezioni dipendono dai ruoli. Chi dona trova i suoi sostegni (SOS-07); chi ha un account trova il suo profilo (SOS-09).
 export default function AreaRiservata() {
   const { t } = useTranslation();
   const { stato, esci } = useSessione();
@@ -60,6 +60,11 @@ export default function AreaRiservata() {
         <IonButton routerLink="/vetrina" fill="outline">
           {t("vetrina.apri")}
         </IonButton>
+        {profilo.tipo === "utente" && (
+          <IonButton routerLink="/profilo" fill="outline">
+            {t("profilo.titolo")}
+          </IonButton>
+        )}
         {puoDonare(profilo) && <Sostegni />}
         <ElencoNotizie />
       </IonContent>

@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/cambio-email/conferma": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Conferma la nuova email con il link ricevuto (FR-SEC-02, SOS-09 AC-02) */
+        post: operations["AuthController_confermaCambioEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/accesso": {
         parameters: {
             query?: never;
@@ -241,6 +258,58 @@ export interface paths {
         head?: never;
         /** Modifica nome e cognome */
         patch: operations["MeController_modifica"];
+        trace?: never;
+    };
+    "/api/v1/me/preferenze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Le comunicazioni a scelta (FR-COM-01) */
+        get: operations["MeController_preferenze"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Attiva o disattiva una comunicazione: vale da subito (SOS-09 AC-01) */
+        patch: operations["MeController_salvaPreferenze"];
+        trace?: never;
+    };
+    "/api/v1/me/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chiede di cambiare email: link sulla nuova e avviso alla vecchia (FR-SEC-02) */
+        post: operations["MeController_cambiaEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/richiesta-cancellazione": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chiede di cancellare l'account: la gestisce l'amministratore (SOS-09 AC-05) */
+        post: operations["MeController_richiediCancellazione"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/me/password": {
@@ -1588,6 +1657,24 @@ export interface components {
             nome?: string;
             cognome?: string;
         };
+        PreferenzeRisposta: {
+            novita: boolean;
+            promemoria: boolean;
+            newsletter: boolean;
+        };
+        PreferenzeDto: {
+            /** @description Avvisi quando ci sono novità su ciò che si sostiene */
+            novita?: boolean;
+            /** @description Promemoria del rinnovo e dei crediti da usare */
+            promemoria?: boolean;
+            newsletter?: boolean;
+        };
+        CambioEmailDto: {
+            /** @example laura@example.org */
+            email: string;
+            /** @description La password attuale */
+            password: string;
+        };
         CambioPasswordDto: {
             passwordAttuale: string;
             nuovaPassword: string;
@@ -2481,6 +2568,34 @@ export interface operations {
             };
         };
     };
+    AuthController_confermaCambioEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TokenDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Troppi tentativi: riprovare più tardi */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AuthController_accedi: {
         parameters: {
             query?: never;
@@ -2808,6 +2923,88 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ProfiloRisposta"];
                 };
+            };
+        };
+    };
+    MeController_preferenze: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferenzeRisposta"];
+                };
+            };
+        };
+    };
+    MeController_salvaPreferenze: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreferenzeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferenzeRisposta"];
+                };
+            };
+        };
+    };
+    MeController_cambiaEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambioEmailDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessaggioRisposta"];
+                };
+            };
+        };
+    };
+    MeController_richiediCancellazione: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
