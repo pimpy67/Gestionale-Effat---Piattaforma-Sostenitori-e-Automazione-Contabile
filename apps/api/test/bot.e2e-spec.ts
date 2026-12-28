@@ -182,7 +182,9 @@ describe("collegamento con il bot (VOL-04, FR-BOT-01…06)", () => {
     await prisma.contenuto.create({ data: { bambino_id: aiutato.id, tipo: "foto", visibilita: "pubblica", percorso_file: "foto/y.png", autore_id: vera.id } });
     const [visto] = await cerca(aiutato.codice, "aiuto_consegnato");
     expect(visto).toMatchObject({ tipo: "bambino", nome: aiutato.nome, eta: expect.any(Number), villaggio: aiutato.villaggio, foto: expect.stringContaining("firma=") });
-    expect(JSON.stringify(visto)).not.toMatch(/Segreto|2018/);
+    // Solo questi campi: niente cognome, genitore o data di nascita.
+    expect(Object.keys(visto!).sort()).toEqual(["codice", "eta", "foto", "nome", "tipo", "villaggio"]);
+    expect(JSON.stringify(visto)).not.toMatch(/Segreto|2018-05/);
     expect((await cerca(aiutato.codice, "aiuto_consegnato", false, pia))[0]!.foto).toBeNull();
     await bot("get", "beneficiari?nome=grace&tipo=aggiornamento", pia.telegram).expect(403);
     await bot("get", "beneficiari?nome=grace&tipo=altro", vera.telegram).expect(400);
