@@ -2,7 +2,7 @@
 
 Piattaforma Sostenitori e Automazione Contabile
 
-*Versione 3.7 – file di accompagnamento a `docs/PRD.md`*
+*Versione 3.8 – file di accompagnamento a `docs/PRD.md`*
 
 Questo file raccoglie le sezioni aggiunte da noi al template del docente e il materiale di lavoro. I riferimenti “cap.” rimandano ai capitoli del PRD.
 
@@ -196,6 +196,7 @@ Le domande che un cliente o un valutatore potrebbe porre sul PRD, con la rispost
 | 3.5 | 26/12/2026 | Andrea Pavan | Gestione delle categorie (FR-CAT-01): amministratore e volontario abilitato gestiscono categorie e checklist; una categoria si nasconde e si cancella solo se non è mai stata usata; una modifica alla checklist vale solo per gli interventi nuovi. |
 | 3.6 | 27/12/2026 | Andrea Pavan | Risposte di Andrea su M2: il volontario cancella le bozze create da lui; per approvare serve la scheda del bambino confermata (AMM-01); il carrello passa nei preferiti anche quando la sessione scade (FR-SOS-02); foto generali nelle notizie, con la conferma sui minori (FR-INF-01); il volontario non legge `/famiglie` (cap. 11.1); email delle bozze in M5 (cap. 17.1) |
 | 3.7 | 27/12/2026 | Andrea Pavan | Risposte di Andrea su M3: categorie segnate come “adozione” (FR-CAT-01); promemoria del rinnovo il 1° novembre e il 1° dicembre, non rinnovata dal 1° febbraio, chi adotta da novembre paga l’anno dopo (FR-ADO-04); un credito solidale per ogni richiesta già sostenuta (FR-CAR-02, cap. 12); sostegno valido anche con la quietanza più bassa e annullamento da parte del sostenitore (SOS-05); pagamento registrato dall’amministratore (FR-DON-01); trattino semplice nella causale (FR-SOS-01); codice fiscale modificabile dal sostenitore (FR-SEC-02); moduli ed elenchi veri solo per l’apertura (cap. 7.3); tolta la pausa di fine anno (cap. 17) e nessun prossimo taglio indicato (cap. 17.2) |
+| 3.8 | 28/12/2026 | Andrea Pavan | Risposte di Andrea su M4: un bambino che non è in archivio lo crea solo l’amministratore, il bot avvisa e il volontario rimanda le foto (AMM-01, FR-BOT-05, cap. 4.2 e 13.2); il volontario può riaprire le foto riservate che ha caricato lui (FR-FOTO-01); per la detrazione vale il codice fiscale scritto nel bonifico, altrimenti quello del gestionale (FR-FIS-01) |
 
 
 # Allegato F – Domande da fare all’associazione
