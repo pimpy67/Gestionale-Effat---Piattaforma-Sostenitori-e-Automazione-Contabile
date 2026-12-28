@@ -22,7 +22,7 @@ import {
 } from "./permessi";
 
 const ELENCO = "/amministrazione/utenti";
-type Domanda = Conferma | "disattiva" | "disattivaSe";
+type Domanda = Conferma | "disattiva" | "disattivaSe" | "scollegaTelegram";
 
 const quando = (data: string) => new Date(data).toLocaleString("it-IT", { dateStyle: "long", timeStyle: "short" });
 
@@ -82,6 +82,15 @@ export default function SchedaUtente() {
   const disattiva = () => esegui(() => api.POST("/api/v1/utenti/{id}/disattivazione", percorso), t("utenti.disattivato"));
   const riattiva = () => esegui(() => api.POST("/api/v1/utenti/{id}/riattivazione", percorso), t("utenti.riattivato"));
 
+  async function scollegaTelegram() {
+    setFatto(null);
+    const esito = await modifica.invia(() => api.DELETE("/api/v1/utenti/{id}/telegram", percorso));
+    if (!esito.ok) return;
+    setUtente((u) => u && { ...u, telegramCollegato: false });
+    setFatto(t("utenti.telegramScollegato"));
+    if (seStesso) await aggiornaProfilo();
+  }
+
   function chiediESalva() {
     const conferma = confermaNecessaria(iniziali, scelte, seStesso);
     if (conferma) setDomanda(conferma);
@@ -111,6 +120,12 @@ export default function SchedaUtente() {
         )}
         <dt>{t("utenti.duePassaggi")}</dt>
         <dd>{t(utente.duePassaggiAttiva ? "utenti.attiva" : "utenti.nonAttiva")}</dd>
+        {(utente.telegramCollegato || utente.ruoli.includes("volontario")) && (
+          <>
+            <dt>{t("utenti.telegram")}</dt>
+            <dd>{t(utente.telegramCollegato ? "utenti.collegato" : "utenti.nonCollegato")}</dd>
+          </>
+        )}
         <dt>{t("utenti.ultimoAccesso")}</dt>
         <dd>{utente.ultimoAccessoIl ? quando(utente.ultimoAccessoIl) : t("utenti.maiEntrato")}</dd>
         <dt>{t("utenti.iscrittoIl")}</dt>
@@ -161,6 +176,11 @@ export default function SchedaUtente() {
       <IonButton disabled={!cambiato || modifica.inCorso} onClick={chiediESalva}>
         {t("utenti.salva")}
       </IonButton>
+      {utente.telegramCollegato && (
+        <IonButton color="danger" fill="outline" disabled={modifica.inCorso} onClick={() => setDomanda("scollegaTelegram")}>
+          {t("utenti.scollegaTelegram")}
+        </IonButton>
+      )}
       {utente.stato === "attivo" && (
         <IonButton color="danger" fill="outline" disabled={modifica.inCorso} onClick={() => setDomanda(seStesso ? "disattivaSe" : "disattiva")}>
           {t("utenti.disattiva")}
@@ -180,7 +200,7 @@ export default function SchedaUtente() {
           { text: t("comune.annulla"), role: "cancel" },
           {
             text: t("comune.conferma"),
-            handler: () => void (domanda === "disattiva" || domanda === "disattivaSe" ? disattiva() : salva()),
+            handler: () => void (domanda === "scollegaTelegram" ? scollegaTelegram() : domanda === "disattiva" || domanda === "disattivaSe" ? disattiva() : salva()),
           },
         ]}
         onDidDismiss={() => setDomanda(null)}

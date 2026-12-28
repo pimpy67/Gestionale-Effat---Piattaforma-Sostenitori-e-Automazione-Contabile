@@ -13,9 +13,9 @@ export function FotoBambino({ codice }: { codice: string }) {
   const { t } = useTranslation();
   const lettura = useInvio();
   const caricamento = useInvio();
-  const [ids, setIds] = useState<string[]>([]);
-  const link = useLinkFoto(ids);
-  const foto = ids.filter((id) => link[id]);
+  const [contenuti, setContenuti] = useState<{ id: string; testo: string | null }[]>([]);
+  const link = useLinkFoto(contenuti.map((c) => c.id));
+  const foto = contenuti.filter((c) => link[c.id]);
   const [visibilita, setVisibilita] = useState<Visibilita>("riservata");
   const [file, setFile] = useState<File | null>(null);
   const [messaggio, setMessaggio] = useState<string | null>(null);
@@ -25,7 +25,7 @@ export function FotoBambino({ codice }: { codice: string }) {
 
   const carica = useCallback(async () => {
     const elenco = await leggi(() => api.GET("/api/v1/bambini/{codice}/contenuti", { params: { path: { codice } } }));
-    if (elenco.ok && elenco.data) setIds((elenco.data.items ?? []).map((contenuto) => contenuto.id));
+    if (elenco.ok && elenco.data) setContenuti(elenco.data.items ?? []);
   }, [codice, leggi]);
 
   useEffect(() => {
@@ -61,9 +61,10 @@ export function FotoBambino({ codice }: { codice: string }) {
         <p>{t("famiglie.foto.nessuna")}</p>
       ) : (
         <ul className="foto-bambino">
-          {foto.map((id) => (
+          {foto.map(({ id, testo }) => (
             <li key={id}>
               <img src={link[id]} alt={t("famiglie.foto.alt")} width={160} />
+              {testo && <p className="nota">{testo}</p>}
             </li>
           ))}
         </ul>

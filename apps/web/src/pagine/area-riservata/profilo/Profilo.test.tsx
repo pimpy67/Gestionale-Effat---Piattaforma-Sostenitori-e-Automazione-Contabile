@@ -31,7 +31,7 @@ vi.mock("@ionic/react", async (originale) => ({
     </label>
   ),
 }));
-vi.mock("../../../servizi/api", () => ({ api: { GET: vi.fn(), POST: vi.fn(), PATCH: vi.fn() } }));
+vi.mock("../../../servizi/api", () => ({ api: { GET: vi.fn(), POST: vi.fn(), PATCH: vi.fn(), DELETE: vi.fn() } }));
 vi.mock("../../../servizi/sessione", () => ({ impostaSessione: vi.fn() }));
 const aggiornaProfilo = vi.hoisted(() => vi.fn());
 const base = { tipo: "utente", id: "u1", nome: "Anna", cognome: "Rossi", email: "anna@esempio.invalid", ruoli: ["simpatizzante"], permessi: [], duePassaggiAttiva: false };
@@ -119,6 +119,26 @@ describe("il profilo (SOS-09)", () => {
     expect(screen.getByText(/è obbligatoria/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Disattiva" })).toBeNull();
     expect(screen.queryByText("I tuoi dati per la detrazione")).toBeNull(); // chi non dona non ha dati fiscali
+  });
+
+  it("Telegram: solo per volontari e amministratori, con un codice da scrivere nel bot (VOL-04 AC-01)", async () => {
+    mostra();
+    expect(screen.queryByText("Collega Telegram")).toBeNull();
+    cleanup();
+    profilo = { ...base, ruoli: ["volontario"], telegramCollegato: false };
+    mostra();
+    vi.mocked(api.POST).mockResolvedValueOnce(ok({ codice: "K7PM4XQA", scadeIl: "2026-12-28T10:10:00Z" }));
+    fireEvent.click(screen.getByRole("button", { name: "Crea il codice" }));
+    expect(await screen.findByText("/collega K7PM4XQA")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "L'ho scritto nel bot" }));
+    await waitFor(() => expect(aggiornaProfilo).toHaveBeenCalledTimes(1));
+    cleanup();
+    profilo = { ...base, ruoli: ["volontario"], telegramCollegato: true };
+    mostra();
+    vi.mocked(api.DELETE).mockResolvedValueOnce(ok());
+    fireEvent.click(screen.getByRole("button", { name: "Scollega Telegram" }));
+    await waitFor(() => expect(aggiornaProfilo).toHaveBeenCalledTimes(2));
+    expect(api.DELETE).toHaveBeenCalledWith("/api/v1/me/telegram");
   });
 
   it("la cancellazione si conferma due volte e dice che cosa resta", async () => {

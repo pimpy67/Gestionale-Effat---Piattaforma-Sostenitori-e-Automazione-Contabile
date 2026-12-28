@@ -44,7 +44,7 @@ function Contenuti({ codice, tipo }: { codice: string; tipo: (typeof TIPI)[numbe
           {dati.items.map((c) => (
             <li key={c.id}>
               {tipo === "foto" && link[c.id] && <img src={link[c.id]} alt={t("sostegni.contenuti.altFoto", { data: dataLeggibile(c.creatoIl) })} />}
-              {tipo === "notizia" && <p style={{ whiteSpace: "pre-line" }}>{c.testo}</p>}
+              {c.testo && <p style={{ whiteSpace: "pre-line" }}>{c.testo}</p>}
               <span className="nota">{dataLeggibile(c.creatoIl)}</span>{" "}
               {tipo !== "notizia" && link[c.id] && (
                 <a href={link[c.id]} target="_blank" rel="noopener noreferrer">

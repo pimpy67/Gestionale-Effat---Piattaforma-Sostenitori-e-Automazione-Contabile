@@ -9,6 +9,7 @@ import { DatiFiscali } from "../../donazioni/DatiFiscali";
 import { CambiaEmail } from "./CambiaEmail";
 import { CambiaPassword } from "./CambiaPassword";
 import { CancellaAccount } from "./CancellaAccount";
+import { CollegaTelegram } from "./CollegaTelegram";
 import { Comunicazioni } from "./Comunicazioni";
 import { DuePassaggi } from "./DuePassaggi";
 import { NomeCognome } from "./NomeCognome";
@@ -32,6 +33,7 @@ export default function Profilo() {
           <CambiaEmail attuale={profilo.email} />
           <CambiaPassword />
           <DuePassaggi profilo={profilo} />
+          {profilo.ruoli.some((r) => r === "volontario" || r === "amministratore") && <CollegaTelegram profilo={profilo} />}
           <CancellaAccount />
         </>
       )}

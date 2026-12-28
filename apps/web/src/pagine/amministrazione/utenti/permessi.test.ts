@@ -10,7 +10,7 @@ const utente: Utente = {
   ruoli: ["simpatizzante", "volontario"],
   permessi: ["carica_prove"],
   emailConfermata: true,
-  duePassaggiAttiva: false,
+  duePassaggiAttiva: false, telegramCollegato: false,
   ultimoAccessoIl: null,
   creatoIl: "2026-12-01T10:00:00.000Z",
 };

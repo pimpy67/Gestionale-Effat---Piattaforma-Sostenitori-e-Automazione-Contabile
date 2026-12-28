@@ -269,6 +269,16 @@
       "conferma": "Sì, manda la richiesta",
       "no": "No, torna indietro",
       "inviata": "Richiesta inviata. Ti abbiamo mandato un'email di conferma; finché non ti rispondiamo il tuo account funziona come prima."
+    },
+    "telegram": {
+      "titolo": "Collega Telegram",
+      "spiega": "Se carichi il materiale con il bot dell'associazione, collega qui il tuo account Telegram: così il bot sa chi sei e che cosa puoi fare.",
+      "crea": "Crea il codice",
+      "scrivi": "Apri il bot su Telegram e scrivi:",
+      "scade": "Il codice vale una volta sola, fino alle {{ora}}.",
+      "fatto": "L'ho scritto nel bot",
+      "collegato": "Il tuo account Telegram è collegato. Se perdi il telefono scollegalo: da quel momento il bot non può più fare nulla a tuo nome.",
+      "scollega": "Scollega Telegram"
     }
   },
   "ruoli": {
@@ -343,8 +353,14 @@
       "togliAmministratore": "{{nome}} non potrà più gestire l'associazione e dovrà rifare l'accesso.",
       "togliAmministratoreASe": "Stai togliendo a te il ruolo di amministratore: uscirai subito e non potrai più aprire questa pagina.",
       "disattiva": "{{nome}} non potrà più entrare finché non riattivi l'account.",
-      "disattivaSe": "Stai disattivando il tuo account: uscirai subito e solo un altro amministratore potrà riattivarlo."
-    }
+      "disattivaSe": "Stai disattivando il tuo account: uscirai subito e solo un altro amministratore potrà riattivarlo.",
+      "scollegaTelegram": "Il bot non potrà più fare nulla a nome di {{nome}}. Per ricollegarsi basta un nuovo codice dal profilo."
+    },
+    "telegram": "Telegram",
+    "collegato": "collegato al bot",
+    "nonCollegato": "non collegato",
+    "scollegaTelegram": "Scollega Telegram",
+    "telegramScollegato": "Telegram scollegato: il bot non può più fare nulla a nome di questa persona."
   },
   "categorie": {
     "titolo": "Categorie",
@@ -810,7 +826,8 @@
       "copia_certificazione": "Richiesta copia della certificazione",
       "richiesta_cancellazione": "Richiesta di cancellazione dell'account",
       "email_non_consegnata": "Email non consegnata",
-      "presa_in_carico_scaduta": "Voce tornata libera in “Cose da fare”"
+      "presa_in_carico_scaduta": "Voce tornata libera in “Cose da fare”",
+      "invio_bot_rifiutato": "Materiale dal bot non accettato"
     }
   },
   "adozioni": {
@@ -989,5 +1006,17 @@
     "aChi": "A chi la assegni?",
     "scegli": "Scegli una persona",
     "nessunVolontario": "Nessun volontario può caricare prove"
+  },
+  "bot": {
+    "titolo": "Bot social",
+    "spiega": "Il bot su Telegram manda al gestionale le foto e i testi della referente. Per farsi riconoscere usa un codice di accesso segreto.",
+    "codice": "Codice di accesso del bot",
+    "manca": "Non c'è ancora: finché non lo crei, il bot non può collegarsi.",
+    "creatoIl": "Creato il {{data}}. Non si può rileggere: se serve, creane uno nuovo.",
+    "crea": "Crea il codice di accesso",
+    "rifai": "Crea un codice nuovo",
+    "copia": "Copialo adesso nelle impostazioni del bot: quando esci dalla pagina non si vede più. Non mandarlo via email o chat.",
+    "rifaiTitolo": "Creare un codice nuovo?",
+    "rifaiDomanda": "Quello di adesso smette subito di funzionare: il bot resta scollegato finché non gli dai il codice nuovo."
   }
 }
