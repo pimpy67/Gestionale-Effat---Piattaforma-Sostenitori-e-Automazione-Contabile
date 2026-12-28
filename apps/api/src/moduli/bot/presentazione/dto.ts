@@ -146,6 +146,7 @@ export class CategoriaBotRisposta {
   @ApiProperty() nome!: string;
   @ApiProperty({ enum: ["richiesta_personale", "voce_fissa", "solo_social"] }) tipo!: string;
   @ApiProperty({ type: String, nullable: true }) gruppo!: string | null;
+  @ApiProperty({ description: "Adozione annuale (FR-CAT-01): foto e notizie sono un aggiornamento della scheda, non una prova" }) adozione!: boolean;
   @ApiProperty({ type: Number, nullable: true, description: "Prezzo di listino in centesimi; null = importo libero" }) costoCentesimi!: number | null;
   @ApiProperty({ description: "false: nascosta, non si propone per le nuove richieste (FR-CAT-01)" }) perNuoveRichieste!: boolean;
   @ApiProperty({ description: "Voce fissa: quante donazioni aspettano una consegna. Con 0 una consegna viene rifiutata" }) donazioniInAttesa!: number;

@@ -64,6 +64,7 @@ export class BotController {
       nome: c.nome,
       tipo: c.tipo,
       gruppo: c.gruppo,
+      adozione: c.adozione,
       costoCentesimi: c.costo_listino_centesimi,
       perNuoveRichieste: c.in_vetrina,
       donazioniInAttesa: inAttesa.find((v) => v.id === c.id)?.donazioni ?? 0,

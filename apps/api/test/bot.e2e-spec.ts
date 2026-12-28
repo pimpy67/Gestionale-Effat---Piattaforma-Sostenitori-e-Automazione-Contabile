@@ -158,7 +158,7 @@ describe("collegamento con il bot (VOL-04, FR-BOT-01…06)", () => {
   it("categorie con prezzo e checklist (FR-BOT-03)", async () => {
     const c = await categoria({ tipo: "voce_fissa", in_vetrina: false, costo_listino_centesimi: 2000, voci_checklist: { create: [{ nome: "Foto", ordine: 1 }] } });
     const { body } = await bot("get", "categorie", pia.telegram).expect(200);
-    expect(body.find((v: { id: string }) => v.id === c.id)).toEqual({ id: c.id, nome: c.nome, tipo: "voce_fissa", gruppo: null, costoCentesimi: 2000, perNuoveRichieste: false, donazioniInAttesa: 0, checklist: [{ id: c.voci_checklist[0]!.id, nome: "Foto" }] });
+    expect(body.find((v: { id: string }) => v.id === c.id)).toEqual({ id: c.id, nome: c.nome, tipo: "voce_fissa", gruppo: null, adozione: false, costoCentesimi: 2000, perNuoveRichieste: false, donazioniInAttesa: 0, checklist: [{ id: c.voci_checklist[0]!.id, nome: "Foto" }] });
   });
 
   it("propone solo i beneficiari che hanno senso per quel tipo, senza dati riservati (FR-BOT-05)", async () => {

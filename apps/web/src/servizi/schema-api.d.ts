@@ -3137,6 +3137,8 @@ export interface components {
             /** @enum {string} */
             tipo: "richiesta_personale" | "voce_fissa" | "solo_social";
             gruppo: string | null;
+            /** @description Adozione annuale (FR-CAT-01): foto e notizie sono un aggiornamento della scheda, non una prova */
+            adozione: boolean;
             /** @description Prezzo di listino in centesimi; null = importo libero */
             costoCentesimi: number | null;
             /** @description false: nascosta, non si propone per le nuove richieste (FR-CAT-01) */

@@ -9896,6 +9896,10 @@
             "type": "string",
             "nullable": true
           },
+          "adozione": {
+            "type": "boolean",
+            "description": "Adozione annuale (FR-CAT-01): foto e notizie sono un aggiornamento della scheda, non una prova"
+          },
           "costoCentesimi": {
             "type": "number",
             "nullable": true,
@@ -9921,6 +9925,7 @@
           "nome",
           "tipo",
           "gruppo",
+          "adozione",
           "costoCentesimi",
           "perNuoveRichieste",
           "donazioniInAttesa",
