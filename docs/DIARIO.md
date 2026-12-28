@@ -1468,3 +1468,41 @@ Lavoro fatto in autonomia, con l'ok di Andrea. I commit sono solo sul suo PC, in
 1. Andrea crea con BotFather un bot Telegram di prova, separato da quello in uso. Il token non va in chat, nel quaderno o nella repository.
 2. Si collega una copia di prova del bot al gestionale (FR-BOT-01…06, contratto nel cap. 11.5).
 3. Restano da leggere le risposte di Andrea alle 4 domande sul bot nel quaderno.
+
+## 28/12/2026 (seconda parte) – M4: il bot collegato al gestionale (FR-BOT-01…06, FR-CON-01, FR-RUO-01, VOL-01, VOL-02, VOL-04)
+
+Il bot di prova è una copia separata: quello in uso dall'associazione non è stato toccato. Le modifiche al bot stanno nella sua repository (`social_effata`), ramo `feature/collegamento-gestionale`, solo sul PC di Andrea. L'ultima parte (foto riservate chiuse, accesso, pagelle e PDF) è fatta in autonomia, con il suo ok.
+
+**Fatto nel bot**
+- `/collega`, tipo di invio e categorie lette dal gestionale; ricerca del bambino o della famiglia, sempre con la conferma di una persona.
+- Consenso controllato alla conferma del bambino, prima di `/genera`, subito prima di pubblicare e quando si pubblica una bozza Facebook. Se il gestionale non risponde, non si pubblica.
+- `/invia` manda solo al gestionale, `/genera` pubblica e poi consegna. Se il gestionale è spento l'invio resta in coda e si ritenta ogni 10 minuti.
+- Foglio provini: si toccano le foto per i social nell'ordine della storia, le altre restano riservate. Fino a 20 foto per invio, al massimo 10 sui social. "Rispondi" su una foto le lega il testo.
+- Pagelle e PDF: vanno solo nel gestionale, mai sui social.
+- Chi non è collegato, o è disattivato, non può fare niente. Report e promozioni solo per l'amministratore, bozze Facebook solo per chi può pubblicare sui social.
+
+**Fatto nel gestionale**
+- Le categorie per il bot dicono se sono un'adozione.
+- Il volontario riapre le foto che ha caricato lui, anche le riservate (PRD 3.8), dalla scheda del bambino e da quella dell'aiuto. Non può nasconderle o eliminarle.
+
+**Difetti corretti**
+- Bot: due foto arrivate nello stesso istante potevano prendere lo stesso nome e sovrascriversi. Il bot in uso ha ancora questo difetto.
+- Test: `bot.e2e` falliva quando girava dopo `sostegni.e2e`, per il nome di un villaggio finto.
+
+**Scelte da confermare**
+- Il volontario non rilegge notizie, pagelle e documenti che ha caricato: FR-FOTO-01 parla solo di foto.
+- Se il gestionale è spento, chi il bot aveva già riconosciuto può continuare a preparare il materiale, ma non pubblicare bozze o chiedere report.
+- Se la didascalia di una foto contiene "pagella", il bot chiede se lo è davvero.
+
+**Da decidere**
+- Prezzi scritti nelle immagini delle Storie, diversi dal gestionale di prova: carrozzina 200 € e 250 €, casa famiglia 500 € e 180 €.
+
+**Resta in M4**
+- Prova di Andrea con il Telegram vero.
+- Segnalazione all'amministratore quando un aiuto consegnato non trova nessun intervento pagato (VOL-01, scenari alternativi).
+- Nome letto dal messaggio e testo per la vetrina scritti dall'AI (FR-BOT-04, FR-BOT-05): serve la chiave Anthropic (DIP-04).
+- Passaggio al bot in uso, da concordare con l'associazione (DIP-03, DIP-08).
+
+**Verifica**
+- Bot: 165 su 165. Giri completi su copie temporanee del gestionale, con Telegram e AI finti: l'ultimo 20 passaggi su 20.
+- Gestionale: unit API 1186 su 1186, web 171 su 171, e2e 183 su 183 in due gruppi (113 e 70).
