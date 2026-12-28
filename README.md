@@ -13,7 +13,7 @@ Progetto personale di Andrea Pavan per l'ITS (2° anno), sviluppato con la metod
 - **M1, accessi:** registrazione, accesso, verifica in due passaggi, ruoli e permessi, app web. Manca la pubblicazione sul server.
 - **M2, beneficiari e richieste:** famiglie, bambini, consensi, categorie, richieste con approvazione, notizie, vetrina, carrello e preferiti.
 - **M3, donazioni:** pronti pagamento con carta, bonifico con quietanza, credito solidale, adozioni con rinnovo, area e profilo del sostenitore, padrini storici inseriti a mano, avviso per le richieste salvate.
-- **M4, rendicontazione e bot (in corso):** interventi con checklist e prove, visibili a chi ha donato. Pronte anche le consegne delle voci fisse e le “Cose da fare” dei volontari. Manca il collegamento del bot.
+- **M4, rendicontazione e bot (in corso):** interventi con checklist e prove, visibili a chi ha donato. Pronte anche le consegne delle voci fisse e le “Cose da fare” dei volontari. Pronte le API che ricevono foto e testi dal bot, provate con un bot finto: manca la modifica del bot vero.
 
 ## Avviare il database in locale
 
@@ -76,6 +76,7 @@ npm run web:build         # build di produzione
 | `GET` e `PATCH /utenti`, `POST /utenti/{id}/disattivazione` | Solo amministratore: ruoli, permessi dei volontari, disattivazione |
 
 - Ogni route richiede il token di accesso, salvo quelle segnate come pubbliche.
+- Le route `/bot/…` sono per il bot social (PRD cap. 11.5): chiedono il token del bot, che l'amministratore crea da "Bot social", e l'account Telegram del volontario nell'intestazione `X-Telegram-Id`.
 - In sviluppo le email non escono dal computer: con `SMTP_HOST` si leggono in Mailpit (`http://localhost:8025`), senza compaiono nel log dell'API. Gli utenti del seed non hanno una password: per entrare si usa "Password dimenticata".
 - CI con GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): a ogni push su `main` e a ogni pull request, scansione dei segreti su tutta la storia (Gitleaks), controllo dei tipi, test unitari, migrazioni e test end-to-end su PostgreSQL 16, build. I falsi positivi controllati a mano sono in `.gitleaksignore`.
 - Le email passano da una coda (pg-boss, nello stesso database). Sul server le consegna il worker; in sviluppo le consegna anche l'API, quindi il worker non serve. Per provarlo: `npm run start:worker:dev --workspace apps/api`.

@@ -1432,3 +1432,30 @@ Lavoro fatto in autonomia, con l'ok di Andrea. I commit sono solo sul suo PC, in
 **Verifica**
 - E2e: 169 su 169, eseguiti due gruppi alla volta. Con tre gruppi insieme alcuni test superavano il tempo massimo, ogni volta diversi: il PC era troppo carico.
 - Unit API: 669 su 669. Web: 168 su 168. Prova nel browser su un database temporaneo, 7 controlli su 7.
+
+## 28/12/2026 – M4: la parte del gestionale per il bot (FR-BOT-01…06, VOL-01, VOL-02, VOL-04)
+
+Lavoro fatto in autonomia, con l'ok di Andrea. I commit sono solo sul suo PC, in attesa della sua conferma. Il bot vero non è stato toccato: le prove usano un bot finto.
+
+**Fatto**
+- "Collega Telegram" nel profilo di volontari e amministratori: un codice che vale 10 minuti e una volta sola, da scrivere nel bot. Si scollega dal profilo o, per l'amministratore, dalla scheda utente, con effetto immediato.
+- "Bot social" per l'amministratore: crea il codice di accesso (token) del bot. Si vede una volta sola, nel database ne resta solo l'impronta e rifarlo ferma quello di prima.
+- Il bot può chiedere: i permessi del volontario, le categorie con prezzo e checklist, i beneficiari adatti a quel tipo di invio, i consensi, gli aiuti con prove mancanti.
+- Il bot può consegnare i tre tipi di invio: l'aiuto consegnato completa la prova e chi ha donato la vede; la richiesta diventa una bozza da approvare, con le foto pubbliche in ordine; l'aggiornamento mette foto, pagelle e notizie nella scheda.
+- Ogni testo della referente resta sotto la sua foto, e il padrino lo legge.
+- Un invio si salva tutto o niente. Ripetuto con la stessa chiave non crea doppioni. Se è rifiutato, il bot riceve il motivo e l'amministratore trova un avviso fra le cose "Da controllare".
+- Migrazione `20261229000000_collega_telegram`: aggiunge solo un tipo di codice usa e getta.
+
+**Scelte da confermare**
+- Se il volontario risponde che ci sono informazioni sulla salute, tutti i testi dell'invio vanno nel campo sanitario, anche quelli sotto le foto. Senza il consenso non si registra nessun testo, le foto sì, e il bot lo dice.
+- Senza il consenso alla pubblicazione le foto si salvano come riservate, anche se scelte per i social.
+- La ricerca del bot usa nome del bambino, codice e villaggio, mai il genitore: il volontario non lo può vedere (FR-RUO-04).
+
+**Da decidere**
+- "Nessuno di questi: è nuovo" (FR-BOT-05) non c'è ancora: per creare un bambino servono famiglia, data di nascita e villaggio.
+
+**Resta in M4**
+- La modifica del bot vero, con il suo token e l'ambiente di prova (DIP-03, DIP-04, DIP-08).
+
+**Verifica**
+- E2e: 182 su 182. Unit API: 673 su 673. Web: 171 su 171. Prova nel browser con il bot finto su un database temporaneo, 12 controlli su 12.
