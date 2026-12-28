@@ -1745,6 +1745,194 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bot/collegamenti": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Collega l'account Telegram con il codice usa e getta (VOL-04 AC-01) */
+        post: operations["BotController_collega"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bot/volontari/{telegramId}/permessi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Che cosa può fare il volontario (FR-BOT-02) */
+        get: operations["BotController_permessi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bot/categorie": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Le categorie con tipo, prezzo e checklist, sempre aggiornate (FR-BOT-03) */
+        get: operations["BotController_categorie"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bot/beneficiari": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** I candidati per il tipo di invio, al massimo 10 bambini e 10 famiglie (FR-BOT-05) */
+        get: operations["BotController_cerca"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bot/beneficiari/{codice}/consenso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** I consensi della famiglia, da chiedere prima di pubblicare (FR-BOT-06, FR-CON-01) */
+        get: operations["BotController_consenso"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bot/interventi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gli aiuti pagati e non ancora rendicontati, con le prove che mancano (VOL-01 AC-01) */
+        get: operations["BotController_interventi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bot/invii": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Riceve foto e testi di un invio: si salva tutto o niente, e un invio ripetuto non crea doppioni (FR-BOT-06). Con 403, 409 o 422 l'invio è rifiutato: il bot mostra il motivo e non riprova. Con 5xx o senza risposta riprova dopo 10 minuti con la stessa chiave */
+        post: operations["BotController_ricevi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/telegram": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Crea il codice “Collega Telegram”: vale 10 minuti e una volta sola (VOL-04 AC-01) */
+        post: operations["CollegamentiController_codice"];
+        /** Scollega il proprio account Telegram */
+        delete: operations["CollegamentiController_scollegaMio"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/utenti/{id}/telegram": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Scollega l'account Telegram di un volontario, per esempio se perde il telefono */
+        delete: operations["CollegamentiController_scollega"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/impostazioni/bot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Se c'è un token del bot e da quando */
+        get: operations["CollegamentiController_statoToken"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/impostazioni/bot/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Genera il token del bot: si vede una volta sola e quello di prima smette di funzionare */
+        post: operations["CollegamentiController_rigenera"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notizie": {
         parameters: {
             query?: never;
@@ -1926,6 +2114,7 @@ export interface components {
             ruoli: string[];
             permessi: string[];
             duePassaggiAttiva?: boolean;
+            telegramCollegato?: boolean;
             /** @description Solo per l'ospite: quando scade l'accesso */
             scadeIl?: string;
         };
@@ -1969,6 +2158,8 @@ export interface components {
             permessi: string[];
             emailConfermata: boolean;
             duePassaggiAttiva: boolean;
+            /** @description Il suo account Telegram è collegato, quindi può usare il bot (FR-BOT-02) */
+            telegramCollegato: boolean;
             ultimoAccessoIl?: string | null;
             creatoIl: string;
         };
@@ -2167,7 +2358,7 @@ export interface components {
             /** @enum {string} */
             visibilita: "pubblica" | "riservata";
             nascosto: boolean;
-            /** @description Il testo della notizia; null per le foto. */
+            /** @description Il testo della notizia, o quello scritto dalla referente per la foto (VOL-02 AC-06). */
             testo: string | null;
             ordine: number;
             /** Format: date-time */
@@ -2920,6 +3111,140 @@ export interface components {
              * @description Solo per l'amministratore: il volontario a cui assegnare la voce
              */
             utenteId?: string;
+        };
+        CollegaDto: {
+            /**
+             * @description Il codice scritto dopo /collega
+             * @example K7PM-4XQA
+             */
+            codice: string;
+            /** @example 123456789 */
+            telegramId: string;
+        };
+        VolontarioBotRisposta: {
+            nome: string;
+            amministratore: boolean;
+            /** @description Le azioni abilitate: il bot mostra solo queste (FR-RUO-01) */
+            permessi: string[];
+        };
+        VoceChecklistBotRisposta: {
+            id: string;
+            nome: string;
+        };
+        CategoriaBotRisposta: {
+            id: string;
+            nome: string;
+            /** @enum {string} */
+            tipo: "richiesta_personale" | "voce_fissa" | "solo_social";
+            gruppo: string | null;
+            /** @description Prezzo di listino in centesimi; null = importo libero */
+            costoCentesimi: number | null;
+            /** @description false: nascosta, non si propone per le nuove richieste (FR-CAT-01) */
+            perNuoveRichieste: boolean;
+            /** @description Voce fissa: quante donazioni aspettano una consegna. Con 0 una consegna viene rifiutata */
+            donazioniInAttesa: number;
+            checklist: components["schemas"]["VoceChecklistBotRisposta"][];
+        };
+        CandidatoBotRisposta: {
+            /** @enum {string} */
+            tipo: "bambino" | "famiglia";
+            /** @example BAM-0102 */
+            codice: string;
+            /** @description Il nome del bambino; per una famiglia i nomi dei bambini. Mai il cognome, né il genitore o tutore */
+            nome: string;
+            eta: number | null;
+            villaggio: string;
+            /** @description Indirizzo della foto, valido 10 minuti; null se non c'è o se il volontario non la può vedere */
+            foto: string | null;
+        };
+        ConsensiBotRisposta: {
+            /** @description Foto e notizie al padrino */
+            padrino: boolean;
+            /** @description Foto sui social e in vetrina */
+            pubblicazione: boolean;
+            /** @description false: un testo con informazioni sulla salute non verrà registrato */
+            salute: boolean;
+        };
+        ProvaBotRisposta: {
+            id: string;
+            nome: string;
+            completata: boolean;
+        };
+        InterventoBotRisposta: {
+            id: string;
+            categoria: string;
+            titolo: string | null;
+            stato: string;
+            dal: string;
+            prove: components["schemas"]["ProvaBotRisposta"][];
+        };
+        FileInvioDto: {
+            /**
+             * @description Pubblica se scelta per i social, altrimenti riservata al padrino (FR-FOTO-01)
+             * @enum {string}
+             */
+            visibilita: "pubblica" | "riservata";
+            /** @description Il testo della referente per questa foto */
+            testo?: string;
+            /** @description È una pagella: sempre riservata al padrino. Solo per gli aggiornamenti */
+            pagella?: boolean;
+        };
+        InvioDto: {
+            /**
+             * @description Diversa per ogni invio, uguale quando il bot lo ripete
+             * @example tg-123456789-1767000000
+             */
+            chiave: string;
+            /** @enum {string} */
+            tipo: "richiesta_aiuto" | "aiuto_consegnato" | "aggiornamento";
+            /**
+             * @description Confermato dal volontario
+             * @example BAM-0102
+             */
+            beneficiario: string;
+            /** @description Una voce per ogni file, nello stesso ordine: prima le foto dei social nell'ordine della storia */
+            file: components["schemas"]["FileInvioDto"][];
+            /** @description Testo per la scheda: notizia per il padrino, o nota sanitaria se salute è true */
+            testo?: string;
+            /** @description La risposta a “Contiene informazioni sulla salute?”. Obbligatoria se c'è un testo */
+            salute?: boolean;
+            /** @description Richiesta di aiuto: la categoria. Aiuto consegnato: la voce fissa consegnata, al posto di interventoId */
+            categoriaId?: string;
+            /** @description Richiesta di aiuto; se manca vale il nome della categoria */
+            titolo?: string;
+            /** @description Richiesta di aiuto: il testo per la vetrina, mai la diagnosi */
+            storia?: string;
+            /**
+             * @description Richiesta di aiuto: il costo proposto; se manca vale il listino (FR-INT-04)
+             * @example 18000
+             */
+            costoCentesimi?: number;
+            /** @description Aiuto consegnato: l'intervento già pagato */
+            interventoId?: string;
+            /** @description La prova dell'intervento; si può omettere se è una sola */
+            provaId?: string;
+            /** @description Consegna di una voce fissa: la voce della checklist; si può omettere se è una sola */
+            voceChecklistId?: string;
+        };
+        EsitoInvioRisposta: {
+            id: string;
+            /** @description true: questo invio era già arrivato, non è stato salvato di nuovo */
+            ripetuto: boolean;
+            /** @description Da mostrare al volontario: che cosa non è stato registrato, e perché */
+            avviso: string | null;
+        };
+        CodiceTelegramRisposta: {
+            /** @example K7PM4XQA */
+            codice: string;
+            scadeIl: string;
+        };
+        StatoTokenBotRisposta: {
+            /** @description Quando è stato generato; null se non c'è ancora */
+            creatoIl: string | null;
+        };
+        TokenBotRisposta: {
+            /** @description Si vede solo adesso */
+            token: string;
         };
         NotiziaRisposta: {
             id: string;
@@ -6309,6 +6634,332 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    BotController_collega: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description L'account Telegram del volontario. Serve ovunque, tranne nel collegamento */
+                "X-Telegram-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollegaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VolontarioBotRisposta"];
+                };
+            };
+            /** @description Volontario non collegato, disattivato o senza il permesso */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BotController_permessi: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description L'account Telegram del volontario. Serve ovunque, tranne nel collegamento */
+                "X-Telegram-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VolontarioBotRisposta"];
+                };
+            };
+            /** @description Volontario non collegato, disattivato o senza il permesso */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BotController_categorie: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description L'account Telegram del volontario. Serve ovunque, tranne nel collegamento */
+                "X-Telegram-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoriaBotRisposta"][];
+                };
+            };
+            /** @description Volontario non collegato, disattivato o senza il permesso */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BotController_cerca: {
+        parameters: {
+            query: {
+                /** @description Nome del bambino, codice o villaggio */
+                nome: string;
+                tipo: "richiesta_aiuto" | "aiuto_consegnato" | "aggiornamento";
+                /** @description "Cerca fra tutti": senza il filtro per tipo di invio */
+                tutti?: "true" | "false";
+            };
+            header?: {
+                /** @description L'account Telegram del volontario. Serve ovunque, tranne nel collegamento */
+                "X-Telegram-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidatoBotRisposta"][];
+                };
+            };
+            /** @description Volontario non collegato, disattivato o senza il permesso */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BotController_consenso: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description L'account Telegram del volontario. Serve ovunque, tranne nel collegamento */
+                "X-Telegram-Id"?: string;
+            };
+            path: {
+                codice: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsensiBotRisposta"];
+                };
+            };
+            /** @description Volontario non collegato, disattivato o senza il permesso */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BotController_interventi: {
+        parameters: {
+            query: {
+                beneficiario: string;
+            };
+            header?: {
+                /** @description L'account Telegram del volontario. Serve ovunque, tranne nel collegamento */
+                "X-Telegram-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterventoBotRisposta"][];
+                };
+            };
+            /** @description Volontario non collegato, disattivato o senza il permesso */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BotController_ricevi: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description L'account Telegram del volontario. Serve ovunque, tranne nel collegamento */
+                "X-Telegram-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** @description InvioDto in JSON */
+                    dati: string & components["schemas"]["InvioDto"];
+                    /** @description Foto JPG o PNG, o PDF, fino a 10 MB l'uno */
+                    file?: string[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EsitoInvioRisposta"];
+                };
+            };
+            /** @description Volontario non collegato, disattivato o senza il permesso */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invio rifiutato: il motivo è in detail */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CollegamentiController_codice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodiceTelegramRisposta"];
+                };
+            };
+        };
+    };
+    CollegamentiController_scollegaMio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CollegamentiController_scollega: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CollegamentiController_statoToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatoTokenBotRisposta"];
+                };
+            };
+        };
+    };
+    CollegamentiController_rigenera: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenBotRisposta"];
+                };
             };
         };
     };

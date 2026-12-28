@@ -10,5 +10,6 @@ import { MediaController } from "./presentazione/media.controller";
   imports: [ArchivioModule],
   controllers: [MediaController, ContenutiController],
   providers: [ServizioMedia, RepositoryMedia],
+  exports: [ServizioMedia],
 })
 export class MediaModule {}

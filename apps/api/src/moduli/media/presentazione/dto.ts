@@ -47,7 +47,7 @@ export class ContenutoRisposta {
   @ApiProperty()
   nascosto!: boolean;
 
-  @ApiProperty({ type: String, nullable: true, description: "Il testo della notizia; null per le foto." })
+  @ApiProperty({ type: String, nullable: true, description: "Il testo della notizia, o quello scritto dalla referente per la foto (VOL-02 AC-06)." })
   testo!: string | null;
 
   @ApiProperty()

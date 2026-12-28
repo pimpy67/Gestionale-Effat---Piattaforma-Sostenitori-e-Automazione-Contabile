@@ -61,16 +61,7 @@ export class RepositoryInterventi {
 
   // false se nel frattempo la donazione è stata annullata e l'intervento non c'è più.
   aggiungiFile(intervento: Intervento, provaId: string, file: { tipo: "foto" | "documento"; percorso: string }, autoreId: string): Promise<boolean> {
-    return this.prisma.$transaction(async (tx) => {
-      const stato = await blocca(tx, intervento.id);
-      if (!stato) return false;
-      const { id } = await tx.contenuto.create({
-        data: { prova_id: provaId, bambino_id: intervento.bambino_id, famiglia_id: intervento.famiglia_id, autore_id: autoreId, tipo: file.tipo, visibilita: "riservata", percorso_file: file.percorso },
-      });
-      await registra(tx, autoreId, "contenuto", id, "creazione", null, "prova caricata");
-      await aggiornaStato(tx, intervento.id, stato, autoreId);
-      return true;
-    });
+    return this.prisma.$transaction((tx) => aggiungiProve(tx, intervento, provaId, [{ tipo: file.tipo, visibilita: "riservata", percorso_file: file.percorso }], autoreId));
   }
 
   // Una prova caricata per errore (VOL-01 AC-07): nel registro restano chi l'ha caricata e chi l'ha tolta.
@@ -91,6 +82,18 @@ export class RepositoryInterventi {
       return file.percorso_file;
     });
   }
+}
+
+// I file di una prova: uno dal gestionale, anche più di uno da un invio del bot.
+export async function aggiungiProve(tx: Tx, intervento: Pick<Intervento, "id" | "bambino_id" | "famiglia_id">, provaId: string, file: Omit<Prisma.ContenutoUncheckedCreateInput, "autore_id">[], autoreId: string): Promise<boolean> {
+  const stato = await blocca(tx, intervento.id);
+  if (!stato) return false;
+  for (const f of file) {
+    const { id } = await tx.contenuto.create({ data: { ...f, prova_id: provaId, bambino_id: intervento.bambino_id, famiglia_id: intervento.famiglia_id, autore_id: autoreId } });
+    await registra(tx, autoreId, "contenuto", id, "creazione", null, "prova caricata");
+  }
+  await aggiornaStato(tx, intervento.id, stato, autoreId);
+  return true;
 }
 
 // Una modifica alla volta: due prove caricate insieme non si perdono il passaggio a "rendicontato".

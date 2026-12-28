@@ -169,6 +169,7 @@ enum ScopoToken {
   recupero_password
   accesso_ospite
   cambio_email
+  collega_telegram
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -918,7 +919,7 @@ model InvioBot {
   volontario_id String        @db.Uuid
   tipo          TipoInvioBot
   esito         EsitoInvioBot @default(ricevuto)
-  motivo_rifiuto String?
+  motivo_rifiuto String? // anche quando è rifiutata solo una parte, come il testo sanitario senza consenso
   creato_il     DateTime      @default(now()) @db.Timestamptz(6)
   aggiornato_il DateTime      @updatedAt @db.Timestamptz(6)
 

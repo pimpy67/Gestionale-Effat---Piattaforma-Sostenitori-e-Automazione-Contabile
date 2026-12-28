@@ -11,6 +11,7 @@ export const DURATA_TOKEN_DUE_PASSAGGI = 5 * MINUTO;
 export const DURATA_CONFERMA_EMAIL = 24 * ORA;
 export const DURATA_RECUPERO_PASSWORD = 1 * ORA;
 export const DURATA_LINK_OSPITE = 24 * ORA;
+export const DURATA_CODICE_TELEGRAM = 10 * MINUTO; // FR-BOT-02
 export const SOGLIA_TENTATIVI = 5;
 export const DURATA_BLOCCO = 15 * MINUTO;
 export const LUNGHEZZA_MINIMA_PASSWORD = 12;

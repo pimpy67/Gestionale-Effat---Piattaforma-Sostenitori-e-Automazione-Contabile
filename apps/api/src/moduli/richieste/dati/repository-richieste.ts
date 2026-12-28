@@ -75,21 +75,7 @@ export class RepositoryRichieste {
   }
 
   crea(dati: DatiRichiesta & { bambinoId?: string; famigliaId?: string }, autoreId: string): Promise<RichiestaCompleta> {
-    return this.prisma.$transaction(async (tx) => {
-      const riga = await tx.richiesta.create({
-        data: {
-          categoria_id: dati.categoriaId,
-          bambino_id: dati.bambinoId,
-          famiglia_id: dati.famigliaId,
-          titolo: dati.titolo,
-          storia: dati.storia,
-          costo_centesimi: dati.costoCentesimi,
-        },
-        include: COMPLETA,
-      });
-      await registra(tx, autoreId, "richiesta", riga.id, "creazione", null, riga.titolo);
-      return riga;
-    });
+    return this.prisma.$transaction((tx) => creaBozza(tx, dati, autoreId));
   }
 
   // Chi ha creato una richiesta sta nel registro delle modifiche, scritto insieme alla richiesta.
@@ -194,6 +180,22 @@ export class RepositoryRichieste {
       return true;
     });
   }
+}
+
+export async function creaBozza(tx: Prisma.TransactionClient, dati: DatiRichiesta & { bambinoId?: string; famigliaId?: string }, autoreId: string): Promise<RichiestaCompleta> {
+  const riga = await tx.richiesta.create({
+    data: {
+      categoria_id: dati.categoriaId,
+      bambino_id: dati.bambinoId,
+      famiglia_id: dati.famigliaId,
+      titolo: dati.titolo,
+      storia: dati.storia,
+      costo_centesimi: dati.costoCentesimi,
+    },
+    include: COMPLETA,
+  });
+  await registra(tx, autoreId, "richiesta", riga.id, "creazione", null, riga.titolo);
+  return riga;
 }
 
 const colonne = (dati: Partial<DatiRichiesta>) => ({ categoria_id: dati.categoriaId, titolo: dati.titolo, storia: dati.storia, costo_centesimi: dati.costoCentesimi });

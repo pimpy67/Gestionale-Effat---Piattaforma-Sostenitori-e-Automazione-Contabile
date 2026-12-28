@@ -12,5 +12,6 @@ import { VolontariController } from "./presentazione/volontari.controller";
   imports: [ArchivioModule],
   controllers: [InterventiController, VolontariController],
   providers: [ServizioInterventi, RepositoryInterventi, RepositoryConsegne, RepositoryCoseDaFare],
+  exports: [RepositoryConsegne],
 })
 export class InterventiModule {}

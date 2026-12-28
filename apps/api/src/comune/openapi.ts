@@ -5,6 +5,6 @@ import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from "@nestjs/swag
 export function documentoOpenApi(app: INestApplication): OpenAPIObject {
   return SwaggerModule.createDocument(
     app,
-    new DocumentBuilder().setTitle("Gestionale Effatà – API").setVersion("1").addBearerAuth().build(),
+    new DocumentBuilder().setTitle("Gestionale Effatà – API").setVersion("1").addBearerAuth().addBearerAuth({ type: "http", scheme: "bearer", description: "Il token del bot (cap. 11.5)" }, "bot").build(),
   );
 }

@@ -70,6 +70,7 @@ export class UtenteRisposta {
   @ApiProperty({ type: [String] }) permessi: string[];
   @ApiProperty() emailConfermata: boolean;
   @ApiProperty() duePassaggiAttiva: boolean;
+  @ApiProperty({ description: "Il suo account Telegram è collegato, quindi può usare il bot (FR-BOT-02)" }) telegramCollegato: boolean;
   @ApiPropertyOptional({ type: String, nullable: true }) ultimoAccessoIl: string | null;
   @ApiProperty() creatoIl: string;
 }
@@ -90,6 +91,7 @@ export class ProfiloRisposta {
   @ApiProperty({ type: [String] }) ruoli: string[];
   @ApiProperty({ type: [String] }) permessi: string[];
   @ApiPropertyOptional() duePassaggiAttiva?: boolean;
+  @ApiPropertyOptional() telegramCollegato?: boolean;
   @ApiPropertyOptional({ description: "Solo per l'ospite: quando scade l'accesso" }) scadeIl?: string;
 }
 
@@ -118,6 +120,7 @@ export function vistaUtente(utente: UtenteCompleto): UtenteRisposta {
     permessi: utente.permessi.map((p) => p.azione).sort(),
     emailConfermata: !!utente.email_confermata_il,
     duePassaggiAttiva: !!utente.totp_attivato_il,
+    telegramCollegato: utente.telegram_id !== null,
     ultimoAccessoIl: utente.ultimo_accesso_il?.toISOString() ?? null,
     creatoIl: utente.creato_il.toISOString(),
   };
@@ -142,5 +145,6 @@ export function vistaProfilo(profilo: Profilo): ProfiloRisposta {
     ruoli: utente.ruoli,
     permessi: utente.permessi,
     duePassaggiAttiva: utente.duePassaggiAttiva,
+    telegramCollegato: utente.telegramCollegato,
   };
 }

@@ -5378,6 +5378,523 @@
         ]
       }
     },
+    "/api/v1/bot/collegamenti": {
+      "post": {
+        "operationId": "BotController_collega",
+        "parameters": [
+          {
+            "name": "X-Telegram-Id",
+            "in": "header",
+            "description": "L'account Telegram del volontario. Serve ovunque, tranne nel collegamento",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollegaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VolontarioBotRisposta"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Volontario non collegato, disattivato o senza il permesso"
+          }
+        },
+        "security": [
+          {
+            "bot": []
+          }
+        ],
+        "summary": "Collega l'account Telegram con il codice usa e getta (VOL-04 AC-01)",
+        "tags": [
+          "bot"
+        ]
+      }
+    },
+    "/api/v1/bot/volontari/{telegramId}/permessi": {
+      "get": {
+        "operationId": "BotController_permessi",
+        "parameters": [
+          {
+            "name": "X-Telegram-Id",
+            "in": "header",
+            "description": "L'account Telegram del volontario. Serve ovunque, tranne nel collegamento",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VolontarioBotRisposta"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Volontario non collegato, disattivato o senza il permesso"
+          }
+        },
+        "security": [
+          {
+            "bot": []
+          }
+        ],
+        "summary": "Che cosa può fare il volontario (FR-BOT-02)",
+        "tags": [
+          "bot"
+        ]
+      }
+    },
+    "/api/v1/bot/categorie": {
+      "get": {
+        "operationId": "BotController_categorie",
+        "parameters": [
+          {
+            "name": "X-Telegram-Id",
+            "in": "header",
+            "description": "L'account Telegram del volontario. Serve ovunque, tranne nel collegamento",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoriaBotRisposta"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Volontario non collegato, disattivato o senza il permesso"
+          }
+        },
+        "security": [
+          {
+            "bot": []
+          }
+        ],
+        "summary": "Le categorie con tipo, prezzo e checklist, sempre aggiornate (FR-BOT-03)",
+        "tags": [
+          "bot"
+        ]
+      }
+    },
+    "/api/v1/bot/beneficiari": {
+      "get": {
+        "operationId": "BotController_cerca",
+        "parameters": [
+          {
+            "name": "X-Telegram-Id",
+            "in": "header",
+            "description": "L'account Telegram del volontario. Serve ovunque, tranne nel collegamento",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "nome",
+            "required": true,
+            "in": "query",
+            "description": "Nome del bambino, codice o villaggio",
+            "schema": {
+              "example": "Grace Ayago",
+              "type": "string"
+            }
+          },
+          {
+            "name": "tipo",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "richiesta_aiuto",
+                "aiuto_consegnato",
+                "aggiornamento"
+              ]
+            }
+          },
+          {
+            "name": "tutti",
+            "required": false,
+            "in": "query",
+            "description": "\"Cerca fra tutti\": senza il filtro per tipo di invio",
+            "schema": {
+              "default": "false",
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CandidatoBotRisposta"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Volontario non collegato, disattivato o senza il permesso"
+          }
+        },
+        "security": [
+          {
+            "bot": []
+          }
+        ],
+        "summary": "I candidati per il tipo di invio, al massimo 10 bambini e 10 famiglie (FR-BOT-05)",
+        "tags": [
+          "bot"
+        ]
+      }
+    },
+    "/api/v1/bot/beneficiari/{codice}/consenso": {
+      "get": {
+        "operationId": "BotController_consenso",
+        "parameters": [
+          {
+            "name": "X-Telegram-Id",
+            "in": "header",
+            "description": "L'account Telegram del volontario. Serve ovunque, tranne nel collegamento",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "codice",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsensiBotRisposta"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Volontario non collegato, disattivato o senza il permesso"
+          }
+        },
+        "security": [
+          {
+            "bot": []
+          }
+        ],
+        "summary": "I consensi della famiglia, da chiedere prima di pubblicare (FR-BOT-06, FR-CON-01)",
+        "tags": [
+          "bot"
+        ]
+      }
+    },
+    "/api/v1/bot/interventi": {
+      "get": {
+        "operationId": "BotController_interventi",
+        "parameters": [
+          {
+            "name": "X-Telegram-Id",
+            "in": "header",
+            "description": "L'account Telegram del volontario. Serve ovunque, tranne nel collegamento",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "beneficiario",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "BAM-0102",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InterventoBotRisposta"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Volontario non collegato, disattivato o senza il permesso"
+          }
+        },
+        "security": [
+          {
+            "bot": []
+          }
+        ],
+        "summary": "Gli aiuti pagati e non ancora rendicontati, con le prove che mancano (VOL-01 AC-01)",
+        "tags": [
+          "bot"
+        ]
+      }
+    },
+    "/api/v1/bot/invii": {
+      "post": {
+        "operationId": "BotController_ricevi",
+        "parameters": [
+          {
+            "name": "X-Telegram-Id",
+            "in": "header",
+            "description": "L'account Telegram del volontario. Serve ovunque, tranne nel collegamento",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "dati"
+                ],
+                "properties": {
+                  "dati": {
+                    "type": "string",
+                    "description": "InvioDto in JSON",
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/InvioDto"
+                      }
+                    ]
+                  },
+                  "file": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "description": "Foto JPG o PNG, o PDF, fino a 10 MB l'uno"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsitoInvioRisposta"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Volontario non collegato, disattivato o senza il permesso"
+          },
+          "422": {
+            "description": "Invio rifiutato: il motivo è in detail"
+          }
+        },
+        "security": [
+          {
+            "bot": []
+          }
+        ],
+        "summary": "Riceve foto e testi di un invio: si salva tutto o niente, e un invio ripetuto non crea doppioni (FR-BOT-06). Con 403, 409 o 422 l'invio è rifiutato: il bot mostra il motivo e non riprova. Con 5xx o senza risposta riprova dopo 10 minuti con la stessa chiave",
+        "tags": [
+          "bot"
+        ]
+      }
+    },
+    "/api/v1/me/telegram": {
+      "post": {
+        "operationId": "CollegamentiController_codice",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodiceTelegramRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Crea il codice “Collega Telegram”: vale 10 minuti e una volta sola (VOL-04 AC-01)",
+        "tags": [
+          "bot"
+        ]
+      },
+      "delete": {
+        "operationId": "CollegamentiController_scollegaMio",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Scollega il proprio account Telegram",
+        "tags": [
+          "bot"
+        ]
+      }
+    },
+    "/api/v1/utenti/{id}/telegram": {
+      "delete": {
+        "operationId": "CollegamentiController_scollega",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Scollega l'account Telegram di un volontario, per esempio se perde il telefono",
+        "tags": [
+          "bot"
+        ]
+      }
+    },
+    "/api/v1/impostazioni/bot": {
+      "get": {
+        "operationId": "CollegamentiController_statoToken",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatoTokenBotRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Se c'è un token del bot e da quando",
+        "tags": [
+          "bot"
+        ]
+      }
+    },
+    "/api/v1/impostazioni/bot/token": {
+      "post": {
+        "operationId": "CollegamentiController_rigenera",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenBotRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Genera il token del bot: si vede una volta sola e quello di prima smette di funzionare",
+        "tags": [
+          "bot"
+        ]
+      }
+    },
     "/api/v1/notizie": {
       "get": {
         "operationId": "NotizieController_elenca",
@@ -5682,6 +6199,12 @@
         "scheme": "bearer",
         "bearerFormat": "JWT",
         "type": "http"
+      },
+      "bot": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http",
+        "description": "Il token del bot (cap. 11.5)"
       }
     },
     "schemas": {
@@ -5949,6 +6472,9 @@
           "duePassaggiAttiva": {
             "type": "boolean"
           },
+          "telegramCollegato": {
+            "type": "boolean"
+          },
           "scadeIl": {
             "type": "string",
             "description": "Solo per l'ospite: quando scade l'accesso"
@@ -6090,6 +6616,10 @@
           "duePassaggiAttiva": {
             "type": "boolean"
           },
+          "telegramCollegato": {
+            "type": "boolean",
+            "description": "Il suo account Telegram è collegato, quindi può usare il bot (FR-BOT-02)"
+          },
           "ultimoAccessoIl": {
             "type": "string",
             "nullable": true
@@ -6108,6 +6638,7 @@
           "permessi",
           "emailConfermata",
           "duePassaggiAttiva",
+          "telegramCollegato",
           "creatoIl"
         ]
       },
@@ -6707,7 +7238,7 @@
           "testo": {
             "type": "string",
             "nullable": true,
-            "description": "Il testo della notizia; null per le foto."
+            "description": "Il testo della notizia, o quello scritto dalla referente per la foto (VOL-02 AC-06)."
           },
           "ordine": {
             "type": "number"
@@ -9287,6 +9818,394 @@
             "description": "Solo per l'amministratore: il volontario a cui assegnare la voce"
           }
         }
+      },
+      "CollegaDto": {
+        "type": "object",
+        "properties": {
+          "codice": {
+            "type": "string",
+            "example": "K7PM-4XQA",
+            "description": "Il codice scritto dopo /collega"
+          },
+          "telegramId": {
+            "type": "string",
+            "example": "123456789"
+          }
+        },
+        "required": [
+          "codice",
+          "telegramId"
+        ]
+      },
+      "VolontarioBotRisposta": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "amministratore": {
+            "type": "boolean"
+          },
+          "permessi": {
+            "description": "Le azioni abilitate: il bot mostra solo queste (FR-RUO-01)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "nome",
+          "amministratore",
+          "permessi"
+        ]
+      },
+      "VoceChecklistBotRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ]
+      },
+      "CategoriaBotRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "richiesta_personale",
+              "voce_fissa",
+              "solo_social"
+            ]
+          },
+          "gruppo": {
+            "type": "string",
+            "nullable": true
+          },
+          "costoCentesimi": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prezzo di listino in centesimi; null = importo libero"
+          },
+          "perNuoveRichieste": {
+            "type": "boolean",
+            "description": "false: nascosta, non si propone per le nuove richieste (FR-CAT-01)"
+          },
+          "donazioniInAttesa": {
+            "type": "number",
+            "description": "Voce fissa: quante donazioni aspettano una consegna. Con 0 una consegna viene rifiutata"
+          },
+          "checklist": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoceChecklistBotRisposta"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "tipo",
+          "gruppo",
+          "costoCentesimi",
+          "perNuoveRichieste",
+          "donazioniInAttesa",
+          "checklist"
+        ]
+      },
+      "CandidatoBotRisposta": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "bambino",
+              "famiglia"
+            ]
+          },
+          "codice": {
+            "type": "string",
+            "example": "BAM-0102"
+          },
+          "nome": {
+            "type": "string",
+            "description": "Il nome del bambino; per una famiglia i nomi dei bambini. Mai il cognome, né il genitore o tutore"
+          },
+          "eta": {
+            "type": "number",
+            "nullable": true
+          },
+          "villaggio": {
+            "type": "string"
+          },
+          "foto": {
+            "type": "string",
+            "nullable": true,
+            "description": "Indirizzo della foto, valido 10 minuti; null se non c'è o se il volontario non la può vedere"
+          }
+        },
+        "required": [
+          "tipo",
+          "codice",
+          "nome",
+          "eta",
+          "villaggio",
+          "foto"
+        ]
+      },
+      "ConsensiBotRisposta": {
+        "type": "object",
+        "properties": {
+          "padrino": {
+            "type": "boolean",
+            "description": "Foto e notizie al padrino"
+          },
+          "pubblicazione": {
+            "type": "boolean",
+            "description": "Foto sui social e in vetrina"
+          },
+          "salute": {
+            "type": "boolean",
+            "description": "false: un testo con informazioni sulla salute non verrà registrato"
+          }
+        },
+        "required": [
+          "padrino",
+          "pubblicazione",
+          "salute"
+        ]
+      },
+      "ProvaBotRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "completata": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "completata"
+        ]
+      },
+      "InterventoBotRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "titolo": {
+            "type": "string",
+            "nullable": true
+          },
+          "stato": {
+            "type": "string"
+          },
+          "dal": {
+            "type": "string"
+          },
+          "prove": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProvaBotRisposta"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "categoria",
+          "titolo",
+          "stato",
+          "dal",
+          "prove"
+        ]
+      },
+      "FileInvioDto": {
+        "type": "object",
+        "properties": {
+          "visibilita": {
+            "type": "string",
+            "enum": [
+              "pubblica",
+              "riservata"
+            ],
+            "description": "Pubblica se scelta per i social, altrimenti riservata al padrino (FR-FOTO-01)"
+          },
+          "testo": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Il testo della referente per questa foto"
+          },
+          "pagella": {
+            "type": "boolean",
+            "description": "È una pagella: sempre riservata al padrino. Solo per gli aggiornamenti"
+          }
+        },
+        "required": [
+          "visibilita"
+        ]
+      },
+      "InvioDto": {
+        "type": "object",
+        "properties": {
+          "chiave": {
+            "type": "string",
+            "example": "tg-123456789-1767000000",
+            "description": "Diversa per ogni invio, uguale quando il bot lo ripete"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "richiesta_aiuto",
+              "aiuto_consegnato",
+              "aggiornamento"
+            ]
+          },
+          "beneficiario": {
+            "type": "string",
+            "example": "BAM-0102",
+            "description": "Confermato dal volontario"
+          },
+          "file": {
+            "description": "Una voce per ogni file, nello stesso ordine: prima le foto dei social nell'ordine della storia",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileInvioDto"
+            }
+          },
+          "testo": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Testo per la scheda: notizia per il padrino, o nota sanitaria se salute è true"
+          },
+          "salute": {
+            "type": "boolean",
+            "description": "La risposta a “Contiene informazioni sulla salute?”. Obbligatoria se c'è un testo"
+          },
+          "categoriaId": {
+            "type": "string",
+            "description": "Richiesta di aiuto: la categoria. Aiuto consegnato: la voce fissa consegnata, al posto di interventoId"
+          },
+          "titolo": {
+            "type": "string",
+            "maxLength": 150,
+            "description": "Richiesta di aiuto; se manca vale il nome della categoria"
+          },
+          "storia": {
+            "type": "string",
+            "maxLength": 5000,
+            "description": "Richiesta di aiuto: il testo per la vetrina, mai la diagnosi"
+          },
+          "costoCentesimi": {
+            "type": "number",
+            "example": 18000,
+            "description": "Richiesta di aiuto: il costo proposto; se manca vale il listino (FR-INT-04)"
+          },
+          "interventoId": {
+            "type": "string",
+            "description": "Aiuto consegnato: l'intervento già pagato"
+          },
+          "provaId": {
+            "type": "string",
+            "description": "La prova dell'intervento; si può omettere se è una sola"
+          },
+          "voceChecklistId": {
+            "type": "string",
+            "description": "Consegna di una voce fissa: la voce della checklist; si può omettere se è una sola"
+          }
+        },
+        "required": [
+          "chiave",
+          "tipo",
+          "beneficiario",
+          "file"
+        ]
+      },
+      "EsitoInvioRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ripetuto": {
+            "type": "boolean",
+            "description": "true: questo invio era già arrivato, non è stato salvato di nuovo"
+          },
+          "avviso": {
+            "type": "string",
+            "nullable": true,
+            "description": "Da mostrare al volontario: che cosa non è stato registrato, e perché"
+          }
+        },
+        "required": [
+          "id",
+          "ripetuto",
+          "avviso"
+        ]
+      },
+      "CodiceTelegramRisposta": {
+        "type": "object",
+        "properties": {
+          "codice": {
+            "type": "string",
+            "example": "K7PM4XQA"
+          },
+          "scadeIl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "codice",
+          "scadeIl"
+        ]
+      },
+      "StatoTokenBotRisposta": {
+        "type": "object",
+        "properties": {
+          "creatoIl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Quando è stato generato; null se non c'è ancora"
+          }
+        },
+        "required": [
+          "creatoIl"
+        ]
+      },
+      "TokenBotRisposta": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Si vede solo adesso"
+          }
+        },
+        "required": [
+          "token"
+        ]
       },
       "NotiziaRisposta": {
         "type": "object",
