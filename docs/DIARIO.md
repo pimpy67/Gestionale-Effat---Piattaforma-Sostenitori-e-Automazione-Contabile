@@ -1459,3 +1459,12 @@ Lavoro fatto in autonomia, con l'ok di Andrea. I commit sono solo sul suo PC, in
 
 **Verifica**
 - E2e: 182 su 182. Unit API: 673 su 673. Web: 171 su 171. Prova nel browser con il bot finto su un database temporaneo, 12 controlli su 12.
+
+**Chiusura della sessione**
+- Con l'ok di Andrea: copia del database, migrazione applicata sul suo PC (dati invariati), tutto su `main` e su GitHub, controlli verdi.
+- Il primo controllo su GitHub era rosso per un falso allarme di un test: cercava "2018" e lo trovava nell'orario di scadenza di un link. Test corretto.
+
+**Da dove si riprende (PRD: M4, DIP-08; prima DIP-03 e DIP-04)**
+1. Andrea crea con BotFather un bot Telegram di prova, separato da quello in uso. Il token non va in chat, nel quaderno o nella repository.
+2. Si collega una copia di prova del bot al gestionale (FR-BOT-01…06, contratto nel cap. 11.5).
+3. Restano da leggere le risposte di Andrea alle 4 domande sul bot nel quaderno.
