@@ -23,7 +23,7 @@ export default function SchedaIntervento() {
   const { id = "" } = useParams();
   const { stato } = useSessione();
   const { dati, setDati, errore } = useLettura(() => api.GET("/api/v1/interventi/{id}", { params: { path: { id } } }), id);
-  // Le foto riservate le apre solo l'amministratore: il volontario le carica ma non le rilegge (FR-FOTO-01).
+  // Il volontario riapre solo le foto che ha caricato lui, e non può nasconderle o eliminarle (FR-FOTO-01).
   const amministratore = stato.fase === "autenticato" && stato.profilo.ruoli.includes("amministratore");
 
   return (
@@ -110,7 +110,8 @@ function VoceProva({ intervento, prova, amministratore, aggiorna }: { intervento
   const { t } = useTranslation();
   const { invia, inCorso, errore } = useInvio();
   const [daEliminare, setDaEliminare] = useState<string | null>(null);
-  const link = useLinkFoto(amministratore ? prova.file.map((f) => f.id) : []);
+  const link = useLinkFoto(prova.file.filter((f) => amministratore || f.tipo === "foto").map((f) => f.id));
+  const file = amministratore ? prova.file : prova.file.filter((f) => link[f.id]);
 
   async function togli(fileId: string, azione: "nascondi" | "mostra" | "elimina") {
     const path = { id: intervento.id, fileId };
@@ -129,9 +130,9 @@ function VoceProva({ intervento, prova, amministratore, aggiorna }: { intervento
       </h3>
       <p>{prova.completataIl ? t("interventi.arrivata", { count: prova.file.length, data: dataLeggibile(prova.completataIl) }) : t("interventi.manca")}</p>
       {errore && <Avviso tipo="errore">{errore}</Avviso>}
-      {amministratore && prova.file.length > 0 && (
+      {file.length > 0 && (
         <ul className="righe-carrello" aria-label={t("interventi.fileDi", { nome: prova.nome })}>
-          {prova.file.map((f) => (
+          {file.map((f) => (
             <li key={f.id}>
               <div>
                 {f.tipo === "foto" && link[f.id] && <img src={link[f.id]} alt={t("sostegni.contenuti.altFoto", { data: dataLeggibile(f.creatoIl) })} width={160} />}
@@ -142,25 +143,27 @@ function VoceProva({ intervento, prova, amministratore, aggiorna }: { intervento
                 )}{" "}
                 <span className="nota">{[dataLeggibile(f.creatoIl), f.nascosto && t("interventi.nascosta")].filter(Boolean).join(" · ")}</span>
               </div>
-              <div>
-                <IonButton size="small" fill="outline" disabled={inCorso} onClick={() => void togli(f.id, f.nascosto ? "mostra" : "nascondi")}>
-                  {t(f.nascosto ? "interventi.mostra" : "interventi.nascondi")}
-                </IonButton>
-                {daEliminare === f.id ? (
-                  <>
-                    <IonButton size="small" color="danger" disabled={inCorso} onClick={() => void togli(f.id, "elimina")}>
-                      {t("interventi.eliminaDavvero")}
-                    </IonButton>
-                    <IonButton size="small" fill="clear" onClick={() => setDaEliminare(null)}>
-                      {t("comune.annulla")}
-                    </IonButton>
-                  </>
-                ) : (
-                  <IonButton size="small" fill="clear" color="danger" disabled={inCorso} onClick={() => setDaEliminare(f.id)}>
-                    {t("interventi.elimina")}
+              {amministratore && (
+                <div>
+                  <IonButton size="small" fill="outline" disabled={inCorso} onClick={() => void togli(f.id, f.nascosto ? "mostra" : "nascondi")}>
+                    {t(f.nascosto ? "interventi.mostra" : "interventi.nascondi")}
                   </IonButton>
-                )}
-              </div>
+                  {daEliminare === f.id ? (
+                    <>
+                      <IonButton size="small" color="danger" disabled={inCorso} onClick={() => void togli(f.id, "elimina")}>
+                        {t("interventi.eliminaDavvero")}
+                      </IonButton>
+                      <IonButton size="small" fill="clear" onClick={() => setDaEliminare(null)}>
+                        {t("comune.annulla")}
+                      </IonButton>
+                    </>
+                  ) : (
+                    <IonButton size="small" fill="clear" color="danger" disabled={inCorso} onClick={() => setDaEliminare(f.id)}>
+                      {t("interventi.elimina")}
+                    </IonButton>
+                  )}
+                </div>
+              )}
             </li>
           ))}
         </ul>

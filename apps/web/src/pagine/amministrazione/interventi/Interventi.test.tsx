@@ -85,13 +85,21 @@ describe("interventi e prove (VOL-01, FR-INT-03)", () => {
     await waitFor(() => expect(screen.queryByRole("img")).not.toBeInTheDocument());
   });
 
-  it("il volontario carica le prove ma non rilegge le foto riservate (FR-FOTO-01)", async () => {
+  it("il volontario riapre solo le foto che ha caricato lui, senza poterle togliere (FR-FOTO-01)", async () => {
     ruoli = ["volontario"];
-    scheda = conFoto;
+    const [diAltri, documento] = [{ ...foto, id: "f2" }, { ...foto, id: "d1", tipo: "documento" }];
+    scheda = { ...conFoto, prove: [{ ...conFoto.prove[0], file: [foto, diAltri, documento] }, fattura] };
+    const chiesti: string[] = [];
+    const altre = vi.mocked(api.GET).getMockImplementation() as unknown as (rotta: string) => Promise<never>;
+    vi.mocked(api.GET).mockImplementation(((rotta: string, opzioni: { params: { path: { id: string } } }) => {
+      if (!rotta.includes("/media/")) return altre(rotta);
+      chiesti.push(opzioni.params.path.id);
+      return Promise.resolve(opzioni.params.path.id === "f1" ? risposta(200, { url: "/foto-firmata", scadeAlle: "2099-01-01T00:00:00Z" }) : risposta(404, {}));
+    }) as never);
     mostra("/interventi/i1");
-    expect(await screen.findByText(/^1 file, dal/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Elimina" })).not.toBeInTheDocument();
-    expect(vi.mocked(api.GET).mock.calls.some((c) => String((c as unknown[])[0]).includes("media"))).toBe(false);
+    expect(await screen.findAllByRole("link", { name: "Apri la foto" })).toHaveLength(1);
+    expect(chiesti).not.toContain("d1");
+    for (const nome of ["Elimina", "Nascondi"]) expect(screen.queryByRole("button", { name: nome })).not.toBeInTheDocument();
   });
 });
 

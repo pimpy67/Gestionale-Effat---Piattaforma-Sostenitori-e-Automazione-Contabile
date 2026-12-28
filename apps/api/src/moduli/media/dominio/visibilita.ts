@@ -13,6 +13,8 @@ export interface ChiGuarda {
 export interface FotoDaVedere {
   visibilita: "pubblica" | "riservata";
   nascosta: boolean;
+  // È una foto caricata da chi guarda, dal bot o dal gestionale.
+  sua: boolean;
 }
 
 export interface ConsensiFamiglia {
@@ -21,19 +23,20 @@ export interface ConsensiFamiglia {
 }
 
 // Senza consenso della famiglia nessuno vede la foto, nemmeno l'amministratore (FR-CON-01).
-// Le foto nascoste le vede solo l'amministratore. Le riservate solo il padrino e l'amministratore.
+// Le foto nascoste le vede solo l'amministratore. Le riservate il padrino, l'amministratore e il volontario che le ha caricate.
 export function puoVedere(chi: ChiGuarda, foto: FotoDaVedere, consensi: ConsensiFamiglia): boolean {
   const amministratore = chi.ruoli.includes("amministratore");
   const volontario = chi.ruoli.includes("volontario");
+  const caricataDaLui = volontario && foto.sua;
 
   if (foto.nascosta && !amministratore) return false;
 
   if (foto.visibilita === "riservata") {
-    return consensi.padrino && (amministratore || chi.padrinoDelBambino);
+    return consensi.padrino && (amministratore || chi.padrinoDelBambino || caricataDaLui);
   }
 
   if (!consensi.pubblicazione) return false;
-  if (volontario && !amministratore && !chi.aggiornaSchede && !chi.preparaRichieste) return false;
+  if (volontario && !amministratore && !caricataDaLui && !chi.aggiornaSchede && !chi.preparaRichieste) return false;
   return true;
 }
 
@@ -42,6 +45,7 @@ export function puoVedere(chi: ChiGuarda, foto: FotoDaVedere, consensi: Consensi
 export interface LivelloVisibile {
   visibilita: FotoDaVedere["visibilita"];
   nascosta: boolean | "qualsiasi";
+  soloSue: boolean; // solo le foto caricate da chi guarda
 }
 
 export function livelliVisibili(chi: ChiGuarda, consensi: ConsensiFamiglia): LivelloVisibile[] {
@@ -50,10 +54,14 @@ export function livelliVisibili(chi: ChiGuarda, consensi: ConsensiFamiglia): Liv
   const livelli: LivelloVisibile[] = [];
   const nascostaPer = (): boolean | "qualsiasi" => (amministratore ? "qualsiasi" : false);
   if (consensi.pubblicazione && (amministratore || !volontario || chi.aggiornaSchede || chi.preparaRichieste)) {
-    livelli.push({ visibilita: "pubblica", nascosta: nascostaPer() });
+    livelli.push({ visibilita: "pubblica", nascosta: nascostaPer(), soloSue: false });
+  } else if (consensi.pubblicazione) {
+    livelli.push({ visibilita: "pubblica", nascosta: false, soloSue: true });
   }
   if (consensi.padrino && (amministratore || chi.padrinoDelBambino)) {
-    livelli.push({ visibilita: "riservata", nascosta: nascostaPer() });
+    livelli.push({ visibilita: "riservata", nascosta: nascostaPer(), soloSue: false });
+  } else if (consensi.padrino && volontario) {
+    livelli.push({ visibilita: "riservata", nascosta: false, soloSue: true });
   }
   return livelli;
 }

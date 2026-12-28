@@ -57,7 +57,7 @@
     "uscito": "Uscito dal programma",
     "avvisoSalute": "Non scrivere informazioni sulla salute: le registra l'amministratore nel campo riservato.",
     "salvata": "Scheda salvata.",
-    "riservate": "Notizie, pagelle e foto riservate, una volta caricate, le vedono solo il sostenitore del bambino e l'amministratore.",
+    "riservate": "Le foto riservate le vedono il sostenitore del bambino, l'amministratore e chi le ha caricate. Notizie e pagelle, una volta caricate, solo il sostenitore e l'amministratore.",
     "nonAbilitato": "Puoi leggere la scheda. Per aggiornarla chiedi il permesso all'amministratore."
   },
   "notizie": {

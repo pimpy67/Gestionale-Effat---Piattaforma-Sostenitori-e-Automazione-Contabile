@@ -2,9 +2,9 @@ import { ChiGuarda, ConsensiFamiglia, FotoDaVedere, livelliVisibili, puoVedere }
 
 const TUTTI_I_CONSENSI = { padrino: true, pubblicazione: true };
 const NESSUN_CONSENSO = { padrino: false, pubblicazione: false };
-const PUBBLICA: FotoDaVedere = { visibilita: "pubblica", nascosta: false };
-const RISERVATA: FotoDaVedere = { visibilita: "riservata", nascosta: false };
-const NASCOSTA: FotoDaVedere = { visibilita: "pubblica", nascosta: true };
+const PUBBLICA: FotoDaVedere = { visibilita: "pubblica", nascosta: false, sua: false };
+const RISERVATA: FotoDaVedere = { visibilita: "riservata", nascosta: false, sua: false };
+const NASCOSTA: FotoDaVedere = { visibilita: "pubblica", nascosta: true, sua: false };
 
 const sostenitore: ChiGuarda = { ruoli: ["sostenitore"], aggiornaSchede: false, preparaRichieste: false, padrinoDelBambino: false };
 const padrino: ChiGuarda = { ruoli: ["sostenitore"], aggiornaSchede: false, preparaRichieste: false, padrinoDelBambino: true };
@@ -47,6 +47,16 @@ describe("visibilità delle foto (FR-FOTO-01, FR-CON-01)", () => {
     expect(puoVedere(volontarioAbilitato, RISERVATA, TUTTI_I_CONSENSI)).toBe(false);
   });
 
+  it("il volontario riapre le foto che ha caricato lui, se il consenso c'è e nessuno le ha nascoste", () => {
+    const sua = { ...RISERVATA, sua: true };
+    expect(puoVedere(volontario, sua, TUTTI_I_CONSENSI)).toBe(true);
+    expect(puoVedere(volontario, { ...PUBBLICA, sua: true }, TUTTI_I_CONSENSI)).toBe(true);
+    expect(puoVedere(volontario, sua, { padrino: false, pubblicazione: true })).toBe(false);
+    expect(puoVedere(volontario, { ...sua, nascosta: true }, TUTTI_I_CONSENSI)).toBe(false);
+    // Chi non è più volontario non riapre niente.
+    expect(puoVedere(sostenitore, sua, TUTTI_I_CONSENSI)).toBe(false);
+  });
+
   it("una foto riservata richiede il consenso al padrino, non solo alla pubblicazione", () => {
     expect(puoVedere(padrino, RISERVATA, { padrino: false, pubblicazione: true })).toBe(false);
     expect(puoVedere(padrino, PUBBLICA, { padrino: false, pubblicazione: true })).toBe(true);
@@ -70,12 +80,13 @@ describe("livelli visibili coerenti con puoVedere", () => {
       for (const padrinoDelBambino of [false, true])
         for (const consensi of consensiPossibili)
           for (const visibilita of ["pubblica", "riservata"] as const)
-            for (const nascosta of [false, true]) {
+            for (const nascosta of [false, true])
+             for (const sua of [false, true]) {
               const chi: ChiGuarda = { ruoli: r, aggiornaSchede: aggiorna, preparaRichieste, padrinoDelBambino };
-              const foto = { visibilita, nascosta };
-              it(`${r.join(",")} aggiorna=${aggiorna} prepara=${preparaRichieste} padrino=${padrinoDelBambino} ${JSON.stringify(consensi)} ${visibilita} nascosta=${nascosta}`, () => {
+              const foto = { visibilita, nascosta, sua };
+              it(`${r.join(",")} aggiorna=${aggiorna} prepara=${preparaRichieste} padrino=${padrinoDelBambino} ${JSON.stringify(consensi)} ${visibilita} nascosta=${nascosta} sua=${sua}`, () => {
                 const livelli = livelliVisibili(chi, consensi);
-                const dalDatabase = livelli.some((l) => l.visibilita === visibilita && (l.nascosta === "qualsiasi" || l.nascosta === nascosta));
+                const dalDatabase = livelli.some((l) => l.visibilita === visibilita && (l.nascosta === "qualsiasi" || l.nascosta === nascosta) && (!l.soloSue || sua));
                 expect(dalDatabase).toBe(puoVedere(chi, foto, consensi));
               });
             }

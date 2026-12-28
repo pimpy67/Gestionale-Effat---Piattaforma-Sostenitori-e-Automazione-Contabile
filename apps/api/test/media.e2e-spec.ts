@@ -208,6 +208,26 @@ describe("media: foto con link firmati (FR-FOTO-01, NFR-08)", () => {
     await linkPer("volontario-abilitato", "riservata").expect(404);
   });
 
+  it("il volontario riapre le foto riservate che ha caricato lui, non le altre, le nascoste o le pagelle (FR-FOTO-01)", async () => {
+    const crea = async (nome: string, dati: object = {}) => {
+      const percorso = `foto/${nome}-${corsa}.png`;
+      await writeFile(path.join(cartellaFile, percorso), PNG_DI_PROVA);
+      id[nome] = (await prisma.contenuto.create({ data: { bambino_id: id.bambino, autore_id: id["volontario-abilitato"]!, tipo: "foto", visibilita: "riservata", percorso_file: percorso, ...dati } })).id;
+    };
+    await crea("sua");
+    await crea("sua-nascosta", { nascosto: true });
+    await crea("sua-pagella", { tipo: "pagella" });
+    const { body } = await linkPer("volontario-abilitato", "sua").expect(200);
+    await request(http).get(body.url).expect(200);
+    for (const nome of ["riservata", "sua-nascosta", "sua-pagella"]) await linkPer("volontario-abilitato", nome).expect(404);
+    await linkPer("volontario", "sua").expect(404);
+
+    const { codice } = await prisma.bambino.update({ where: { id: id.bambino }, data: { codice: `BAM-${Date.now()}` } });
+    const elenco = async (tipo: string) => (await request(http).get(`/api/v1/bambini/${codice}/contenuti?tipo=${tipo}`).set("Authorization", bearers.get("volontario-abilitato")!).expect(200)).body.items.map((i: { id: string }) => i.id).sort();
+    expect(await elenco("foto")).toEqual([id.pubblica, id.sua].sort());
+    expect(await elenco("pagella")).toEqual([]);
+  });
+
   it("l'ospite vede solo la foto pubblica", async () => {
     await linkPer("ospite", "pubblica").expect(200);
     await linkPer("ospite", "riservata").expect(404);
@@ -238,6 +258,7 @@ describe("media: foto con link firmati (FR-FOTO-01, NFR-08)", () => {
       .send({ scopo: "padrino" })
       .expect(201);
     await linkPer("padrino", "riservata").expect(404);
+    await linkPer("volontario-abilitato", "sua").expect(404); // vale anche per chi l'ha caricata
   });
 });
 

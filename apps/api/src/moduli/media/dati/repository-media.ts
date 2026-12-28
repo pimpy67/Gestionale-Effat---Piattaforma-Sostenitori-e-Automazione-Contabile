@@ -13,7 +13,9 @@ export interface FotoLetta {
   bambinoId: string | null;
   interventoId: string | null; // valorizzato se è una prova di realizzazione
   creatoIl: Date;
-  foto: FotoDaVedere;
+  tipo: string;
+  autoreId: string;
+  foto: Omit<FotoDaVedere, "sua">;
   consensi: ConsensiFamiglia;
 }
 
@@ -36,6 +38,8 @@ export class RepositoryMedia {
       bambinoId: riga.bambino_id,
       interventoId: riga.prova?.intervento_id ?? null,
       creatoIl: riga.creato_il,
+      tipo: riga.tipo,
+      autoreId: riga.autore_id,
       foto: { visibilita: riga.visibilita, nascosta: riga.nascosto },
       consensi: { padrino: consensi.padrino, pubblicazione: consensi.pubblicazione },
     };
@@ -85,13 +89,13 @@ export class RepositoryMedia {
   }
 
   // Il filtro di visibilità va nel database, così la paginazione conta solo le foto che si vedono.
-  async elencaContenuti(bambinoId: string, tipo: TipoContenuto, livelli: LivelloVisibile[], pagina: number, dimensione: number, finoA: Date | null = null, conProve = true) {
+  async elencaContenuti(bambinoId: string, chiId: string, tipo: TipoContenuto, livelli: LivelloVisibile[], pagina: number, dimensione: number, finoA: Date | null = null, conProve = true) {
     const where = {
       ...(conProve ? {} : { prova_id: null }),
       ...(finoA ? { creato_il: { lt: finoA } } : {}),
       bambino_id: bambinoId,
       tipo,
-      OR: livelli.map((l) => (l.nascosta === "qualsiasi" ? { visibilita: l.visibilita } : { visibilita: l.visibilita, nascosto: l.nascosta })),
+      OR: livelli.map((l) => ({ visibilita: l.visibilita, ...(l.nascosta !== "qualsiasi" && { nascosto: l.nascosta }), ...(l.soloSue && { autore_id: chiId }) })),
     };
     const [righe, totale] = await Promise.all([
       this.prisma.contenuto.findMany({

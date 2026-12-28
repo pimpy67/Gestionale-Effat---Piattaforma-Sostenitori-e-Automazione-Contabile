@@ -61,7 +61,7 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
     const categoria = async (nome: string, adozione: boolean) => (await prisma.categoria.create({ data: { nome: `${nome} ${corsa}`, tipo: "richiesta_personale", capitolo_id: id.capitolo!, costo_listino_centesimi: 18000, adozione } })).id;
     id.adozione = await categoria("Adozione", true);
     id.carrozzina = await categoria("Carrozzina", false);
-    const famiglia = await prisma.famiglia.create({ data: { genitore_tutore: `Mary ${corsa}`, villaggio: "Villaggiosegreto", distretto: "Lira" } });
+    const famiglia = await prisma.famiglia.create({ data: { genitore_tutore: `Mary ${corsa}`, villaggio: "Villaggioriservato", distretto: "Lira" } });
     id.famiglia = famiglia.id;
     await prisma.moduloConsenso.create({ data: { famiglia_id: famiglia.id, firmato_il: new Date("2026-01-01"), raccolto_da: "Prova", percorso_file: "x.pdf", consenso_padrino: true, consenso_compleanno: true } });
     const anna = await persona("Anna", ["amministratore"]);
@@ -86,7 +86,7 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
   }
   async function richiesta(tipo: "adozione" | "carrozzina", costo = 18000) {
     const codice = `RIC-${++numero}`;
-    const bambino = tipo === "adozione" ? await prisma.bambino.create({ data: { codice: `BAM-${++numero}`, nome: "Grace", cognome: "Segreto", data_nascita: new Date("2018-05-09"), famiglia_id: id.famiglia!, villaggio: "Villaggiosegreto" } }) : null;
+    const bambino = tipo === "adozione" ? await prisma.bambino.create({ data: { codice: `BAM-${++numero}`, nome: "Grace", cognome: "Segreto", data_nascita: new Date("2018-05-09"), famiglia_id: id.famiglia!, villaggio: "Villaggioriservato" } }) : null;
     await prisma.richiesta.create({ data: { codice, categoria_id: id[tipo]!, bambino_id: bambino?.id, famiglia_id: bambino ? null : id.famiglia!, titolo: "Aiuto", storia: "Prova", costo_centesimi: costo, stato: "aperta" } });
     return { codice, bambino };
   }
@@ -218,7 +218,7 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
     const { body, text } = await chiama("get", "me/sostegni", chi.bearer).expect(200);
     expect(body.adozioni).toHaveLength(1);
     expect(body.adozioni[0]).toMatchObject({ nomeBambino: "Grace", distretto: "Lira", compleanno: "05-09", consensoFoto: true, annualita: [{ stato: "pagata" }] });
-    for (const segreto of ["Segreto", "Villaggiosegreto", "2018"]) expect(text).not.toContain(segreto);
+    for (const segreto of ["Segreto", "Villaggioriservato", "2018"]) expect(text).not.toContain(segreto);
     expect((await chiama("get", "me/sostegni", altro.bearer).expect(200)).body).toEqual({ bambinoDaTrovare: false, adozioni: [], interventi: [], inAttesa: [] });
     const anno = Number(new Date(Date.now() - GIORNO).toISOString().slice(0, 4));
     expect((await chiama("get", "me/riepiloghi", chi.bearer).expect(200)).body).toEqual([{ anno, totaleCentesimi: 18000 }]);

@@ -64,10 +64,11 @@ export class ServizioMedia {
     const puoLeggere = chi.ruoli.includes("amministratore") || chi.padrinoDelBambino || (chi.ruoli.includes("volontario") && chi.aggiornaSchede);
     if (!puoLeggere) throw new NotFoundException("Bambino non trovato.");
     const tutti = livelliVisibili(chi, bambino.consensi);
-    // Notizie e pagelle sono sempre riservate al padrino: a loro si applica solo il livello riservato.
-    const livelli = tipo === "foto" ? tutti : tutti.filter((l) => l.visibilita === "riservata");
+    // Notizie e pagelle sono sempre riservate al padrino: a loro si applica solo il livello riservato, e chi le ha caricate
+    // non le rilegge (FR-FOTO-01 parla solo di foto).
+    const livelli = tipo === "foto" ? tutti : tutti.filter((l) => l.visibilita === "riservata" && !l.soloSue);
     if (livelli.length === 0) return { items: [], page: pagina, pageSize: dimensione, totalItems: 0 };
-    const { righe, totale } = await this.repository.elencaContenuti(bambino.id, tipo, livelli, pagina, dimensione, solo(chi) ? chi.finoA : null, !solo(chi)); // il padrino non vede gli altri aiuti ricevuti (FR-VIS-01)
+    const { righe, totale } = await this.repository.elencaContenuti(bambino.id, chiId, tipo, livelli, pagina, dimensione, solo(chi) ? chi.finoA : null, !solo(chi)); // il padrino non vede gli altri aiuti ricevuti (FR-VIS-01)
     return { items: righe, page: pagina, pageSize: dimensione, totalItems: totale };
   }
 
@@ -124,7 +125,8 @@ export class ServizioMedia {
     const chi = await this.repository.caricaChi(chiId, foto.bambinoId);
     if (foto.interventoId) chi.padrinoDelBambino = await this.repository.haFinanziato(chiId, foto.interventoId);
     else if (chi.finoA && foto.creatoIl >= chi.finoA) chi.padrinoDelBambino = false;
-    if (!puoVedere(chi, foto.foto, foto.consensi)) throw new NotFoundException("Contenuto non trovato.");
+    const sua = foto.tipo === "foto" && foto.autoreId === chiId; // non le pagelle e i documenti
+    if (!puoVedere(chi, { ...foto.foto, sua }, foto.consensi)) throw new NotFoundException("Contenuto non trovato.");
     return { percorso: foto.percorso, tabella: "contenuto" };
   }
 }
