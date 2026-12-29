@@ -101,7 +101,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | Autori | Andrea Pavan |
 | Cliente reale | Effatà Italia ODV |
 | Contesto | Progetto ITS – 2° anno. Progetto personale che segue la metodologia della traccia “ScuolaChill”. |
-| Versione | 3.10 |
+| Versione | 3.11 |
 | Data | 29/12/2026 |
 | Stato | Validato dal docente (v3.0); in sviluppo (M1) |
 
@@ -141,6 +141,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | 3.8 | 28/12/2026 | Andrea Pavan | Risposte di Andrea su M4: un bambino che non è in archivio lo crea solo l’amministratore, il bot avvisa e il volontario rimanda le foto (AMM-01, FR-BOT-05, cap. 4.2 e 13.2); il volontario può riaprire le foto riservate che ha caricato lui (FR-FOTO-01); per la detrazione vale il codice fiscale scritto nel bonifico, altrimenti quello del gestionale (FR-FIS-01) |
 | 3.9 | 29/12/2026 | Andrea Pavan | Importazione dell’estratto conto, file del calendario solidale e file per VERIF!CO escono da M5 e diventano un **extra finale**, da sviluppare per ultimo: per un periodo l’associazione continua a mano (AMM-04, AMM-06, parte di AMM-05, cap. 17). L’amministratore conferma a mano i bonifici che vede sul conto (AMM-04 AC-10, FR-DON-02, cap. 11.1 e 13.2). Il promemoria dell’estratto conto nelle Scadenze arriva con l’importazione (FR-REP-01) |
 | 3.10 | 29/12/2026 | Andrea Pavan | Risposte di Andrea dopo M5: quando l’ultimo figlio è uscito da 10 anni si cancellano anche genitore o tutore, villaggio e modulo di consenso della famiglia (NFR-09); il limite di 3 secondi si misura su un 3G da 1,6 Mbit/s (NFR-11); chi chiede un dato di un altro riceve “non trovato” (404) invece di “vietato” (403), così non scopre che esiste (cap. 11.2, 13.2 e 14.3); nuovo indirizzo `/salute/lavori` per controllare il worker (cap. 11.1 e 16) |
+| 3.11 | 29/12/2026 | Andrea Pavan | I dati della famiglia si cancellano quando sono passati 10 anni sia dall’uscita dell’ultimo figlio sia dall’ultimo aiuto alla famiglia, e nessuna sua richiesta è in corso (NFR-09) |
 
 Lo storico completo, con il dettaglio di ogni versione, è nell’Allegato E; la regola di gestione delle modifiche nell’Allegato A.
 
@@ -1013,7 +1014,7 @@ Ogni requisito ha una soglia misurabile, la condizione in cui vale, il modo in c
 | NFR-06 | Sicurezza | Tutto il traffico su HTTPS (trasversale) | Nessuna pagina né API raggiungibile in chiaro: http rediretto su https; certificato rinnovato in automatico | Test SSL Labs con voto A | Tutte |
 | NFR-07 | Sicurezza | Controllo di ruoli e proprietà nel backend | Ogni endpoint controlla ruolo e proprietà del dato, anche per le richieste del bot; ogni endpoint protetto ha un test che verifica l’accesso negato | Test automatici nel CI | Tutte, FR-VIS-01, FR-RUO-01 |
 | NFR-08 | Conformità | GDPR e dati di minori | Foto dei minori mai pubbliche: servite con link firmati che scadono dopo 10 minuti; dati sensibili solo all’amministratore, con registro degli accessi (chi, quando, cosa); dati su server nell’Unione europea | Revisione del codice e test | AMM-02, VOL-02, SOS-07, FR-CON-01, FR-RUO-02 |
-| NFR-09 | Conformità | Conservazione dei dati | Donazioni e dati fiscali: 10 anni. Storico e foto dei bambini usciti dal programma: 10 anni, poi anonimizzati. Famiglia: quando nessun figlio è più nel programma e l’ultimo è uscito da 10 anni si cancellano genitore o tutore, villaggio e modulo di consenso; restano codice, distretto e aiuti. Email degli ospiti mai registrati: cancellata dopo 6 mesi. Log tecnici: 12 mesi | Procedura automatica di pulizia, con test | SOS-09, AMM-02, FR-REG-05 |
+| NFR-09 | Conformità | Conservazione dei dati | Donazioni e dati fiscali: 10 anni. Storico e foto dei bambini usciti dal programma: 10 anni, poi anonimizzati. Famiglia: quando nessun figlio è più nel programma e sono passati 10 anni sia dall’uscita dell’ultimo sia dall’ultimo aiuto alla famiglia, senza richieste in corso, si cancellano genitore o tutore, villaggio e modulo di consenso; restano codice, distretto e aiuti. Email degli ospiti mai registrati: cancellata dopo 6 mesi. Log tecnici: 12 mesi | Procedura automatica di pulizia, con test | SOS-09, AMM-02, FR-REG-05 |
 | NFR-10 | Usabilità | Accessibilità per i sostenitori meno pratici | Pagine dei sostenitori conformi a WCAG 2.1 livello AA, testo di almeno 16 px; dal carrello al pagamento al massimo 4 passaggi | Controllo automatico dell’accessibilità; durante il collaudo 3 sostenitori sopra i 60 anni, scelti con l’associazione, completano da soli una donazione di prova | SOS-01, SOS-03, SOS-04 |
 | NFR-11 | Ambientale | Rete lenta | Prima pagina caricata in meno di 3 s su un telefono con rete 3G simulata (1,6 Mbit/s); vale anche per il futuro accesso dall’Uganda | Test con rete simulata | SOS-03, SOS-07 |
 | NFR-12 | Supporto | Documentazione delle API (trasversale) | Tutti gli endpoint documentati in OpenAPI, generata dal codice; collezione Postman per le chiamate principali | Controllo automatico nel CI | Tutte |
