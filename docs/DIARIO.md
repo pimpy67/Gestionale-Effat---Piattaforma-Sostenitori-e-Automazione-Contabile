@@ -1546,9 +1546,11 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Nella nuova ricerca "%" e "_" valevano come "qualsiasi testo". La ricerca degli utenti, che c'era già, ha ancora questo comportamento.
 
 **Resta in M5**
-- Entrate da abbinare e quadratura con l'estratto conto e il file per VERIF!CO: servono l'estratto anonimizzato (DIP-01) e il tracciato (DIP-12). Fino ad allora il promemoria dell'estratto conto resta sempre acceso.
 - Impostazioni modificabili dall'amministratore (AMM-08, FR-IMP-01) ed email giornaliera delle bozze.
 - File CSV e filtro per periodo anche negli elenchi che c'erano già.
+
+**Deciso da Andrea**
+- Importazione dell'estratto conto, abbinamento dei bonifici e file per VERIF!CO si fanno alla fine, come extra: per un po' l'associazione continua a mano. DIP-01 e DIP-12 non sono più urgenti. Il PRD li prevede ancora nella fase 1: la modifica è da proporre ad Andrea.
 
 **Verifica**
 - Unit API 1191 su 1191, web 176 su 176, e2e 194 su 194 in due gruppi (118 e 76). Pagine aperte in Chrome su una copia dei dati di prova, con amministratrice e volontaria: nessun errore.
