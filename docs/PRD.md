@@ -101,7 +101,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | Autori | Andrea Pavan |
 | Cliente reale | Effatà Italia ODV |
 | Contesto | Progetto ITS – 2° anno. Progetto personale che segue la metodologia della traccia “ScuolaChill”. |
-| Versione | 3.9 |
+| Versione | 3.10 |
 | Data | 29/12/2026 |
 | Stato | Validato dal docente (v3.0); in sviluppo (M1) |
 
@@ -140,6 +140,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | 3.7 | 27/12/2026 | Andrea Pavan | Risposte di Andrea su M3: categorie segnate come “adozione” (FR-CAT-01); promemoria del rinnovo il 1° novembre e il 1° dicembre, non rinnovata dal 1° febbraio, chi adotta da novembre paga l’anno dopo (FR-ADO-04); un credito solidale per ogni richiesta già sostenuta (FR-CAR-02, cap. 12); sostegno valido anche con la quietanza più bassa e annullamento da parte del sostenitore (SOS-05); pagamento registrato dall’amministratore (FR-DON-01); trattino semplice nella causale (FR-SOS-01); codice fiscale modificabile dal sostenitore (FR-SEC-02); moduli ed elenchi veri solo per l’apertura (cap. 7.3); tolta la pausa di fine anno (cap. 17) e nessun prossimo taglio indicato (cap. 17.2) |
 | 3.8 | 28/12/2026 | Andrea Pavan | Risposte di Andrea su M4: un bambino che non è in archivio lo crea solo l’amministratore, il bot avvisa e il volontario rimanda le foto (AMM-01, FR-BOT-05, cap. 4.2 e 13.2); il volontario può riaprire le foto riservate che ha caricato lui (FR-FOTO-01); per la detrazione vale il codice fiscale scritto nel bonifico, altrimenti quello del gestionale (FR-FIS-01) |
 | 3.9 | 29/12/2026 | Andrea Pavan | Importazione dell’estratto conto, file del calendario solidale e file per VERIF!CO escono da M5 e diventano un **extra finale**, da sviluppare per ultimo: per un periodo l’associazione continua a mano (AMM-04, AMM-06, parte di AMM-05, cap. 17). L’amministratore conferma a mano i bonifici che vede sul conto (AMM-04 AC-10, FR-DON-02, cap. 11.1 e 13.2). Il promemoria dell’estratto conto nelle Scadenze arriva con l’importazione (FR-REP-01) |
+| 3.10 | 29/12/2026 | Andrea Pavan | Risposte di Andrea dopo M5: quando l’ultimo figlio è uscito da 10 anni si cancellano anche genitore o tutore, villaggio e modulo di consenso della famiglia (NFR-09); il limite di 3 secondi si misura su un 3G da 1,6 Mbit/s (NFR-11); chi chiede un dato di un altro riceve “non trovato” (404) invece di “vietato” (403), così non scopre che esiste (cap. 11.2, 13.2 e 14.3); nuovo indirizzo `/salute/lavori` per controllare il worker (cap. 11.1 e 16) |
 
 Lo storico completo, con il dettaglio di ogni versione, è nell’Allegato E; la regola di gestione delle modifiche nell’Allegato A.
 
@@ -1012,9 +1013,9 @@ Ogni requisito ha una soglia misurabile, la condizione in cui vale, il modo in c
 | NFR-06 | Sicurezza | Tutto il traffico su HTTPS (trasversale) | Nessuna pagina né API raggiungibile in chiaro: http rediretto su https; certificato rinnovato in automatico | Test SSL Labs con voto A | Tutte |
 | NFR-07 | Sicurezza | Controllo di ruoli e proprietà nel backend | Ogni endpoint controlla ruolo e proprietà del dato, anche per le richieste del bot; ogni endpoint protetto ha un test che verifica l’accesso negato | Test automatici nel CI | Tutte, FR-VIS-01, FR-RUO-01 |
 | NFR-08 | Conformità | GDPR e dati di minori | Foto dei minori mai pubbliche: servite con link firmati che scadono dopo 10 minuti; dati sensibili solo all’amministratore, con registro degli accessi (chi, quando, cosa); dati su server nell’Unione europea | Revisione del codice e test | AMM-02, VOL-02, SOS-07, FR-CON-01, FR-RUO-02 |
-| NFR-09 | Conformità | Conservazione dei dati | Donazioni e dati fiscali: 10 anni. Storico e foto dei bambini usciti dal programma: 10 anni, poi anonimizzati. Email degli ospiti mai registrati: cancellata dopo 6 mesi. Log tecnici: 12 mesi | Procedura automatica di pulizia, con test | SOS-09, AMM-02, FR-REG-05 |
+| NFR-09 | Conformità | Conservazione dei dati | Donazioni e dati fiscali: 10 anni. Storico e foto dei bambini usciti dal programma: 10 anni, poi anonimizzati. Famiglia: quando nessun figlio è più nel programma e l’ultimo è uscito da 10 anni si cancellano genitore o tutore, villaggio e modulo di consenso; restano codice, distretto e aiuti. Email degli ospiti mai registrati: cancellata dopo 6 mesi. Log tecnici: 12 mesi | Procedura automatica di pulizia, con test | SOS-09, AMM-02, FR-REG-05 |
 | NFR-10 | Usabilità | Accessibilità per i sostenitori meno pratici | Pagine dei sostenitori conformi a WCAG 2.1 livello AA, testo di almeno 16 px; dal carrello al pagamento al massimo 4 passaggi | Controllo automatico dell’accessibilità; durante il collaudo 3 sostenitori sopra i 60 anni, scelti con l’associazione, completano da soli una donazione di prova | SOS-01, SOS-03, SOS-04 |
-| NFR-11 | Ambientale | Rete lenta | Prima pagina caricata in meno di 3 s su un telefono con rete 3G simulata; vale anche per il futuro accesso dall’Uganda | Test con rete simulata | SOS-03, SOS-07 |
+| NFR-11 | Ambientale | Rete lenta | Prima pagina caricata in meno di 3 s su un telefono con rete 3G simulata (1,6 Mbit/s); vale anche per il futuro accesso dall’Uganda | Test con rete simulata | SOS-03, SOS-07 |
 | NFR-12 | Supporto | Documentazione delle API (trasversale) | Tutti gli endpoint documentati in OpenAPI, generata dal codice; collezione Postman per le chiamate principali | Controllo automatico nel CI | Tutte |
 | NFR-13 | Interazione | Lingua: solo italiano in questa versione; testi in file di traduzione separati per aggiungere l’inglese con l’accesso dall’Uganda | Nessun testo dell’interfaccia scritto nel codice | Revisione del codice | Tutte |
 | NFR-13b | Interazione | Errori in formato uniforme (trasversale) | Tutti gli errori con lo stesso formato (codice, messaggio, campi non validi), secondo lo standard RFC 9457 (Problem Details) | Test sugli endpoint | Tutte |
@@ -1292,6 +1293,7 @@ Le API seguono lo stile REST, rispondono in JSON su HTTPS e hanno un prefisso co
 | `/me/telegram` | POST, DELETE | Volontario | Codice “Collega Telegram” e scollegamento (VOL-04, cap. 13.1) |
 | `/modifiche-in-attesa` | GET, POST | Amministratore | Approvazione dei cambi di IBAN (FR-SEC-02) |
 | `/salute` | GET | Pubblica | Controllo di salute usato dal rilascio e dal monitoraggio (cap. 16) |
+| `/salute/lavori` | GET | Pubblica | Dice se il worker (email, promemoria, copie) è attivo: 503 se non dà segni di vita da più di due ore e mezza. Solo per il monitoraggio, non ferma un rilascio (cap. 16) |
 | `/webhook/stripe` | POST | Stripe | Firma verificata; conferma registrata una sola volta |
 | `/bot/…` | GET, POST | Bot, con token e identificativo Telegram | Contratto nel capitolo 11.5 |
 
@@ -1309,12 +1311,12 @@ Le API seguono lo stile REST, rispondono in JSON su HTTPS e hanno un prefisso co
 | GET | `/api/v1/richieste?tipo=adozione-scolastica&costoMax=200&page=1&pageSize=20` | Ospite, Simpatizzante, Sostenitore | — | 200 elenco paginato; 400 filtro non valido; 401 |
 | POST | `/api/v1/checkout` | Simpatizzante, Sostenitore | `{ "voci": [ { "richiesta": "RIC-0042" }, { "voceFissa": "materassi", "importo": 30 } ], "metodo": "carta", "regolaAccettata": true }` | 201 `{ "urlPagamento": "…" }`; 400; 401; 403 ospite non registrato; 409 richiesta già sostenuta |
 | POST | `/api/v1/webhook/stripe` | Stripe | Evento firmato da Stripe | 200 registrato (anche se già ricevuto); 400 firma non valida |
-| POST | `/api/v1/donazioni/{id}/quietanza` | Sostenitore titolare | multipart: file, importo, data | 201 donazione “dichiarata”; 400 file o importo non validi; 403 impegno di un altro; 404; 409 quietanza già caricata |
+| POST | `/api/v1/donazioni/{id}/quietanza` | Sostenitore titolare | multipart: file, importo, data | 201 donazione “dichiarata”; 400 file o importo non validi; 403 ruolo non ammesso; 404 impegno inesistente o di un altro; 409 quietanza già caricata |
 | PATCH | `/api/v1/bambini/{codice}` | Amministratore | `{ "scuola": "St. Mary Kasana", "classe": "P3" }` | 200; 400; 403 se il volontario modifica nome, data di nascita o famiglia (VOL-02 AC-02); 404 |
 | POST | `/api/v1/adozioni/{id}/chiusura` | Amministratore | `{ "data": "2026-12-31", "motivo": "Il sostenitore ha interrotto" }` | 200; 400; 403; 404; 409 adozione già chiusa |
 | POST | `/api/v1/estratti-conto` | Amministratore | multipart: file CSV o Excel | 201 riepilogo (confermate, da abbinare, anomalie, righe già presenti); 400 formato non riconosciuto; 403 |
 | DELETE | `/api/v1/me/preferiti/{richiesta}` | Sostenitore | — | 204; 401; 404 |
-| GET | `/api/v1/bambini/{codice}/contenuti?page=1&pageSize=20` | Amministratore; Volontario abilitato; Sostenitore abbinato | — | 200 elenco paginato; 401; 403 bambino non abbinato; 404 |
+| GET | `/api/v1/bambini/{codice}/contenuti?page=1&pageSize=20` | Amministratore; Volontario abilitato; Sostenitore abbinato | — | 200 elenco paginato; 401; 403 ruolo o permesso mancante; 404 bambino inesistente o non abbinato |
 
 Esempio di risposta paginata:
 
@@ -1834,7 +1836,7 @@ Il gestionale tratta dati di minori, dati fiscali e pagamenti: la sicurezza è a
 
 **Dove si applica il controllo.** Sempre nel backend, in due passaggi:
 1. **ruolo e permesso**: una guardia di NestJS controlla, prima di eseguire l’endpoint, che il ruolo sia ammesso e, per il volontario, che l’azione sia abilitata (FR-RUO-01);
-2. **proprietà del dato**: il livello applicativo carica il dato solo se appartiene a chi lo chiede. Per esempio, la query dei contenuti di un bambino per un sostenitore include la condizione “esiste un’adozione attiva, o chiusa dopo la data del contenuto, fra questo sostenitore e questo bambino” (FR-VIS-01, FR-ADO-03). Se la condizione non è soddisfatta la risposta è 403.
+2. **proprietà del dato**: il livello applicativo carica il dato solo se appartiene a chi lo chiede. Per esempio, la query dei contenuti di un bambino per un sostenitore include la condizione “esiste un’adozione attiva, o chiusa dopo la data del contenuto, fra questo sostenitore e questo bambino” (FR-VIS-01, FR-ADO-03). Se la condizione non è soddisfatta la risposta è 404, la stessa di un dato che non esiste: chi prova non scopre se il dato c’è.
 
 Il frontend nasconde i pulsanti non consentiti solo per comodità. Ogni ❌ della matrice ha un test automatico (NFR-07); i dinieghi principali hanno anche un acceptance criteria negativo nel capitolo 5.
 
@@ -1958,7 +1960,7 @@ Gestionale-Effata/
 | --- | --- | --- |
 | Unitari | Regole pure e casi d’uso con le porte finte: validazione del codice fiscale, imputazione guidata dalla causale (FR-INT-06), chi paga per primo e credito solidale, scadenza del credito con l’orologio finto, quadrature (NFR-17), abbinamento dell’estratto conto, ricerca filtrata del bot (FR-BOT-05) | Jest |
 | Integrazione (API + DB di test) | Endpoint reali su un PostgreSQL vero avviato in un container usa e getta: transazioni, vincoli (una sola adozione attiva), pagamenti simultanei, migrazioni | Jest + Supertest + Testcontainers |
-| Autorizzazione (AC negativi) | Per ogni endpoint protetto: utente non autenticato (401), ruolo sbagliato (403), dato di un altro (403) | Jest + Supertest, test generati da una tabella ricavata dalla matrice del cap. 13.2 |
+| Autorizzazione (AC negativi) | Per ogni endpoint protetto: utente non autenticato (401), ruolo sbagliato (403), dato di un altro (404) | Jest + Supertest, test generati da una tabella ricavata dalla matrice del cap. 13.2 |
 | Collezione Postman | I contratti del cap. 11.2 e un test per ogni AC negativo del capitolo 5 | Postman, eseguita nel CI con Newman |
 | End-to-end | I percorsi principali del capitolo 4.2: ospite → registrazione → pagamento con Stripe in modalità test; caricamento di un estratto conto; invio dal bot | Playwright (Chromium) |
 | Accessibilità | Pagine dei sostenitori (NFR-10) | axe-core dentro Playwright |
@@ -2045,7 +2047,7 @@ Il gestionale arriva sulla VPS Hostinger dell’associazione come insieme di con
 3. **Importazione iniziale** (M7) dei padrini da VERIF!CO e del primo villaggio (FR-STO-01, DIP-16, DIP-17).
 4. **Apertura graduale:** Stripe in modalità live, link promozionale e vetrina ai primi sostenitori; poi a tutti. Il gruppo WhatsApp resta attivo durante il passaggio.
 
-**Monitoraggio dopo il rilascio.** UptimeRobot controlla ogni 5 minuti l’endpoint di salute e avvisa via email (NFR-03); il worker segnala disco e memoria oltre l’80% e i backup non riusciti; le anomalie di dati compaiono nella vista d’insieme (NFR-17).
+**Monitoraggio dopo il rilascio.** UptimeRobot controlla ogni 5 minuti `GET /api/v1/salute` (il servizio risponde) e `GET /api/v1/salute/lavori` (il worker è attivo) e avvisa via email (NFR-03): con il worker fermo il gestionale non può spedire email da solo; il worker segnala disco e memoria oltre l’80% e i backup non riusciti; le anomalie di dati compaiono nella vista d’insieme (NFR-17).
 
 # Terza parte · Tempi e valutazione
 
