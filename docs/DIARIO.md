@@ -1730,3 +1730,15 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 
 **Verifica**
 - Unitari 1262, e2e 217: tutti superati.
+
+## 29/12/2026 – Il gestionale è già online dal 24 dicembre
+
+**Scoperto**
+- https://gestionale.effataitalia.it risponde con la versione 0.2.0, rilasciata da GitHub il 24/12. Il diario di quel giorno non lo riportava, e gli elenchi successivi davano la pubblicazione ancora da fare.
+- Già pronti: sottodominio (DIP-06), certificato, collegamento fra GitHub e server. La chiave di Brevo esiste già.
+- Il server accetta solo chiavi SSH. Quella del PC Windows non vale più.
+
+**Aperto**
+- Per la prossima versione serve `CHIAVE_LINK_FIRMATI` nel `.env` del server: senza, il rilascio si ferma e resta attiva la 0.2.0.
+- La 0.2.0 non può scrivere foto e documenti: corretto nel codice, da portare online.
+- Al primo accesso dal Mac: confermare chi ha chiuso gli accessi e ridare l'ingresso al PC Windows.
