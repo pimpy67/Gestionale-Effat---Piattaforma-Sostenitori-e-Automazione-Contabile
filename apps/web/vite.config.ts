@@ -10,7 +10,7 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      "/api": "http://localhost:3000",
+      "/api": process.env.API_LOCALE ?? "http://localhost:3000",
     },
   },
   build: {
@@ -24,6 +24,7 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    include: ["src/**/*.test.{ts,tsx}"], // le prove di accessibilità girano con Playwright
     setupFiles: ["./src/test/preparazione.ts"],
   },
 });

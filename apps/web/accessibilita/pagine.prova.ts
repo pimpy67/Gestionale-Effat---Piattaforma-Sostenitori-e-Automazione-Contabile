@@ -1,0 +1,58 @@
+import { readFileSync } from "node:fs";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const WCAG_21_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+
+// Il file scritto da postman/dati-di-prova.cjs.
+const file = process.env.DATI_DI_PROVA;
+if (!file) throw new Error("Manca DATI_DI_PROVA: il file scritto da postman/dati-di-prova.cjs.");
+const dati = Object.fromEntries((JSON.parse(readFileSync(file, "utf8")) as { values: { key: string; value: string }[] }).values.map((v) => [v.key, v.value]));
+
+const PUBBLICHE = ["/", "/benvenuto", "/accesso", "/registrazione", "/password-dimenticata", "/informativa-privacy", "/ospite", "/conferma-email", "/conferma-nuova-email", "/nuova-password"];
+const RISERVATE = [
+  "/vetrina", `/vetrina/${dati.richiestaAperta}`, "/carrello", "/dona", "/pagamento", "/area-riservata", "/profilo", "/crediti",
+  "/donazioni", `/donazioni/${dati.impegnoAltrui}`, `/sostegni/${dati.bambinoAdottato}`, `/sostegni/aiuti/${dati.interventoAltrui}`,
+];
+
+// Testi sotto i 16 px (NFR-10) e pagine che scorrono di lato: axe non li controlla.
+const misure = () => {
+  const pagina = [...document.querySelectorAll(".ion-page:not(.ion-page-hidden)")].pop()!;
+  const piccoli = new Set<string>();
+  const testi = document.createTreeWalker(pagina, NodeFilter.SHOW_TEXT);
+  while (testi.nextNode()) {
+    const testo = testi.currentNode.textContent!.trim();
+    const elemento = testi.currentNode.parentElement!;
+    if (!testo || !elemento.offsetParent || elemento.closest(".solo-lettori, style")) continue;
+    const misura = parseFloat(getComputedStyle(elemento).fontSize);
+    if (misura < 16) piccoli.add(`${misura}px: ${testo.slice(0, 40)}`);
+  }
+  return { piccoli: [...piccoli], scorreDiLato: [...pagina.querySelectorAll("ion-content")].some((c) => c.scrollWidth > c.clientWidth + 1) };
+};
+
+async function controlla(page: Page, percorso: string) {
+  await test.step(percorso, async () => {
+    await page.goto(percorso);
+    const visibile = page.locator(".ion-page:not(.ion-page-hidden)").last();
+    await expect(visibile.locator("h1").first(), `${percorso}: la pagina si apre`).toBeVisible();
+    await expect(visibile.locator(".caricamento-pagina")).toHaveCount(0);
+    await page.waitForLoadState("networkidle");
+    // Senza questo controllo una pagina riservata che rimanda all'accesso passerebbe per buona.
+    expect(new URL(page.url()).pathname, "resta sulla pagina chiesta").toBe(percorso);
+
+    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze();
+    expect.soft(violations.map((v) => `${v.id}: ${v.help} → ${v.nodes.map((n) => n.html.slice(0, 160)).join(" | ")}`), `${percorso}: WCAG 2.1 AA`).toEqual([]);
+    expect.soft(await page.evaluate(misure), `${percorso}: testi e larghezza`).toEqual({ piccoli: [], scorreDiLato: false });
+  });
+}
+
+test("pagine pubbliche", async ({ page }) => {
+  for (const percorso of PUBBLICHE) await controlla(page, percorso);
+});
+
+test("pagine del sostenitore", async ({ page, context, baseURL }, info) => {
+  // Il cookie si usa una volta sola e cambia a ogni pagina: ogni formato ha il suo.
+  const value = info.project.name === "telefono" ? dati.rinnovoTelefono! : dati.rinnovoComputer!;
+  await context.addCookies([{ name: "effata_rinnovo", value, domain: new URL(baseURL!).hostname, path: "/api/v1/auth", httpOnly: true, secure: true, sameSite: "Strict" }]);
+  for (const percorso of RISERVATE) await controlla(page, percorso);
+});

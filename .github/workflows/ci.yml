@@ -167,3 +167,60 @@ jobs:
 
       - name: Build
         run: npx vite build
+
+  accessibilita:
+    name: Accessibilità delle pagine dei sostenitori (NFR-10)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: effata
+          POSTGRES_PASSWORD: solo-per-la-ci
+          POSTGRES_DB: effata
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U effata -d effata"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Valori di prova, validi solo in questo job, come nel job dell'API.
+    env:
+      DATABASE_URL: postgresql://effata:solo-per-la-ci@localhost:5432/effata?schema=public
+      APP_URL: http://localhost:4174
+      JWT_SEGRETO: ci-chiave-di-firma-dei-token-solo-per-i-test
+      TOTP_CHIAVE: ci-chiave-del-segreto-totp-solo-per-i-test
+      CHIAVE_LINK_FIRMATI: ci-chiave-dei-link-firmati-solo-per-i-test
+      ASSOCIAZIONE_IBAN: IT00X0000000000000000000000
+      NODE_ENV: test
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Dipendenze
+        run: npm ci
+
+      - name: Browser di prova
+        working-directory: apps/web
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Database, API e app web
+        run: |
+          (cd apps/api && npx prisma generate && npx prisma migrate deploy)
+          npm run api:build
+          npm run web:build
+
+      - name: WCAG 2.1 AA, testi di almeno 16 px, niente scorrimento di lato
+        run: |
+          export DATI_DI_PROVA="$RUNNER_TEMP/dati.json"
+          node postman/dati-di-prova.cjs "$DATI_DI_PROVA"
+          npm run web:accessibilita

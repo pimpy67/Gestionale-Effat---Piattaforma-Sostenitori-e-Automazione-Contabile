@@ -1637,3 +1637,21 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 
 **Verifica**
 - Postman 454 controlli su 454; e2e 214 su 214 con un database solo.
+
+## 29/12/2026 – Accessibilità controllata a ogni push (NFR-10, cap. 14.3)
+
+**Fatto**
+- Prove in `apps/web/accessibilita/` con axe-core dentro Playwright: 22 pagine del pubblico e del sostenitore, su telefono e computer. Controllano WCAG 2.1 AA, testi di almeno 16 px e che niente scorra di lato.
+- Ci sono anche le pagine di dettaglio mai provate prima: bambino sostenuto, aiuto, donazione e credito.
+- In GitHub è un controllo a parte, con un suo database e i dati finti della collezione Postman.
+
+**Difetto trovato e corretto**
+- Nella pagina iniziale lo stato del server era scritto a 14 px.
+
+**Limiti**
+- Le pagine del bambino e dell'aiuto sono provate senza foto. I controlli automatici non sostituiscono la prova con tre sostenitori sopra i 60 anni.
+- Le pagine dell'amministrazione non sono comprese: il PRD chiede quelle dei sostenitori.
+
+**Verifica**
+- Guastando apposta i colori, la prova segnala l'errore. Senza guasto: accessibilità 4 su 4, Postman 454 su 454, test web 184 su 184.
+- I controlli di GitHub sull'invio precedente (24d1f28) sono tutti verdi.

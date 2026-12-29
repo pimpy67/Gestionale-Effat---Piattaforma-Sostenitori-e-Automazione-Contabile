@@ -43,7 +43,8 @@
 html {
   font-size: 16px;
 }
-ion-content {
+ion-content,
+ion-content ion-note {
   font-size: 1rem;
 }
 /* Ionic scrive più in piccolo pulsanti, aiuti ed etichette dei campi. */

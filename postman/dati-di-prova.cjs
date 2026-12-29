@@ -63,9 +63,14 @@ async function main() {
     const linkScaduto = "link-di-prova-scaduto";
     await db.tokenMonouso.create({ data: { utente_id: laura.id, scopo: "conferma_email", hash_token: impronta(linkScaduto), scade_il: new Date(oggi.getTime() - 1000) } });
 
+    await db.carrello.create({ data: { utente_id: marco.id, richiesta_id: aperta.id, importo_centesimi: 18000 } });
+
+    const rinnovo = async (u) => (await app.get(ServizioSessioni).apriPerUtente(await app.get(RepositoryUtenti).trovaPerId(u.id))).tokenRinnovo;
     const token = async (u) => (await app.get(ServizioSessioni).apriPerUtente(await app.get(RepositoryUtenti).trovaPerId(u.id))).tokenAccesso;
     const valori = {
       tokenAmministratore: await token(anna), tokenVolontario: await token(vera), tokenVolontarioSenzaPermessi: await token(vito), tokenSostenitore: await token(laura), tokenBotSbagliato: "sbagliato",
+      // Marco ha donazioni, un'adozione, un credito e il carrello pieno: con lui si provano le pagine (apps/web/accessibilita).
+      rinnovoTelefono: await rinnovo(marco), rinnovoComputer: await rinnovo(marco),
       amministratore: anna.id, emailRegistrata: laura.email, padrino: padrino.id, famiglia: famiglia.id, bambinoAdottato: grace.codice, bambinoAdottatoId: adozione.bambino_id,
       richiestaPagata: pagata.id, richiestaAperta: aperta.codice, bozzaSenzaConsenso: bozzaSenzaConsenso.id, bozzaBambinoUscito: bozzaBambinoUscito.id,
       interventoAltrui: altrui.id, prova: altrui.prove[0].id, interventoInCarico: inCarico.id, impegnoAltrui: impegno.id, creditoMio: creditoMio.id, creditoAltrui: creditoAltrui.id, linkScaduto,
