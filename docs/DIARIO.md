@@ -1513,13 +1513,13 @@ Il bot di prova è una copia separata: quello in uso dall'associazione non è st
 - Bambino senza aiuti pagati in attesa di prove: le foto vanno nella scheda come aggiornamento, come prima, e ora l'amministratore trova una segnalazione in "Da controllare". Il riepilogo del bot lo dice al volontario prima dell'invio.
 - Famiglia senza aiuti pagati: l'invio si ferma, come prima, e viene registrato come rifiutato, con la segnalazione.
 - È il gestionale a verificare che non ci siano aiuti pagati. Lo stesso caso non crea segnalazioni doppie finché la prima è aperta. Nel testo ci sono il codice e il nome del volontario, mai quello del bambino.
+- In un aggiornamento il bot chiede di ogni PDF se è una pagella. Se non lo è (per esempio una ricevuta) non lo manda, perché nella scheda lo vedrebbe il padrino, e dice di darlo all'amministratore.
 
 **Da confermare**
 - Per il bambino serve anche il permesso di aggiornare le schede: chi può solo caricare le prove riceve un rifiuto, segnalato all'amministratore.
-- In un aggiornamento ogni PDF viene salvato come pagella, visibile al padrino. In questo caso potrebbe essere una ricevuta.
 
 **Resta**
 - Prova di Andrea con il Telegram vero, non ancora fatta.
 
 **Verifica**
-- Bot 167 su 167; gestionale: unit API 1186, web 171, e2e 185 su 185. Codice vero del bot provato su una copia del gestionale, con il bambino e con la famiglia.
+- Bot 167 su 167; gestionale: unit API 1186, web 171, e2e 185 su 185. Codice vero del bot provato su una copia del gestionale, con il bambino e con la famiglia. Domanda sui PDF: giro di 10 passaggi con Telegram e AI finti, tutti riusciti.
