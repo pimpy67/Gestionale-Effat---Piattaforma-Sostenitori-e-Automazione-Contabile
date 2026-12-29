@@ -91,11 +91,17 @@ export class PuliziaDati {
     return trovati.length;
   }
 
-  // Famiglie senza più figli nel programma, con l'ultimo uscito da 10 anni: via tutore, villaggio e modulo di consenso.
+  // Famiglie senza più figli nel programma: 10 anni dall'uscita dell'ultimo e dall'ultimo aiuto, senza richieste in corso.
+  // Via tutore, villaggio e modulo di consenso.
   // Anche le foto e le storie della famiglia, perché mostrano i bambini. Restano codice, distretto e aiuti.
   private async famiglie(prima: Date): Promise<number> {
     const trovate = await this.prisma.famiglia.findMany({
-      where: { genitore_tutore: { not: ANONIMO }, bambini: { some: {}, every: { stato: "uscito", uscito_il: { lt: prima } } } },
+      where: {
+        genitore_tutore: { not: ANONIMO },
+        bambini: { some: {}, every: { stato: "uscito", uscito_il: { lt: prima } } },
+        interventi: { none: { OR: [{ creato_il: { gte: prima } }, { rendicontato_il: { gte: prima } }] } },
+        richieste: { none: { stato: { in: ["aperta", "sostenuta"] } } },
+      },
       select: { id: true, moduli_consenso: { select: { id: true, percorso_file: true } }, contenuti: { select: { id: true, percorso_file: true } } },
     });
     for (const { id, moduli_consenso, contenuti } of trovate) {

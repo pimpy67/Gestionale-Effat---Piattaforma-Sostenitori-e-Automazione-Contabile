@@ -1714,3 +1714,19 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 
 **Verifica**
 - Unitari 1262, e2e 217 con un database solo, web 185, Postman 458 controlli, accessibilità 4 su 4: tutti superati.
+
+## 29/12/2026 – PRD v3.11: famiglie ancora aiutate
+
+**Decisione di Andrea**
+- I dati della famiglia si cancellano quando sono passati 10 anni sia dall'uscita dell'ultimo figlio sia dall'ultimo aiuto (NFR-09).
+
+**Fatto**
+- Pulizia notturna aggiornata. L'ultimo aiuto è la data più recente fra pagamento e rendicontazione. Se la famiglia ha una richiesta in catalogo o già sostenuta ma non chiusa, non si cancella niente.
+- PRD v3.10 e codice collegato inviati a GitHub, controlli verdi.
+- Nel quaderno c'è l'elenco di cosa serve per pubblicare sul server e di chi lo fa.
+
+**Aperto**
+- Bloccano la pubblicazione: sottodominio (DIP-06), sicurezza del server (Allegato C), chiave di Brevo (DIP-05).
+
+**Verifica**
+- Unitari 1262, e2e 217: tutti superati.
