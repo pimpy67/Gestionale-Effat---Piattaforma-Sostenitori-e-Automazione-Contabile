@@ -1550,7 +1550,20 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - File CSV e filtro per periodo anche negli elenchi che c'erano già.
 
 **Deciso da Andrea**
-- Importazione dell'estratto conto, abbinamento dei bonifici e file per VERIF!CO si fanno alla fine, come extra: per un po' l'associazione continua a mano. DIP-01 e DIP-12 non sono più urgenti. Il PRD li prevede ancora nella fase 1: la modifica è da proporre ad Andrea.
+- Importazione dell'estratto conto, abbinamento dei bonifici e file per VERIF!CO si fanno alla fine, come extra: per un po' l'associazione continua a mano. DIP-01 e DIP-12 non sono più urgenti. Il PRD è aggiornato con la v3.9.
 
 **Verifica**
 - Unit API 1191 su 1191, web 176 su 176, e2e 194 su 194 in due gruppi (118 e 76). Pagine aperte in Chrome su una copia dei dati di prova, con amministratrice e volontaria: nessun errore.
+
+## 29/12/2026 – PRD v3.9 e conferma a mano dei bonifici (AMM-04 AC-10, FR-DON-02)
+
+**Fatto**
+- PRD v3.9, approvato da Andrea: estratto conto, file mensile del calendario solidale e file per VERIF!CO sono un extra finale (cap. 17.2).
+- L'amministratore conferma un bonifico dichiarato quando lo vede sul conto. Prima un bonifico poteva diventare "confermato" solo con l'importazione, che non c'è ancora. Dopo la conferma la donazione non si annulla più, e la pagina lo dice prima.
+- Tolto dalle Scadenze il promemoria dell'estratto conto: torna con l'importazione.
+
+**Da ricordare**
+- AMM-04 e AMM-06 sono storie principali del PRD validato: conviene avvisare il docente che si fanno per ultime.
+
+**Verifica**
+- Unit API 1190 su 1190, web 177 su 177, e2e 194 su 194 in due gruppi (118 e 76).
