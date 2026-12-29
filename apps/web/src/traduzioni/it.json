@@ -1248,5 +1248,10 @@
     "aiuti": "Aiuti",
     "richieste": "Richieste create",
     "tipo": "Tipo di aiuto"
+  },
+  "nonScaricata": {
+    "titolo": "Pagina non scaricata",
+    "testo": "Non siamo riusciti ad aprire la pagina. Controlla la connessione e riprova.",
+    "riprova": "Riprova"
   }
 }

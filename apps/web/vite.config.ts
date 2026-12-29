@@ -13,6 +13,15 @@ export default defineConfig({
       "/api": "http://localhost:3000",
     },
   },
+  build: {
+    rolldownOptions: {
+      treeshake: {
+        // Ionic non dichiara che i componenti si possono scartare: senza questa regola entrerebbero tutti,
+        // anche calendario e menu che non usiamo, cioè metà del peso dell'app (NFR-11).
+        moduleSideEffects: [{ test: /@ionic\/core\/components\/ion-[\w-]+\.js$/, sideEffects: false }],
+      },
+    },
+  },
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test/preparazione.ts"],
