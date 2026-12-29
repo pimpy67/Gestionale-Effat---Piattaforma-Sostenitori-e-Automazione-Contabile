@@ -62,7 +62,7 @@ export class ScadenzeRisposta {
   @ApiProperty({ type: [ScadenzaRisposta] }) scadenze!: ScadenzaRisposta[];
 }
 export class RigaVoceRisposta {
-  @ApiProperty({ type: String, nullable: true, enum: ["utente", "bambino", "famiglia", "intervento", "richiesta"], description: "La scheda da aprire" }) tipo!: string | null;
+  @ApiProperty({ type: String, nullable: true, enum: ["persona", "bambino", "famiglia", "intervento", "richiesta"], description: "La scheda da aprire" }) tipo!: string | null;
   @ApiProperty({ type: String, nullable: true }) id!: string | null;
   @ApiProperty() titolo!: string;
   @ApiProperty({ type: String, nullable: true }) dettaglio!: string | null;

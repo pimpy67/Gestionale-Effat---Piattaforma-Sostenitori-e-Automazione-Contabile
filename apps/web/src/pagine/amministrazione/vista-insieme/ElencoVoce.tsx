@@ -13,7 +13,7 @@ import { useInvio } from "../../../servizi/useInvio";
 import { useLettura } from "../../../servizi/useLettura";
 
 type Riga = Schemi["RigaVoceRisposta"];
-const SCHEDE = { utente: "utenti", bambino: "bambini", famiglia: "famiglie", intervento: "interventi", richiesta: "richieste" } as const;
+export const SCHEDE = { persona: "persone", bambino: "bambini", famiglia: "famiglie", intervento: "interventi", richiesta: "richieste" } as const;
 const CON_PERIODO = ["donazioni_confermate", "donazioni_dichiarate", "cassa_sostegno", "invii_rifiutati"];
 
 // L'elenco che sta dietro a un numero della vista d'insieme, da aprire o da scaricare (AMM-07 AC-05).

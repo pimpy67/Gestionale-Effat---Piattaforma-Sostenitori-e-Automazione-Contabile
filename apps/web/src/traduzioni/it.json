@@ -897,6 +897,72 @@
     },
     "chiudi": "Chiudi o riaffida"
   },
+  "ricerca": {
+    "titolo": "Cerca una persona",
+    "campo": "Nome, email, codice fiscale o IBAN; per un beneficiario nome o codice",
+    "cerca": "Cerca",
+    "vuoto": "Nessun risultato.",
+    "tipi": {
+      "persona": "Persone",
+      "bambino": "Bambini",
+      "famiglia": "Famiglie"
+    }
+  },
+  "persona": {
+    "titolo": "Situazione",
+    "telefono": "Telefono",
+    "provincia": "Provincia",
+    "codiceFiscale": "Codice fiscale",
+    "aventeDiritto": "Detrazione a nome di",
+    "iban": "IBAN",
+    "ruoli": "Ruoli",
+    "senzaAccount": "Non ha un account",
+    "padrinoStorico": "padrino storico",
+    "archiviato": "archiviato",
+    "account": "Apri l'account",
+    "donazioni": "Donazioni ({{count}})",
+    "adozioni": "Adozioni ({{count}})",
+    "interventi": "Aiuti sostenuti ({{count}})",
+    "crediti": "Crediti solidali ({{count}})",
+    "comunicazioni": "Email inviate ({{count}})",
+    "nessuno": "Nessun dato.",
+    "ultime": "Si vedono le ultime {{quante}}.",
+    "attiva": "attiva dal {{data}}",
+    "chiusa": "chiusa il {{data}}",
+    "creditoStati": {
+      "attivo": "Attivo, scade il {{data}}",
+      "usato": "Usato",
+      "scaduto": "Scaduto il {{data}}"
+    },
+    "emailStati": {
+      "in_coda": "in partenza",
+      "inviata": "inviata",
+      "errore": "non consegnata"
+    },
+    "modelli": {
+      "conferma-email": "Conferma dell'email",
+      "registrazione-gia-presente": "Registrazione già presente",
+      "recupero-password": "Recupero della password",
+      "conferma-nuova-email": "Conferma della nuova email",
+      "avviso-cambio-email": "Avviso di cambio email",
+      "cancellazione-richiesta": "Richiesta di cancellazione ricevuta",
+      "accesso-ospite": "Accesso come ospite",
+      "promemoria-ospite": "Promemoria per l'ospite",
+      "ospite-gia-registrato": "Ospite già registrato",
+      "istruzioni-bonifico": "Istruzioni per il bonifico",
+      "conferma-donazione": "Conferma della donazione",
+      "promemoria-quietanza": "Promemoria della quietanza",
+      "impegno-decaduto": "Impegno decaduto",
+      "credito-in-scadenza": "Credito in scadenza",
+      "credito-settimanale": "Credito da usare",
+      "preferito-sostenuto": "Un preferito è stato sostenuto",
+      "credito-usato": "Credito usato",
+      "credito-scaduto": "Credito scaduto",
+      "codice-fiscale-cambiato": "Codice fiscale cambiato",
+      "promemoria-rinnovo": "Promemoria del rinnovo",
+      "adozione-chiusa": "Adozione chiusa"
+    }
+  },
   "segnalazioni": {
     "titolo": "Da controllare",
     "nessuna": "Niente da controllare.",

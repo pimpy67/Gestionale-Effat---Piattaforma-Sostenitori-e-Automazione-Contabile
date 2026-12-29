@@ -2072,6 +2072,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ricerca": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Persone e beneficiari; al massimo 20 per tipo */
+        get: operations["PersoneController_cerca"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/persone/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dati, donazioni, adozioni, aiuti, crediti e comunicazioni di una persona */
+        get: operations["PersoneController_situazione"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/salute": {
         parameters: {
             query?: never;
@@ -3393,7 +3427,7 @@ export interface components {
              * @description La scheda da aprire
              * @enum {string|null}
              */
-            tipo: "utente" | "bambino" | "famiglia" | "intervento" | "richiesta" | null;
+            tipo: "persona" | "bambino" | "famiglia" | "intervento" | "richiesta" | null;
             id: string | null;
             titolo: string;
             dettaglio: string | null;
@@ -3424,6 +3458,85 @@ export interface components {
         ScadenzeRisposta: {
             estratto: components["schemas"]["EstrattoAttesoRisposta"];
             scadenze: components["schemas"]["ScadenzaRisposta"][];
+        };
+        TrovatoRisposta: {
+            /** @enum {string} */
+            tipo: "persona" | "bambino" | "famiglia";
+            id: string;
+            titolo: string;
+            dettaglio: string | null;
+        };
+        DonazionePersonaRisposta: {
+            id: string;
+            data: string;
+            stato: string;
+            metodo: string;
+            importoCentesimi: number;
+            voci: string[];
+        };
+        AnnoPersonaRisposta: {
+            anno: number;
+            /** @enum {string} */
+            stato: "in_attesa" | "pagata" | "non_rinnovata";
+        };
+        AdozionePersonaRisposta: {
+            id: string;
+            /** @enum {string} */
+            stato: "attiva" | "chiusa";
+            inizio: string;
+            fine: string | null;
+            motivoChiusura: string | null;
+            nomeBambino: string;
+            codiceBambino: string | null;
+            annualita: components["schemas"]["AnnoPersonaRisposta"][];
+        };
+        InterventoPersonaRisposta: {
+            id: string;
+            titolo: string;
+            beneficiario: string | null;
+            stato: string;
+        };
+        CreditoPersonaRisposta: {
+            id: string;
+            categoria: string;
+            importoCentesimi: number;
+            /** @enum {string} */
+            stato: "attivo" | "usato" | "scaduto";
+            scadeIl: string;
+        };
+        ComunicazionePersonaRisposta: {
+            id: string;
+            /** @example conferma-donazione */
+            modello: string;
+            /** @enum {string} */
+            stato: "in_coda" | "inviata" | "errore";
+            data: string;
+        };
+        SituazioneRisposta: {
+            nome: string;
+            email: string | null;
+            telefono: string | null;
+            provincia: string | null;
+            codiceFiscale: string | null;
+            /** @description Chi porta la donazione in detrazione, se è un'altra persona */
+            aventeDiritto: string | null;
+            iban: string[];
+            padrinoStorico: boolean;
+            archiviato: boolean;
+            /** @description Vuoto se non ha un account */
+            utenteId: string | null;
+            ruoli: string[];
+            /** @description Le ultime 100 */
+            donazioni: components["schemas"]["DonazionePersonaRisposta"][];
+            totaleDonazioni: number;
+            adozioni: components["schemas"]["AdozionePersonaRisposta"][];
+            /** @description Gli ultimi 100 */
+            interventi: components["schemas"]["InterventoPersonaRisposta"][];
+            totaleInterventi: number;
+            crediti: components["schemas"]["CreditoPersonaRisposta"][];
+            /** @description Le ultime 100 */
+            comunicazioni: components["schemas"]["ComunicazionePersonaRisposta"][];
+            totaleComunicazioni: number;
         };
         StatoSalute: Record<string, never>;
     };
@@ -7392,6 +7505,55 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ScadenzeRisposta"];
                 };
+            };
+        };
+    };
+    PersoneController_cerca: {
+        parameters: {
+            query: {
+                /** @description Nome, email, codice fiscale o IBAN; per un beneficiario nome o codice */
+                testo: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrovatoRisposta"][];
+                };
+            };
+        };
+    };
+    PersoneController_situazione: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SituazioneRisposta"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -6485,6 +6485,87 @@
         ]
       }
     },
+    "/api/v1/ricerca": {
+      "get": {
+        "operationId": "PersoneController_cerca",
+        "parameters": [
+          {
+            "name": "testo",
+            "required": true,
+            "in": "query",
+            "description": "Nome, email, codice fiscale o IBAN; per un beneficiario nome o codice",
+            "schema": {
+              "minLength": 2,
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TrovatoRisposta"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Persone e beneficiari; al massimo 20 per tipo",
+        "tags": [
+          "vista-insieme"
+        ]
+      }
+    },
+    "/api/v1/persone/{id}": {
+      "get": {
+        "operationId": "PersoneController_situazione",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SituazioneRisposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dati, donazioni, adozioni, aiuti, crediti e comunicazioni di una persona",
+        "tags": [
+          "vista-insieme"
+        ]
+      }
+    },
     "/api/v1/salute": {
       "get": {
         "operationId": "SaluteController_controlla",
@@ -10778,7 +10859,7 @@
             "type": "string",
             "nullable": true,
             "enum": [
-              "utente",
+              "persona",
               "bambino",
               "famiglia",
               "intervento",
@@ -10910,6 +10991,338 @@
         "required": [
           "estratto",
           "scadenze"
+        ]
+      },
+      "TrovatoRisposta": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "persona",
+              "bambino",
+              "famiglia"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "titolo": {
+            "type": "string"
+          },
+          "dettaglio": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "tipo",
+          "id",
+          "titolo",
+          "dettaglio"
+        ]
+      },
+      "DonazionePersonaRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string"
+          },
+          "stato": {
+            "type": "string"
+          },
+          "metodo": {
+            "type": "string"
+          },
+          "importoCentesimi": {
+            "type": "number"
+          },
+          "voci": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "data",
+          "stato",
+          "metodo",
+          "importoCentesimi",
+          "voci"
+        ]
+      },
+      "AnnoPersonaRisposta": {
+        "type": "object",
+        "properties": {
+          "anno": {
+            "type": "number"
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "in_attesa",
+              "pagata",
+              "non_rinnovata"
+            ]
+          }
+        },
+        "required": [
+          "anno",
+          "stato"
+        ]
+      },
+      "AdozionePersonaRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "attiva",
+              "chiusa"
+            ]
+          },
+          "inizio": {
+            "type": "string"
+          },
+          "fine": {
+            "type": "string",
+            "nullable": true
+          },
+          "motivoChiusura": {
+            "type": "string",
+            "nullable": true
+          },
+          "nomeBambino": {
+            "type": "string"
+          },
+          "codiceBambino": {
+            "type": "string",
+            "nullable": true
+          },
+          "annualita": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnnoPersonaRisposta"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "stato",
+          "inizio",
+          "fine",
+          "motivoChiusura",
+          "nomeBambino",
+          "codiceBambino",
+          "annualita"
+        ]
+      },
+      "InterventoPersonaRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "titolo": {
+            "type": "string"
+          },
+          "beneficiario": {
+            "type": "string",
+            "nullable": true
+          },
+          "stato": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "titolo",
+          "beneficiario",
+          "stato"
+        ]
+      },
+      "CreditoPersonaRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "importoCentesimi": {
+            "type": "number"
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "attivo",
+              "usato",
+              "scaduto"
+            ]
+          },
+          "scadeIl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "categoria",
+          "importoCentesimi",
+          "stato",
+          "scadeIl"
+        ]
+      },
+      "ComunicazionePersonaRisposta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "modello": {
+            "type": "string",
+            "example": "conferma-donazione"
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "in_coda",
+              "inviata",
+              "errore"
+            ]
+          },
+          "data": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "modello",
+          "stato",
+          "data"
+        ]
+      },
+      "SituazioneRisposta": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "telefono": {
+            "type": "string",
+            "nullable": true
+          },
+          "provincia": {
+            "type": "string",
+            "nullable": true
+          },
+          "codiceFiscale": {
+            "type": "string",
+            "nullable": true
+          },
+          "aventeDiritto": {
+            "type": "string",
+            "nullable": true,
+            "description": "Chi porta la donazione in detrazione, se è un'altra persona"
+          },
+          "iban": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "padrinoStorico": {
+            "type": "boolean"
+          },
+          "archiviato": {
+            "type": "boolean"
+          },
+          "utenteId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Vuoto se non ha un account"
+          },
+          "ruoli": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "donazioni": {
+            "description": "Le ultime 100",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DonazionePersonaRisposta"
+            }
+          },
+          "totaleDonazioni": {
+            "type": "number"
+          },
+          "adozioni": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdozionePersonaRisposta"
+            }
+          },
+          "interventi": {
+            "description": "Gli ultimi 100",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InterventoPersonaRisposta"
+            }
+          },
+          "totaleInterventi": {
+            "type": "number"
+          },
+          "crediti": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreditoPersonaRisposta"
+            }
+          },
+          "comunicazioni": {
+            "description": "Le ultime 100",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComunicazionePersonaRisposta"
+            }
+          },
+          "totaleComunicazioni": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "nome",
+          "email",
+          "telefono",
+          "provincia",
+          "codiceFiscale",
+          "aventeDiritto",
+          "iban",
+          "padrinoStorico",
+          "archiviato",
+          "utenteId",
+          "ruoli",
+          "donazioni",
+          "totaleDonazioni",
+          "adozioni",
+          "interventi",
+          "totaleInterventi",
+          "crediti",
+          "comunicazioni",
+          "totaleComunicazioni"
         ]
       },
       "StatoSalute": {

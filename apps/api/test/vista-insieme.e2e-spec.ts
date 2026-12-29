@@ -163,6 +163,50 @@ describe("vista d'insieme (AMM-07, FR-DASH-01)", () => {
     await request(http).get("/api/v1/scadenze").set("Authorization", volontario).expect(403);
   });
 
+  it("ricerca una persona per nome, email, codice fiscale o IBAN, e un beneficiario per nome o codice (FR-REP-02)", async () => {
+    const cerca = async (testo: string) => (await request(http).get("/api/v1/ricerca").query({ testo }).set("Authorization", admin).expect(200)).body.map((x: { id: string }) => x.id);
+    const n = ++numero;
+    const email = `cerca${n}@esempio.invalid`;
+    const u = await prisma.utente.create({ data: { nome: "Teresa", cognome: `Q${corsa}`, email, hash_password: "x", ruoli: { create: { ruolo: "sostenitore" } } } });
+    const cf = `TST${n}`;
+    const s = await prisma.sostenitore.create({ data: { utente_id: u.id, nome: "Teresa", cognome: `Q${corsa}`, email, codice_fiscale: cf, iban: { create: { iban: `IT60X${n}` } } } });
+    const famiglia = await prisma.famiglia.create({ data: { codice: `FAM-${n}`, genitore_tutore: `Akello ${corsa}`, villaggio: "V", distretto: "Lira" } });
+    const b = await prisma.bambino.create({ data: { codice: `BAM-${n}`, nome: `Okello${corsa}`, data_nascita: new Date("2018-05-09"), famiglia_id: famiglia.id, villaggio: "V" } });
+    for (const testo of [`teresa q${corsa}`, email.toUpperCase(), cf.toLowerCase(), `IT60 X${String(n).slice(0, 4)} ${String(n).slice(4)}`]) expect([testo, await cerca(testo)]).toEqual([testo, [s.id]]);
+    expect(await cerca(`okello${corsa}`)).toEqual([b.codice]);
+    expect(await cerca(`bam-${n}`)).toEqual([b.codice]);
+    expect(await cerca(`akello ${corsa}`)).toEqual([famiglia.id]);
+    expect(await cerca("%%%")).toEqual([]);
+    await request(http).get("/api/v1/ricerca?testo=a").set("Authorization", admin).expect(400);
+    for (const chi of [volontario, sostenitore]) {
+      await request(http).get("/api/v1/ricerca?testo=teresa").set("Authorization", chi).expect(403);
+      await request(http).get(`/api/v1/persone/${s.id}`).set("Authorization", chi).expect(403);
+    }
+
+    // La situazione completa, uguale con l'id del sostenitore e con quello dell'account.
+    const cat = await prisma.categoria.create({ data: { nome: `Ric ${n}`, tipo: "richiesta_personale", capitolo_id: await capitolo(`Vista ${corsa}`) } });
+    const intervento = await prisma.intervento.create({ data: { categoria_id: cat.id, bambino_id: b.id, costo_centesimi: 100 } });
+    const quota = { capitolo_id: cat.capitolo_id, categoria_id: cat.id, importo_centesimi: 100 };
+    const d = await prisma.donazione.create({ data: { sostenitore_id: s.id, importo_centesimi: 100, metodo: "carta", stato: "confermata", pagata_il: new Date(), quote: { create: { ...quota, intervento_id: intervento.id } } }, include: { quote: true } });
+    await prisma.donazione.create({ data: { sostenitore_id: s.id, importo_centesimi: 100, metodo: "bonifico", stato: "impegno", pagata_il: new Date(0), quote: { create: quota } } });
+    await prisma.creditoSolidale.create({ data: { donazione_id: d.id, quota_donazione_id: d.quote[0]!.id, categoria_id: cat.id, importo_centesimi: 100, scade_il: new Date() } });
+    await prisma.adozione.create({ data: { sostenitore_id: s.id, bambino_id: b.id, importo_annuale_centesimi: 18000, inizio: new Date("2026-03-01"), annualita: { create: { anno: 2026, importo_centesimi: 18000, stato: "pagata" } } } });
+    await prisma.emailInviata.createMany({ data: [{ utente_id: u.id, indirizzo: email, modello: "conferma-email" }, { sostenitore_id: s.id, indirizzo: email, modello: "conferma-donazione" }] });
+    const { body } = await request(http).get(`/api/v1/persone/${s.id}`).set("Authorization", admin).expect(200);
+    expect(body).toMatchObject({ nome: `Teresa Q${corsa}`, email, codiceFiscale: cf, iban: [`IT60X${n}`], utenteId: u.id, ruoli: ["sostenitore"], totaleDonazioni: 2, totaleInterventi: 1, totaleComunicazioni: 2 });
+    expect(body.donazioni.map((x: { stato: string }) => x.stato)).toEqual(["confermata", "impegno"]);
+    expect(body.adozioni).toEqual([expect.objectContaining({ codiceBambino: b.codice, annualita: [{ anno: 2026, stato: "pagata" }] })]);
+    expect(body.interventi).toEqual([{ id: intervento.id, titolo: `Ric ${n}`, beneficiario: `Okello${corsa} · ${b.codice}`, stato: "pagato" }]);
+    expect(body.crediti).toHaveLength(1);
+    expect((await request(http).get(`/api/v1/persone/${u.id}`).set("Authorization", admin).expect(200)).body).toEqual(body);
+    await request(http).get(`/api/v1/persone/${b.id}`).set("Authorization", admin).expect(404);
+
+    // Chi ha solo l'account si apre lo stesso.
+    const solo = await prisma.utente.create({ data: { nome: "Solo", cognome: `Account${corsa}`, email: `solo${n}@esempio.invalid`, hash_password: "x" } });
+    expect(await cerca(`account${corsa}`)).toEqual([solo.id]);
+    expect((await request(http).get(`/api/v1/persone/${solo.id}`).set("Authorization", admin).expect(200)).body).toMatchObject({ nome: `Solo Account${corsa}`, donazioni: [], iban: [] });
+  });
+
   it("date e voci sbagliate", async () => {
     await leggi("?dal=2026-02-30").expect(400);
     await leggi("?dal=2026-12-31&al=2026-01-01").expect(400);

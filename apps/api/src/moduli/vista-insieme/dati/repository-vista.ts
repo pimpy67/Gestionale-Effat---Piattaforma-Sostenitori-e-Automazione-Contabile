@@ -6,6 +6,7 @@ import { CAPITOLO_CASSA } from "../../donazioni/dati/sostegno";
 import { decadeIl } from "../../donazioni/dominio/impegni";
 import { termineRinnovo } from "../../donazioni/dominio/rinnovi";
 import { limiti, type Periodo } from "../dominio/periodo";
+import { nome, unisci } from "./nomi";
 
 export const GRUPPI = ["controllo", "donazioni", "aiuti", "beneficiari", "persone", "scadenze"] as const;
 export const VOCI = [
@@ -21,7 +22,7 @@ export const SCADENZE = ["impegni_in_attesa", "crediti_attivi", "richieste_senza
 export type Voce = (typeof VOCI)[number];
 
 export interface Riga {
-  tipo: "utente" | "bambino" | "famiglia" | "intervento" | "richiesta" | null; // la scheda che si apre
+  tipo: "persona" | "bambino" | "famiglia" | "intervento" | "richiesta" | null; // la scheda che si apre
   id: string | null;
   titolo: string;
   dettaglio: string | null;
@@ -48,15 +49,6 @@ const PAGATE = { in: ["dichiarata", "confermata"] satisfies StatoDonazione[] };
 const STATI = ["pagato", "in_corso", "realizzato", "rendicontato"] satisfies StatoIntervento[];
 const GIORNI_SENZA_SOSTENITORI = 30;
 const vuota: Riga = { tipo: null, id: null, titolo: "", dettaglio: null, data: null, importoCentesimi: null };
-const unisci = (...parti: (string | null | undefined)[]) => parti.filter(Boolean).join(" · ") || null;
-
-interface Persona {
-  nome: string | null;
-  cognome: string | null;
-  ragione_sociale?: string | null;
-  email: string | null;
-}
-const nome = (p: Persona) => p.ragione_sociale || [p.nome, p.cognome].filter(Boolean).join(" ") || p.email || "—";
 
 @Injectable()
 export class RepositoryVista {
@@ -166,6 +158,8 @@ export class RepositoryVista {
       righe: async (skip: number, take: number) =>
         (await this.prisma.donazione.findMany({ where, include: { sostenitore: true, quote: { select: { capitolo: { select: { nome: true } } } } }, orderBy: [{ pagata_il: "desc" }, { id: "desc" }], skip, take })).map((d) => ({
           ...vuota,
+          tipo: "persona" as const,
+          id: d.sostenitore_id,
           titolo: nome(d.sostenitore),
           dettaglio: unisci(...new Set(d.quote.map((q) => q.capitolo.nome))),
           data: d.pagata_il,
@@ -180,7 +174,7 @@ export class RepositoryVista {
     return {
       conta: () => this.prisma.donazione.count({ where }),
       righe: async (skip: number, take: number) =>
-        (await this.prisma.donazione.findMany({ where, include: { sostenitore: true }, orderBy: [{ creato_il: "asc" }, { id: "asc" }], skip, take })).map((d) => ({ ...vuota, titolo: nome(d.sostenitore), dettaglio: d.sostenitore.email, data: decadeIl(d.creato_il), importoCentesimi: d.importo_centesimi })),
+        (await this.prisma.donazione.findMany({ where, include: { sostenitore: true }, orderBy: [{ creato_il: "asc" }, { id: "asc" }], skip, take })).map((d) => ({ ...vuota, tipo: "persona" as const, id: d.sostenitore_id, titolo: nome(d.sostenitore), dettaglio: d.sostenitore.email, data: decadeIl(d.creato_il), importoCentesimi: d.importo_centesimi })),
     };
   }
 
@@ -207,6 +201,8 @@ export class RepositoryVista {
       righe: async (skip: number, take: number) =>
         (await this.prisma.quotaDonazione.findMany({ where, include: { categoria: true, donazione: { include: { sostenitore: true } } }, orderBy: [{ donazione: { pagata_il: "desc" } }, { id: "desc" }], skip, take })).map((q) => ({
           ...vuota,
+          tipo: "persona" as const,
+          id: q.donazione.sostenitore_id,
           titolo: nome(q.donazione.sostenitore),
           dettaglio: q.categoria?.nome ?? null,
           data: q.donazione.pagata_il,
@@ -222,6 +218,8 @@ export class RepositoryVista {
       righe: async (skip: number, take: number) =>
         (await this.prisma.creditoSolidale.findMany({ where, include: { categoria: true, donazione: { include: { sostenitore: true } } }, orderBy: [{ scade_il: "asc" }, { id: "asc" }], skip, take })).map((c) => ({
           ...vuota,
+          tipo: "persona" as const,
+          id: c.donazione.sostenitore_id,
           titolo: nome(c.donazione.sostenitore),
           dettaglio: c.categoria.nome,
           data: c.scade_il,
@@ -291,7 +289,7 @@ export class RepositoryVista {
     return {
       conta: async () => (await this.prisma.ospite.groupBy({ by: ["email"], where })).length,
       righe: async (salta: number, quante: number) =>
-        (await tutti()).slice(salta, salta + quante).map((o) => ({ ...vuota, ...(o.utente && { tipo: "utente" as const, id: o.utente_id }), titolo: o.utente ? nome(o.utente) : o.email, dettaglio: o.utente ? o.email : null, data: o.creato_il })),
+        (await tutti()).slice(salta, salta + quante).map((o) => ({ ...vuota, ...(o.utente && { tipo: "persona" as const, id: o.utente_id }), titolo: o.utente ? nome(o.utente) : o.email, dettaglio: o.utente ? o.email : null, data: o.creato_il })),
     };
   }
 
@@ -299,7 +297,7 @@ export class RepositoryVista {
     return {
       conta: () => this.prisma.utente.count({ where }),
       righe: async (skip: number, take: number) =>
-        (await this.prisma.utente.findMany({ where, orderBy: [{ cognome: "asc" }, { nome: "asc" }, { id: "asc" }], skip, take })).map((u) => ({ ...vuota, tipo: "utente" as const, id: u.id, titolo: nome(u), dettaglio: u.email, data: u.creato_il })),
+        (await this.prisma.utente.findMany({ where, orderBy: [{ cognome: "asc" }, { nome: "asc" }, { id: "asc" }], skip, take })).map((u) => ({ ...vuota, tipo: "persona" as const, id: u.id, titolo: nome(u), dettaglio: u.email, data: u.creato_il })),
     };
   }
 
@@ -309,7 +307,8 @@ export class RepositoryVista {
       righe: async (skip: number, take: number) =>
         (await this.prisma.sostenitore.findMany({ where, include: { utente: true }, orderBy: [{ cognome: "asc" }, { nome: "asc" }, { id: "asc" }], skip, take })).map((s) => ({
           ...vuota,
-          ...(s.utente_id && { tipo: "utente" as const, id: s.utente_id }),
+          tipo: "persona" as const,
+          id: s.id,
           titolo: nome(s.nome || s.ragione_sociale || !s.utente ? s : s.utente),
           dettaglio: unisci(s.email ?? s.utente?.email, s.padrino_storico ? "padrino storico" : null),
         })),
