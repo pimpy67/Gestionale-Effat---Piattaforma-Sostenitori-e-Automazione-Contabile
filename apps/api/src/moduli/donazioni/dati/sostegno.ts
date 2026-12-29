@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { registra } from "../../../comune/database/registro-modifiche";
 import { oggiInItalia } from "../../famiglie/dominio/uscita";
 import { copiaChecklist } from "../../interventi/dati/checklist";
+import { leggiImpostazioni } from "../../impostazioni/dati/repository-impostazioni";
 import { annoDelPrimoPagamento } from "../dominio/rinnovi";
 
 type Tx = Prisma.TransactionClient;
@@ -28,6 +29,7 @@ export async function sostieni(tx: Tx, richiestaId: string, sostenitoreId: strin
     });
     return { intervento_id: id };
   }
+  const { rinnovo } = await leggiImpostazioni(tx);
   const { annualita } = await tx.adozione.create({
     data: {
       sostenitore_id: sostenitoreId,
@@ -35,7 +37,7 @@ export async function sostieni(tx: Tx, richiestaId: string, sostenitoreId: strin
       richiesta_id: richiesta.id,
       importo_annuale_centesimi: richiesta.costo_centesimi,
       inizio: giorno,
-      annualita: { create: [{ anno: annoDelPrimoPagamento(oggiInItalia(giorno)), importo_centesimi: richiesta.costo_centesimi, stato: "pagata" }] },
+      annualita: { create: [{ anno: annoDelPrimoPagamento(oggiInItalia(giorno), rinnovo), importo_centesimi: richiesta.costo_centesimi, stato: "pagata" }] },
     },
     include: { annualita: true },
   });

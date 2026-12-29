@@ -125,6 +125,20 @@ export class RepositoryRichieste {
     });
   }
 
+  // Le bozze che aspettano l'amministratore, dalla più vecchia: quelle rimandate al volontario no.
+  async daApprovare(quante: number) {
+    const where = { stato: "bozza" as const, nota_rimando: null };
+    const [totale, righe] = await this.prisma.$transaction([
+      this.prisma.richiesta.count({ where }),
+      this.prisma.richiesta.findMany({ where, select: { creato_il: true, categoria: { select: { nome: true } } }, orderBy: [{ creato_il: "asc" }, { id: "asc" }], take: quante }),
+    ]);
+    return { totale, righe };
+  }
+
+  amministratori() {
+    return this.prisma.utente.findMany({ where: { stato: "attivo", ruoli: { some: { ruolo: "amministratore" } } }, select: { id: true, nome: true, email: true } });
+  }
+
   // Con una nota la bozza torna al volontario; con null torna all'amministratore, corretta. null se non è più una bozza.
   segnaRimando(id: string, nota: string | null, autoreId: string): Promise<RichiestaCompleta | null> {
     return this.prisma.$transaction(async (tx) => {

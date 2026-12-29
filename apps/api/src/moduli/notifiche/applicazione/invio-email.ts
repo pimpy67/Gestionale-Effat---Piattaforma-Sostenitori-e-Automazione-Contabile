@@ -10,6 +10,7 @@ export interface EmailDaInviare {
   modello: string; // es. "conferma-email": resta nel registro delle email inviate
   oggetto: string;
   testo: string;
+  valori?: Record<string, string>; // con questi l'email si ricompone nel testo scritto dall'amministratore (FR-IMP-01)
 }
 
 // Usata dai moduli di business: registra l'email e la mette in coda.

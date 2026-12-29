@@ -5,6 +5,7 @@ import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
 import { parole } from "../../../comune/ricerca";
 import { IdentitaCorrente, Permesso, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
+import { RepositoryImpostazioni } from "../../impostazioni/dati/repository-impostazioni";
 import { RepositoryBambini, type BambinoNonSensibile } from "../dati/repository-bambini";
 import { anniCompiuti } from "../dominio/eta";
 import { oggiInItalia } from "../dominio/uscita";
@@ -32,6 +33,7 @@ export class AggiornaSchedaDto extends PickType(AggiornaBambinoDto, ["scuola", "
 export class SchedaBambinoRisposta {
   @ApiProperty({ type: String, example: "BAM-0215" }) codice!: string;
   @ApiProperty({ type: String }) nome!: string;
+  @ApiProperty({ type: String, nullable: true, description: "Per il volontario solo se lo dicono le impostazioni (FR-RUO-04)" }) cognome!: string | null;
   @ApiProperty({ type: Number, example: 8, description: "La data di nascita la vede solo l'amministratore" }) eta!: number;
   @ApiProperty({ type: String }) villaggio!: string;
   @ApiProperty({ type: String }) distretto!: string;
@@ -58,13 +60,18 @@ export class ElencoSchedeRisposta {
 @Ruoli("amministratore", "volontario")
 @Controller("bambini")
 export class BambiniController {
-  constructor(private readonly repository: RepositoryBambini) {}
+  constructor(
+    private readonly repository: RepositoryBambini,
+    private readonly impostazioni: RepositoryImpostazioni,
+  ) {}
+
+  private vedeCognome = async (chi: Identita) => chi.ruoli.includes("amministratore") || (await this.impostazioni.leggi()).cognomeAlVolontario;
 
   @Get()
   @ApiOperation({ summary: "Cerca i bambini per nome, villaggio, codice o codice della famiglia, senza dati sensibili" })
   @ApiOkResponse({ type: ElencoSchedeRisposta })
-  async elenca(@Query() { testo, page, pageSize }: CercaBambiniDto): Promise<ElencoSchedeRisposta> {
-    const { righe, totale } = await this.repository.elenca(parole(testo ?? ""), page, pageSize);
+  async elenca(@IdentitaCorrente() chi: Identita, @Query() { testo, page, pageSize }: CercaBambiniDto): Promise<ElencoSchedeRisposta> {
+    const { righe, totale } = await this.repository.elenca(await this.vedeCognome(chi), parole(testo ?? ""), page, pageSize);
     return { items: righe.map(schedaRisposta), page, pageSize, totalItems: totale };
   }
 
@@ -73,7 +80,7 @@ export class BambiniController {
   @ApiOkResponse({ type: SchedaBambinoRisposta })
   @ApiNotFoundResponse()
   async scheda(@IdentitaCorrente() chi: Identita, @Param("codice") codice: string): Promise<SchedaBambinoRisposta> {
-    return risposta(await this.repository.leggi(codice, chi.id));
+    return risposta(await this.repository.leggi(await this.vedeCognome(chi), codice, chi.id));
   }
 
   @Patch(":codice")
@@ -87,7 +94,7 @@ export class BambiniController {
       throw new ForbiddenException("Nome, data di nascita, villaggio e famiglia li cambia solo l'amministratore, dalla scheda della famiglia.");
     }
     const { scuola, classe, storia } = dati;
-    return risposta(await this.repository.aggiorna(codice, { scuola, classe, storia }, chi.id));
+    return risposta(await this.repository.aggiorna(await this.vedeCognome(chi), codice, { scuola, classe, storia }, chi.id));
   }
 }
 
@@ -100,6 +107,7 @@ function schedaRisposta(b: BambinoNonSensibile): SchedaBambinoRisposta {
   return {
     codice: b.codice!, // l'elenco e la scheda partono sempre dal codice
     nome: b.nome,
+    cognome: b.cognome ?? null,
     eta: anniCompiuti(b.data_nascita.toISOString().slice(0, 10), oggiInItalia(new Date())),
     villaggio: b.villaggio,
     distretto: b.famiglia.distretto,

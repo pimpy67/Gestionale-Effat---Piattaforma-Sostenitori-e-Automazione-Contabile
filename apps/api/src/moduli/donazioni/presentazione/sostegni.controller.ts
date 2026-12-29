@@ -5,6 +5,7 @@ import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
 import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { vetrinaRisposta } from "../../richieste/presentazione/vetrina.controller";
+import { RepositoryImpostazioni } from "../../impostazioni/dati/repository-impostazioni";
 import { ServizioAdozioni } from "../applicazione/servizio-adozioni";
 import { ServizioCrediti } from "../applicazione/servizio-crediti";
 import { ServizioCarta } from "../applicazione/servizio-carta";
@@ -29,6 +30,7 @@ export class SostegniController {
     private readonly donazioni: ServizioDonazioni,
     private readonly carta: ServizioCarta,
     private readonly riepilogo: RepositoryRiepilogo,
+    private readonly impostazioni: RepositoryImpostazioni,
   ) {}
 
   @Get("sostegni")
@@ -36,10 +38,11 @@ export class SostegniController {
   @ApiOkResponse({ type: SostegniRisposta })
   async sostegni(@IdentitaCorrente() chi: Identita): Promise<SostegniRisposta> {
     const adesso = new Date();
+    const regole = await this.impostazioni.leggi();
     const { adozioni, interventi, inAttesa, bambinoDaTrovare } = await this.adozioni.sostegni(chi.id);
     return {
       bambinoDaTrovare,
-      adozioni: adozioni.map((a) => adozioneMia(a, this.adozioni.rinnovabile(a), adesso)),
+      adozioni: adozioni.map((a) => adozioneMia(a, this.adozioni.rinnovabile(a, regole.rinnovo), adesso, regole)),
       interventi: interventi.map((i) => ({ id: i.id, categoria: i.categoria.nome, titolo: i.richiesta?.titolo ?? null, nomeBambino: i.bambino?.nome ?? null, stato: i.stato, dal: i.creato_il.toISOString() })),
       inAttesa: inAttesa.map((q) => ({ id: q.id, categoria: q.categoria!.nome, importoCentesimi: q.importo_centesimi, dal: q.donazione.pagata_il.toISOString() })),
     };
@@ -55,7 +58,7 @@ export class SostegniController {
     if (!regolaAccettata) throw new ErroreValidazione([{ campo: "regolaAccettata", messaggio: "Per donare leggi e accetta “Come funziona la tua donazione”." }]);
     const annualitaId = await this.adozioni.annualitaDaPagare(id, chi.id);
     if (metodo === "carta") return { urlPagamento: await this.carta.paga(chi.id, [{ annualitaId }]) };
-    return { ...donazioneRisposta(await this.donazioni.creaImpegno(chi.id, [{ annualitaId }], chiaveValida(chiave))), conto: this.donazioni.conto };
+    return { ...donazioneRisposta(await this.donazioni.creaImpegno(chi.id, [{ annualitaId }], chiaveValida(chiave)), (await this.impostazioni.leggi()).bonificoDecadenza), conto: this.donazioni.conto };
   }
 
   @Get("crediti")

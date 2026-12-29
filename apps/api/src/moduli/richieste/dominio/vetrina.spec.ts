@@ -2,7 +2,7 @@ import { contenutiVisibili, sostenuteDal } from "./vetrina";
 
 describe("vetrina (SOS-03)", () => {
   it("le sostenute restano 30 giorni (AC-03)", () => {
-    expect(sostenuteDal(new Date("2026-12-31T10:00:00Z"))).toEqual(new Date("2026-12-01T10:00:00Z"));
+    expect(sostenuteDal(new Date("2026-12-31T10:00:00Z"), 30)).toEqual(new Date("2026-12-01T10:00:00Z"));
   });
 
   it("senza consenso alla pubblicazione niente titolo, storia e foto (AC-04)", () => {

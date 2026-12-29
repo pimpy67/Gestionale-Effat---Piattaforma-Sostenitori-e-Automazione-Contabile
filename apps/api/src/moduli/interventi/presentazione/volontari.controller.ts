@@ -9,7 +9,8 @@ import { consensiEffettivi, moduloCorrente } from "../../famiglie/dominio/consen
 import { ServizioInterventi } from "../applicazione/servizio-interventi";
 import { RepositoryConsegne } from "../dati/repository-consegne";
 import { RepositoryCoseDaFare } from "../dati/repository-cose-da-fare";
-import { MESI_SENZA_AGGIORNAMENTI, mesiFa, tipiVisibili } from "../dominio/cose-da-fare";
+import { RepositoryImpostazioni } from "../../impostazioni/dati/repository-impostazioni";
+import { mesiFa, tipiVisibili } from "../dominio/cose-da-fare";
 import { interventoRisposta, InterventoRisposta } from "./dto";
 import { CercaFamiglieDto, ConsegnaDto, CoseDaFareDto, cosaRisposta, FamigliaConsegnaRisposta, PaginaCoseDaFareRisposta, PresaInCaricoDto, VoceInAttesaRisposta, VolontarioRisposta } from "./dto-volontari";
 
@@ -26,6 +27,7 @@ export class VolontariController {
     private readonly consegne: RepositoryConsegne,
     private readonly cose: RepositoryCoseDaFare,
     private readonly orologio: Orologio,
+    private readonly impostazioni: RepositoryImpostazioni,
   ) {}
 
   @Get("consegne/in-attesa")
@@ -77,7 +79,7 @@ export class VolontariController {
   async elenca(@IdentitaCorrente() chi: Identita, @Query() { tipo, villaggio, page, pageSize }: CoseDaFareDto): Promise<PaginaCoseDaFareRisposta> {
     const capo = amministratore(chi);
     const tipi = tipiVisibili(capo, capo ? [] : await this.cose.permessi(chi.id), tipo);
-    const { totale, righe } = await this.cose.elenca(tipi, villaggio?.trim() || undefined, capo ? null : chi.id, mesiFa(this.orologio.adesso(), MESI_SENZA_AGGIORNAMENTI), page, pageSize);
+    const { totale, righe } = await this.cose.elenca(tipi, villaggio?.trim() || undefined, capo ? null : chi.id, mesiFa(this.orologio.adesso(), (await this.impostazioni.leggi()).mesiSenzaAggiornamenti), page, pageSize);
     return { items: righe.map((c) => cosaRisposta(c, chi.id)), page, pageSize, totalItems: totale };
   }
 

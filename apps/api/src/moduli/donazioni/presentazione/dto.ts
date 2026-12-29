@@ -174,7 +174,7 @@ export class PaginaDonazioniAmministratoreRisposta {
   @ApiProperty() totalItems!: number;
 }
 
-export function donazioneRisposta(d: DonazioneCompleta): DonazioneRisposta {
+export function donazioneRisposta(d: DonazioneCompleta, giorniDecadenza: number): DonazioneRisposta {
   return {
     id: d.id,
     importoCentesimi: d.importo_centesimi,
@@ -182,7 +182,7 @@ export function donazioneRisposta(d: DonazioneCompleta): DonazioneRisposta {
     stato: d.stato,
     data: d.pagata_il.toISOString(),
     causale: d.causale,
-    decadeIl: d.stato === "impegno" ? decadeIl(d.creato_il).toISOString() : null,
+    decadeIl: d.stato === "impegno" ? decadeIl(d.creato_il, giorniDecadenza).toISOString() : null,
     motivoAnnullamento: d.motivo_annullamento,
     conQuietanza: d.quietanza !== null,
     quote: d.quote.map((q) => ({
@@ -194,7 +194,7 @@ export function donazioneRisposta(d: DonazioneCompleta): DonazioneRisposta {
   };
 }
 
-export function donazioneAmministratore(d: DonazioneConSostenitore): DonazioneAmministratoreRisposta {
+export function donazioneAmministratore(d: DonazioneConSostenitore, giorniDecadenza: number): DonazioneAmministratoreRisposta {
   const { nome, cognome, ragione_sociale, email } = d.sostenitore;
-  return { ...donazioneRisposta(d), sostenitore: ragione_sociale ?? `${nome ?? ""} ${cognome ?? ""}`.trim(), email };
+  return { ...donazioneRisposta(d, giorniDecadenza), sostenitore: ragione_sociale ?? `${nome ?? ""} ${cognome ?? ""}`.trim(), email };
 }

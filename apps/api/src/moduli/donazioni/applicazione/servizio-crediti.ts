@@ -79,7 +79,7 @@ export class ServizioCrediti {
 
   private utilizzabile = (credito: Credito) => credito.stato === "attivo" && credito.scade_il > this.orologio.adesso();
 
-  private manda(credito: Credito, testo: { modello: string; oggetto: string; testo: string }): Promise<void> {
+  private manda(credito: Credito, testo: modelli.TestoEmail): Promise<void> {
     return this.email.invia({ indirizzo: emailDi(credito.donazione.sostenitore), destinatario: { sostenitoreId: credito.donazione.sostenitore_id }, ...testo });
   }
 }

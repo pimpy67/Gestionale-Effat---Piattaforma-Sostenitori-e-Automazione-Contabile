@@ -2,8 +2,6 @@ import type { AzioneVolontario } from "../../../comune/sicurezza/identita";
 
 export const TIPI_COSA = ["prove", "scheda", "bozza"] as const;
 export type TipoCosa = (typeof TIPI_COSA)[number];
-export const MESI_SENZA_AGGIORNAMENTI = 6; // FR-IMP-01
-export const GIORNI_PRESA_IN_CARICO = 30; // FR-IMP-01
 
 const PERMESSO: Record<TipoCosa, AzioneVolontario> = { prove: "carica_prove", scheda: "aggiorna_schede", bozza: "prepara_richieste" };
 

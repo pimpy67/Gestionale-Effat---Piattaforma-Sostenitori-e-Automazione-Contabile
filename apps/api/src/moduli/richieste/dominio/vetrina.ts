@@ -1,9 +1,8 @@
 // Che cosa mostra la vetrina di una richiesta (SOS-03, FR-SOS-02, FR-CON-01).
-export const GIORNI_SOSTENUTE = 30; // configurabile dalle impostazioni in M5 (FR-IMP-01)
 
-// Le richieste sostenute restano in vetrina con "Sostenuto" per qualche giorno, poi spariscono (AC-03).
-export function sostenuteDal(adesso: Date): Date {
-  return new Date(adesso.getTime() - GIORNI_SOSTENUTE * 24 * 60 * 60 * 1000);
+// Le richieste sostenute restano in vetrina con "Sostenuto" per i giorni scelti nelle impostazioni, poi spariscono (AC-03).
+export function sostenuteDal(adesso: Date, giorni: number): Date {
+  return new Date(adesso.getTime() - giorni * 24 * 60 * 60 * 1000);
 }
 
 export interface Contenuti {

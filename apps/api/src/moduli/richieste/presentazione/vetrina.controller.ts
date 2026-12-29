@@ -6,6 +6,7 @@ import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
 import { comeModulo } from "../../famiglie/dati/repository-famiglie";
 import { consensiEffettivi, moduloCorrente } from "../../famiglie/dominio/consensi";
 import { oggiInItalia } from "../../famiglie/dominio/uscita";
+import { RepositoryImpostazioni } from "../../impostazioni/dati/repository-impostazioni";
 import { RepositoryVetrina, type RichiestaInVetrina } from "../dati/repository-vetrina";
 import { anniCompiuti } from "../../famiglie/dominio/eta";
 import { contenutiVisibili, sostenuteDal } from "../dominio/vetrina";
@@ -50,15 +51,20 @@ export class ElencoVetrinaRisposta {
 @ApiBearerAuth()
 @Controller("richieste/vetrina")
 export class VetrinaController {
-  constructor(private readonly repository: RepositoryVetrina) {}
+  constructor(
+    private readonly repository: RepositoryVetrina,
+    private readonly impostazioni: RepositoryImpostazioni,
+  ) {}
+
+  private dal = async (adesso: Date) => sostenuteDal(adesso, (await this.impostazioni.leggi()).giorniSostenute);
 
   @Get()
-  @ApiOperation({ summary: "Richieste aperte, e sostenute negli ultimi 30 giorni, filtrate per tipo e costo" })
+  @ApiOperation({ summary: "Richieste aperte, e sostenute da poco, filtrate per tipo e costo" })
   @ApiOkResponse({ type: ElencoVetrinaRisposta })
   async elenca(@Query() { categoriaId, costoMax, page, pageSize }: FiltriVetrinaDto): Promise<ElencoVetrinaRisposta> {
     const adesso = new Date();
     const filtri = { categoriaId, costoMassimoCentesimi: costoMax === undefined ? undefined : costoMax * 100 };
-    const { righe, totale } = await this.repository.elenca(filtri, sostenuteDal(adesso), page, pageSize);
+    const { righe, totale } = await this.repository.elenca(filtri, await this.dal(adesso), page, pageSize);
     return { items: righe.map((r) => vetrinaRisposta(r, adesso)), page, pageSize, totalItems: totale };
   }
 
@@ -68,7 +74,7 @@ export class VetrinaController {
   @ApiNotFoundResponse({ description: "Non esiste, oppure non è (più) in vetrina" })
   async trova(@Param("codice") codice: string): Promise<RichiestaVetrinaRisposta> {
     const adesso = new Date();
-    const richiesta = await this.repository.trova(codice, sostenuteDal(adesso));
+    const richiesta = await this.repository.trova(codice, await this.dal(adesso));
     if (!richiesta) throw new NotFoundException("Questa richiesta non è più nella vetrina.");
     return vetrinaRisposta(richiesta, adesso);
   }

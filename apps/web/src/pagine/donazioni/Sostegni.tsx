@@ -91,6 +91,7 @@ function RigaAdozione({ adozione: a }: { adozione: Adozione }) {
         {a.annualita.map((x) => `${x.anno}: ${t(`sostegni.annualita.${x.stato}`)}`).join(" · ")}
         {a.fine && ` · ${t("sostegni.chiusa", { data: dataLeggibile(a.fine) })}`}
       </p>
+      {a.storia && <p style={{ whiteSpace: "pre-line" }}>{a.storia}</p>}
       {!a.consensoFoto && a.stato === "attiva" && <p className="nota">{t("sostegni.senzaFoto")}</p>}
       {a.annoDaRinnovare !== null && !rinnova && (
         <IonButton size="small" onClick={() => setRinnova(true)}>

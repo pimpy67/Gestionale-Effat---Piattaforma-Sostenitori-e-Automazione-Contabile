@@ -8,6 +8,7 @@ import { Orologio } from "../../../comune/orologio/orologio";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { riconosciTipoScansione, tipoDaPercorso } from "../../famiglie/dominio/scansione";
 import { oggiInItalia } from "../../famiglie/dominio/uscita";
+import { RepositoryImpostazioni } from "../../impostazioni/dati/repository-impostazioni";
 import { type EmailDaInviare, InvioEmail } from "../../notifiche/applicazione/invio-email";
 import { RepositoryCarrello } from "../../richieste/dati/repository-carrello";
 import { erroreImporto, leggiVoce } from "../../richieste/dominio/carrello";
@@ -33,6 +34,7 @@ export class ServizioDonazioni {
     private readonly archivio: ArchivioFile,
     private readonly email: InvioEmail,
     private readonly impostazioni: ImpostazioniDonazioni,
+    private readonly regole: RepositoryImpostazioni,
     private readonly orologio: Orologio,
     private readonly avvisi: AvvisiPreferiti,
   ) {}
@@ -60,7 +62,7 @@ export class ServizioDonazioni {
     if (risultato.esito === "creato") {
       const { donazione } = risultato;
       const completa = (await this.repository.trova(donazione.id))!;
-      const testo = modelli.istruzioniBonifico(nomeDi(completa), conto, donazione.importo_centesimi, donazione.causale!, donazione.quote.map(nomeQuota), decadeIl(donazione.creato_il), this.link(donazione.id));
+      const testo = modelli.istruzioniBonifico(nomeDi(completa), conto, donazione.importo_centesimi, donazione.causale!, donazione.quote.map(nomeQuota), decadeIl(donazione.creato_il, (await this.regole.leggi()).bonificoDecadenza), this.link(donazione.id));
       await this.email.invia({ indirizzo: emailDi(completa.sostenitore), destinatario: { sostenitoreId: donazione.sostenitore_id }, ...testo });
     }
     return risultato.donazione;

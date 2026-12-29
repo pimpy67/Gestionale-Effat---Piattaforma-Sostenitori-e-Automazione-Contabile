@@ -1,6 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { CodaLavori } from "../../../comune/coda/coda-lavori";
-import { dopo, Orologio } from "../../../comune/orologio/orologio";
+import { dopo, GIORNO, Orologio } from "../../../comune/orologio/orologio";
+import { RepositoryImpostazioni } from "../../impostazioni/dati/repository-impostazioni";
 import { InvioEmail } from "../../notifiche/applicazione/invio-email";
 import { RepositoryOspiti } from "../dati/repository-ospiti";
 import { ImpostazioniAccessi } from "./impostazioni-accessi";
@@ -19,6 +20,7 @@ export class PromemoriaOspiti {
     private readonly email: InvioEmail,
     private readonly impostazioni: ImpostazioniAccessi,
     private readonly orologio: Orologio,
+    private readonly regole: RepositoryImpostazioni,
   ) {}
 
   async avvia(): Promise<void> {
@@ -28,7 +30,8 @@ export class PromemoriaOspiti {
   // Un promemoria solo per ogni periodo di accesso. Se il lavoro si interrompe, il giro dopo riprende da chi manca.
   async manda(): Promise<number> {
     const adesso = this.orologio.adesso();
-    const anticipo = this.impostazioni.durataOspite - this.impostazioni.promemoriaOspite;
+    const { ospiteDurata, ospitePromemoria } = await this.regole.leggi();
+    const anticipo = (ospiteDurata - ospitePromemoria) * GIORNO;
     if (anticipo <= 0) return 0; // accesso più corto del promemoria
     const inScadenza = await this.ospiti.daAvvisare(adesso, dopo(adesso, anticipo), dopo(adesso, -anticipo), modelli.MODELLO_PROMEMORIA_OSPITE);
     for (const ospite of inScadenza) {

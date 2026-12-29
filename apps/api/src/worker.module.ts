@@ -18,16 +18,19 @@ import { RepositoryAdozioni } from "./moduli/donazioni/dati/repository-adozioni"
 import { RepositoryCrediti } from "./moduli/donazioni/dati/repository-crediti";
 import { RepositoryDonazioni } from "./moduli/donazioni/dati/repository-donazioni";
 import { PagamentiStripe } from "./moduli/donazioni/infrastruttura/pagamenti-stripe";
+import { ImpostazioniModule } from "./moduli/impostazioni/impostazioni.module";
 import { PreseInCarico } from "./moduli/interventi/applicazione/prese-in-carico";
 import { RepositoryCoseDaFare } from "./moduli/interventi/dati/repository-cose-da-fare";
 import { NotificheModule } from "./moduli/notifiche/notifiche.module";
+import { RiepilogoBozze } from "./moduli/richieste/applicazione/riepilogo-bozze";
 import { RepositoryCarrello } from "./moduli/richieste/dati/repository-carrello";
+import { RepositoryRichieste } from "./moduli/richieste/dati/repository-richieste";
 
 // Modulo del worker: lavori lenti e pianificati (cap. 10.2), senza API HTTP.
 // Oggi consegna le email e manda i promemoria a ospiti e donatori; qui arriveranno le foto, i PDF e i lavori notturni.
 // Degli accessi prende solo quello che serve: AccessiModule porterebbe le rotte e le guardie dell'API.
 @Module({
-  imports: [ConfigModule.forRoot(opzioniConfigurazione), DatabaseModule, CodaModule, OrologioModule, NotificheModule],
-  providers: [ImpostazioniAccessi, RepositoryOspiti, PromemoriaOspiti, ImpostazioniDonazioni, RepositoryDonazioni, PromemoriaImpegni, RepositoryCrediti, RepositoryCarrello, AvvisiPreferiti, ServizioCrediti, RepositoryAdozioni, ServizioAdozioni, ServizioCarta, RepositoryCoseDaFare, PreseInCarico, { provide: Pagamenti, useClass: PagamentiStripe }],
+  imports: [ConfigModule.forRoot(opzioniConfigurazione), DatabaseModule, CodaModule, OrologioModule, ImpostazioniModule, NotificheModule],
+  providers: [ImpostazioniAccessi, RepositoryOspiti, PromemoriaOspiti, ImpostazioniDonazioni, RepositoryDonazioni, PromemoriaImpegni, RepositoryCrediti, RepositoryCarrello, AvvisiPreferiti, ServizioCrediti, RepositoryAdozioni, ServizioAdozioni, ServizioCarta, RepositoryCoseDaFare, PreseInCarico, RepositoryRichieste, RiepilogoBozze, { provide: Pagamenti, useClass: PagamentiStripe }],
 })
 export class WorkerModule {}

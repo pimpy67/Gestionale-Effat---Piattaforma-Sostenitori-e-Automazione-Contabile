@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
 import { dopo, GIORNO, Orologio } from "../../../comune/orologio/orologio";
 import type { Identita } from "../../../comune/sicurezza/identita";
+import { RepositoryImpostazioni } from "../../impostazioni/dati/repository-impostazioni";
 import { InvioEmail } from "../../notifiche/applicazione/invio-email";
 import { RepositoryOspiti } from "../dati/repository-ospiti";
 import { RepositoryTokenMonouso } from "../dati/repository-sessioni";
@@ -35,6 +36,7 @@ export class ServizioRegistrazione {
     private readonly email: InvioEmail,
     private readonly orologio: Orologio,
     private readonly impostazioni: ImpostazioniAccessi,
+    private readonly regole: RepositoryImpostazioni,
   ) {}
 
   async registra(dati: DatiNuovaRegistrazione, chiama?: Identita): Promise<void> {
@@ -115,7 +117,8 @@ export class ServizioRegistrazione {
     }
 
     const versione = this.impostazioni.versioneInformativa;
-    const scadenza = dopo(adesso, this.impostazioni.durataOspite);
+    const giorni = (await this.regole.leggi()).ospiteDurata;
+    const scadenza = dopo(adesso, giorni * GIORNO);
     const precedente = await this.ospiti.trovaUltimoNonRegistrato(email);
     const ospite = !precedente
       ? await this.ospiti.crea(email, versione, adesso, scadenza)
@@ -125,7 +128,6 @@ export class ServizioRegistrazione {
 
     const token = generaToken();
     await this.token.crea({ ospiteId: ospite.id }, "accesso_ospite", impronta(token), dopo(adesso, DURATA_LINK_OSPITE), adesso);
-    const giorni = Math.round(this.impostazioni.durataOspite / GIORNO);
     const testo = modelli.accessoOspite(this.impostazioni.link("ospite", token) + (richiesta ? `&richiesta=${richiesta}` : ""), giorni);
     await this.email.invia({ indirizzo: email, destinatario: { ospiteId: ospite.id }, ...testo });
   }

@@ -5,6 +5,8 @@ import { dopo, GIORNO } from "../../../comune/orologio/orologio";
 import { CAPITOLO_CASSA } from "../../donazioni/dati/sostegno";
 import { decadeIl } from "../../donazioni/dominio/impegni";
 import { termineRinnovo } from "../../donazioni/dominio/rinnovi";
+import { leggiImpostazioni } from "../../impostazioni/dati/repository-impostazioni";
+import type { DateRinnovo } from "../../impostazioni/dominio/impostazioni";
 import { limiti, type Periodo } from "../dominio/periodo";
 import { nome, unisci } from "./nomi";
 
@@ -47,7 +49,6 @@ interface Fonte {
 
 const PAGATE = { in: ["dichiarata", "confermata"] satisfies StatoDonazione[] };
 const STATI = ["pagato", "in_corso", "realizzato", "rendicontato"] satisfies StatoIntervento[];
-const GIORNI_SENZA_SOSTENITORI = 30;
 const vuota: Riga = { tipo: null, id: null, titolo: "", dettaglio: null, data: null, importoCentesimi: null };
 
 @Injectable()
@@ -92,7 +93,7 @@ export class RepositoryVista {
 
   private async fonti({ periodo, adesso, categoriaId }: Filtri): Promise<Record<Voce, Fonte>> {
     const nelPeriodo = limiti(periodo);
-    const giorni = await this.giorniSenzaSostenitori();
+    const { giorniSenzaSostenitori, bonificoDecadenza, rinnovo } = await leggiImpostazioni(this.prisma);
     const registrati = (await this.prisma.ospite.findMany({ where: { utente_id: { not: null } }, select: { email: true } })).map((o) => o.email);
     const pagate = { donazioni: { some: { stato: PAGATE } } };
     const conAdozione = { adozioni: { some: { stato: "attiva" as const } } };
@@ -104,7 +105,7 @@ export class RepositoryVista {
     const sostenitori = (where: Prisma.SostenitoreWhereInput) => ({ gruppo: "persone" as const, ...this.sostenitori(where) });
     return {
       segnalazioni: { gruppo: "controllo", ...this.segnalazioni() },
-      richieste_senza_sostenitori: { gruppo: "controllo", ...this.richieste({ stato: "aperta", approvata_il: { lte: dopo(adesso, -giorni * GIORNO) } }) },
+      richieste_senza_sostenitori: { gruppo: "controllo", ...this.richieste({ stato: "aperta", approvata_il: { lte: dopo(adesso, -giorniSenzaSostenitori * GIORNO) } }) },
       invii_rifiutati: { gruppo: "controllo", ...this.inviiRifiutati(nelPeriodo) },
       donazioni_da_quadrare: { gruppo: "controllo", ...this.donazioni({ id: { in: await this.daQuadrare() } }), totale: undefined },
       donazioni_confermate: donazioni("confermata"),
@@ -127,15 +128,10 @@ export class RepositoryVista {
       archiviati: sostenitori({ archiviato_il: { not: null } }),
       senza_codice_fiscale: sostenitori({ archiviato_il: null, codice_fiscale: null, avente_diritto_cf: null, ...pagate }),
       padrini_senza_bambino: sostenitori({ archiviato_il: null, padrino_storico: true, ...senzaAdozione }),
-      impegni_in_attesa: { gruppo: "scadenze", ...this.impegni() },
-      adozioni_da_rinnovare: { gruppo: "scadenze", ...this.annualita("in_attesa") },
-      adozioni_non_rinnovate: { gruppo: "scadenze", ...this.annualita("non_rinnovata") },
+      impegni_in_attesa: { gruppo: "scadenze", ...this.impegni(bonificoDecadenza) },
+      adozioni_da_rinnovare: { gruppo: "scadenze", ...this.annualita("in_attesa", rinnovo) },
+      adozioni_non_rinnovate: { gruppo: "scadenze", ...this.annualita("non_rinnovata", rinnovo) },
     };
-  }
-
-  private async giorniSenzaSostenitori(): Promise<number> {
-    const riga = await this.prisma.impostazione.findUnique({ where: { chiave: "segnalazione_richieste_senza_sostenitori_giorni" } });
-    return typeof riga?.valore === "number" && riga.valore > 0 ? riga.valore : GIORNI_SENZA_SOSTENITORI;
   }
 
   // Le donazioni in cui le voci non fanno il totale pagato: un numero sbagliato si vede, non si nasconde (AC-04).
@@ -164,16 +160,16 @@ export class RepositoryVista {
   }
 
   // Chi ha scelto il bonifico e non ha ancora mandato la quietanza; la data è quella in cui l'impegno decade.
-  private impegni() {
+  private impegni(giorni: number) {
     const where = { stato: "impegno", metodo: "bonifico" } satisfies Prisma.DonazioneWhereInput;
     return {
       conta: () => this.prisma.donazione.count({ where }),
       righe: async (skip: number, take: number) =>
-        (await this.prisma.donazione.findMany({ where, include: { sostenitore: true }, orderBy: [{ creato_il: "asc" }, { id: "asc" }], skip, take })).map((d) => ({ ...vuota, tipo: "persona" as const, id: d.sostenitore_id, titolo: nome(d.sostenitore), dettaglio: d.sostenitore.email, data: decadeIl(d.creato_il), importoCentesimi: d.importo_centesimi })),
+        (await this.prisma.donazione.findMany({ where, include: { sostenitore: true }, orderBy: [{ creato_il: "asc" }, { id: "asc" }], skip, take })).map((d) => ({ ...vuota, tipo: "persona" as const, id: d.sostenitore_id, titolo: nome(d.sostenitore), dettaglio: d.sostenitore.email, data: decadeIl(d.creato_il, giorni), importoCentesimi: d.importo_centesimi })),
     };
   }
 
-  private annualita(stato: "in_attesa" | "non_rinnovata") {
+  private annualita(stato: "in_attesa" | "non_rinnovata", rinnovo: DateRinnovo) {
     const where = { stato, adozione: { stato: "attiva" } } satisfies Prisma.AnnualitaAdozioneWhereInput;
     return {
       conta: () => this.prisma.annualitaAdozione.count({ where }),
@@ -183,7 +179,7 @@ export class RepositoryVista {
           id: a.adozione.bambino.codice,
           titolo: a.adozione.bambino.nome,
           dettaglio: unisci(a.adozione.bambino.codice, nome(a.adozione.sostenitore), `anno ${a.anno}`),
-          data: termineRinnovo(a.anno),
+          data: termineRinnovo(a.anno, rinnovo),
           importoCentesimi: a.importo_centesimi,
         })),
     };

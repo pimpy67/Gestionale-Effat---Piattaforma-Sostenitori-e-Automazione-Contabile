@@ -14,6 +14,7 @@ import { GIORNO } from "../src/comune/orologio/orologio";
 import { ServizioSessioni } from "../src/moduli/accessi/applicazione/servizio-sessioni";
 import { RepositoryUtenti } from "../src/moduli/accessi/dati/repository-utenti";
 import { carattereDiControllo } from "../src/moduli/donazioni/dominio/codice-fiscale";
+import { PREDEFINITE } from "../src/moduli/impostazioni/dominio/impostazioni";
 import { annoDelPrimoPagamento } from "../src/moduli/donazioni/dominio/rinnovi";
 import { EmailDaInviare, InvioEmail } from "../src/moduli/notifiche/applicazione/invio-email";
 import { PromemoriaImpegni } from "../src/moduli/donazioni/applicazione/promemoria-impegni";
@@ -109,11 +110,11 @@ describe("donare con bonifico (SOS-05)", () => {
     expect(await statoRichiesta(r)).toBe("aperta"); // l'impegno non prenota
 
     const caricata = await quietanza(mario.bearer, body.id, 18000).expect(201);
-    expect(caricata.body).toMatchObject({ stato: "dichiarata", conQuietanza: true, quote: [{ nome: `Adozione di Grace, anno ${annoDelPrimoPagamento(ieri())}` }] });
+    expect(caricata.body).toMatchObject({ stato: "dichiarata", conQuietanza: true, quote: [{ nome: `Adozione di Grace, anno ${annoDelPrimoPagamento(ieri(), PREDEFINITE.rinnovo)}` }] });
     expect(JSON.stringify(caricata.body)).not.toContain("Segreto");
     expect(await statoRichiesta(r)).toBe("sostenuta");
     const adozione = await prisma.adozione.findFirstOrThrow({ where: { richiesta_id: r.id }, include: { annualita: true, sostenitore: true } });
-    expect(adozione).toMatchObject({ stato: "attiva", importo_annuale_centesimi: 18000, sostenitore: { utente_id: mario.id }, annualita: [{ stato: "pagata", anno: annoDelPrimoPagamento(ieri()) }] });
+    expect(adozione).toMatchObject({ stato: "attiva", importo_annuale_centesimi: 18000, sostenitore: { utente_id: mario.id }, annualita: [{ stato: "pagata", anno: annoDelPrimoPagamento(ieri(), PREDEFINITE.rinnovo) }] });
     expect((await prisma.ruoloUtente.findMany({ where: { utente_id: mario.id } })).map((x) => x.ruolo)).toEqual(["sostenitore"]);
     expect(postino.di(mario.email)).toEqual(["istruzioni-bonifico", "conferma-donazione"]);
     await quietanza(mario.bearer, body.id, 18000).expect(409);

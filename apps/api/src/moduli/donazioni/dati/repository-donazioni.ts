@@ -3,6 +3,7 @@ import { Prisma, type Sostenitore, type StatoDonazione } from "@prisma/client";
 import { PrismaService } from "../../../comune/database/prisma.service";
 import { registra } from "../../../comune/database/registro-modifiche";
 import { causaleStandard, type VoceCausale } from "../dominio/causale";
+import { leggiImpostazioni } from "../../impostazioni/dati/repository-impostazioni";
 import { scadenzaCredito } from "../dominio/crediti";
 import { differenza } from "../dominio/impegni";
 import type { VoceCarta } from "../dominio/voci-carta";
@@ -315,10 +316,11 @@ async function assegna(tx: Tx, donazione: DonazionePagata, giorno: Date, adesso:
     if (sostegno) await tx.quotaDonazione.update({ where: { id: quota.id }, data: sostegno });
     else perse.push(quota);
   }
+  const mesi = perse.length ? (await leggiImpostazioni(tx)).creditoMesi : 0;
   for (const quota of perse) {
     // Un credito per ogni richiesta già sostenuta da altri, con il suo tipo e il suo importo (FR-CAR-02).
     await tx.quotaDonazione.update({ where: { id: quota.id }, data: { richiesta_id: null } });
-    await tx.creditoSolidale.create({ data: { donazione_id: donazione.id, quota_donazione_id: quota.id, categoria_id: quota.richiesta!.categoria_id, importo_centesimi: quota.importo_centesimi, scade_il: scadenzaCredito(adesso) } });
+    await tx.creditoSolidale.create({ data: { donazione_id: donazione.id, quota_donazione_id: quota.id, categoria_id: quota.richiesta!.categoria_id, importo_centesimi: quota.importo_centesimi, scade_il: scadenzaCredito(adesso, mesi) } });
   }
 
   for (const quota of donazione.quote.filter((q) => q.annualita_adozione_id)) {

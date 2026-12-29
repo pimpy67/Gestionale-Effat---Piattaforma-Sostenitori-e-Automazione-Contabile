@@ -3,7 +3,7 @@ import { Prisma } from "@prisma/client";
 import { PrismaService } from "../../../comune/database/prisma.service";
 import { registra, registraCambi } from "../../../comune/database/registro-modifiche";
 
-// Solo i dati non sensibili: cognome e genitore o tutore non si leggono nemmeno dal database (FR-RUO-02, Allegato B).
+// Solo i dati non sensibili: genitore o tutore non si legge nemmeno dal database (FR-RUO-02, Allegato B).
 const NON_SENSIBILI = {
   id: true,
   codice: true,
@@ -18,7 +18,9 @@ const NON_SENSIBILI = {
   motivo_uscita: true,
   famiglia: { select: { codice: true, distretto: true } },
 } satisfies Prisma.BambinoSelect;
-export type BambinoNonSensibile = Prisma.BambinoGetPayload<{ select: typeof NON_SENSIBILI }>;
+// Il cognome solo a chi lo può vedere: l'amministratore, o i volontari se lo dicono le impostazioni (FR-RUO-04).
+const campi = (conCognome: boolean) => ({ ...NON_SENSIBILI, cognome: conCognome });
+export type BambinoNonSensibile = Prisma.BambinoGetPayload<{ select: typeof NON_SENSIBILI }> & { cognome?: string | null };
 
 export interface ModificheScheda {
   scuola?: string | null;
@@ -31,17 +33,17 @@ export interface ModificheScheda {
 export class RepositoryBambini {
   constructor(private readonly prisma: PrismaService) {}
 
-  async elenca(parole: string[], pagina: number, dimensione: number) {
+  async elenca(conCognome: boolean, parole: string[], pagina: number, dimensione: number) {
     const contiene = (contains: string) => ({ contains, mode: "insensitive" as const });
     const where: Prisma.BambinoWhereInput = {
       codice: { not: null },
-      AND: parole.map((p) => ({ OR: [{ nome: contiene(p) }, { codice: contiene(p) }, { villaggio: contiene(p) }, { famiglia: { codice: contiene(p) } }] })),
+      AND: parole.map((p) => ({ OR: [{ nome: contiene(p) }, { codice: contiene(p) }, { villaggio: contiene(p) }, { famiglia: { codice: contiene(p) } }, ...(conCognome ? [{ cognome: contiene(p) }] : [])] })),
     };
     const [totale, righe] = await this.prisma.$transaction([
       this.prisma.bambino.count({ where }),
       this.prisma.bambino.findMany({
         where,
-        select: NON_SENSIBILI,
+        select: campi(conCognome),
         orderBy: [{ stato: "asc" }, { nome: "asc" }, { id: "asc" }], // prima gli attivi
         skip: (pagina - 1) * dimensione,
         take: dimensione,
@@ -51,18 +53,18 @@ export class RepositoryBambini {
   }
 
   // La lettura della scheda lascia traccia (NFR-08).
-  async leggi(codice: string, autoreId: string): Promise<BambinoNonSensibile | null> {
-    const bambino = await this.prisma.bambino.findUnique({ where: { codice }, select: NON_SENSIBILI });
+  async leggi(conCognome: boolean, codice: string, autoreId: string): Promise<BambinoNonSensibile | null> {
+    const bambino = await this.prisma.bambino.findUnique({ where: { codice }, select: campi(conCognome) });
     if (bambino) await registra(this.prisma, autoreId, "bambino", bambino.id, "accesso", null, "scheda letta");
     return bambino;
   }
 
-  aggiorna(codice: string, dati: ModificheScheda, autoreId: string): Promise<BambinoNonSensibile | null> {
+  aggiorna(conCognome: boolean, codice: string, dati: ModificheScheda, autoreId: string): Promise<BambinoNonSensibile | null> {
     return this.prisma.$transaction(async (tx) => {
       const prima = await tx.bambino.findUnique({ where: { codice }, select: NON_SENSIBILI });
       if (!prima) return null;
       await registraCambi(tx, autoreId, "bambino", prima, { ...dati });
-      return tx.bambino.update({ where: { codice }, data: dati, select: NON_SENSIBILI });
+      return tx.bambino.update({ where: { codice }, data: dati, select: campi(conCognome) });
     });
   }
 }

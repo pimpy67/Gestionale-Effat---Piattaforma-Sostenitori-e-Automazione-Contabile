@@ -58,7 +58,7 @@ export default function Bambini() {
             {elenco.items.map((b) => (
               <li key={b.codice}>
                 <div>
-                  <Link to={`/amministrazione/bambini/${b.codice}`}>{b.nome}</Link>
+                  <Link to={`/amministrazione/bambini/${b.codice}`}>{[b.nome, b.cognome].filter(Boolean).join(" ")}</Link>
                 </div>
                 <span>{[b.codice, t("richieste.eta", { count: b.eta }), b.villaggio, b.stato === "uscito" && t("bambini.uscito")].filter(Boolean).join(" · ")}</span>
               </li>

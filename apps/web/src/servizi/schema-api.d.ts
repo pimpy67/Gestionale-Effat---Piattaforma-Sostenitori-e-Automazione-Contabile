@@ -855,7 +855,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Richieste aperte, e sostenute negli ultimi 30 giorni, filtrate per tipo e costo */
+        /** Richieste aperte, e sostenute da poco, filtrate per tipo e costo */
         get: operations["VetrinaController_elenca"];
         put?: never;
         post?: never;
@@ -2123,6 +2123,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/impostazioni": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Giorni, scadenze, visibilità e avvisi, con i valori predefiniti */
+        get: operations["ImpostazioniController_elenca"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Cambia una o più impostazioni; o si salvano tutte, o nessuna. Ogni cambio resta nel registro */
+        patch: operations["ImpostazioniController_salva"];
+        trace?: never;
+    };
+    "/api/v1/impostazioni/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** I testi delle email */
+        get: operations["ImpostazioniController_email"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/impostazioni/email/{modello}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Rimette il testo iniziale */
+        delete: operations["ImpostazioniController_ripristinaEmail"];
+        options?: never;
+        head?: never;
+        /** Cambia oggetto e testo di un'email: vale dalle prossime */
+        patch: operations["ImpostazioniController_salvaEmail"];
+        trace?: never;
+    };
     "/api/v1/salute": {
         parameters: {
             query?: never;
@@ -2418,6 +2471,8 @@ export interface components {
             /** @example BAM-0215 */
             codice: string;
             nome: string;
+            /** @description Per il volontario solo se lo dicono le impostazioni (FR-RUO-04) */
+            cognome: string | null;
             /**
              * @description La data di nascita la vede solo l'amministratore
              * @example 8
@@ -2902,6 +2957,8 @@ export interface components {
             compleanno: string | null;
             scuola: string | null;
             classe: string | null;
+            /** @description Completa, riassunta o assente: lo decide l'amministratore (FR-RUO-04) */
+            storia: string | null;
             /** @description L'anno che si può pagare adesso */
             annoDaRinnovare: number | null;
             /** @description false: si vedono stato e date ma non le foto (SOS-07 AC-03) */
@@ -3545,6 +3602,50 @@ export interface components {
             /** @description Le ultime 100 */
             comunicazioni: components["schemas"]["ComunicazionePersonaRisposta"][];
             totaleComunicazioni: number;
+        };
+        ImpostazioneRisposta: {
+            /** @example bonifico.decadenza */
+            chiave: string;
+            /** @enum {string} */
+            gruppo: "bonifici" | "rinnovi" | "crediti" | "vetrina" | "ospiti" | "volontari" | "visibilita" | "avvisi";
+            /** @enum {string} */
+            tipo: "numero" | "giorno" | "si_no" | "scelta";
+            /**
+             * @description Un numero, un giorno "MM-GG", "si" o "no", oppure una delle scelte
+             * @example 30
+             */
+            valore: string;
+            predefinito: string;
+            minimo: number | null;
+            massimo: number | null;
+            scelte: string[];
+        };
+        ValoreDto: {
+            /** @example bonifico.decadenza */
+            chiave: string;
+            /** @example 45 */
+            valore: string;
+        };
+        SalvaImpostazioniDto: {
+            valori: components["schemas"]["ValoreDto"][];
+        };
+        TestoEmailRisposta: {
+            /** @example conferma-donazione */
+            modello: string;
+            /** @description Quando parte l'email */
+            quando: string;
+            oggetto: string;
+            testo: string;
+            /** @description Le parole fra doppie graffe che il gestionale sostituisce */
+            parole: string[];
+            /** @description Quelle che nel testo devono restare */
+            obbligatorie: string[];
+            /** @description true se il testo non è quello iniziale */
+            modificato: boolean;
+        };
+        SalvaTestoEmailDto: {
+            oggetto: string;
+            testo: string;
         };
         StatoSalute: Record<string, never>;
     };
@@ -7584,6 +7685,139 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SituazioneRisposta"];
                 };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ImpostazioniController_elenca: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpostazioneRisposta"][];
+                };
+            };
+        };
+    };
+    ImpostazioniController_salva: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalvaImpostazioniDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpostazioneRisposta"][];
+                };
+            };
+            /** @description Valore fuori dai limiti, valori che non stanno insieme, o dato protetto (AC-02) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ImpostazioniController_email: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestoEmailRisposta"][];
+                };
+            };
+        };
+    };
+    ImpostazioniController_ripristinaEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                modello: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestoEmailRisposta"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ImpostazioniController_salvaEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                modello: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalvaTestoEmailDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestoEmailRisposta"];
+                };
+            };
+            /** @description Manca una parola obbligatoria, per esempio il link, o ce n'è una sconosciuta */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             404: {
                 headers: {

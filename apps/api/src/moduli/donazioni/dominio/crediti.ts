@@ -1,12 +1,12 @@
 import { GIORNO } from "../../../comune/orologio/orologio";
 
-// Credito solidale (FR-CAR-02, FR-CAR-03): vale un mese, con un'email ogni settimana e un avviso prima della scadenza.
+// Credito solidale (FR-CAR-02, FR-CAR-03): vale un mese, o i mesi scelti nelle impostazioni, con un'email ogni settimana e un avviso prima della scadenza.
 export const GIORNI_AVVISO_SCADENZA = 3;
 
-// Un mese di calendario: dal 31 gennaio si arriva all'ultimo giorno di febbraio, non a marzo.
-export function scadenzaCredito(da: Date): Date {
+// Mesi di calendario: dal 31 gennaio si arriva all'ultimo giorno di febbraio, non a marzo.
+export function scadenzaCredito(da: Date, mesi: number): Date {
   const fine = new Date(da);
-  fine.setUTCMonth(fine.getUTCMonth() + 1);
+  fine.setUTCMonth(fine.getUTCMonth() + mesi);
   if (fine.getUTCDate() !== da.getUTCDate()) fine.setUTCDate(0);
   return fine;
 }

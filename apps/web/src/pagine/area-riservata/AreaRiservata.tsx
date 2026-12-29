@@ -65,6 +65,9 @@ export default function AreaRiservata() {
         {profilo.ruoli.includes("amministratore") && (
           <IonButton routerLink="/amministrazione/bot">{t("bot.titolo")}</IonButton>
         )}
+        {profilo.ruoli.includes("amministratore") && (
+          <IonButton routerLink="/amministrazione/impostazioni">{t("impostazioni.titolo")}</IonButton>
+        )}
         {puoGestire(profilo, "carica_prove") && (
           <IonButton routerLink="/amministrazione/interventi">{t("interventi.titolo")}</IonButton>
         )}

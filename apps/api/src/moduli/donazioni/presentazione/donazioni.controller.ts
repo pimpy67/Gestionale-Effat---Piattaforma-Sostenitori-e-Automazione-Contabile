@@ -4,6 +4,7 @@ import { ApiBearerAuth, ApiBody, ApiConflictResponse, ApiConsumes, ApiCreatedRes
 import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { DIMENSIONE_MASSIMA_SCANSIONE } from "../../famiglie/dominio/scansione";
+import { RepositoryImpostazioni } from "../../impostazioni/dati/repository-impostazioni";
 import { ServizioCarta } from "../applicazione/servizio-carta";
 import { ServizioDatiFiscali } from "../applicazione/servizio-dati-fiscali";
 import { ServizioDonazioni } from "../applicazione/servizio-donazioni";
@@ -35,7 +36,11 @@ export class DonazioniController {
     private readonly donazioni: ServizioDonazioni,
     private readonly fiscali: ServizioDatiFiscali,
     private readonly carta: ServizioCarta,
+    private readonly impostazioni: RepositoryImpostazioni,
   ) {}
+
+  // Dopo quanti giorni un bonifico senza quietanza si annulla.
+  private giorni = async () => (await this.impostazioni.leggi()).bonificoDecadenza;
 
   @Get("me/dati-fiscali")
   @Ruoli("simpatizzante", "sostenitore")
@@ -63,7 +68,7 @@ export class DonazioniController {
     const valida = chiaveValida(chiave);
     const voci = await this.donazioni.leggiVoci(dati.voci, dati.regolaAccettata);
     if (dati.metodo === "carta") return { urlPagamento: await this.carta.paga(chi.id, voci) };
-    return { ...donazioneRisposta(await this.donazioni.creaImpegno(chi.id, voci, valida)), conto: this.donazioni.conto };
+    return { ...donazioneRisposta(await this.donazioni.creaImpegno(chi.id, voci, valida), await this.giorni()), conto: this.donazioni.conto };
   }
 
   @Post("me/pagamenti/:sessione/verifica")
@@ -82,8 +87,9 @@ export class DonazioniController {
   @ApiOperation({ summary: "Le mie donazioni, le più recenti per prime (SOS-08)" })
   @ApiOkResponse({ type: PaginaDonazioniRisposta })
   async mie(@IdentitaCorrente() chi: Identita, @Query() { page, pageSize, stato, anno }: ElencoDonazioniDto): Promise<PaginaDonazioniRisposta> {
+    const giorni = await this.giorni();
     const { totale, righe } = await this.donazioni.elenca({ utenteId: chi.id, stato, anno }, page, pageSize);
-    return { items: righe.map(donazioneRisposta), page, pageSize, totalItems: totale };
+    return { items: righe.map((d) => donazioneRisposta(d, giorni)), page, pageSize, totalItems: totale };
   }
 
   @Get("me/donazioni/:id")
@@ -92,7 +98,7 @@ export class DonazioniController {
   @ApiOkResponse({ type: ImpegnoRisposta })
   @ApiForbiddenResponse()
   async mia(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string): Promise<ImpegnoRisposta> {
-    return { ...donazioneRisposta(await this.donazioni.mia(id, chi)), conto: this.donazioni.conto };
+    return { ...donazioneRisposta(await this.donazioni.mia(id, chi), await this.giorni()), conto: this.donazioni.conto };
   }
 
   @Post("me/donazioni/:id/annullamento")
@@ -103,7 +109,7 @@ export class DonazioniController {
   @ApiForbiddenResponse()
   @ApiConflictResponse({ description: "Pagamento già registrato, o donazione già annullata" })
   async annullaMia(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string): Promise<DonazioneRisposta> {
-    return donazioneRisposta(await this.donazioni.annullaMia(id, chi));
+    return donazioneRisposta(await this.donazioni.annullaMia(id, chi), await this.giorni());
   }
 
   @Post("donazioni/:id/quietanza")
@@ -123,7 +129,7 @@ export class DonazioniController {
   @UseInterceptors(FileInterceptor("quietanza", { limits: { fileSize: DIMENSIONE_MASSIMA_SCANSIONE, files: 1 } }))
   async quietanza(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string, @UploadedFile() file: { buffer: Buffer } | undefined, @Body() dati: PagamentoDto): Promise<DonazioneRisposta> {
     if (!file) throw new BadRequestException("Manca il file della quietanza.");
-    return donazioneRisposta(await this.donazioni.caricaQuietanza(id, chi, file.buffer, dati.importoCentesimi, dati.data));
+    return donazioneRisposta(await this.donazioni.caricaQuietanza(id, chi, file.buffer, dati.importoCentesimi, dati.data), await this.giorni());
   }
 
   @Get("donazioni/:id/quietanza")
@@ -140,8 +146,9 @@ export class DonazioniController {
   @ApiOperation({ summary: "Tutte le donazioni, anche appena dichiarate (NFR-18)" })
   @ApiOkResponse({ type: PaginaDonazioniAmministratoreRisposta })
   async elenca(@Query() { page, pageSize, stato, anno }: ElencoDonazioniDto): Promise<PaginaDonazioniAmministratoreRisposta> {
+    const giorni = await this.giorni();
     const { totale, righe } = await this.donazioni.elenca({ stato, anno }, page, pageSize);
-    return { items: righe.map(donazioneAmministratore), page, pageSize, totalItems: totale };
+    return { items: righe.map((d) => donazioneAmministratore(d, giorni)), page, pageSize, totalItems: totale };
   }
 
   @Post("donazioni/:id/pagamento-ricevuto")
@@ -151,7 +158,7 @@ export class DonazioniController {
   @ApiOkResponse({ type: DonazioneAmministratoreRisposta })
   @ApiConflictResponse({ description: "Pagamento già registrato, o donazione annullata" })
   async pagamentoRicevuto(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string, @Body() dati: PagamentoDto): Promise<DonazioneAmministratoreRisposta> {
-    return donazioneAmministratore(await this.donazioni.pagamentoRicevuto(id, dati.importoCentesimi, dati.data, chi.id));
+    return donazioneAmministratore(await this.donazioni.pagamentoRicevuto(id, dati.importoCentesimi, dati.data, chi.id), await this.giorni());
   }
 
   @Post("donazioni/:id/conferma")
@@ -161,7 +168,7 @@ export class DonazioniController {
   @ApiOkResponse({ type: DonazioneAmministratoreRisposta })
   @ApiConflictResponse({ description: "Donazione non dichiarata" })
   async conferma(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string): Promise<DonazioneAmministratoreRisposta> {
-    return donazioneAmministratore(await this.donazioni.conferma(id, chi.id));
+    return donazioneAmministratore(await this.donazioni.conferma(id, chi.id), await this.giorni());
   }
 
   @Post("donazioni/:id/annullamento")
@@ -171,7 +178,7 @@ export class DonazioniController {
   @ApiOkResponse({ type: DonazioneAmministratoreRisposta })
   @ApiConflictResponse({ description: "Donazione confermata, già annullata, o aiuto già partito" })
   async annulla(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string, @Body() { motivo }: AnnullamentoDto): Promise<DonazioneAmministratoreRisposta> {
-    return donazioneAmministratore(await this.donazioni.annulla(id, motivo, chi.id));
+    return donazioneAmministratore(await this.donazioni.annulla(id, motivo, chi.id), await this.giorni());
   }
 }
 

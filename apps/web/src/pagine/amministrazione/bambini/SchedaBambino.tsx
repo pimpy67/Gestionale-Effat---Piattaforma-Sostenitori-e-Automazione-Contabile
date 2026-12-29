@@ -50,7 +50,7 @@ export default function SchedaBambino() {
       {!scheda && !errore && <Caricamento testo={t("comune.caricamento")} />}
       {scheda && (
         <>
-          <h1>{scheda.nome}</h1>
+          <h1>{[scheda.nome, scheda.cognome].filter(Boolean).join(" ")}</h1>
           <dl className="dati">
             {riga(t("bambini.codice"), scheda.codice)}
             {riga(t("bambini.eta"), t("richieste.eta", { count: scheda.eta }))}
@@ -114,6 +114,7 @@ function FormScheda({ scheda, salvata }: { scheda: Scheda; salvata: (scheda: Sch
         <label htmlFor={id}>{t("famiglie.bambini.storia")}</label>
         <textarea id={id} rows={6} maxLength={5000} value={storia} onChange={(e) => setStoria(e.target.value)} />
       </div>
+      <p className="nota">{t("bambini.avvisoStoria")}</p>
       <p className="nota">{t("bambini.avvisoSalute")}</p>
       {invio.errore && <Avviso tipo="errore">{invio.errore}</Avviso>}
       {fatto && <Avviso tipo="successo">{t("bambini.salvata")}</Avviso>}

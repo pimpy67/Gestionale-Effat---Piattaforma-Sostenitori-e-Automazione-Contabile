@@ -8,6 +8,7 @@ import { ServizioCarta } from "./moduli/donazioni/applicazione/servizio-carta";
 import { ServizioCrediti } from "./moduli/donazioni/applicazione/servizio-crediti";
 import { PreseInCarico } from "./moduli/interventi/applicazione/prese-in-carico";
 import { LavoroEmail } from "./moduli/notifiche/applicazione/lavoro-email";
+import { RiepilogoBozze } from "./moduli/richieste/applicazione/riepilogo-bozze";
 import { WorkerModule } from "./worker.module";
 
 // Avvio del worker (cap. 14.1): stesso codice dell'API, processo separato.
@@ -21,6 +22,7 @@ async function avvia(): Promise<void> {
   await app.get(ServizioAdozioni).avvia();
   await app.get(ServizioCarta).avvia();
   await app.get(PreseInCarico).avvia();
+  await app.get(RiepilogoBozze).avvia();
   Logger.log("Worker avviato: consegna le email in coda e manda i promemoria a ospiti e donatori.", "Worker");
 }
 

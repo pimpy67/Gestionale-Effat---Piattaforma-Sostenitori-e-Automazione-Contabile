@@ -6,6 +6,7 @@ import { comeModulo } from "../../famiglie/dati/repository-famiglie";
 import { consensiEffettivi, moduloCorrente } from "../../famiglie/dominio/consensi";
 import { anniCompiuti } from "../../famiglie/dominio/eta";
 import { oggiInItalia } from "../../famiglie/dominio/uscita";
+import { type Impostazioni, riassunto } from "../../impostazioni/dominio/impostazioni";
 import { RichiestaVetrinaRisposta } from "../../richieste/presentazione/vetrina.controller";
 import type { AdozioneCompleta } from "../dati/repository-adozioni";
 import type { Credito } from "../dati/repository-crediti";
@@ -107,6 +108,7 @@ export class AdozioneMiaRisposta extends AdozioneRisposta {
   @ApiProperty({ type: String, nullable: true, description: "Giorno e mese, \"MM-GG\", mai l'anno; solo con il consenso (FR-ADO-05)" }) compleanno!: string | null;
   @ApiProperty({ type: String, nullable: true }) scuola!: string | null;
   @ApiProperty({ type: String, nullable: true }) classe!: string | null;
+  @ApiProperty({ type: String, nullable: true, description: "Completa, riassunta o assente: lo decide l'amministratore (FR-RUO-04)" }) storia!: string | null;
   @ApiProperty({ type: Number, nullable: true, description: "L'anno che si può pagare adesso" }) annoDaRinnovare!: number | null;
   @ApiProperty({ description: "false: si vedono stato e date ma non le foto (SOS-07 AC-03)" }) consensoFoto!: boolean;
 }
@@ -186,17 +188,19 @@ function adozioneRisposta(a: AdozioneCompleta): AdozioneRisposta {
 export const adozioneAmministratore = (a: AdozioneCompleta): AdozioneAmministratoreRisposta => ({ ...adozioneRisposta(a), sostenitore: nomeCompleto(a.sostenitore), email: a.sostenitore.email, motivoChiusura: a.motivo_chiusura });
 
 // Mai cognome, villaggio o data di nascita intera (FR-RUO-04). Dopo la chiusura niente dati che possono cambiare (FR-ADO-03).
-export function adozioneMia(a: AdozioneCompleta, annoDaRinnovare: number | null, adesso: Date): AdozioneMiaRisposta {
+export function adozioneMia(a: AdozioneCompleta, annoDaRinnovare: number | null, adesso: Date, regole: Impostazioni): AdozioneMiaRisposta {
   const consensi = consensiEffettivi(moduloCorrente(a.bambino.famiglia.moduli_consenso.map(comeModulo)));
   const nascita = giorno(a.bambino.data_nascita);
   const attiva = a.stato === "attiva";
+  const storia = attiva && regole.storiaAlSostenitore !== "no" ? a.bambino.storia?.trim() || null : null;
   return {
     ...adozioneRisposta(a),
     eta: anniCompiuti(nascita, a.fine ? giorno(a.fine) : oggiInItalia(adesso)),
     distretto: a.bambino.famiglia.distretto,
     compleanno: attiva && consensi.compleanno ? nascita.slice(5) : null,
-    scuola: attiva ? a.bambino.scuola : null,
-    classe: attiva ? a.bambino.classe : null,
+    scuola: attiva && regole.scuolaAlSostenitore ? a.bambino.scuola : null,
+    classe: attiva && regole.scuolaAlSostenitore ? a.bambino.classe : null,
+    storia: storia && regole.storiaAlSostenitore === "riassunto" ? riassunto(storia) : storia,
     annoDaRinnovare,
     consensoFoto: consensi.padrino,
   };

@@ -1,5 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { CifraturaSegreti } from "../../../comune/sicurezza/cifratura-segreti";
+import { RepositoryImpostazioni } from "../../impostazioni/dati/repository-impostazioni";
+import { componi } from "../dominio/modelli";
 import { RepositoryEmail } from "../dati/repository-email";
 import { EmailDaInviare, InvioEmail } from "./invio-email";
 
@@ -11,11 +13,14 @@ export class ServizioEmail extends InvioEmail {
   constructor(
     private readonly repository: RepositoryEmail,
     private readonly cifratura: CifraturaSegreti,
+    private readonly impostazioni: RepositoryImpostazioni,
   ) {
     super();
   }
 
-  async invia(email: EmailDaInviare): Promise<void> {
+  async invia({ valori, ...iniziale }: EmailDaInviare): Promise<void> {
+    const scritto = valori ? await this.impostazioni.testoEmail(iniziale.modello) : null;
+    const email: EmailDaInviare = scritto ? { ...iniziale, ...componi(scritto, valori!) } : iniziale;
     await this.repository.registraInCoda(email, this.cifratura.cifra(JSON.stringify(email)));
   }
 }

@@ -1,12 +1,10 @@
 import { GIORNO } from "../../../comune/orologio/orologio";
 
-// L'impegno con bonifico (SOS-05 AC-03, FR-IMP-01): promemoria dopo 7 giorni, decade dopo 30.
-export const GIORNI_PROMEMORIA = 7;
-export const GIORNI_DECADENZA = 30;
+// L'impegno con bonifico (SOS-05 AC-03): promemoria e decadenza dopo i giorni scelti nelle impostazioni (FR-IMP-01).
 export const MOTIVO_ANNULLATA_DA_CHI_DONA = "Annullata da chi l'ha scelta, prima del bonifico.";
-export const MOTIVO_DECADENZA = `Nessuna quietanza entro ${GIORNI_DECADENZA} giorni.`;
+export const motivoDecadenza = (giorni: number) => `Nessuna quietanza entro ${giorni} giorni.`;
 
-export const decadeIl = (creatoIl: Date) => new Date(creatoIl.getTime() + GIORNI_DECADENZA * GIORNO);
+export const decadeIl = (creatoIl: Date, giorni: number) => new Date(creatoIl.getTime() + giorni * GIORNO);
 
 // Le date sono giorni "AAAA-MM-GG", che si confrontano come testo.
 export function erroreDataBonifico(data: string, oggi: string): string | null {

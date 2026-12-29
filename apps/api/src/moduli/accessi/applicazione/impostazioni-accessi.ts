@@ -29,15 +29,11 @@ export function haRuoloProtetto(ruoli: readonly Ruolo[]): boolean {
 export class ImpostazioniAccessi {
   readonly urlApp: string;
   readonly versioneInformativa: string;
-  readonly durataOspite: number;
-  readonly promemoriaOspite: number; // dopo quanto tempo dall'inizio dell'accesso
   readonly chiaveTotp: string;
 
   constructor(config: ConfigService) {
     this.urlApp = String(config.getOrThrow("APP_URL")).replace(/\/+$/, "");
     this.versioneInformativa = config.get<string>("INFORMATIVA_VERSIONE") ?? "2026-1";
-    this.durataOspite = Number(config.get("OSPITE_DURATA_GIORNI") ?? 7) * GIORNO;
-    this.promemoriaOspite = Number(config.get("OSPITE_PROMEMORIA_GIORNO") ?? 5) * GIORNO;
     this.chiaveTotp = config.getOrThrow<string>("TOTP_CHIAVE");
   }
 

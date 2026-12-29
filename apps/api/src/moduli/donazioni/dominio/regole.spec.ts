@@ -59,11 +59,11 @@ describe("impegno con bonifico (SOS-05)", () => {
 
 describe("credito solidale (FR-CAR-03)", () => {
   const creatoIl = new Date("2027-01-01T10:00:00Z");
-  const credito = { creatoIl, scadeIl: scadenzaCredito(creatoIl), ultimoAvvisoIl: null as Date | null };
+  const credito = { creatoIl, scadeIl: scadenzaCredito(creatoIl, 1), ultimoAvvisoIl: null as Date | null };
   const giorno = (n: number) => new Date(creatoIl.getTime() + n * GIORNO);
   it("scade dopo un mese di calendario", () => {
     expect(credito.scadeIl.toISOString()).toBe("2027-02-01T10:00:00.000Z");
-    expect(scadenzaCredito(new Date("2027-01-31T10:00:00Z")).toISOString()).toBe("2027-02-28T10:00:00.000Z");
+    expect(scadenzaCredito(new Date("2027-01-31T10:00:00Z"), 1).toISOString()).toBe("2027-02-28T10:00:00.000Z");
   });
   it("un'email a settimana, poi un solo avviso di scadenza", () => {
     expect(avvisoCredito(credito, giorno(6))).toBeNull();

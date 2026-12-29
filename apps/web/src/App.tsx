@@ -4,6 +4,8 @@ import { Navigate, Route } from "react-router-dom";
 import Bambini from "./pagine/amministrazione/bambini/Bambini";
 import SchedaBambino from "./pagine/amministrazione/bambini/SchedaBambino";
 import Bot from "./pagine/amministrazione/bot/Bot";
+import Impostazioni from "./pagine/amministrazione/impostazioni/Impostazioni";
+import TestiEmail from "./pagine/amministrazione/impostazioni/TestiEmail";
 import Categorie from "./pagine/amministrazione/categorie/Categorie";
 import SchedaCategoria from "./pagine/amministrazione/categorie/SchedaCategoria";
 import Famiglie from "./pagine/amministrazione/famiglie/Famiglie";
@@ -165,6 +167,22 @@ export default function App() {
               element={
                 <PaginaAmministratore>
                   <SchedaUtente />
+                </PaginaAmministratore>
+              }
+            />
+            <Route
+              path="/amministrazione/impostazioni"
+              element={
+                <PaginaAmministratore>
+                  <Impostazioni />
+                </PaginaAmministratore>
+              }
+            />
+            <Route
+              path="/amministrazione/impostazioni/email"
+              element={
+                <PaginaAmministratore>
+                  <TestiEmail />
                 </PaginaAmministratore>
               }
             />

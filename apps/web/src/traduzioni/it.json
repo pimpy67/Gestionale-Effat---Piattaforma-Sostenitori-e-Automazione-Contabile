@@ -58,7 +58,8 @@
     "avvisoSalute": "Non scrivere informazioni sulla salute: le registra l'amministratore nel campo riservato.",
     "salvata": "Scheda salvata.",
     "riservate": "Le foto riservate le vedono il sostenitore del bambino, l'amministratore e chi le ha caricate. Notizie e pagelle, una volta caricate, solo il sostenitore e l'amministratore.",
-    "nonAbilitato": "Puoi leggere la scheda. Per aggiornarla chiedi il permesso all'amministratore."
+    "nonAbilitato": "Puoi leggere la scheda. Per aggiornarla chiedi il permesso all'amministratore.",
+    "avvisoStoria": "La storia la può leggere il sostenitore del bambino, tutta o in parte, secondo le impostazioni."
   },
   "notizie": {
     "titolo": "Notizie",
@@ -125,7 +126,7 @@
   },
   "benvenuto": {
     "titolo": "Scopri come aiutare",
-    "spiegazione": "Lascia la tua email: ti mandiamo un link per entrare e vedere tutte le richieste di sostegno di Effatà per 7 giorni, senza password. Per donare potrai registrarti quando vuoi.",
+    "spiegazione": "Lascia la tua email: ti mandiamo un link per entrare e vedere tutte le richieste di sostegno di Effatà per alcuni giorni, senza password. Per donare potrai registrarti quando vuoi.",
     "invia": "Mandami il link",
     "durataLink": "Il link vale 24 ore. Se non trovi l'email, guarda anche nella posta indesiderata."
   },
@@ -641,7 +642,7 @@
       "conclusione": "La donazione si conclude solo con il pagamento: subito con la carta; con il bonifico, quando carichi la quietanza o l'associazione vede il bonifico sul conto.",
       "primo": "Una richiesta non si prenota: la sostiene chi dona per primo.",
       "credito": "Se un'altra persona arriva prima, il tuo dono diventa un credito solidale: lo usi per un'altra richiesta dello stesso tipo e dello stesso importo. Non si rimborsa e non si cede.",
-      "scadenza": "Se le richieste già sostenute sono più di una, hai un credito per ognuna. Ogni credito vale un mese: se non lo usi, va al sostentamento dei bambini della casa famiglia Effatà."
+      "scadenza": "Se le richieste già sostenute sono più di una, hai un credito per ognuna. Ogni credito ha una scadenza, che trovi nella tua area riservata: se non lo usi prima, va al sostentamento dei bambini della casa famiglia Effatà."
     },
     "dati": {
       "titolo": "I tuoi dati per la detrazione",
@@ -1172,5 +1173,68 @@
     "copia": "Copialo adesso nelle impostazioni del bot: quando esci dalla pagina non si vede più. Non mandarlo via email o chat.",
     "rifaiTitolo": "Creare un codice nuovo?",
     "rifaiDomanda": "Quello di adesso smette subito di funzionare: il bot resta scollegato finché non gli dai il codice nuovo."
+  },
+  "impostazioni": {
+    "titolo": "Impostazioni",
+    "spiega": "Qui cambi giorni, scadenze e visibilità senza interventi tecnici. Ogni modifica vale subito e resta registrata con chi l'ha fatta.",
+    "gruppi": {
+      "bonifici": "Bonifici",
+      "rinnovi": "Rinnovo delle adozioni",
+      "crediti": "Credito solidale",
+      "vetrina": "Vetrina",
+      "ospiti": "Ospiti",
+      "volontari": "Cose da fare",
+      "visibilita": "Chi vede che cosa",
+      "avvisi": "Avvisi agli amministratori"
+    },
+    "note": {
+      "bonifici": "Vale anche per i bonifici già in attesa, a cui abbiamo scritto la scadenza di prima: accorciala con prudenza.",
+      "crediti": "Vale per i crediti nuovi. Quelli già dati tengono la loro scadenza.",
+      "ospiti": "Vale per chi entra da adesso.",
+      "visibilita": "Restano sempre riservati all'amministratore i dati sulla salute e i moduli di consenso. Il sostenitore non vede mai il cognome e il villaggio."
+    },
+    "voci": {
+      "bonifico_promemoria": "Promemoria se manca la quietanza (giorni)",
+      "bonifico_decadenza": "Annullamento se la quietanza non arriva (giorni)",
+      "rinnovo_primo_promemoria": "Primo promemoria, e da quando si può rinnovare",
+      "rinnovo_secondo_promemoria": "Secondo promemoria",
+      "rinnovo_entro": "Giorno consigliato per pagare",
+      "rinnovo_termine": "L'anno non pagato risulta non rinnovato dal",
+      "credito_mesi": "Durata del credito (mesi)",
+      "vetrina_giorni_sostenute": "Quanto restano in vetrina le richieste già sostenute (giorni)",
+      "vetrina_giorni_senza_sostenitori": "Segnalazione delle richieste senza sostenitori (giorni)",
+      "ospite_durata": "Durata dell'accesso (giorni)",
+      "ospite_promemoria": "Promemoria prima della fine: a quale giorno",
+      "volontari_mesi_senza_aggiornamenti": "Segnalazione dei bambini senza aggiornamenti (mesi)",
+      "volontari_giorni_presa_in_carico": "Una voce presa in carico torna libera (giorni)",
+      "volontario_cognome": "I volontari vedono il cognome del bambino",
+      "sostenitore_scuola": "Il sostenitore vede scuola e classe",
+      "sostenitore_storia": "Il sostenitore vede la storia del bambino",
+      "avvisi_bozze": "Ogni mattina un'email con le richieste da approvare"
+    },
+    "scelte": {
+      "no": "No",
+      "riassunto": "Solo l'inizio",
+      "completa": "Tutta"
+    },
+    "aiutoNumero": "Da {{minimo}} a {{massimo}}. Valore iniziale: {{iniziale}}.",
+    "aiutoGiorno": "Giorno e mese. Valore iniziale: {{iniziale}}.",
+    "salva": "Salva le impostazioni",
+    "salvate": "Impostazioni salvate."
+  },
+  "testiEmail": {
+    "titolo": "Testi delle email",
+    "spiega": "Sono le email che il gestionale manda da solo. Il testo nuovo vale dalle prossime.",
+    "modificato": "testo cambiato",
+    "apri": "Cambia",
+    "apriDi": "Cambia il testo di: {{oggetto}}",
+    "oggetto": "Oggetto",
+    "testo": "Testo",
+    "parole": "Le parole fra doppie graffe le completa il gestionale: {{parole}}.",
+    "obbligatorie": "Nel testo devono restare: {{parole}}.",
+    "salva": "Salva il testo",
+    "salvato": "Testo salvato.",
+    "ripristina": "Rimetti il testo iniziale",
+    "ripristinaDomanda": "Il testo che hai scritto si perde."
   }
 }

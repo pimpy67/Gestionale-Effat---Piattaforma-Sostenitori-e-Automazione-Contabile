@@ -2465,7 +2465,7 @@
             "bearer": []
           }
         ],
-        "summary": "Richieste aperte, e sostenute negli ultimi 30 giorni, filtrate per tipo e costo",
+        "summary": "Richieste aperte, e sostenute da poco, filtrate per tipo e costo",
         "tags": [
           "vetrina"
         ]
@@ -6605,6 +6605,196 @@
         ]
       }
     },
+    "/api/v1/impostazioni": {
+      "get": {
+        "operationId": "ImpostazioniController_elenca",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImpostazioneRisposta"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Giorni, scadenze, visibilità e avvisi, con i valori predefiniti",
+        "tags": [
+          "impostazioni"
+        ]
+      },
+      "patch": {
+        "operationId": "ImpostazioniController_salva",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalvaImpostazioniDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImpostazioneRisposta"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Valore fuori dai limiti, valori che non stanno insieme, o dato protetto (AC-02)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cambia una o più impostazioni; o si salvano tutte, o nessuna. Ogni cambio resta nel registro",
+        "tags": [
+          "impostazioni"
+        ]
+      }
+    },
+    "/api/v1/impostazioni/email": {
+      "get": {
+        "operationId": "ImpostazioniController_email",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TestoEmailRisposta"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "I testi delle email",
+        "tags": [
+          "impostazioni"
+        ]
+      }
+    },
+    "/api/v1/impostazioni/email/{modello}": {
+      "patch": {
+        "operationId": "ImpostazioniController_salvaEmail",
+        "parameters": [
+          {
+            "name": "modello",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalvaTestoEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestoEmailRisposta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Manca una parola obbligatoria, per esempio il link, o ce n'è una sconosciuta"
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cambia oggetto e testo di un'email: vale dalle prossime",
+        "tags": [
+          "impostazioni"
+        ]
+      },
+      "delete": {
+        "operationId": "ImpostazioniController_ripristinaEmail",
+        "parameters": [
+          {
+            "name": "modello",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestoEmailRisposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rimette il testo iniziale",
+        "tags": [
+          "impostazioni"
+        ]
+      }
+    },
     "/api/v1/salute": {
       "get": {
         "operationId": "SaluteController_controlla",
@@ -7483,6 +7673,11 @@
           "nome": {
             "type": "string"
           },
+          "cognome": {
+            "type": "string",
+            "nullable": true,
+            "description": "Per il volontario solo se lo dicono le impostazioni (FR-RUO-04)"
+          },
           "eta": {
             "type": "number",
             "example": 8,
@@ -7531,6 +7726,7 @@
         "required": [
           "codice",
           "nome",
+          "cognome",
           "eta",
           "villaggio",
           "distretto",
@@ -9054,6 +9250,11 @@
             "type": "string",
             "nullable": true
           },
+          "storia": {
+            "type": "string",
+            "nullable": true,
+            "description": "Completa, riassunta o assente: lo decide l'amministratore (FR-RUO-04)"
+          },
           "annoDaRinnovare": {
             "type": "number",
             "nullable": true,
@@ -9078,6 +9279,7 @@
           "compleanno",
           "scuola",
           "classe",
+          "storia",
           "annoDaRinnovare",
           "consensoFoto"
         ]
@@ -11333,6 +11535,161 @@
           "crediti",
           "comunicazioni",
           "totaleComunicazioni"
+        ]
+      },
+      "ImpostazioneRisposta": {
+        "type": "object",
+        "properties": {
+          "chiave": {
+            "type": "string",
+            "example": "bonifico.decadenza"
+          },
+          "gruppo": {
+            "type": "string",
+            "enum": [
+              "bonifici",
+              "rinnovi",
+              "crediti",
+              "vetrina",
+              "ospiti",
+              "volontari",
+              "visibilita",
+              "avvisi"
+            ]
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "numero",
+              "giorno",
+              "si_no",
+              "scelta"
+            ]
+          },
+          "valore": {
+            "type": "string",
+            "example": "30",
+            "description": "Un numero, un giorno \"MM-GG\", \"si\" o \"no\", oppure una delle scelte"
+          },
+          "predefinito": {
+            "type": "string"
+          },
+          "minimo": {
+            "type": "number",
+            "nullable": true
+          },
+          "massimo": {
+            "type": "number",
+            "nullable": true
+          },
+          "scelte": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "chiave",
+          "gruppo",
+          "tipo",
+          "valore",
+          "predefinito",
+          "minimo",
+          "massimo",
+          "scelte"
+        ]
+      },
+      "ValoreDto": {
+        "type": "object",
+        "properties": {
+          "chiave": {
+            "type": "string",
+            "example": "bonifico.decadenza"
+          },
+          "valore": {
+            "type": "string",
+            "example": "45"
+          }
+        },
+        "required": [
+          "chiave",
+          "valore"
+        ]
+      },
+      "SalvaImpostazioniDto": {
+        "type": "object",
+        "properties": {
+          "valori": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValoreDto"
+            }
+          }
+        },
+        "required": [
+          "valori"
+        ]
+      },
+      "TestoEmailRisposta": {
+        "type": "object",
+        "properties": {
+          "modello": {
+            "type": "string",
+            "example": "conferma-donazione"
+          },
+          "quando": {
+            "type": "string",
+            "description": "Quando parte l'email"
+          },
+          "oggetto": {
+            "type": "string"
+          },
+          "testo": {
+            "type": "string"
+          },
+          "parole": {
+            "description": "Le parole fra doppie graffe che il gestionale sostituisce",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "obbligatorie": {
+            "description": "Quelle che nel testo devono restare",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "modificato": {
+            "type": "boolean",
+            "description": "true se il testo non è quello iniziale"
+          }
+        },
+        "required": [
+          "modello",
+          "quando",
+          "oggetto",
+          "testo",
+          "parole",
+          "obbligatorie",
+          "modificato"
+        ]
+      },
+      "SalvaTestoEmailDto": {
+        "type": "object",
+        "properties": {
+          "oggetto": {
+            "type": "string"
+          },
+          "testo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "oggetto",
+          "testo"
         ]
       },
       "StatoSalute": {
