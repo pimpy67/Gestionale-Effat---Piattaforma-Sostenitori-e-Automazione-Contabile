@@ -2,7 +2,7 @@
 
 Piattaforma Sostenitori e Automazione Contabile
 
-*Versione 3.8 – file di accompagnamento a `docs/PRD.md`*
+*Versione 3.9 – file di accompagnamento a `docs/PRD.md`*
 
 Questo file raccoglie le sezioni aggiunte da noi al template del docente e il materiale di lavoro. I riferimenti “cap.” rimandano ai capitoli del PRD.
 
@@ -131,7 +131,7 @@ Ogni rischio ha una probabilità e un impatto (basso, medio, alto) e una controm
 | RIS-06 | Foto di un minore agganciata al bambino sbagliato | Bassa | Alto | Ricerca filtrata e conferma di una persona con la foto profilo (FR-BOT-05); l’amministratore può spostare o nascondere subito una foto |
 | RIS-07 | Moduli di consenso delle famiglie non raccolti in tempo per l’apertura | Media | Alto | Avvio graduale con un primo villaggio e i suoi moduli (FR-STO-01, DIP-17); senza modulo il sistema tratta la famiglia come “nessun consenso”, quindi il rischio è di contenuti non visibili, non di esposizione |
 | RIS-08 | La referente o i sostenitori non adottano il nuovo flusso (donazioni ancora fuori dal gestionale) | Media | Alto | Il gruppo WhatsApp resta durante il passaggio; Silvia invia solo un link; accesso ospite senza registrazione; bonifici fuori flusso comunque abbinati all’importazione dell’estratto conto (AMM-04) |
-| RIS-09 | L’estratto conto UniCredit non contiene i dati attesi (nome o IBAN dell’ordinante, causale completa) | Media | Medio | Verifica su un estratto anonimizzato prima di M5 (DIP-01, ASS-02); abbinamento manuale con proposta dal nome nella causale (AMM-04) |
+| RIS-09 | L’estratto conto UniCredit non contiene i dati attesi (nome o IBAN dell’ordinante, causale completa) | Media | Medio | Verifica su un estratto anonimizzato prima dell’extra finale (DIP-01, ASS-02); abbinamento manuale con proposta dal nome nella causale (AMM-04) |
 | RIS-10 | Formato di importazione di VERIF!CO diverso dal previsto, o progetto che non porta al conto giusto | Media | Medio | Tracciati master e Stripe già ricevuti (DIP-02); domande all’assistenza (DIP-12, DIP-15); prova su una riga prima di ogni primo caricamento |
 | RIS-11 | Importazione in VERIF!CO che crea anagrafiche doppie o collega un pagamento alla persona sbagliata (email condivise, donatori senza codice fiscale) | Media | Medio | Anagrafiche caricate prima dei movimenti; il gestionale segnala le email duplicate prima di generare i file; prova su una riga (ASS-08) |
 | RIS-12 | Donazioni con carta del 2026 non registrate in VERIF!CO in tempo per le certificazioni (l’apertura all’associazione è prevista dopo la consegna del 15/04/2027) | Alta | Alto | Registrarle prima della chiusura dell’anno con il conto STRIPE e il tracciato Stripe, dopo il parere del commercialista e una prova su una riga; conservare le esportazioni di Stripe come copia (DIP-19, DIP-20) |
@@ -197,6 +197,7 @@ Le domande che un cliente o un valutatore potrebbe porre sul PRD, con la rispost
 | 3.6 | 27/12/2026 | Andrea Pavan | Risposte di Andrea su M2: il volontario cancella le bozze create da lui; per approvare serve la scheda del bambino confermata (AMM-01); il carrello passa nei preferiti anche quando la sessione scade (FR-SOS-02); foto generali nelle notizie, con la conferma sui minori (FR-INF-01); il volontario non legge `/famiglie` (cap. 11.1); email delle bozze in M5 (cap. 17.1) |
 | 3.7 | 27/12/2026 | Andrea Pavan | Risposte di Andrea su M3: categorie segnate come “adozione” (FR-CAT-01); promemoria del rinnovo il 1° novembre e il 1° dicembre, non rinnovata dal 1° febbraio, chi adotta da novembre paga l’anno dopo (FR-ADO-04); un credito solidale per ogni richiesta già sostenuta (FR-CAR-02, cap. 12); sostegno valido anche con la quietanza più bassa e annullamento da parte del sostenitore (SOS-05); pagamento registrato dall’amministratore (FR-DON-01); trattino semplice nella causale (FR-SOS-01); codice fiscale modificabile dal sostenitore (FR-SEC-02); moduli ed elenchi veri solo per l’apertura (cap. 7.3); tolta la pausa di fine anno (cap. 17) e nessun prossimo taglio indicato (cap. 17.2) |
 | 3.8 | 28/12/2026 | Andrea Pavan | Risposte di Andrea su M4: un bambino che non è in archivio lo crea solo l’amministratore, il bot avvisa e il volontario rimanda le foto (AMM-01, FR-BOT-05, cap. 4.2 e 13.2); il volontario può riaprire le foto riservate che ha caricato lui (FR-FOTO-01); per la detrazione vale il codice fiscale scritto nel bonifico, altrimenti quello del gestionale (FR-FIS-01) |
+| 3.9 | 29/12/2026 | Andrea Pavan | Importazione dell’estratto conto, file del calendario solidale e file per VERIF!CO escono da M5 e diventano un **extra finale**, da sviluppare per ultimo: per un periodo l’associazione continua a mano (AMM-04, AMM-06, parte di AMM-05, cap. 17). L’amministratore conferma a mano i bonifici che vede sul conto (AMM-04 AC-10, FR-DON-02, cap. 11.1 e 13.2). Il promemoria dell’estratto conto nelle Scadenze arriva con l’importazione (FR-REP-01) |
 
 
 # Allegato F – Domande da fare all’associazione

@@ -101,8 +101,8 @@ Piattaforma Sostenitori e Automazione Contabile
 | Autori | Andrea Pavan |
 | Cliente reale | Effatà Italia ODV |
 | Contesto | Progetto ITS – 2° anno. Progetto personale che segue la metodologia della traccia “ScuolaChill”. |
-| Versione | 3.8 |
-| Data | 28/12/2026 |
+| Versione | 3.9 |
+| Data | 29/12/2026 |
 | Stato | Validato dal docente (v3.0); in sviluppo (M1) |
 
 ## Storico delle versioni
@@ -139,6 +139,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | 3.6 | 27/12/2026 | Andrea Pavan | Risposte di Andrea su M2: il volontario cancella le bozze create da lui; per approvare serve la scheda del bambino confermata (AMM-01); il carrello passa nei preferiti anche quando la sessione scade (FR-SOS-02); foto generali nelle notizie, con la conferma sui minori (FR-INF-01); il volontario non legge `/famiglie` (cap. 11.1); email delle bozze in M5 (cap. 17.1) |
 | 3.7 | 27/12/2026 | Andrea Pavan | Risposte di Andrea su M3: categorie segnate come “adozione” (FR-CAT-01); promemoria del rinnovo il 1° novembre e il 1° dicembre, non rinnovata dal 1° febbraio, chi adotta da novembre paga l’anno dopo (FR-ADO-04); un credito solidale per ogni richiesta già sostenuta (FR-CAR-02, cap. 12); sostegno valido anche con la quietanza più bassa e annullamento da parte del sostenitore (SOS-05); pagamento registrato dall’amministratore (FR-DON-01); trattino semplice nella causale (FR-SOS-01); codice fiscale modificabile dal sostenitore (FR-SEC-02); moduli ed elenchi veri solo per l’apertura (cap. 7.3); tolta la pausa di fine anno (cap. 17) e nessun prossimo taglio indicato (cap. 17.2) |
 | 3.8 | 28/12/2026 | Andrea Pavan | Risposte di Andrea su M4: un bambino che non è in archivio lo crea solo l’amministratore, il bot avvisa e il volontario rimanda le foto (AMM-01, FR-BOT-05, cap. 4.2 e 13.2); il volontario può riaprire le foto riservate che ha caricato lui (FR-FOTO-01); per la detrazione vale il codice fiscale scritto nel bonifico, altrimenti quello del gestionale (FR-FIS-01) |
+| 3.9 | 29/12/2026 | Andrea Pavan | Importazione dell’estratto conto, file del calendario solidale e file per VERIF!CO escono da M5 e diventano un **extra finale**, da sviluppare per ultimo: per un periodo l’associazione continua a mano (AMM-04, AMM-06, parte di AMM-05, cap. 17). L’amministratore conferma a mano i bonifici che vede sul conto (AMM-04 AC-10, FR-DON-02, cap. 11.1 e 13.2). Il promemoria dell’estratto conto nelle Scadenze arriva con l’importazione (FR-REP-01) |
 
 Lo storico completo, con il dettaglio di ogni versione, è nell’Allegato E; la regola di gestione delle modifiche nell’Allegato A.
 
@@ -206,7 +207,7 @@ Questo è il contesto del gestionale: ogni progetto diventa una richiesta di sos
 - **Pagamenti e comunicazioni:** carta e Satispay, oppure bonifico con quietanza; conferma con ringraziamento, promemoria, email del credito solidale.
 - **Area riservata:** accesso ospite di 7 giorni con la sola email; registrazione; dati per la detrazione; preferenze e consensi; storico delle donazioni con la rendicontazione e il totale dell’anno.
 - **Rendicontazione e bot:** un solo caricamento nel bot pubblica sui social e porta foto e prove nel gestionale; checklist delle prove per ogni intervento.
-- **Contabilità:** importazione dell’estratto conto e del file mensile del calendario solidale, conferma delle donazioni, quadrature, file mensili per VERIF!CO.
+- **Contabilità:** conferma a mano dei bonifici arrivati sul conto. Come extra finale (cap. 17.2): importazione dell’estratto conto e del file mensile del calendario solidale, quadrature, file mensili per VERIF!CO.
 - **Recupero dei dati esistenti:** padrini importati da VERIF!CO, bambini censiti poco alla volta, abbinamenti confermati dalla referente.
 
 **Fase 2 – dopo l’apertura**
@@ -300,7 +301,7 @@ Una persona può avere più ruoli insieme (per esempio sostenitore e socio, oppu
 3. Per donare la persona si registra come simpatizzante (nome, cognome, email, password) e alla prima donazione indica il codice fiscale ed eventualmente l'avente diritto alla detrazione.
 4. Sceglie la richiesta o la voce fissa dal carrello e paga con carta o Satispay, oppure con bonifico e causale standard caricando la quietanza: parte la conferma di donazione con il ringraziamento.
 5. Quando Silvia manda le foto dell'aiuto consegnato, il volontario le carica nel bot: escono sui social e diventano la rendicontazione che il sostenitore vede nella sua area.
-6. All'importazione mensile dell'estratto conto la donazione viene confermata e passa a VERIF!CO; a inizio anno VERIF!CO invia a tutti la certificazione per la detrazione.
+6. L’amministratore vede il bonifico sul conto e conferma la donazione, che poi passa a VERIF!CO (a mano, finché non c’è l’importazione dell’estratto conto); a inizio anno VERIF!CO invia a tutti la certificazione per la detrazione.
 
 Il bot social resta lo strumento con cui i volontari pubblicano; il suo collegamento con il gestionale è descritto nel capitolo 5.6 (FR-BOT) e nel capitolo 11.5, la sua struttura attuale nel documento `docs/bot/TECHNICAL-INTEGRATION.md`.
 
@@ -331,14 +332,14 @@ Per ogni storia principale (★ nel capitolo 5) sono descritti il percorso passo
 
 | Voce | Contenuto |
 | --- | --- |
-| **Storia** | AMM-04 · Importare l’estratto conto e confermare le donazioni |
+| **Storia** | AMM-04 · Importare l’estratto conto e confermare le donazioni (extra finale, cap. 17.2; fino ad allora l’amministratore conferma i bonifici a mano, AC-10) |
 | **User flow** | 1. All’inizio del mese l’amministratore scarica da UniCredit l’estratto del mese precedente (CSV o Excel); la sezione Scadenze glielo ricorda entro il giorno 10. 2. Nel gestionale apre “Contabilità → Importa estratto conto” e carica il file. 3. Il gestionale ignora le uscite e scarta i movimenti già importati. 4. Per ogni entrata cerca la corrispondenza: una donazione dichiarata con quietanza (stesso importo, data vicina, causale standard) passa a “confermata”; un versamento di Stripe viene collegato ai pagamenti con carta e Satispay già registrati, compresi quelli del calendario solidale; un IBAN già noto viene abbinato al suo sostenitore; un nome nella causale che corrisponde a un sostenitore diventa una proposta di abbinamento. 5. Il gestionale mostra il riepilogo, per esempio “58 confermate · 3 versamenti Stripe quadrati · 6 da abbinare · 1 anomalia”. 6. Per ogni entrata da abbinare l’amministratore conferma la proposta con un clic, oppure collega l’entrata a un sostenitore esistente (e l’IBAN viene ricordato), crea un’anagrafica da completare o la mette nella Cassa sostegno. 7. Le anomalie restano nella vista d’insieme finché l’amministratore non le risolve. 8. Le donazioni confermate sono pronte per i file di VERIF!CO (AMM-06). |
 | **Scenario principale** | Il 5 novembre l’amministratore carica l’estratto di ottobre: 72 righe. In un minuto il gestionale conferma 58 donazioni dichiarate e quadra i 3 versamenti di Stripe. Restano 6 bonifici da IBAN sconosciuti: 4 sono di padrini storici, riconosciuti dal nome nella causale, e li collega con un clic; 1 è di una persona nuova, di cui crea l’anagrafica da completare; 1 ha la causale “offerta” e va nella Cassa sostegno. In un quarto d’ora ottobre è chiuso. |
 | **Scenari alternativi** | **File già caricato** o periodo che si sovrappone: le righe già presenti vengono riconosciute e non si duplicano. **Formato del file sbagliato** (non CSV/Excel, o colonne diverse da quelle attese): errore chiaro, nulla viene importato. **Quietanza senza bonifico:** la donazione dichiarata non si trova nel mese e diventa un’anomalia; l’amministratore aspetta il mese successivo oppure annulla la donazione e riapre la richiesta. **Versamento di Stripe che non torna** (es. un rimborso o una commissione diversa): anomalia, con la differenza indicata. **Importo diverso dalla quietanza:** se è maggiore, la differenza va nella Cassa sostegno; se è minore, l’amministratore riceve una segnalazione. **Estratto non importato entro il giorno 10:** il promemoria resta in Scadenze. **Volontario** che prova a importare: operazione negata. |
 
 | Voce | Contenuto |
 | --- | --- |
-| **Storia** | AMM-06 · Preparare il caricamento in VERIF!CO |
+| **Storia** | AMM-06 · Preparare il caricamento in VERIF!CO (extra finale, cap. 17.2) |
 | **User flow** | 1. Chiuso l’estratto del mese (AMM-04), l’amministratore apre “Contabilità → Prepara VERIF!CO” e sceglie il mese. 2. Il gestionale controlla le quadrature: esclude le donazioni ancora “dichiarate” o con anomalie aperte e dice quante sono; se i totali non tornano, blocca e mostra la differenza. 3. File 1, anagrafiche: i sostenitori nuovi o modificati nel mese, con il codice fiscale e un’email uguale a quella usata nei pagamenti. 4. File 2, bonifici: il tracciato master, una riga per ogni bonifico confermato, con importo, data, causale, IBAN del mittente e progetto. 5. File 3, pagamenti con carta e Satispay: il tracciato Stripe, una riga per ogni pagamento (calendario compreso), con l’email del donatore e il progetto. 6. Il gestionale indica l’ordine di caricamento, prima le anagrafiche e poi i movimenti, e ricorda che i versamenti di Stripe sull’estratto si registrano come giroconto, non come donazioni. 7. L’amministratore carica i file in VERIF!CO da “Contabilità → Importazione movimenti” e segna nel gestionale il mese come “caricato”. 8. Da quel momento ogni correzione su quel mese resta tracciata, e il gestionale avvisa che va riportata anche in VERIF!CO. |
 | **Scenario principale** | Il 6 novembre, chiuso ottobre, l’amministratore prepara i file: 4 anagrafiche nuove, 61 bonifici, 9 pagamenti con carta. I totali tornano. Carica le anagrafiche in VERIF!CO, poi i due file dei movimenti, e segna ottobre come caricato. In tutto dieci minuti, senza ricopiare nulla. |
 | **Scenari alternativi** | **Totali che non tornano:** l’esportazione resta bloccata finché la differenza non viene risolta (NFR-17). **Mese già caricato:** il gestionale avvisa prima di rigenerare i file, per evitare doppi caricamenti. **Email usata da più anagrafiche:** il gestionale la segnala prima di generare il file Stripe, perché VERIF!CO collegherebbe il pagamento alla persona sbagliata. **Donatore senza codice fiscale:** la donazione entra nei file, ma il donatore finisce nell’elenco di chi non riceverà la certificazione (FR-VER-03). **Volontario:** operazione negata. |
@@ -404,9 +405,9 @@ Il materiale che la referente manda dall’Uganda entra nel gestionale soprattut
 | AMM-01 ★ | Amministratore | Pubblicare una richiesta di sostegno | 1 | 6 |
 | AMM-02 | Amministratore | Gestire famiglie e bambini | 1 | 7 |
 | AMM-03 | Amministratore | Chiudere e riaffidare un’adozione | 1 | 5 |
-| AMM-04 ★ | Amministratore | Importare l’estratto conto e confermare le donazioni | 1 | 9 |
+| AMM-04 ★ | Amministratore | Importare l’estratto conto e confermare le donazioni | 1 (extra finale) | 10 |
 | AMM-05 | Amministratore | Imputare le entrate | 1 | 5 |
-| AMM-06 ★ | Amministratore | Preparare il caricamento in VERIF!CO | 1 | 9 |
+| AMM-06 ★ | Amministratore | Preparare il caricamento in VERIF!CO | 1 (extra finale) | 9 |
 | AMM-07 | Amministratore | Vedere tutto: numeri, andamento, anomalie | 1 | 6 |
 | AMM-08 | Amministratore | Configurare permessi e impostazioni | 1 | 6 |
 | AMM-09 | Amministratore | Recuperare padrini e bambini già seguiti | 1 | 6 |
@@ -428,6 +429,8 @@ Il materiale che la referente manda dall’Uganda entra nel gestionale soprattut
 | SOC-03 | Socio | Consultare i bilanci | 2 | 2 |
 
 Con la v3.2 alcuni acceptance criteria di storie della fase 1 passano in fase 2 (cap. 17.2): AMM-06 AC-08, AMM-07 AC-02 e AC-03, SOS-08 AC-02. Nella tabella il numero degli AC resta quello complessivo.
+
+Con la v3.9 AMM-04 e AMM-06 sono un **extra finale**: si sviluppano per ultime (cap. 17.2). Restano nel resto della fase 1 la conferma a mano dei bonifici (AMM-04 AC-10) e l’avviso sulla validità fiscale (AMM-06 AC-07). Di AMM-05 passano all’extra AC-02, AC-03 e AC-04, che lavorano sulle entrate importate.
 
 ## 5.2 Amministratore
 
@@ -473,6 +476,8 @@ Con la v3.2 alcuni acceptance criteria di storie della fase 1 passano in fase 2 
 
 **Come** Amministratore **voglio** caricare ogni mese l’estratto conto della banca e confermare le donazioni **così da** verificare ciò che è stato dichiarato.
 
+*Extra finale (cap. 17.2): si sviluppa per ultima. Fino ad allora l’associazione conferma i bonifici uno per uno (AC-10).*
+
 - **AC-01** · **Dato che** carico il file CSV/Excel dell’estratto conto, **Quando** l’importazione termina, **Allora** le donazioni dichiarate ritrovate passano a “confermate” e le altre entrate compaiono nell’elenco “da abbinare”. (FR-DON-02)
 - **AC-02** · **Dato che** un’entrata proviene da un IBAN sconosciuto, **Quando** la collego a un sostenitore, **Allora** il sistema salva quell’IBAN nella sua scheda e lo riconosce automaticamente nelle importazioni successive.
 - **AC-03** · **Dato che** una donazione dichiarata con quietanza non compare nell’estratto del periodo, **Quando** l’importazione termina, **Allora** viene segnalata come anomalia nella vista d’insieme.
@@ -482,6 +487,7 @@ Con la v3.2 alcuni acceptance criteria di storie della fase 1 passano in fase 2 
 - **AC-07** · **Dato che** carico il file mensile delle donazioni del calendario solidale, **Quando** l’importazione termina, **Allora** ogni giorno adottato compare come donazione confermata, imputata al sostegno della casa famiglia, con l’anagrafica del donatore, e i versamenti del fornitore delle carte tornano con le quadrature. (FR-CAN-03)
 - **AC-08** · **Dato che** un’entrata proviene da un IBAN sconosciuto ma la causale contiene il nome di un sostenitore, **Quando** l’importazione termina, **Allora** il gestionale mi propone l’abbinamento e io lo confermo con un clic; senza conferma l’entrata resta da abbinare.
 - **AC-09** · **Dato che** è il giorno 10 del mese e l’estratto del mese precedente non è stato importato, **Quando** apro la sezione Scadenze, **Allora** trovo il promemoria dell’importazione. (FR-REP-01, FR-IMP-01)
+- **AC-10** · **Dato che** vedo sul conto il bonifico di una donazione dichiarata, **Quando** la confermo, **Allora** passa a “confermata” e resta registrato chi l’ha fatto e quando; un Volontario non può farlo. (FR-DON-02)
 
 **Regole collegate.** Un’entrata da IBAN sconosciuto si collega a un sostenitore esistente, a una nuova anagrafica da completare oppure alla Cassa sostegno Effatà. Il nome nella causale produce solo una proposta, mai un abbinamento automatico. Le uscite presenti nell’estratto vengono ignorate: la contabilità resta in VERIF!CO (cap. 1.4). Il formato del file UniCredit va verificato su una copia anonimizzata (DIP-01).
 
@@ -500,6 +506,8 @@ Con la v3.2 alcuni acceptance criteria di storie della fase 1 passano in fase 2 
 ### AMM-06 · Preparare il caricamento in VERIF!CO ★
 
 **Come** Amministratore **voglio** generare ogni mese i file per il caricamento massivo in VERIF!CO **così da** non ricopiare più movimenti e anagrafiche a mano.
+
+*Extra finale (cap. 17.2): si sviluppa per ultima. Fino ad allora l’associazione inserisce i movimenti in VERIF!CO a mano, come oggi.*
 
 - **AC-01** · **Dato che** esistono donazioni confermate nel periodo scelto, **Quando** genero i file, **Allora** ottengo i bonifici nel tracciato master e i pagamenti con carta e Satispay nel tracciato Stripe, una riga per pagamento, con solo importi positivi e il progetto o la raccolta fondi. (FR-VER-01, FR-VER-02)
 - **AC-02** · **Dato che** nel periodo si sono registrati nuovi sostenitori o qualcuno ha modificato i propri dati, **Quando** genero i file, **Allora** ottengo anche il file delle anagrafiche da creare o aggiornare in VERIF!CO, con codice fiscale ed email uguale a quella usata nei pagamenti, e l’indicazione di caricarlo prima dei movimenti.
@@ -673,7 +681,7 @@ Con la v3.2 alcuni acceptance criteria di storie della fase 1 passano in fase 2 
 - **AC-01** · **Dato che** scelgo il bonifico, **Quando** confermo il carrello, **Allora** vedo e ricevo via email l’IBAN dell’associazione, la causale standard già compilata con il codice dell’intervento e il codice fiscale dell’avente diritto (entro 140 caratteri) e il suggerimento di usare il bonifico istantaneo. (FR-SOS-01, FR-FIS-01)
 - **AC-02** · **Dato che** ho fatto il bonifico, **Quando** carico la quietanza con importo e data, **Allora** la donazione passa a “dichiarata”, le richieste uniche passano a “Sostenuto ✓” e ricevo la conferma di donazione con il ringraziamento. (FR-DON-01, FR-CAR-01)
 - **AC-03** · **Dato che** sono passati 7 giorni senza quietanza, **Quando** il sistema controlla gli impegni aperti, **Allora** ricevo un promemoria; dopo 30 giorni l’impegno decade e il contenuto torna nei miei preferiti. (FR-IMP-01)
-- **AC-04** · **Dato che** la mia quietanza non si ritrova nell’estratto conto del periodo, **Quando** l’amministratore verifica l’anomalia, **Allora** può annullare la donazione e riaprire la richiesta. (FR-DON-02)
+- **AC-04** · **Dato che** la mia quietanza non corrisponde a un bonifico arrivato sul conto, **Quando** l’amministratore lo verifica, **Allora** può annullare la donazione e riaprire la richiesta. (FR-DON-02)
 - **AC-05** · **Dato che** l’importo della quietanza è maggiore del carrello, **Quando** la donazione viene confermata, **Allora** la differenza va alla Cassa sostegno Effatà; se è minore, il sostegno vale subito e l’amministratore riceve una segnalazione con la cifra che manca. (FR-INT-06)
 - **AC-06** · **Dato che** l’impegno appartiene a un altro sostenitore, **Quando** provo a caricarvi una quietanza, **Allora** l’operazione viene negata.
 - **AC-07** · **Dato che** sto per donare, con bonifico o con carta, **Quando** arrivo al pagamento, **Allora** vedo spiegato che la donazione si conclude solo con il pagamento o la quietanza, e la regola del credito solidale, e devo accettarla per proseguire. (FR-CAR-02)
@@ -859,9 +867,9 @@ L’amministratore aggiunge o toglie dalla vetrina, dalla dashboard, sia le rich
 
 **FR-CAR-03 · Scadenza del credito solidale** (SOS-06). Chi ha un credito attivo riceve **un’email ogni settimana** con le richieste compatibili disponibili e un pulsante che porta nell’area riservata per accettarne una dopo l’accesso, più un avviso prima della scadenza. Dopo **1 mese** il credito scade e diventa **erogazione liberale per il sostentamento della casa famiglia Effatà** (FR-INT-07); il sostenitore riceve un’email di ringraziamento che lo informa.
 
-**FR-DON-01 · Quietanza caricata dal sostenitore** (SOS-05). Dopo il bonifico il sostenitore carica nell’area riservata la quietanza della banca, con importo e data: la donazione passa allo stato “dichiarata”. La quietanza è un dato sensibile (FR-RUO-02). Se l’amministratore vede il bonifico sul conto e la quietanza manca, registra lui il pagamento con importo e data: vale come la quietanza, parte il ringraziamento e il registro delle modifiche segna chi l’ha fatto. La conferma definitiva resta all’estratto conto (FR-DON-02). Promemoria e decadenza dell’impegno: SOS-05 AC-03 e FR-IMP-01.
+**FR-DON-01 · Quietanza caricata dal sostenitore** (SOS-05). Dopo il bonifico il sostenitore carica nell’area riservata la quietanza della banca, con importo e data: la donazione passa allo stato “dichiarata”. La quietanza è un dato sensibile (FR-RUO-02). Se l’amministratore vede il bonifico sul conto e la quietanza manca, registra lui il pagamento con importo e data: vale come la quietanza, parte il ringraziamento e il registro delle modifiche segna chi l’ha fatto. La conferma definitiva arriva dopo, quando l’amministratore controlla il conto (FR-DON-02). Promemoria e decadenza dell’impegno: SOS-05 AC-03 e FR-IMP-01.
 
-**FR-DON-02 · Conferma e anomalie** (AMM-04, SOS-05). All’importazione mensile dell’estratto conto le donazioni dichiarate vengono ritrovate e passano a “confermate”; solo quelle confermate vanno a VERIF!CO. Una donazione dichiarata non ritrovata diventa un’anomalia: l’amministratore verifica e, se la quietanza non corrisponde a un bonifico reale, annulla la donazione (con il motivo) e riapre la richiesta. Una donazione non viene mai cancellata.
+**FR-DON-02 · Conferma e anomalie** (AMM-04, SOS-05). L’amministratore controlla il conto e conferma a mano ogni donazione dichiarata che ritrova: passa a “confermata” e il registro delle modifiche segna chi e quando. Una donazione confermata non si annulla più. Con l’importazione mensile dell’estratto conto (extra finale, cap. 17.2) la conferma diventa automatica: le donazioni dichiarate vengono ritrovate e passano a “confermate”; solo quelle confermate vanno a VERIF!CO. Una donazione dichiarata non ritrovata diventa un’anomalia: l’amministratore verifica e, se la quietanza non corrisponde a un bonifico reale, annulla la donazione (con il motivo) e riapre la richiesta. Una donazione non viene mai cancellata.
 
 **FR-FIS-01 · Donante e avente diritto alla detrazione** (SOS-02, SOS-05). Nel modulo dati si indica l’avente diritto alla detrazione (nome, cognome, codice fiscale) se diverso dal donante, e l’eventuale opposizione all’invio dei dati all’Agenzia delle Entrate. La causale standard contiene la dicitura “erogazione liberale”, il codice fiscale dell’avente diritto, nome e cognome se non intestatario del conto e il codice dell’adozione o dell’intervento. Vincolo: la causale resta entro 140 caratteri. Per un bonifico la detrazione va al codice fiscale scritto nella causale ricevuta; se nel bonifico manca, vale quello indicato nel gestionale. Il codice fiscale del donante è facoltativo: senza, la donazione è valida ma non riceve la certificazione, e il donatore ne è avvisato prima del pagamento. L’indirizzo non è richiesto.
 
@@ -902,13 +910,13 @@ Il tracciato di importazione di VERIF!CO non ha un campo per il conto di bilanci
 
 **FR-CAN-01 · Canali di entrata** (AMM-05). Le donazioni arrivano dal conto UniCredit (bonifici singoli e versamenti cumulativi di Stripe, il fornitore delle carte, che gestisce anche Satispay) e da campagne e iniziative esterne come GoFundMe o il calendario solidale. I versamenti delle campagne si imputano alla raccolta fondi corrispondente (ID_RACCOLTAFONDI di VERIF!CO) e possono finanziare interventi, senza creare sostenitori individuali.
 
-**FR-CAN-03 · Calendario solidale** (AMM-04). Il calendario solidale resta un sito a sé (calendario.effataitalia.it), con la sua griglia dei giorni e le gift card; un giorno si adotta una sola volta, con 50 €, con carta o Satispay tramite Stripe. La vetrina vi rimanda con la card “Adotta un giorno”. In fase 1 l’amministratore carica ogni mese il file CSV delle donazioni esportato dal calendario; il gestionale le registra come confermate, senza doppioni se lo stesso file viene caricato di nuovo, le imputa al sostegno della casa famiglia, crea o aggiorna l’anagrafica del donatore e le include nel file per VERIF!CO. **Motivazione:** il calendario usa lo stesso account del fornitore delle carte, quindi senza queste donazioni i versamenti sul conto non tornerebbero con le quadrature; inoltre le offerte diventano visibili nel gestionale (intervista 3). **Fase 2 (cap. 17.2):** importazione automatica ogni notte, con un token in sola lettura e mai con la password dell’amministratore (DIP-18), così le offerte sono visibili il giorno dopo.
+**FR-CAN-03 · Calendario solidale** (AMM-04). Il calendario solidale resta un sito a sé (calendario.effataitalia.it), con la sua griglia dei giorni e le gift card; un giorno si adotta una sola volta, con 50 €, con carta o Satispay tramite Stripe. La vetrina vi rimanda con la card “Adotta un giorno”. Con l’importazione dell’estratto conto (extra finale, cap. 17.2) l’amministratore carica ogni mese il file CSV delle donazioni esportato dal calendario; il gestionale le registra come confermate, senza doppioni se lo stesso file viene caricato di nuovo, le imputa al sostegno della casa famiglia, crea o aggiorna l’anagrafica del donatore e le include nel file per VERIF!CO. **Motivazione:** il calendario usa lo stesso account del fornitore delle carte, quindi senza queste donazioni i versamenti sul conto non tornerebbero con le quadrature; inoltre le offerte diventano visibili nel gestionale (intervista 3). **Fase 2 (cap. 17.2):** importazione automatica ogni notte, con un token in sola lettura e mai con la password dell’amministratore (DIP-18), così le offerte sono visibili il giorno dopo.
 
 **FR-CAN-02 · Invito ai donatori delle campagne** (fase 2). Tramite i messaggi della piattaforma l’associazione invita i donatori a registrarsi; i consensi si raccolgono alla registrazione.
 
 **FR-VER-01 · Dati fra gestionale e VERIF!CO** (AMM-06). VERIF!CO resta il riferimento per contabilità, uscite, fornitori, bilancio, certificazioni e newsletter. Le anagrafiche raccolte e completate nel gestionale passano anche a VERIF!CO (direzione gestionale → VERIF!CO); le correzioni fatte direttamente in VERIF!CO vanno riportate anche nel gestionale. Il collegamento avviene tramite l’ID dell’anagrafica VERIF!CO. L’associazione usa **VERIF!CO Maxi** (contabilità per competenza): il file di caricamento contiene solo le **entrate confermate, con importi positivi**, e usa i campi ID_PROGETTO, ID_RACCOLTAFONDI e ID_5PER1000. I movimenti si collegano alle anagrafiche in due modi: nel tracciato master tramite l’anagrafica, nel tracciato Stripe tramite l’**email**, perché quel tracciato non ha il codice fiscale; per questo l’anagrafica in VERIF!CO deve avere la stessa email usata nel pagamento, e la stessa email non deve appartenere a più anagrafiche. Il tracciato non ha un campo per il conto di bilancio: la destinazione contabile viaggia con il campo Progetti (FR-INT-02).
 
-**FR-VER-02 · Caricamento massivo in VERIF!CO** (AMM-06). Ogni mese, dopo l’importazione dell’estratto conto, l’amministratore apre “Contabilità → Prepara VERIF!CO” e il gestionale genera tre file: 1) le **anagrafiche** nuove o modificate, con codice fiscale ed email uguale a quella dei pagamenti (file di importazione, se VERIF!CO lo consente, oppure elenco da inserire a mano); 2) i **bonifici** confermati nel tracciato master; 3) i **pagamenti con carta e Satispay** nel tracciato Stripe, una riga per pagamento (calendario compreso), con l’email del donatore. Le donazioni diventate credito solidale entrano nel file del mese in cui il credito viene usato o scade, con la data del pagamento e la destinazione definitiva (FR-CAR-02; da confermare con il commercialista, Allegato F). L’amministratore li carica da “Contabilità → Importazione movimenti” in quest’ordine, prima le anagrafiche e poi i movimenti, e segna il mese come “caricato”. In VERIF!CO i pagamenti con carta entrano sul conto finanziario STRIPE alla data del pagamento; i versamenti di Stripe sul conto UniCredit si registrano come giroconto da STRIPE a UNICREDIT, con le commissioni di Stripe come costo (un movimento per versamento; schema da confermare con il commercialista, Allegato F). Un invio completamente automatico richiederebbe un’API di VERIF!CO (DIP-12).
+**FR-VER-02 · Caricamento massivo in VERIF!CO** (AMM-06; extra finale, cap. 17.2). Ogni mese, dopo l’importazione dell’estratto conto, l’amministratore apre “Contabilità → Prepara VERIF!CO” e il gestionale genera tre file: 1) le **anagrafiche** nuove o modificate, con codice fiscale ed email uguale a quella dei pagamenti (file di importazione, se VERIF!CO lo consente, oppure elenco da inserire a mano); 2) i **bonifici** confermati nel tracciato master; 3) i **pagamenti con carta e Satispay** nel tracciato Stripe, una riga per pagamento (calendario compreso), con l’email del donatore. Le donazioni diventate credito solidale entrano nel file del mese in cui il credito viene usato o scade, con la data del pagamento e la destinazione definitiva (FR-CAR-02; da confermare con il commercialista, Allegato F). L’amministratore li carica da “Contabilità → Importazione movimenti” in quest’ordine, prima le anagrafiche e poi i movimenti, e segna il mese come “caricato”. In VERIF!CO i pagamenti con carta entrano sul conto finanziario STRIPE alla data del pagamento; i versamenti di Stripe sul conto UniCredit si registrano come giroconto da STRIPE a UNICREDIT, con le commissioni di Stripe come costo (un movimento per versamento; schema da confermare con il commercialista, Allegato F). Un invio completamente automatico richiederebbe un’API di VERIF!CO (DIP-12).
 
 **FR-VER-03 · Chiusura annuale per le certificazioni** (fase 2, cap. 17.2; AMM-06, SOS-08). La prima chiusura che riguarda il gestionale è quella del 2027, a gennaio 2028; fino ad allora l’amministratore la prepara in VERIF!CO come oggi. Dal 1° gennaio la sezione Scadenze mostra la checklist di chiusura dell’anno precedente, con scadenza predefinita al 15 febbraio: estratto conto di dicembre importato; nessuna donazione dell’anno ancora dichiarata o con anomalie; l’elenco dei donatori dell’anno senza codice fiscale, con la possibilità di inviare inviti a completarlo prima della chiusura; file e anagrafiche caricati in VERIF!CO. **Motivazione:** VERIF!CO invia le certificazioni una volta l’anno, fra fine febbraio e inizio marzo; i dati devono essere completi prima.
 
@@ -920,7 +928,7 @@ Il tracciato di importazione di VERIF!CO non ha un campo per il conto di bilanci
 
 **FR-DASH-02 · Obiettivi e andamento** (fase 2, cap. 17.2; AMM-07). L’amministratore fissa un obiettivo annuale per ogni capitolo; la vista d’insieme mostra raccolto contro obiettivo, con la percentuale, e l’andamento mese per mese di donazioni e interventi, confrontato con lo stesso periodo dell’anno precedente. Gli obiettivi potranno essere ripresi dal piano economico di VERIF!CO, se esiste (Allegato F). **Motivazione:** interviste 1 e 3 (cap. 6.2): avere sempre il dato aggiornato rispetto al previsionale.
 
-**FR-REP-01 · Filtri, report e scadenze** (AMM-07). Ogni elenco è paginato, filtrabile per categoria e periodo ed esportabile in CSV, che si apre con Excel (il file in formato Excel è in fase 2, cap. 17.2). La sezione Scadenze raccoglie in un solo punto le date da rispettare: importazione dell’estratto conto del mese precedente (entro il giorno 10), chiusura annuale (FR-VER-03, fase 2), crediti solidali in scadenza, impegni con bonifico in attesa di quietanza, richieste senza sostenitori, adozioni da rinnovare e non rinnovate (FR-ADO-04). **Motivazione:** intervista 4 (cap. 6.2).
+**FR-REP-01 · Filtri, report e scadenze** (AMM-07). Ogni elenco è paginato, filtrabile per categoria e periodo ed esportabile in CSV, che si apre con Excel (il file in formato Excel è in fase 2, cap. 17.2). La sezione Scadenze raccoglie in un solo punto le date da rispettare: importazione dell’estratto conto del mese precedente (entro il giorno 10; con l’extra finale, cap. 17.2), chiusura annuale (FR-VER-03, fase 2), crediti solidali in scadenza, impegni con bonifico in attesa di quietanza, richieste senza sostenitori, adozioni da rinnovare e non rinnovate (FR-ADO-04). **Motivazione:** intervista 4 (cap. 6.2).
 
 **FR-REP-02 · Ricerca e situazione di una persona** (AMM-07). L’amministratore cerca una persona per nome, email, codice fiscale o IBAN, oppure un beneficiario per nome o codice, e ne apre la situazione completa: dati, donazioni con il loro stato, adozioni e interventi sostenuti, crediti, comunicazioni inviate. **Motivazione:** intervista 4 (cap. 6.2): trovare subito le informazioni senza scorrere elenchi.
 
@@ -942,7 +950,7 @@ Il tracciato di importazione di VERIF!CO non ha un campo per il conto di bilanci
 | Bambini senza aggiornamenti in “Cose da fare” | 6 mesi |
 | Scadenza della chiusura annuale | 15 febbraio |
 | Durata dell’accesso ospite e promemoria (FR-REG-05) | 7 giorni, promemoria al 5° |
-| Promemoria dell’importazione dell’estratto conto | Entro il giorno 10 del mese |
+| Promemoria dell’importazione dell’estratto conto (extra finale, cap. 17.2) | Entro il giorno 10 del mese |
 | Scadenza della presa in carico in “Cose da fare” | 30 giorni |
 | Inattività dell’accesso (fase 2) | 12 mesi |
 
@@ -1077,7 +1085,7 @@ Le **assunzioni** sono ciò che diamo per vero senza poterlo garantire; i **vinc
 | DIP-09 | API di Meta (Facebook, Instagram) per la pubblicazione | Già in uso nel bot: nessuna azione per il gestionale | Andrea Pavan |
 | DIP-10 | API di Anthropic (Claude) per i testi social | Già in uso nel bot | Andrea Pavan |
 | DIP-11 | Google Perspective e OpenAI Moderation (solo nel bot, per i commenti) | Nessuna azione per il gestionale | — |
-| DIP-12 | Risposta dell’assistenza VERIF!CO: tracciato per importare le anagrafiche da file; esportazione in blocco dei PDF delle ricevute; API disponibili | Tracciato anagrafiche: inizio di M5; PDF e API: prima della fase 2 | Andrea Pavan |
+| DIP-12 | Risposta dell’assistenza VERIF!CO: tracciato per importare le anagrafiche da file; esportazione in blocco dei PDF delle ricevute; API disponibili | Tracciato anagrafiche: inizio dell’extra finale (cap. 17.2); PDF e API: prima della fase 2 | Andrea Pavan |
 | DIP-13 | Account del fornitore di pagamenti (Stripe) intestato all’associazione, con modalità di prova per il collaudo | Inizio di M3 (pagamenti) | Presidente / Andrea Pavan |
 | DIP-14 | Modulo di consenso della famiglia in italiano e inglese, con una casella per ogni scopo (bozza nell’Allegato I), confrontato con la referente e verificato dal referente privacy dell’associazione | Prima dell’apertura (M7): il collaudo usa moduli finti | Presidente / referente in Uganda |
 | DIP-15 | Progetti di VERIF!CO corrispondenti ai quattro conti (Adozioni scolastiche, Casa struttura, Aiuto famiglie in difficoltà, Cure ospedaliere), progetto e conto della gestione della casa famiglia e della Cassa sostegno, e conferma dell’assistenza che il progetto porti il movimento sul conto giusto (FR-INT-02) | Prima del collaudo della fase 1 | Amministratore |
@@ -1271,7 +1279,7 @@ Le API seguono lo stile REST, rispondono in JSON su HTTPS e hanno un prefisso co
 | `/richieste`, `/voci-fisse` | GET, POST, PATCH, DELETE | Ospite, Simpatizzante e Sostenitore in lettura; Amministratore e Volontario abilitato in scrittura | DELETE solo sulle bozze; `POST /richieste/{id}/approvazione` |
 | `/adozioni` | GET, POST | Amministratore | `POST /adozioni/{id}/chiusura`; `GET /adozioni/{id}/annualita` (anni pagati, in attesa, non rinnovati) |
 | `/checkout` | POST | Simpatizzante e Sostenitore | Crea il pagamento su Stripe (carta o Satispay) o l’impegno con bonifico |
-| `/donazioni` | GET | Amministratore | `POST /donazioni/{id}/quietanza` e `POST /me/donazioni/{id}/annullamento` (Sostenitore titolare); `POST /donazioni/{id}/pagamento-ricevuto` e `POST /donazioni/{id}/annullamento` (Amministratore) |
+| `/donazioni` | GET | Amministratore | `POST /donazioni/{id}/quietanza` e `POST /me/donazioni/{id}/annullamento` (Sostenitore titolare); `POST /donazioni/{id}/pagamento-ricevuto`, `POST /donazioni/{id}/conferma` e `POST /donazioni/{id}/annullamento` (Amministratore) |
 | `/crediti` | GET | Amministratore | Il sostenitore usa il proprio credito da `/me/crediti/{id}/utilizzo` |
 | `/interventi` | GET, PATCH | Amministratore; Volontario abilitato | `…/prove` per le prove di realizzazione, `…/presa-in-carico` |
 | `/cose-da-fare` | GET | Volontario; Amministratore (tutte le voci e riassegnazione) | Solo le voci consentite dai permessi (VOL-03) |
@@ -1814,6 +1822,7 @@ Il gestionale tratta dati di minori, dati fiscali e pagamenti: la sicurezza è a
 | Vedere dati bancari e fiscali | ✅ | ❌ | solo i propri | ❌ | solo i propri |
 | Vedere dati sanitari e moduli di consenso | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Chiudere e riaffidare un’adozione | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Confermare un bonifico arrivato sul conto | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Caricare l’estratto conto, abbinare e imputare le entrate | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Importare e abbinare i padrini storici | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Generare i file per VERIF!CO | ✅ | ❌ | ❌ | ❌ | ❌ |
@@ -2060,12 +2069,13 @@ Le date si basano su circa 12–15 ore di lavoro a settimana di una sola persona
 | M2 · Beneficiari e vetrina | Famiglie, bambini e moduli di consenso; foto e contenuti con link firmati; categorie con listino e checklist, richieste e voci fisse; vetrina con notizie e newsletter, accesso ospite, carrello e preferiti | 07/02/2027 | Andrea Pavan |
 | M3 · Donazioni | Pagamento con Stripe (carta e Satispay) e conferme; bonifico con quietanza; chi paga per primo e credito solidale; adozioni con annualità, promemoria del rinnovo e mancati rinnovi; conferme e ringraziamenti con Brevo; area del sostenitore con storico e totale dell’anno | 28/02/2027 | Andrea Pavan |
 | M4 · Rendicontazione e bot | Interventi e checklist; prove; “Cose da fare”; API per il bot e collegamento del bot (FR-BOT-01…06) | 21/03/2027 | Andrea Pavan |
-| M5 · Contabilità e vista d’insieme | Importazione dell’estratto conto e abbinamenti; file per VERIF!CO; caricamento mensile del file del calendario solidale; vista d’insieme con numeri e anomalie, ricerca, Scadenze, elenchi esportabili in CSV; impostazioni; email giornaliera delle bozze da approvare | 04/04/2027 | Andrea Pavan |
+| M5 · Vista d’insieme e impostazioni | Conferma a mano dei bonifici; vista d’insieme con numeri e anomalie, ricerca, Scadenze, elenchi esportabili in CSV; impostazioni; email giornaliera delle bozze da approvare | 04/04/2027 | Andrea Pavan |
 | M6 · Collaudo e consegna ITS | Test di carico (NFR-01) e prova di ripristino (NFR-04); collaudo con amministratore e volontari; prova con tre sostenitori sopra i 60 anni (NFR-10); correzioni. Dati di fantasia e Stripe in modalità di prova | 15/04/2027 | Andrea Pavan, con l’associazione |
+| Extra finale · Contabilità | Importazione dell’estratto conto e abbinamenti; caricamento mensile del file del calendario solidale; file per VERIF!CO (cap. 17.2) | Per ultimo, se resta tempo prima del 15/04/2027; altrimenti dopo la consegna | Andrea Pavan |
 | M7 · Online per l’associazione | Importazione iniziale dei padrini da VERIF!CO e degli elenchi per villaggio (AMM-09); il bot smette di raccogliere dati personali (FR-BOT-07); Stripe in modalità live; apertura al primo villaggio e ai primi sostenitori (cap. 16) | Dopo la consegna, da concordare con la presidente (obiettivo: maggio 2027) | Andrea Pavan, presidente |
 | Fase 2 | Funzionalità della fase 2, secondo le priorità dell’associazione | Dopo l’apertura | Andrea Pavan |
 
-Prima del rilascio di M1 vanno risolte le dipendenze ancora aperte (cap. 7.3): sicurezza del server (Allegato C) e sottodominio (DIP-06). Prima di M3 serve l’account Stripe in modalità di prova (DIP-13); prima di M4 il token dedicato del bot, l’account Anthropic e le modifiche al bot (DIP-03, DIP-04, DIP-08); prima di M5 l’estratto conto anonimizzato e il tracciato delle anagrafiche (DIP-01, DIP-12); prima di M7 l’esportazione da VERIF!CO, il consenso a usare dati reali e i moduli di consenso del primo villaggio (DIP-16, DIP-07, DIP-14, DIP-17).
+Prima del rilascio di M1 vanno risolte le dipendenze ancora aperte (cap. 7.3): sicurezza del server (Allegato C) e sottodominio (DIP-06). Prima di M3 serve l’account Stripe in modalità di prova (DIP-13); prima di M4 il token dedicato del bot, l’account Anthropic e le modifiche al bot (DIP-03, DIP-04, DIP-08); prima dell’extra finale l’estratto conto anonimizzato e il tracciato delle anagrafiche (DIP-01, DIP-12); prima di M7 l’esportazione da VERIF!CO, il consenso a usare dati reali e i moduli di consenso del primo villaggio (DIP-16, DIP-07, DIP-14, DIP-17).
 
 ## 17.2 Priorità e tagli
 
@@ -2081,6 +2091,8 @@ Il perimetro della fase 1 e della fase 2 è nel capitolo 1.3: la fase 1 copre tu
 7. esportazione in formato Excel: gli elenchi si esportano in CSV, che Excel apre (FR-REP-01).
 
 Restano in fase 1 ma passano a dopo la consegna, prima dell’apertura (M7): l’importazione iniziale da VERIF!CO e degli elenchi per villaggio (AMM-09, FR-STO-01) e la fine della raccolta di dati personali nel bot (FR-BOT-07).
+
+**Extra finale, deciso con la v3.9.** Importazione dell’estratto conto (AMM-04), file mensile del calendario solidale (FR-CAN-03), imputazione delle entrate importate (AMM-05 AC-02, AC-03 e AC-04) e file per VERIF!CO (AMM-06) si sviluppano per ultimi. **Perché:** per un periodo l’associazione continua a registrare le entrate a mano, e questa parte dipende da file che mancano ancora (DIP-01, DIP-12). Nel frattempo l’amministratore conferma a mano i bonifici (AMM-04 AC-10). Le misure che dipendono da questi file (NFR-02, la quadratura con VERIF!CO di NFR-17 e le metriche contabili del capitolo 18) si verificano quando l’extra è pronto.
 
 **Taglio se il nuovo piano slitta ancora.** Nessuna funzione è indicata adesso. I tagli si decidono alla revisione di ogni milestone, sempre senza toccare i requisiti obbligatori della traccia.
 
