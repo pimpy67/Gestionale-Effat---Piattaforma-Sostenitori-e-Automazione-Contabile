@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { emailDi } from "../dati/repository-sostenitori";
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
+import { BadRequestException, ConflictException, Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import type { StatoDonazione } from "@prisma/client";
 import { ArchivioFile } from "../../../comune/archivio/archivio-file";
 import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
@@ -26,6 +26,9 @@ export interface VoceCheckout {
 }
 
 // Donare con bonifico (SOS-05): impegno, quietanza, annullamento. La carta è in servizio-carta.ts.
+// La stessa risposta per quello che non c'è e per quello che è di un altro (cap. 13.2).
+const nonTrovata = () => new NotFoundException("Donazione non trovata.");
+
 @Injectable()
 export class ServizioDonazioni {
   constructor(
@@ -70,7 +73,7 @@ export class ServizioDonazioni {
 
   async caricaQuietanza(id: string, chi: Identita, file: Buffer, importoCentesimi: number, data: string) {
     const donazione = await this.trova(id);
-    if (donazione.sostenitore.utente_id !== chi.id) throw new ForbiddenException("Questo bonifico non è tuo.");
+    if (donazione.sostenitore.utente_id !== chi.id) throw nonTrovata();
     if (donazione.stato !== "impegno") throw giaCaricata();
     const adesso = this.controllaData(data);
     const tipo = riconosciTipoScansione(file);
@@ -120,7 +123,7 @@ export class ServizioDonazioni {
   // La quietanza è un dato sensibile: la apre chi l'ha caricata o l'amministratore (FR-RUO-02).
   async leggiQuietanza(id: string, chi: Identita) {
     const donazione = await this.trova(id);
-    if (donazione.sostenitore.utente_id !== chi.id && !chi.ruoli.includes("amministratore")) throw new ForbiddenException("Questa quietanza non è tua.");
+    if (donazione.sostenitore.utente_id !== chi.id && !chi.ruoli.includes("amministratore")) throw nonTrovata();
     const percorso = await this.repository.quietanza(id, chi.id);
     const tipo = percorso && tipoDaPercorso(percorso);
     if (!percorso || !tipo) throw new NotFoundException("Quietanza non trovata.");
@@ -129,7 +132,7 @@ export class ServizioDonazioni {
 
   async mia(id: string, chi: Identita) {
     const donazione = await this.trova(id);
-    if (donazione.sostenitore.utente_id !== chi.id) throw new ForbiddenException("Questa donazione non è tua.");
+    if (donazione.sostenitore.utente_id !== chi.id) throw nonTrovata();
     return donazione;
   }
 
@@ -153,7 +156,7 @@ export class ServizioDonazioni {
 
   private async trova(id: string) {
     const donazione = await this.repository.trova(id);
-    if (!donazione) throw new NotFoundException("Donazione non trovata.");
+    if (!donazione) throw nonTrovata();
     return donazione;
   }
 

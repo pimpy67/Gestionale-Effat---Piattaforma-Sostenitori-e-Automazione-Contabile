@@ -5905,8 +5905,8 @@ export interface operations {
                     "application/json": components["schemas"]["VerificaPagamentoRisposta"];
                 };
             };
-            /** @description Pagamento di un'altra persona */
-            403: {
+            /** @description Non esiste, o è di un'altra persona */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5962,7 +5962,8 @@ export interface operations {
                     "application/json": components["schemas"]["ImpegnoRisposta"];
                 };
             };
-            403: {
+            /** @description Non esiste, o è di un'altra persona */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5989,7 +5990,8 @@ export interface operations {
                     "application/json": components["schemas"]["DonazioneRisposta"];
                 };
             };
-            403: {
+            /** @description Non esiste, o è di un'altra persona */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6057,8 +6059,8 @@ export interface operations {
                     "application/json": components["schemas"]["DonazioneRisposta"];
                 };
             };
-            /** @description Impegno di un altro sostenitore */
-            403: {
+            /** @description Non esiste, o è di un'altra persona */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6085,6 +6087,8 @@ export interface operations {
                 al?: string;
                 stato?: "impegno" | "dichiarata" | "confermata" | "annullata";
                 anno?: number;
+                /** @description Solo le donazioni con almeno una voce di questo tipo di aiuto */
+                categoriaId?: string;
             };
             header?: never;
             path?: never;
@@ -6114,6 +6118,8 @@ export interface operations {
                 al?: string;
                 stato?: "impegno" | "dichiarata" | "confermata" | "annullata";
                 anno?: number;
+                /** @description Solo le donazioni con almeno una voce di questo tipo di aiuto */
+                categoriaId?: string;
             };
             header?: never;
             path?: never;
@@ -6294,7 +6300,8 @@ export interface operations {
                     "application/json": components["schemas"]["ImpegnoRisposta"] | components["schemas"]["PaginaPagamentoRisposta"];
                 };
             };
-            403: {
+            /** @description Non esiste, o è di un'altra persona */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6349,7 +6356,8 @@ export interface operations {
                 };
                 content?: never;
             };
-            403: {
+            /** @description Non esiste, o è di un'altra persona */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -1,6 +1,6 @@
 import { applyDecorators, BadRequestException, Body, Controller, Get, Headers, HttpCode, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query, StreamableFile, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
-import { ApiBearerAuth, ApiBody, ApiConflictResponse, ApiConsumes, ApiCreatedResponse, ApiExtraModels, ApiForbiddenResponse, ApiHeader, ApiOkResponse, ApiOperation, ApiTags, getSchemaPath } from "@nestjs/swagger";
+import { ApiBearerAuth, ApiBody, ApiConflictResponse, ApiConsumes, ApiCreatedResponse, ApiExtraModels, ApiHeader, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags, getSchemaPath } from "@nestjs/swagger";
 import { euroCsv, fileCsv, giornoCsv, MASSIMO_RIGHE_CSV, RispostaCsv } from "../../../comune/elenchi/file-csv";
 import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
@@ -11,7 +11,7 @@ import { ServizioDatiFiscali } from "../applicazione/servizio-dati-fiscali";
 import { ServizioDonazioni } from "../applicazione/servizio-donazioni";
 import {
   AnnullamentoDto, CheckoutDto, DatiFiscaliDto, DatiFiscaliRisposta, DonazioneAmministratoreRisposta, donazioneAmministratore, DonazioneRisposta, donazioneRisposta,
-  ElencoDonazioniDto, ImpegnoRisposta, PaginaDonazioniAmministratoreRisposta, PaginaDonazioniRisposta, PagamentoDto, PaginaPagamentoRisposta, VerificaPagamentoRisposta,
+  ElencoDonazioniAmministratoreDto, ElencoDonazioniDto, ImpegnoRisposta, PaginaDonazioniAmministratoreRisposta, PaginaDonazioniRisposta, PagamentoDto, PaginaPagamentoRisposta, VerificaPagamentoRisposta,
 } from "./dto";
 
 export const ID = new ParseUUIDPipe({ exceptionFactory: () => new NotFoundException("Non trovato.") });
@@ -77,7 +77,7 @@ export class DonazioniController {
   @Ruoli("simpatizzante", "sostenitore")
   @ApiOperation({ summary: "Al ritorno da Stripe: se il pagamento è riuscito registra la donazione, una volta sola (SOS-04)" })
   @ApiOkResponse({ type: VerificaPagamentoRisposta })
-  @ApiForbiddenResponse({ description: "Pagamento di un'altra persona" })
+  @ApiNotFoundResponse({ description: "Non esiste, o è di un'altra persona" })
   async verifica(@IdentitaCorrente() chi: Identita, @Param("sessione") sessione: string): Promise<VerificaPagamentoRisposta> {
     if (!SESSIONE.test(sessione)) throw new NotFoundException("Pagamento non trovato.");
     return { donazioneId: await this.carta.verifica(sessione, chi) };
@@ -97,7 +97,7 @@ export class DonazioniController {
   @Ruoli("simpatizzante", "sostenitore")
   @ApiOperation({ summary: "Una mia donazione, con i dati per il bonifico" })
   @ApiOkResponse({ type: ImpegnoRisposta })
-  @ApiForbiddenResponse()
+  @ApiNotFoundResponse({ description: "Non esiste, o è di un'altra persona" })
   async mia(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string): Promise<ImpegnoRisposta> {
     return { ...donazioneRisposta(await this.donazioni.mia(id, chi), await this.giorni()), conto: this.donazioni.conto };
   }
@@ -107,7 +107,7 @@ export class DonazioniController {
   @Ruoli("simpatizzante", "sostenitore")
   @ApiOperation({ summary: "Annulla un mio bonifico non ancora fatto: il contenuto torna nei preferiti (SOS-05 AC-08)" })
   @ApiOkResponse({ type: DonazioneRisposta })
-  @ApiForbiddenResponse()
+  @ApiNotFoundResponse({ description: "Non esiste, o è di un'altra persona" })
   @ApiConflictResponse({ description: "Pagamento già registrato, o donazione già annullata" })
   async annullaMia(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string): Promise<DonazioneRisposta> {
     return donazioneRisposta(await this.donazioni.annullaMia(id, chi), await this.giorni());
@@ -125,7 +125,7 @@ export class DonazioniController {
     },
   })
   @ApiCreatedResponse({ type: DonazioneRisposta })
-  @ApiForbiddenResponse({ description: "Impegno di un altro sostenitore" })
+  @ApiNotFoundResponse({ description: "Non esiste, o è di un'altra persona" })
   @ApiConflictResponse({ description: "Quietanza già caricata" })
   @UseInterceptors(FileInterceptor("quietanza", { limits: { fileSize: DIMENSIONE_MASSIMA_SCANSIONE, files: 1 } }))
   async quietanza(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string, @UploadedFile() file: { buffer: Buffer } | undefined, @Body() dati: PagamentoDto): Promise<DonazioneRisposta> {
@@ -146,9 +146,9 @@ export class DonazioniController {
   @Ruoli("amministratore")
   @ApiOperation({ summary: "Tutte le donazioni, anche appena dichiarate (NFR-18)" })
   @ApiOkResponse({ type: PaginaDonazioniAmministratoreRisposta })
-  async elenca(@Query() { page, pageSize, stato, anno, dal, al }: ElencoDonazioniDto): Promise<PaginaDonazioniAmministratoreRisposta> {
+  async elenca(@Query() { page, pageSize, stato, anno, dal, al, categoriaId }: ElencoDonazioniAmministratoreDto): Promise<PaginaDonazioniAmministratoreRisposta> {
     const giorni = await this.giorni();
-    const { totale, righe } = await this.donazioni.elenca({ stato, anno, dal, al }, page, pageSize);
+    const { totale, righe } = await this.donazioni.elenca({ stato, anno, dal, al, categoriaId }, page, pageSize);
     return { items: righe.map((d) => donazioneAmministratore(d, giorni)), page, pageSize, totalItems: totale };
   }
 
@@ -156,8 +156,8 @@ export class DonazioniController {
   @Ruoli("amministratore")
   @ApiOperation({ summary: "Lo stesso elenco, intero, in un file CSV per Excel (FR-REP-01)" })
   @RispostaCsv()
-  async csv(@Query() { stato, anno, dal, al }: ElencoDonazioniDto): Promise<StreamableFile> {
-    const { righe } = await this.donazioni.elenca({ stato, anno, dal, al }, 1, MASSIMO_RIGHE_CSV);
+  async csv(@Query() { stato, anno, dal, al, categoriaId }: ElencoDonazioniAmministratoreDto): Promise<StreamableFile> {
+    const { righe } = await this.donazioni.elenca({ stato, anno, dal, al, categoriaId }, 1, MASSIMO_RIGHE_CSV);
     const giorni = await this.giorni();
     return fileCsv(
       "donazioni",

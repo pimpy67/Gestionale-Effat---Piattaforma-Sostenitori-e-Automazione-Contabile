@@ -122,7 +122,7 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
     expect(compatibili).not.toContain(altra.codice);
     const usa = (bearer: string, codice: string) => chiama("post", `me/crediti/${chi.credito}/utilizzo`, bearer, { richiesta: codice });
     const estraneo = await persona("Estraneo");
-    await usa(estraneo.bearer, buona.codice).expect(403);
+    await usa(estraneo.bearer, buona.codice).expect(404);
     expect((await chiama("get", "me/crediti", estraneo.bearer).expect(200)).body).toEqual([]);
     await usa(chi.bearer, cara.codice).expect(409);
     await usa(chi.bearer, altra.codice).expect(409);
@@ -245,7 +245,7 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
     expect(postino.di(puntuale.email, "promemoria-rinnovo")).toHaveLength(1);
     expect(postino.di(senza.email, "promemoria-rinnovo")).toHaveLength(0); // FR-COM-01
     const rinnova = (bearer: string, regolaAccettata = true) => chiama("post", `me/adozioni/${puntuale.adozione}/rinnovo`, bearer, { regolaAccettata, metodo: "bonifico" });
-    await rinnova(assente.bearer).expect(403);
+    await rinnova(assente.bearer).expect(404);
     await rinnova(puntuale.bearer, false).expect(400);
     const { body } = await rinnova(puntuale.bearer).expect(201);
     expect(body).toMatchObject({ importoCentesimi: 18000, quote: [{ nome: "Adozione di Grace, anno 2031" }] });
@@ -296,7 +296,7 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
 
   it("segnalazioni e copia della certificazione arrivano all'amministratore (SOS-08 AC-03, AC-04)", async () => {
     const [chi, altro] = [await conAdozione("Segnala"), await persona("Altra")];
-    await chiama("post", "me/segnalazioni", altro.bearer, { testo: "Non mia", donazioneId: chi.donazione }).expect(403);
+    await chiama("post", "me/segnalazioni", altro.bearer, { testo: "Non mia", donazioneId: chi.donazione }).expect(404);
     await chiama("post", "me/segnalazioni", chi.bearer, { testo: "  " }).expect(400);
     await chiama("post", "me/segnalazioni", chi.bearer, { testo: "L'importo è sbagliato", donazioneId: chi.donazione }).expect(204);
     for (let i = 0; i < 2; i++) await chiama("post", "me/richieste-certificazione", chi.bearer, { anno: 2026 }).expect(204);

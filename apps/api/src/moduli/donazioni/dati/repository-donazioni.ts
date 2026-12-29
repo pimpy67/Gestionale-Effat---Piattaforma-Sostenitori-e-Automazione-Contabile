@@ -52,6 +52,7 @@ export interface FiltriDonazioni {
   anno?: number;
   dal?: string;
   al?: string;
+  categoriaId?: string;
 }
 
 @Injectable()
@@ -219,6 +220,7 @@ export class RepositoryDonazioni {
   async elenca(filtri: FiltriDonazioni, pagina: number, dimensione: number) {
     const where: Prisma.DonazioneWhereInput = {
       stato: filtri.stato,
+      ...(filtri.categoriaId ? { quote: { some: await this.delTipo(filtri.categoriaId) } } : {}),
       ...(filtri.utenteId ? { sostenitore: { utente_id: filtri.utenteId } } : {}),
       pagata_il: fraIstanti(filtri.dal, filtri.al),
       ...(filtri.anno ? { pagata_il: { gte: new Date(Date.UTC(filtri.anno, 0, 1)), lt: new Date(Date.UTC(filtri.anno + 1, 0, 1)) } } : {}),
@@ -228,6 +230,21 @@ export class RepositoryDonazioni {
       this.prisma.donazione.findMany({ where, include: CON_SOSTENITORE, orderBy: [{ pagata_il: "desc" }, { id: "desc" }], skip: (pagina - 1) * dimensione, take: dimensione }),
     ]);
     return { totale, righe };
+  }
+
+  // Il tipo di aiuto di una voce: la voce fissa in attesa, la richiesta, la consegna o l'adozione rinnovata.
+  // Le adozioni dei padrini storici non hanno una richiesta: contano per i tipi segnati come adozione.
+  private async delTipo(id: string): Promise<Prisma.QuotaDonazioneWhereInput> {
+    const adozione = (await this.prisma.categoria.count({ where: { id, adozione: true } })) > 0;
+    return {
+      OR: [
+        { categoria_id: id },
+        { richiesta: { categoria_id: id } },
+        { intervento: { categoria_id: id } },
+        { annualita_adozione: { adozione: { richiesta: { categoria_id: id } } } },
+        ...(adozione ? [{ annualita_adozione: { adozione: { richiesta_id: null } } }] : []),
+      ],
+    };
   }
 
   async quietanza(donazioneId: string, lettoreId: string): Promise<string | null> {

@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Type } from "class-transformer";
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsIn, IsInt, IsISO8601, IsOptional, IsString, Length, Matches, Max, MaxLength, Min, ValidateNested } from "class-validator";
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsIn, IsInt, IsISO8601, IsOptional, IsString, IsUUID, Length, Matches, Max, MaxLength, Min, ValidateNested } from "class-validator";
 import { ElencoPeriodoDto } from "../../../comune/elenchi/periodo-dto";
 import type { DonazioneCompleta, DonazioneConSostenitore } from "../dati/repository-donazioni";
 import { decadeIl } from "../dominio/impegni";
@@ -78,6 +78,13 @@ export class ElencoDonazioniDto extends ElencoPeriodoDto {
   @Min(2000)
   @Max(2100)
   anno?: number;
+}
+
+export class ElencoDonazioniAmministratoreDto extends ElencoDonazioniDto {
+  @ApiPropertyOptional({ description: "Solo le donazioni con almeno una voce di questo tipo di aiuto" })
+  @IsOptional()
+  @IsUUID(undefined, { message: "La categoria non è valida." })
+  categoriaId?: string;
 }
 
 export class AventeDirittoDto {

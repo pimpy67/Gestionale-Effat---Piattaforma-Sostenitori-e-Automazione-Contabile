@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import { CodaLavori } from "../../../comune/coda/coda-lavori";
 import { dopo, GIORNO, MINUTO, Orologio } from "../../../comune/orologio/orologio";
 import type { Identita } from "../../../comune/sicurezza/identita";
@@ -52,8 +52,7 @@ export class ServizioCarta {
   async verifica(sessioneId: string, chi: Identita): Promise<string | null> {
     const sessione = await this.conStripe(() => this.pagamenti.leggi(sessioneId));
     const letti = sessione && leggiMetadati(sessione.metadati);
-    if (!letti) throw new NotFoundException("Pagamento non trovato.");
-    if (letti.utenteId !== chi.id) throw new ForbiddenException("Questo pagamento non è tuo.");
+    if (letti?.utenteId !== chi.id) throw new NotFoundException("Pagamento non trovato."); // la stessa risposta se è di un altro (cap. 13.2)
     return (await this.registra(sessione!))?.id ?? null;
   }
 

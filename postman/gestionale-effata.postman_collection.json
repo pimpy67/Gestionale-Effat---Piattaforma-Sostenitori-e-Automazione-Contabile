@@ -8555,11 +8555,12 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"risponde 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"risponde 404\", () => pm.response.to.have.status(404));",
                   "pm.test(\"errore nel formato RFC 9457\", () => {",
                   "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
-                  "  pm.expect(pm.response.json()).to.include({ status: 403 });",
-                  "});"
+                  "  pm.expect(pm.response.json()).to.include({ status: 404 });",
+                  "});",
+                  "pm.test(\"spiega il motivo\", () => pm.expect(pm.response.json().detail.toLowerCase()).to.include(\"non trovata\"));"
                 ]
               }
             }
@@ -8676,12 +8677,12 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"risponde 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"risponde 404\", () => pm.response.to.have.status(404));",
                   "pm.test(\"errore nel formato RFC 9457\", () => {",
                   "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
-                  "  pm.expect(pm.response.json()).to.include({ status: 403 });",
+                  "  pm.expect(pm.response.json()).to.include({ status: 404 });",
                   "});",
-                  "pm.test(\"spiega il motivo\", () => pm.expect(pm.response.json().detail.toLowerCase()).to.include(\"tuo\"));"
+                  "pm.test(\"spiega il motivo\", () => pm.expect(pm.response.json().detail.toLowerCase()).to.include(\"non trovato\"));"
                 ]
               }
             }
@@ -8814,11 +8815,12 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"risponde 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"risponde 404\", () => pm.response.to.have.status(404));",
                   "pm.test(\"errore nel formato RFC 9457\", () => {",
                   "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
-                  "  pm.expect(pm.response.json()).to.include({ status: 403 });",
-                  "});"
+                  "  pm.expect(pm.response.json()).to.include({ status: 404 });",
+                  "});",
+                  "pm.test(\"spiega il motivo\", () => pm.expect(pm.response.json().detail.toLowerCase()).to.include(\"non trovata\"));"
                 ]
               }
             }
@@ -12802,6 +12804,12 @@
                       "key": "anno",
                       "value": "1",
                       "disabled": true
+                    },
+                    {
+                      "key": "categoriaId",
+                      "value": "testo",
+                      "description": "Solo le donazioni con almeno una voce di questo tipo di aiuto",
+                      "disabled": true
                     }
                   ]
                 },
@@ -12870,6 +12878,12 @@
                     {
                       "key": "anno",
                       "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "categoriaId",
+                      "value": "testo",
+                      "description": "Solo le donazioni con almeno una voce di questo tipo di aiuto",
                       "disabled": true
                     }
                   ]

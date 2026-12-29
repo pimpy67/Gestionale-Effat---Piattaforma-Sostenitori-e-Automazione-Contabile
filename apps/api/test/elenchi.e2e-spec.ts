@@ -78,4 +78,28 @@ describe("elenchi per periodo e in CSV (FR-REP-01)", () => {
     expect((await leggi(`richieste?categoriaId=${categoriaId}&al=2015-03-10`).expect(200)).body.totalItems).toBe(3);
     await leggi("richieste?categoriaId=x").expect(400);
   });
+
+  it("le donazioni si filtrano per tipo di aiuto, da qualunque parte arrivi, anche nel file", async () => {
+    const capitolo_id = (await prisma.capitolo.findUniqueOrThrow({ where: { nome: "Elenchi" } })).id;
+    const categoria = async (nome: string, adozione = false) => (await prisma.categoria.create({ data: { nome: `${nome} ${corsa}`, tipo: "richiesta_personale", adozione, capitolo_id } })).id;
+    const [aiuto, scuola, altro] = [await categoria("Letto"), await categoria("Scuola", true), await categoria("Altro")];
+    const { id: sostenitore_id } = await prisma.sostenitore.create({ data: { nome: "Ugo", cognome: corsa, email: `u.${corsa}@esempio.invalid` } });
+    const famiglia = await prisma.famiglia.create({ data: { genitore_tutore: "Prova", villaggio: "Lira", distretto: "Mukono", bambini: { create: { nome: "Joy", data_nascita: new Date("2010-05-10"), villaggio: "Lira" } } }, include: { bambini: true } });
+    const bambino_id = famiglia.bambini[0]!.id;
+    const richiesta = async (categoria_id: string) => (await prisma.richiesta.create({ data: { categoria_id, bambino_id, titolo: "Prova", storia: "Prova", costo_centesimi: 100 } })).id;
+    const annualita = async (richiesta_id: string | null) =>
+      (await prisma.adozione.create({ data: { sostenitore_id, bambino_id, richiesta_id, importo_annuale_centesimi: 100, inizio: new Date("2014-01-01"), stato: "chiusa", fine: new Date("2016-01-01"), motivo_chiusura: "Prova", annualita: { create: { anno: 2014, importo_centesimi: 100 } } }, include: { annualita: true } })).annualita[0]!.id;
+    const dona = async (...voci: object[]) =>
+      (await prisma.donazione.create({ data: { sostenitore_id, importo_centesimi: 100, metodo: "bonifico", stato: "confermata", pagata_il: new Date("2014-06-01"), quote: { create: voci.map((v) => ({ capitolo_id, importo_centesimi: 100, ...v })) } } })).id;
+    const intervento = (await prisma.intervento.create({ data: { categoria_id: aiuto, famiglia_id: famiglia.id, costo_centesimi: 100 } })).id;
+    const diAiuto = [await dona({ categoria_id: aiuto }, { categoria_id: altro }), await dona({ richiesta_id: await richiesta(aiuto) }), await dona({ intervento_id: intervento })];
+    const diScuola = [await dona({ annualita_adozione_id: await annualita(await richiesta(scuola)) }), await dona({ annualita_adozione_id: await annualita(null) })];
+    const trova = async (id: string) => (await leggi(`donazioni?categoriaId=${id}&dal=2014-06-01&al=2014-06-01`).expect(200)).body.items.map((d: { id: string }) => d.id).sort();
+    expect(await trova(aiuto)).toEqual([...diAiuto].sort());
+    expect(await trova(scuola)).toEqual([...diScuola].sort());
+    expect(await trova(altro)).toEqual([diAiuto[0]]);
+    const file = await leggi(`donazioni/csv?categoriaId=${aiuto}&dal=2014-06-01&al=2014-06-01`).buffer().expect(200);
+    expect(file.text.trim().split("\r\n")).toHaveLength(4);
+    await leggi("donazioni?categoriaId=x").expect(400);
+  });
 });

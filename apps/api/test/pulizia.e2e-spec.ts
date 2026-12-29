@@ -97,4 +97,41 @@ describe("pulizia dei dati vecchi (NFR-09)", () => {
     expect((await archivio.leggi(recente.file)).toString()).toBe("foto");
     expect((await pulizia.pulisci()).bambini).toBe(0);
   });
+
+  it("la famiglia diventa anonima solo quando anche l'ultimo figlio è uscito da 10 anni", async () => {
+    const capitolo = await prisma.capitolo.upsert({ where: { nome: "Pulizia" }, create: { nome: "Pulizia" }, update: {} });
+    const categoria = await prisma.categoria.create({ data: { nome: `Tetto ${corsa}`, tipo: "richiesta_personale", capitolo_id: capitolo.id } });
+    const famiglia = async (uscite: (string | null)[]) => {
+      const f = await prisma.famiglia.create({
+        data: {
+          genitore_tutore: "Prova Tutore", villaggio: "Lira", distretto: "Mukono",
+          bambini: { create: uscite.map((u) => ({ nome: "Joy", data_nascita: giorno("1985-05-10"), villaggio: "Lira", stato: u ? ("uscito" as const) : ("attivo" as const), uscito_il: u ? giorno(u) : null })) },
+        },
+      });
+      const modulo = await archivio.salva(`consensi/${f.id}.pdf`, Buffer.from("modulo"));
+      const foto = await archivio.salva(`famiglie/${f.id}.jpg`, Buffer.from("foto"));
+      await prisma.moduloConsenso.create({ data: { famiglia_id: f.id, firmato_il: giorno("1992-01-01"), raccolto_da: "Prova", percorso_file: modulo } });
+      const contenuto = await prisma.contenuto.create({ data: { famiglia_id: f.id, autore_id: autore, tipo: "foto", percorso_file: foto } });
+      await prisma.richiesta.create({ data: { categoria_id: categoria.id, famiglia_id: f.id, titolo: "Il tetto di Tutore", storia: "La casa", costo_centesimi: 50000, stato: "chiusa", foto: { create: { contenuto_id: contenuto.id } } } });
+      await prisma.intervento.create({ data: { categoria_id: categoria.id, famiglia_id: f.id, costo_centesimi: 50000 } });
+      await prisma.registroModifiche.create({ data: { utente_id: autore, tabella: "famiglia", record_id: f.id, campo: "genitore_tutore", valore_precedente: "Prova", valore_nuovo: "Prova Tutore" } });
+      return { id: f.id, modulo, foto };
+    };
+    const vecchia = await famiglia(["1990-01-01", "1993-07-14"]);
+    const daTenere = [await famiglia(["1990-01-01", "1993-07-16"]), await famiglia(["1990-01-01", null]), await famiglia([])];
+    expect((await pulizia.pulisci()).famiglie).toBe(1);
+
+    const dopo = await prisma.famiglia.findUniqueOrThrow({ where: { id: vecchia.id }, include: { moduli_consenso: true, contenuti: true, richieste: true, interventi: true } });
+    expect(dopo).toMatchObject({ genitore_tutore: ANONIMO, villaggio: "-", distretto: "Mukono", moduli_consenso: [], contenuti: [] });
+    expect(dopo.richieste[0]).toMatchObject({ titolo: categoria.nome, storia: "", costo_centesimi: 50000 });
+    expect(dopo.interventi).toHaveLength(1);
+    expect(await prisma.registroModifiche.findFirst({ where: { record_id: vecchia.id } })).toMatchObject({ valore_precedente: null, valore_nuovo: null });
+    for (const file of [vecchia.modulo, vecchia.foto]) await expect(archivio.leggi(file)).rejects.toThrow();
+
+    for (const f of daTenere) {
+      expect(await prisma.famiglia.findUniqueOrThrow({ where: { id: f.id }, include: { moduli_consenso: true } })).toMatchObject({ genitore_tutore: "Prova Tutore", villaggio: "Lira", moduli_consenso: [{ percorso_file: f.modulo }] });
+      expect((await archivio.leggi(f.modulo)).toString()).toBe("modulo");
+    }
+    expect((await pulizia.pulisci()).famiglie).toBe(0);
+  });
 });

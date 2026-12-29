@@ -36,12 +36,12 @@ exports.casi = [
   { ac: "SOS-01 AC-06", nome: "link di conferma scaduto", metodo: "POST", rotta: "/auth/conferma-email", corpo: { token: "{{linkScaduto}}" }, stato: 400, testo: "scadut" },
   { ac: "SOS-02 AC-03", nome: "codice fiscale sbagliato", chi: "sostenitore", metodo: "PATCH", rotta: "/me/dati-fiscali", corpo: { codiceFiscale: "AAAAAA00A00A000A" }, stato: 400, campi: ["codiceFiscale"] },
   { ac: "SOS-02 AC-05", nome: "i dati fiscali non sono del volontario", chi: "volontario", metodo: "GET", rotta: "/me/dati-fiscali", stato: 403 },
-  { ac: "SOS-05 AC-06", nome: "la quietanza sull'impegno di un'altra persona", chi: "sostenitore", metodo: "POST", rotta: "/donazioni/{{impegnoAltrui}}/quietanza", file: { quietanza: "postman/non-e-una-foto.txt" }, campiFile: { importoCentesimi: "18000", data: "2026-12-01" }, stato: 403 },
+  { ac: "SOS-05 AC-06", nome: "la quietanza sull'impegno di un'altra persona", chi: "sostenitore", metodo: "POST", rotta: "/donazioni/{{impegnoAltrui}}/quietanza", file: { quietanza: "postman/non-e-una-foto.txt" }, campiFile: { importoCentesimi: "18000", data: "2026-12-01" }, stato: 404, testo: "non trovata" },
   { ac: "SOS-06 AC-04", nome: "credito su una richiesta di importo diverso", chi: "sostenitore", metodo: "POST", rotta: "/me/crediti/{{creditoMio}}/utilizzo", corpo: { richiesta: "{{richiestaAperta}}" }, stato: 409, testo: "stesso importo" },
-  { ac: "SOS-06 AC-06", nome: "il credito di un'altra persona", chi: "sostenitore", metodo: "POST", rotta: "/me/crediti/{{creditoAltrui}}/utilizzo", corpo: { richiesta: "{{richiestaAperta}}" }, stato: 403, testo: "tuo" },
+  { ac: "SOS-06 AC-06", nome: "il credito di un'altra persona", chi: "sostenitore", metodo: "POST", rotta: "/me/crediti/{{creditoAltrui}}/utilizzo", corpo: { richiesta: "{{richiestaAperta}}" }, stato: 404, testo: "non trovato" },
   { ac: "SOS-07 AC-06", nome: "un intervento che non ho sostenuto", chi: "sostenitore", metodo: "GET", rotta: "/me/interventi/{{interventoAltrui}}", stato: 404, testo: "non trovato" },
   { ac: "SOS-07 AC-06", nome: "la scheda di un bambino che non sostengo", chi: "sostenitore", metodo: "GET", rotta: "/bambini/{{bambinoAdottato}}/contenuti", stato: 404, testo: "non trovato" },
-  { ac: "SOS-08 AC-05", nome: "la donazione di un'altra persona", chi: "sostenitore", metodo: "GET", rotta: "/me/donazioni/{{impegnoAltrui}}", stato: 403 },
+  { ac: "SOS-08 AC-05", nome: "la donazione di un'altra persona", chi: "sostenitore", metodo: "GET", rotta: "/me/donazioni/{{impegnoAltrui}}", stato: 404, testo: "non trovata" },
   { ac: "SOS-09 AC-06", nome: "i dati di un altro sostenitore", chi: "sostenitore", metodo: "PATCH", rotta: "/sostenitori/{{padrino}}", corpo: { nome: "Altro" }, stato: 403 },
 ];
 

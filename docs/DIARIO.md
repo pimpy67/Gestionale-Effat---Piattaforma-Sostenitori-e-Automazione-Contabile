@@ -1693,3 +1693,24 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 
 **Verifica**
 - Unitari 1262, e2e 215, web 184, Postman 456 controlli, prova di ripristino con il worker che misura il server: tutti superati. Verdi anche i controlli di GitHub sulle copie (d644e2a).
+
+## 29/12/2026 – PRD v3.10: decisioni dopo M5
+
+**Decisioni di Andrea**
+- Quando nessun figlio è più nel programma e l'ultimo è uscito da 10 anni, si cancellano genitore o tutore, villaggio e modulo di consenso della famiglia (NFR-09).
+- Il limite di 3 secondi vale per un 3G da 1,6 Mbit/s (NFR-11).
+- Chi chiede un dato di un altro riceve "non trovato" (404), non "vietato" (403) (cap. 11.2, 13.2 e 14.3).
+- L'indirizzo `/salute/lavori` è nel PRD (cap. 11.1 e 16).
+- Le donazioni si filtrano anche per tipo di aiuto: il PRD lo chiedeva già (FR-REP-01).
+
+**Fatto**
+- Pulizia notturna estesa alle famiglie. Vanno via anche le foto e le storie della famiglia, perché mostrano i bambini. Restano codice, distretto e aiuti.
+- Donazioni, quietanze, pagamenti, crediti e rinnovi di altri rispondevano ancora "vietato": ora "non trovato", con lo stesso messaggio di un dato che non esiste. Foto e schede dei bambini lo facevano già.
+- Filtro per tipo di aiuto nell'elenco delle donazioni e nel file CSV. Trova voci fisse, richieste, consegne e rinnovi. Le adozioni dei padrini storici, che non hanno una richiesta, compaiono nei tipi segnati come adozione.
+
+**Aperto**
+- Una famiglia aiutata ancora dopo l'uscita dell'ultimo figlio diventa anonima lo stesso, passati i 10 anni. Se deve restare, va aggiunto al PRD.
+- Manca il logo quadrato per l'icona dell'app (almeno 512 × 512).
+
+**Verifica**
+- Unitari 1262, e2e 217 con un database solo, web 185, Postman 458 controlli, accessibilità 4 su 4: tutti superati.

@@ -199,7 +199,7 @@ describe("donare con carta (SOS-04)", () => {
     stripe.paga(sessione);
     await notifica(sessione, "falsa").expect(400);
     await request(http).post("/api/v1/webhook/stripe").send({ id: sessione }).expect(400);
-    await verifica(sessione, altra.bearer).expect(403);
+    await verifica(sessione, altra.bearer).expect(404);
     await verifica("cs_test_inesistente", mia.bearer).expect(404);
     await verifica("non-valida", mia.bearer).expect(404);
     await verifica(sessione, volontario.bearer).expect(403);

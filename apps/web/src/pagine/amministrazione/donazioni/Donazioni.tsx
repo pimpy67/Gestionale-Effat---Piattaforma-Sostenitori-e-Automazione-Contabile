@@ -1,5 +1,5 @@
 import { IonButton } from "@ionic/react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Avviso } from "../../../componenti/Avviso";
 import { CampoTesto } from "../../../componenti/CampoTesto";
@@ -7,7 +7,7 @@ import { Caricamento } from "../../../componenti/Caricamento";
 import { FiltroPeriodo, type Periodo } from "../../../componenti/FiltroPeriodo";
 import { PaginaGestione } from "../../../componenti/PaginaGestione";
 import { Paginazione } from "../../../componenti/Paginazione";
-import { api } from "../../../servizi/api";
+import { api, type Schemi } from "../../../servizi/api";
 import { dataLeggibile } from "../../../servizi/date";
 import { inEuro } from "../../../servizi/importi";
 import { useScarica } from "../../../servizi/scarica";
@@ -23,10 +23,13 @@ type Stato = (typeof STATI)[number];
 export default function DonazioniAmministratore() {
   const { t } = useTranslation();
   const idStato = useId();
+  const idCategoria = useId();
+  const [categorie, setCategorie] = useState<Schemi["CategoriaRisposta"][]>([]);
+  const [categoriaId, setCategoriaId] = useState("");
   const [stato, setStato] = useState<Stato | "">("");
   const [pagina, setPagina] = useState(1);
   const [periodo, setPeriodo] = useState<Periodo>({});
-  const filtri = { ...periodo, stato: stato || undefined };
+  const filtri = { ...periodo, stato: stato || undefined, categoriaId: categoriaId || undefined };
   const { dati, errore, ricarica } = useLettura(() => api.GET("/api/v1/donazioni", { params: { query: { ...filtri, page: pagina } } }), JSON.stringify([pagina, filtri]));
   const file = useScarica();
   const azione = useInvio();
@@ -34,6 +37,11 @@ export default function DonazioniAmministratore() {
   const [daRegistrare, setDaRegistrare] = useState<string | null>(null);
   const [daConfermare, setDaConfermare] = useState<string | null>(null);
   const [motivo, setMotivo] = useState("");
+
+  // Anche i tipi nascosti: le donazioni già fatte restano. Se non si leggono, il filtro resta vuoto.
+  useEffect(() => {
+    void api.GET("/api/v1/categorie", { params: { query: { nascoste: true } } }).then(({ data }) => setCategorie(data?.filter((c) => c.tipo !== "solo_social") ?? []), () => undefined);
+  }, []);
 
   async function apri(id: string) {
     const esito = await azione.invia(() => api.GET("/api/v1/donazioni/{id}/quietanza", { params: { path: { id } }, parseAs: "blob" }));
@@ -74,6 +82,24 @@ export default function DonazioniAmministratore() {
           {STATI.map((s) => (
             <option key={s} value={s}>
               {t(`donazioni.stati.${s}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="campo-file">
+        <label htmlFor={idCategoria}>{t("filtro.tipo")}</label>
+        <select
+          id={idCategoria}
+          value={categoriaId}
+          onChange={(e) => {
+            setCategoriaId(e.target.value);
+            setPagina(1);
+          }}
+        >
+          <option value="">{t("filtro.tutte")}</option>
+          {categorie.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.nome}
             </option>
           ))}
         </select>

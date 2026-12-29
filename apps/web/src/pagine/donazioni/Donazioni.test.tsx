@@ -178,6 +178,16 @@ describe("donazioni e area del sostenitore", () => {
     expect(api.POST).toHaveBeenCalledWith("/api/v1/me/donazioni/{id}/annullamento", { params: { path: { id: "d1" } } });
   });
 
+  it("amministratore: filtra per tipo di aiuto, senza i tipi solo social", async () => {
+    risposte["/api/v1/categorie"] = [{ id: "c1", nome: "Carrozzina", tipo: "richiesta_personale" }, { id: "c2", nome: "Post", tipo: "solo_social" }];
+    mostra("/gestione");
+    const tipo = await screen.findByLabelText("Tipo di aiuto");
+    await within(tipo).findByRole("option", { name: "Carrozzina" });
+    expect(within(tipo).queryByRole("option", { name: "Post" })).not.toBeInTheDocument();
+    fireEvent.change(tipo, { target: { value: "c1" } });
+    await waitFor(() => expect(api.GET).toHaveBeenCalledWith("/api/v1/donazioni", { params: { query: { stato: undefined, categoriaId: "c1", page: 1 } } }));
+  });
+
   it("amministratore: registra il bonifico visto sul conto", async () => {
     risposte["/api/v1/donazioni"] = pagina([{ ...impegno, sostenitore: "Anna Rossi", email: "anna@esempio.invalid" }]);
     mostra("/gestione");

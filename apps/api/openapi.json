@@ -3444,8 +3444,8 @@
               }
             }
           },
-          "403": {
-            "description": "Pagamento di un'altra persona"
+          "404": {
+            "description": "Non esiste, o è di un'altra persona"
           }
         },
         "security": [
@@ -3582,8 +3582,8 @@
               }
             }
           },
-          "403": {
-            "description": ""
+          "404": {
+            "description": "Non esiste, o è di un'altra persona"
           }
         },
         "security": [
@@ -3621,8 +3621,8 @@
               }
             }
           },
-          "403": {
-            "description": ""
+          "404": {
+            "description": "Non esiste, o è di un'altra persona"
           },
           "409": {
             "description": "Pagamento già registrato, o donazione già annullata"
@@ -3692,8 +3692,8 @@
               }
             }
           },
-          "403": {
-            "description": "Impegno di un altro sostenitore"
+          "404": {
+            "description": "Non esiste, o è di un'altra persona"
           },
           "409": {
             "description": "Quietanza già caricata"
@@ -3816,6 +3816,15 @@
             "schema": {
               "type": "number"
             }
+          },
+          {
+            "name": "categoriaId",
+            "required": false,
+            "in": "query",
+            "description": "Solo le donazioni con almeno una voce di questo tipo di aiuto",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -3914,6 +3923,15 @@
             "in": "query",
             "schema": {
               "type": "number"
+            }
+          },
+          {
+            "name": "categoriaId",
+            "required": false,
+            "in": "query",
+            "description": "Solo le donazioni con almeno una voce di questo tipo di aiuto",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -4182,8 +4200,8 @@
               }
             }
           },
-          "403": {
-            "description": ""
+          "404": {
+            "description": "Non esiste, o è di un'altra persona"
           },
           "409": {
             "description": "Anno già pagato, bonifico già in attesa o adozione chiusa"
@@ -4257,8 +4275,8 @@
           "204": {
             "description": ""
           },
-          "403": {
-            "description": ""
+          "404": {
+            "description": "Non esiste, o è di un'altra persona"
           },
           "409": {
             "description": "Credito già usato o scaduto, richiesta non compatibile o già sostenuta"

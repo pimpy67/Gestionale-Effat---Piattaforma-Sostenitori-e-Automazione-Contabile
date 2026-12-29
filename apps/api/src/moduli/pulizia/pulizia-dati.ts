@@ -1,4 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
+import type { Prisma } from "@prisma/client";
 import { ArchivioFile } from "../../comune/archivio/archivio-file";
 import { CodaLavori } from "../../comune/coda/coda-lavori";
 import { PrismaService } from "../../comune/database/prisma.service";
@@ -39,8 +40,9 @@ export class PuliziaDati {
 
   async pulisci() {
     const adesso = this.orologio.adesso();
-    const fatto = { ospiti: await this.ospiti(mesiFa(adesso, MESI_OSPITI)), accessi: await this.accessi(mesiFa(adesso, MESI_LOG)), bambini: await this.bambini(mesiFa(adesso, ANNI_BAMBINI * 12)) };
-    if (Object.values(fatto).some((n) => n > 0)) this.logger.log(`Ospiti cancellati: ${fatto.ospiti}. Accessi vecchi cancellati: ${fatto.accessi}. Bambini resi anonimi: ${fatto.bambini}.`);
+    const dieciAnniFa = mesiFa(adesso, ANNI_BAMBINI * 12);
+    const fatto = { ospiti: await this.ospiti(mesiFa(adesso, MESI_OSPITI)), accessi: await this.accessi(mesiFa(adesso, MESI_LOG)), bambini: await this.bambini(dieciAnniFa), famiglie: await this.famiglie(dieciAnniFa) };
+    if (Object.values(fatto).some((n) => n > 0)) this.logger.log(`Ospiti cancellati: ${fatto.ospiti}. Accessi vecchi cancellati: ${fatto.accessi}. Bambini resi anonimi: ${fatto.bambini}. Famiglie rese anonime: ${fatto.famiglie}.`);
     return fatto;
   }
 
@@ -76,12 +78,10 @@ export class PuliziaDati {
       // Prima i file: se il lavoro si ferma a metà il bambino non è ancora anonimo e la notte dopo si ricomincia.
       for (const { percorso_file } of contenuti) if (percorso_file) await this.archivio.elimina(percorso_file);
       await this.prisma.$transaction(async (tx) => {
-        const richieste = await tx.richiesta.findMany({ where: { bambino_id: id }, select: { id: true, categoria: { select: { nome: true } } } });
-        await tx.fotoRichiesta.deleteMany({ where: { contenuto_id: { in: contenuti.map((c) => c.id) } } });
-        await tx.contenuto.deleteMany({ where: { id: { in: contenuti.map((c) => c.id) } } });
+        await this.togliContenuti(tx, contenuti.map((c) => c.id));
         await tx.datoSanitario.deleteMany({ where: { bambino_id: id } });
-        for (const r of richieste) await tx.richiesta.update({ where: { id: r.id }, data: { titolo: r.categoria.nome, storia: "" } }); // nel titolo c'è spesso il nome
-        await tx.registroModifiche.updateMany({ where: { record_id: { in: [id, ...richieste.map((r) => r.id)] } }, data: { valore_precedente: null, valore_nuovo: null } });
+        const richieste = await this.svuotaRichieste(tx, { bambino_id: id });
+        await tx.registroModifiche.updateMany({ where: { record_id: { in: [id, ...richieste] } }, data: { valore_precedente: null, valore_nuovo: null } });
         await tx.bambino.update({
           where: { id },
           data: { nome: ANONIMO, cognome: null, data_nascita: new Date(Date.UTC(data_nascita.getUTCFullYear(), 0, 1)), villaggio: "-", scuola: null, classe: null, storia: null, motivo_uscita: null },
@@ -89,5 +89,37 @@ export class PuliziaDati {
       });
     }
     return trovati.length;
+  }
+
+  // Famiglie senza più figli nel programma, con l'ultimo uscito da 10 anni: via tutore, villaggio e modulo di consenso.
+  // Anche le foto e le storie della famiglia, perché mostrano i bambini. Restano codice, distretto e aiuti.
+  private async famiglie(prima: Date): Promise<number> {
+    const trovate = await this.prisma.famiglia.findMany({
+      where: { genitore_tutore: { not: ANONIMO }, bambini: { some: {}, every: { stato: "uscito", uscito_il: { lt: prima } } } },
+      select: { id: true, moduli_consenso: { select: { id: true, percorso_file: true } }, contenuti: { select: { id: true, percorso_file: true } } },
+    });
+    for (const { id, moduli_consenso, contenuti } of trovate) {
+      for (const { percorso_file } of [...moduli_consenso, ...contenuti]) if (percorso_file) await this.archivio.elimina(percorso_file); // prima i file, come per i bambini
+      await this.prisma.$transaction(async (tx) => {
+        await this.togliContenuti(tx, contenuti.map((c) => c.id));
+        await tx.moduloConsenso.deleteMany({ where: { famiglia_id: id } });
+        const richieste = await this.svuotaRichieste(tx, { famiglia_id: id });
+        await tx.registroModifiche.updateMany({ where: { record_id: { in: [id, ...richieste] } }, data: { valore_precedente: null, valore_nuovo: null } });
+        await tx.famiglia.update({ where: { id }, data: { genitore_tutore: ANONIMO, villaggio: "-" } });
+      });
+    }
+    return trovate.length;
+  }
+
+  private async togliContenuti(tx: Prisma.TransactionClient, ids: string[]): Promise<void> {
+    await tx.fotoRichiesta.deleteMany({ where: { contenuto_id: { in: ids } } });
+    await tx.contenuto.deleteMany({ where: { id: { in: ids } } });
+  }
+
+  // Nel titolo c'è spesso il nome: resta solo il tipo di aiuto.
+  private async svuotaRichieste(tx: Prisma.TransactionClient, dove: Prisma.RichiestaWhereInput): Promise<string[]> {
+    const richieste = await tx.richiesta.findMany({ where: dove, select: { id: true, categoria: { select: { nome: true } } } });
+    for (const r of richieste) await tx.richiesta.update({ where: { id: r.id }, data: { titolo: r.categoria.nome, storia: "" } });
+    return richieste.map((r) => r.id);
   }
 }

@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { ConflictException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { emailDi } from "../dati/repository-sostenitori";
 import type { StatoCredito } from "@prisma/client";
 import { CodaLavori } from "../../../comune/coda/coda-lavori";
@@ -38,8 +38,7 @@ export class ServizioCrediti {
 
   async usa(id: string, codice: string, utenteId: string): Promise<void> {
     const credito = await this.repository.trova(id);
-    if (!credito) throw new NotFoundException("Credito non trovato.");
-    if (credito.donazione.sostenitore.utente_id !== utenteId) throw new ForbiddenException("Questo credito non è tuo.");
+    if (credito?.donazione.sostenitore.utente_id !== utenteId) throw new NotFoundException("Credito non trovato."); // la stessa risposta se è di un altro (cap. 13.2)
     const esito = await this.repository.usa(credito, codice, utenteId, this.orologio.adesso());
     if (esito === "non_trovata") throw new NotFoundException("Richiesta non trovata.");
     if (esito === "non_attivo") throw new ConflictException("Questo credito è già stato usato o è scaduto.");

@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, HttpCode, NotFoundException, Param, Post, Query, StreamableFile } from "@nestjs/common";
-import { ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiHeader, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiHeader, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
 import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
 import { euroCsv, fileCsv, giornoCsv, MASSIMO_RIGHE_CSV, RispostaCsv } from "../../../comune/elenchi/file-csv";
@@ -52,7 +52,7 @@ export class SostegniController {
   @Post("adozioni/:id/rinnovo")
   @ApiOperation({ summary: "Rinnova l'adozione, con carta o con bonifico (FR-ADO-04)" })
   @RispostaCheckout()
-  @ApiForbiddenResponse()
+  @ApiNotFoundResponse({ description: "Non esiste, o è di un'altra persona" })
   @ApiConflictResponse({ description: "Anno già pagato, bonifico già in attesa o adozione chiusa" })
   @ApiHeader({ name: "idempotency-key", required: false, description: "La stessa chiave restituisce lo stesso impegno, senza doppioni" })
   async rinnova(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string, @Body() { regolaAccettata, metodo }: RinnovoDto, @Headers("idempotency-key") chiave?: string): Promise<ImpegnoRisposta | PaginaPagamentoRisposta> {
@@ -74,7 +74,7 @@ export class SostegniController {
   @HttpCode(204)
   @ApiOperation({ summary: "Usa il credito per una richiesta dello stesso tipo e importo, senza un nuovo pagamento" })
   @ApiNoContentResponse()
-  @ApiForbiddenResponse()
+  @ApiNotFoundResponse({ description: "Non esiste, o è di un'altra persona" })
   @ApiConflictResponse({ description: "Credito già usato o scaduto, richiesta non compatibile o già sostenuta" })
   usaCredito(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string, @Body() { richiesta }: UsaCreditoDto): Promise<void> {
     return this.crediti.usa(id, richiesta, chi.id);

@@ -212,7 +212,7 @@ describe("donare con bonifico (SOS-05)", () => {
     const r = await richiesta();
     const annullaMia = (donazione: string, bearer: string) => request(http).post(`/api/v1/me/donazioni/${donazione}/annullamento`).set("Authorization", bearer);
     const d = await impegno(chi.bearer, r.codice);
-    await annullaMia(d, altro.bearer).expect(403);
+    await annullaMia(d, altro.bearer).expect(404);
     expect((await annullaMia(d, chi.bearer).expect(200)).body).toMatchObject({ stato: "annullata", motivoAnnullamento: expect.stringContaining("Annullata") });
     await annullaMia(d, chi.bearer).expect(409);
     expect(await prisma.preferito.count({ where: { utente_id: chi.id, richiesta_id: r.id } })).toBe(1);
@@ -250,15 +250,15 @@ describe("donare con bonifico (SOS-05)", () => {
   it("ognuno tocca solo il suo (AC-06, FR-RUO-02)", async () => {
     const [sua, altro, volontario] = [await persona("Sua"), await persona("Altro"), await persona("Vera", ["volontario"])];
     const d = await impegno(sua.bearer, (await richiesta()).codice);
-    await quietanza(altro.bearer, d, 25000).expect(403);
+    await quietanza(altro.bearer, d, 25000).expect(404);
     await quietanza(sua.bearer, d, 25000, ieri(), Buffer.from("testo")).expect(400);
     await quietanza(sua.bearer, d, 25000, "2099-01-01").expect(400);
     await quietanza(sua.bearer, d, 0).expect(400);
     expect((await readdir(path.join(cartella, "quietanze"))).length).toBe(await prisma.quietanza.count({ where: { percorso_file: { startsWith: "quietanze/" }, donazione: { sostenitore: { email: { contains: corsa } } } } }));
     await quietanza(sua.bearer, d, 25000).expect(201);
     const leggi = (rotta: string, bearer: string) => request(http).get(`/api/v1/${rotta}`).set("Authorization", bearer);
-    await leggi(`me/donazioni/${d}`, altro.bearer).expect(403);
-    await leggi(`donazioni/${d}/quietanza`, altro.bearer).expect(403);
+    await leggi(`me/donazioni/${d}`, altro.bearer).expect(404);
+    await leggi(`donazioni/${d}/quietanza`, altro.bearer).expect(404);
     for (const rotta of ["donazioni", "me/donazioni", `donazioni/${d}/quietanza`]) await leggi(rotta, volontario.bearer).expect(403);
     await leggi("donazioni", sua.bearer).expect(403);
     await leggi(`donazioni/${d}/quietanza`, sua.bearer).expect(200).expect("Content-Type", /pdf/);

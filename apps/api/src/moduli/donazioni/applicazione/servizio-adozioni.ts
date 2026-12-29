@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { ConflictException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { CodaLavori } from "../../../comune/coda/coda-lavori";
 import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
 import { Orologio } from "../../../comune/orologio/orologio";
@@ -14,6 +14,9 @@ import * as modelli from "./modelli-email";
 import { nomeDi } from "./servizio-donazioni";
 
 // Adozioni: chiusura, riaffido e rinnovo annuale (AMM-03, FR-ADO-01..04).
+// La stessa risposta per quello che non c'è e per quello che è di un altro (cap. 13.2).
+const nonTrovata = () => new NotFoundException("Adozione non trovata.");
+
 @Injectable()
 export class ServizioAdozioni {
   private readonly logger = new Logger("Adozioni");
@@ -34,7 +37,7 @@ export class ServizioAdozioni {
 
   async trova(id: string): Promise<AdozioneCompleta> {
     const adozione = await this.repository.trova(id);
-    if (!adozione) throw new NotFoundException("Adozione non trovata.");
+    if (!adozione) throw nonTrovata();
     return adozione;
   }
 
@@ -56,7 +59,7 @@ export class ServizioAdozioni {
   // L'annualità che il padrino può pagare: prima quella rimasta indietro, poi l'anno prossimo (FR-ADO-04).
   async annualitaDaPagare(id: string, utenteId: string): Promise<string> {
     const adozione = await this.trova(id);
-    if (adozione.sostenitore.utente_id !== utenteId) throw new ForbiddenException("Questa adozione non è tua.");
+    if (adozione.sostenitore.utente_id !== utenteId) throw nonTrovata();
     if (adozione.stato === "chiusa") throw giaChiusa();
     const { rinnovo } = await this.regole.leggi();
     const anno = annoRinnovabile(adozione, this.oggi(), rinnovo);
