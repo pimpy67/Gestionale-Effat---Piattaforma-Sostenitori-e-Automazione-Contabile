@@ -1567,3 +1567,24 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 
 **Verifica**
 - Unit API 1190 su 1190, web 177 su 177, e2e 194 su 194 in due gruppi (118 e 76).
+
+## 29/12/2026 – M5: impostazioni, email giornaliera e file per Excel (AMM-08, FR-IMP-01, FR-RUO-04, FR-REP-01)
+
+**Fatto**
+- Impostazioni: l'amministratore cambia da solo giorni, scadenze e regole, che prima erano fissi nel codice. Ogni modifica va nel registro; un valore che non sta in piedi viene rifiutato con la spiegazione sotto il campo.
+- Testi delle email modificabili, con le parole tra graffe che il gestionale sostituisce, e ritorno al testo originale.
+- Email delle 8:00 agli amministratori con le bozze da approvare: solo tipo di aiuto e data, nessun nome.
+- Periodo e file CSV negli elenchi di donazioni, adozioni, richieste e aiuti. Le richieste si filtrano anche per tipo di aiuto. Il file lo scarica solo l'amministratore.
+
+**Scelte**
+- Al sostenitore si mostra l'inizio della storia del bambino, non tutta: si cambia dalle impostazioni.
+- Accorciare la scadenza dei bonifici vale anche per gli impegni già aperti; la durata di crediti e accessi degli ospiti vale solo per quelli nuovi.
+- La durata dell'accesso degli ospiti non si legge più dal file `.env`.
+- Le adozioni si filtrano per giorno di inizio, le richieste per giorno di creazione, gli aiuti per giorno di pagamento.
+
+**Resta**
+- Le donazioni si filtrano per stato e periodo, non ancora per tipo di aiuto.
+- Bambini, utenti e padrini non hanno periodo e file nella loro pagina: i file di bambini e persone si scaricano dalla vista d'insieme, divisi per situazione.
+
+**Verifica**
+- Unit API 1242 su 1242, web 182 su 182, e2e 210 su 210 in due gruppi (129 e 81). Pagine provate in Chrome su una copia dei dati di prova: nessun errore.
