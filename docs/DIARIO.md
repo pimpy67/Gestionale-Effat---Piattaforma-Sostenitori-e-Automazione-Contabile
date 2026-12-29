@@ -1519,7 +1519,8 @@ Il bot di prova è una copia separata: quello in uso dall'associazione non è st
 - Per il bambino serve anche il permesso di aggiornare le schede: chi può solo caricare le prove riceve un rifiuto, segnalato all'amministratore.
 
 **Resta**
-- Prova di Andrea con il Telegram vero, non ancora fatta.
+- Con il Telegram vero: foglio provini, "Rispondi" su una foto, richiesta di aiuto e prove di un aiuto pagato.
 
 **Verifica**
 - Bot 167 su 167; gestionale: unit API 1186, web 171, e2e 185 su 185. Codice vero del bot provato su una copia del gestionale, con il bambino e con la famiglia. Domanda sui PDF: giro di 10 passaggi con Telegram e AI finti, tutti riusciti.
+- Prima prova di Andrea con il Telegram vero, da Telegram Web: due invii arrivati nella scheda di Grace (bambina finta), una foto e una pagella in PDF, tutte e due riservate.
