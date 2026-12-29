@@ -108,6 +108,29 @@ jobs:
           curl -sf localhost:3000/api/v1/salute
           kill "$api"
 
+      # La collezione si ricava dalla specifica (cap. 11.4): se l'API cambia va rigenerata con npm run postman:genera.
+      - name: Collezione Postman aggiornata
+        working-directory: .
+        run: |
+          npm run postman:genera
+          git diff --exit-code -- postman
+
+      # Un database a parte e vuoto: i dati di prova si creano solo lì. Il limite dei tentativi fermerebbe i test.
+      - name: Collezione Postman (accessi negati e casi negativi)
+        working-directory: .
+        env:
+          DATABASE_URL: postgresql://effata:solo-per-la-ci@localhost:5432/effata_postman?schema=public
+          LIMITE_TENTATIVI_IP: 1000
+        run: |
+          (cd apps/api && npx prisma migrate deploy)
+          node postman/dati-di-prova.cjs "$RUNNER_TEMP/ambiente.json"
+          node apps/api/dist/main.js &
+          api=$!
+          for _ in $(seq 30); do curl -sf localhost:3000/api/v1/salute && break; sleep 1; done
+          npx --yes newman@6.2.3 run postman/gestionale-effata.postman_collection.json -e "$RUNNER_TEMP/ambiente.json" --working-dir . \
+            --folder "1. Letture principali" --folder "2. Senza accesso" --folder "3. Casi negativi" --reporter-cli-no-success-assertions
+          kill "$api"
+
   web:
     name: Web (tipi aggiornati, test, build)
     runs-on: ubuntu-latest

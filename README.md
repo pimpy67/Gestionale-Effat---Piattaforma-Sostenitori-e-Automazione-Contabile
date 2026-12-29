@@ -60,7 +60,8 @@ npm run web:build         # build di produzione
 ```
 
 - L'app chiama l'API passando da `/api`: in sviluppo il collegamento lo fa Vite.
-- I tipi delle chiamate sono generati dalla specifica OpenAPI. Dopo una modifica all'API: `npm run api:openapi`.
+- I tipi delle chiamate sono generati dalla specifica OpenAPI. Dopo una modifica all'API: `npm run api:openapi`, poi `npm run postman:genera`.
+- La collezione Postman è in `postman/`: si importa `gestionale-effata.postman_collection.json`. I test delle cartelle 1, 2 e 3 girano da soli a ogni push; `postman/dati-di-prova.cjs` crea gli accessi e lavora solo su un database vuoto.
 
 ## Accessi (PRD cap. 13.1)
 

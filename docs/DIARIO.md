@@ -1617,3 +1617,23 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 
 **Verifica**
 - Unit API 1246 su 1246, web 184 su 184, e2e 213 su 213 in due gruppi (129 e 84).
+
+## 29/12/2026 – Collezione Postman con i casi negativi (NFR-12, cap. 11.4)
+
+**Fatto**
+- Collezione in `postman/`, ricavata dalla specifica OpenAPI: tutte le 161 chiamate, più i test. Sono 38 letture principali, 144 rotte protette che rifiutano chi non è entrato e 37 casi negativi del capitolo 5.
+- Newman la esegue a ogni push. Il controllo fallisce anche se l'API cambia e la collezione resta indietro.
+- I dati di prova si creano da soli e solo su un database senza utenti.
+
+**Casi negativi non compresi**
+- AMM-04 AC-06, AMM-05 AC-05, AMM-06 AC-06 (extra finale) e quelli dei soci: le funzioni non ci sono ancora.
+- SOS-04 AC-02 (pagamento rifiutato), VOL-02 AC-07 e VOL-04 AC-05 dipendono da Stripe e dal bot: stanno negli altri test.
+
+**Da sapere**
+- Per interventi e bambini di altri il gestionale risponde 404 "non trovato", non 403 come scrive il cap. 14.3: così non si scopre nemmeno che esistono.
+
+**Difetto trovato e corretto**
+- L'invio delle 13:03 è fallito nei controlli di GitHub: un test nuovo contava anche i dati più vecchi creati da altri test. In locale non si vedeva, perché i test giravano in due gruppi con database separati. Il programma era giusto. Prima di un invio ora si provano anche con un database solo.
+
+**Verifica**
+- Postman 454 controlli su 454; e2e 213 su 213 con un database solo.
