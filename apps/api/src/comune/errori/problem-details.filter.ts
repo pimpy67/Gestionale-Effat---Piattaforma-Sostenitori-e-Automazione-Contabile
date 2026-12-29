@@ -1,4 +1,5 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from "@nestjs/common";
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger, ServiceUnavailableException } from "@nestjs/common";
+import { Prisma } from "@prisma/client";
 import type { Request, Response } from "express";
 import { CampoNonValido, ErroreValidazione } from "./errore-validazione";
 
@@ -15,6 +16,9 @@ const DESCRIZIONI: Record<number, { tipo: string; titolo: string }> = {
   429: { tipo: "troppe-richieste", titolo: "Troppe richieste" },
   503: { tipo: "non-disponibile", titolo: "Servizio non disponibile" },
 };
+
+// Il database non ha risposto in tempo (P2024, P2028): si può riprovare, non è un guasto del programma.
+const SENZA_RISPOSTA = new Set(["P2024", "P2028"]);
 
 export interface ProblemDetails {
   type: string;
@@ -53,6 +57,9 @@ export class ProblemDetailsFilter implements ExceptionFilter {
         instance: istanza,
         errors: eccezione.campi,
       };
+    }
+    if (eccezione instanceof Prisma.PrismaClientKnownRequestError && SENZA_RISPOSTA.has(eccezione.code)) {
+      return this.costruisci(new ServiceUnavailableException("Il server è molto occupato. Riprova fra un minuto."), istanza);
     }
     if (eccezione instanceof HttpException) {
       const stato = eccezione.getStatus();
