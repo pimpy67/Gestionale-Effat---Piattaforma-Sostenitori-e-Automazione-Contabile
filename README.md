@@ -13,7 +13,8 @@ Progetto personale di Andrea Pavan per l'ITS (2° anno), sviluppato con la metod
 - **M1, accessi:** registrazione, accesso, verifica in due passaggi, ruoli e permessi, app web. Manca la pubblicazione sul server.
 - **M2, beneficiari e richieste:** famiglie, bambini, consensi, categorie, richieste con approvazione, notizie, vetrina, carrello e preferiti.
 - **M3, donazioni:** pronti pagamento con carta, bonifico con quietanza, credito solidale, adozioni con rinnovo, area e profilo del sostenitore, padrini storici inseriti a mano, avviso per le richieste salvate.
-- **M4, rendicontazione e bot (in corso):** interventi con checklist e prove, visibili a chi ha donato. Pronte anche le consegne delle voci fisse e le “Cose da fare” dei volontari. Pronte le API che ricevono foto e testi dal bot, e il bot di prova che le usa, in un ramo della sua repository: mancano la prova con il Telegram vero e il passaggio al bot in uso.
+- **M4, rendicontazione e bot (in corso):** interventi con checklist e prove, visibili a chi ha donato. Pronte anche le consegne delle voci fisse e le “Cose da fare” dei volontari. Pronte le API che ricevono foto e testi dal bot, e il bot di prova che le usa, in un ramo della sua repository: manca il passaggio al bot in uso.
+- **M5, contabilità e controllo (in corso):** pronte la vista d'insieme con elenchi e file CSV, le Scadenze e la ricerca con la situazione completa di una persona. Mancano l'estratto conto, il file per VERIF!CO e le impostazioni.
 
 ## Avviare il database in locale
 

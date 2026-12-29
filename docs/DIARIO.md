@@ -1519,8 +1519,36 @@ Il bot di prova è una copia separata: quello in uso dall'associazione non è st
 - Per il bambino serve anche il permesso di aggiornare le schede: chi può solo caricare le prove riceve un rifiuto, segnalato all'amministratore.
 
 **Resta**
-- Con il Telegram vero: foglio provini, "Rispondi" su una foto, richiesta di aiuto e prove di un aiuto pagato.
+- Foglio provini, "Rispondi" su una foto, richiesta di aiuto e prove di un aiuto pagato sono provati con Telegram e AI finti (8 passaggi su 8). Con il Telegram vero si proveranno nell'uso reale: decisione di Andrea.
 
 **Verifica**
 - Bot 167 su 167; gestionale: unit API 1186, web 171, e2e 185 su 185. Codice vero del bot provato su una copia del gestionale, con il bambino e con la famiglia. Domanda sui PDF: giro di 10 passaggi con Telegram e AI finti, tutti riusciti.
 - Prima prova di Andrea con il Telegram vero, da Telegram Web: due invii arrivati nella scheda di Grace (bambina finta), una foto e una pagella in PDF, tutte e due riservate.
+
+## 29/12/2026 – M5: vista d'insieme, scadenze e ricerca (AMM-07, FR-DASH-01, FR-REP-01, FR-REP-02)
+
+Si comincia M5 dalle parti che non aspettano dati dall'associazione.
+
+**Fatto**
+- Vista d'insieme: i numeri di FR-DASH-01, ognuno con il suo elenco e il file CSV per Excel. Il conto e l'elenco usano la stessa condizione, quindi non possono dire cose diverse (NFR-17). Il volontario vede solo i numeri operativi, senza importi e senza elenchi.
+- Le donazioni in cui le voci non fanno il totale pagato compaiono come "Donazioni che non tornano" (AMM-07 AC-04).
+- Scadenze: estratto conto del mese scorso, bonifici promessi, crediti, richieste ferme, adozioni da rinnovare e non rinnovate.
+- Ricerca per nome, email, codice fiscale o IBAN (per i beneficiari nome o codice) e situazione completa della persona in una pagina.
+
+**Scelte**
+- Il periodo parte dal 1° gennaio e i giorni cominciano a mezzanotte in Italia.
+- Un ospite che chiede il link più volte conta una volta sola.
+- Della Cassa sostegno si vedono solo le entrate: le uscite restano in VERIF!CO.
+- I crediti in scadenza sono tutti quelli attivi, dal più vicino: durano solo un mese.
+- Di donazioni, aiuti, crediti ed email di una persona si vedono gli ultimi 100.
+
+**Difetto trovato e corretto**
+- Nella nuova ricerca "%" e "_" valevano come "qualsiasi testo". La ricerca degli utenti, che c'era già, ha ancora questo comportamento.
+
+**Resta in M5**
+- Entrate da abbinare e quadratura con l'estratto conto e il file per VERIF!CO: servono l'estratto anonimizzato (DIP-01) e il tracciato (DIP-12). Fino ad allora il promemoria dell'estratto conto resta sempre acceso.
+- Impostazioni modificabili dall'amministratore (AMM-08, FR-IMP-01) ed email giornaliera delle bozze.
+- File CSV e filtro per periodo anche negli elenchi che c'erano già.
+
+**Verifica**
+- Unit API 1191 su 1191, web 176 su 176, e2e 194 su 194 in due gruppi (118 e 76). Pagine aperte in Chrome su una copia dei dati di prova, con amministratrice e volontaria: nessun errore.
