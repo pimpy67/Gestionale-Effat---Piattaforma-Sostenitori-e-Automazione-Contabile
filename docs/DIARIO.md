@@ -1768,3 +1768,8 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 
 **Server**
 - Il 29/12 la console mostrava lo spegnimento completo del server. Alle 23:36 sito e gestionale rispondevano di nuovo. Causa da controllare in hPanel.
+
+**Pronto per il giorno del Mac (cap. 16)**
+- Nuovo `rilascio/configurazione-server.sh`: dice quali voci del file .env ci sono e quali mancano, senza mostrare i valori, chi può entrare nel server e gli ultimi spegnimenti.
+- Da solo non cambia niente. Con `aggiungi` crea CHIAVE_LINK_FIRMATI, dopo una copia del file, e solo se manca.
+- Provato su Ubuntu 24.04 in Docker; sul server vero non è ancora stato usato.
