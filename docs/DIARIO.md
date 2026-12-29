@@ -1779,7 +1779,22 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - GitHub entra ancora nel server con la chiave dell'utente deploy: nuovo flusso "Controllo server", avviato a mano.
 - Primo controllo, in sola lettura: fra le voci obbligatorie manca solo CHIAVE_LINK_FIRMATI. La chiave Brevo e il mittente ci sono.
 - Mancano le voci delle copie di sicurezza esterne (COPIE_*), l'IBAN, Stripe e l'email dello sviluppatore: quelle funzioni restano spente.
-- Il flusso ora ha anche la scelta "aggiungi", per creare la voce che manca. Non ancora usata.
+- Il flusso ora ha anche la scelta "aggiungi": usata il 30/12, CHIAVE_LINK_FIRMATI è sul server. Un secondo controllo lo conferma.
 
 **Aperto**
 - Chi ha chiesto lo spegnimento del 29/12: da sapere prima del rilascio.
+
+**Errore 500 sui pagamenti a server carico: trovato e corretto (NFR-01)**
+- Prisma annullava ogni operazione più lunga di 5 secondi. Riprodotto con un database molto rallentato: "5202 ms passed".
+- Ora il limite è 20 secondi. Se il database non risponde in tempo, la persona legge "Il server è molto occupato. Riprova fra un minuto." invece di un errore generico.
+- Con lo stesso rallentamento passano tutti i test di donazioni e carta.
+
+**Prova generale del rilascio sul PC (cap. 16)**
+- Con lo script vero: installazione della 0.2.0, una versione guasta apposta, poi la versione nuova.
+- La versione guasta è stata tolta da sola ed è tornata la 0.2.0, che funziona anche con il database già aggiornato. Poi la versione nuova è partita in 28 secondi, con i dati al loro posto.
+- Le 9 migrazioni passano anche con dati in 23 tabelle su 39; le altre 16 erano vuote.
+
+**Bot: dati dei sostenitori (FR-BOT-07)**
+- Con `DATI_SOSTENITORI=no` il bot non chiede più nome, provincia ed email e non manda ringraziamenti. Per ora resta acceso come prima: si spegne prima dell'apertura (M7).
+- Resta da fare con i dati veri, in M7: portare nel gestionale gli indizi già raccolti e cancellarli dal bot.
+- Test del bot: 171 su 171. Gestionale: 1263 unitari e 218 e2e.
