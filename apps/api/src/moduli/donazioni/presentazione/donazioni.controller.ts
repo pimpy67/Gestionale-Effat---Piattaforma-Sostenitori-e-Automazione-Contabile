@@ -154,6 +154,16 @@ export class DonazioniController {
     return donazioneAmministratore(await this.donazioni.pagamentoRicevuto(id, dati.importoCentesimi, dati.data, chi.id));
   }
 
+  @Post("donazioni/:id/conferma")
+  @HttpCode(200)
+  @Ruoli("amministratore")
+  @ApiOperation({ summary: "Il bonifico dichiarato è arrivato sul conto: la donazione è confermata (AMM-04 AC-10)" })
+  @ApiOkResponse({ type: DonazioneAmministratoreRisposta })
+  @ApiConflictResponse({ description: "Donazione non dichiarata" })
+  async conferma(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string): Promise<DonazioneAmministratoreRisposta> {
+    return donazioneAmministratore(await this.donazioni.conferma(id, chi.id));
+  }
+
   @Post("donazioni/:id/annullamento")
   @HttpCode(200)
   @Ruoli("amministratore")

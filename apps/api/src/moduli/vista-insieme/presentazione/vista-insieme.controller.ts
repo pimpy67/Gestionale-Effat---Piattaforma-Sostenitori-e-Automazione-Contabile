@@ -8,7 +8,7 @@ import type { Identita } from "../../../comune/sicurezza/identita";
 import { oggiInItalia } from "../../famiglie/dominio/uscita";
 import { type Filtri, RepositoryVista, type Voce, VOCI } from "../dati/repository-vista";
 import { inCsv } from "../dominio/csv";
-import { estrattoAtteso, leggiPeriodo } from "../dominio/periodo";
+import { leggiPeriodo } from "../dominio/periodo";
 import { ElencoVoceDto, PaginaVoceRisposta, PeriodoDto, ScadenzeRisposta, VistaInsiemeRisposta } from "./dto";
 
 const MASSIMO_RIGHE_CSV = 50_000;
@@ -70,7 +70,8 @@ export class VistaInsiemeController {
   }
 }
 
-// Le date da rispettare in un solo punto (AMM-05 AC-09, FR-REP-01). Gli elenchi sono quelli della vista d'insieme.
+// Le date da rispettare in un solo punto (FR-REP-01). Gli elenchi sono quelli della vista d'insieme.
+// Il promemoria dell'estratto conto arriva con l'importazione, che è un extra finale (PRD v3.9).
 @ApiTags("vista-insieme")
 @ApiBearerAuth()
 @Controller("scadenze")
@@ -82,14 +83,13 @@ export class ScadenzeController {
 
   @Get()
   @Ruoli("amministratore")
-  @ApiOperation({ summary: "Estratto conto da importare e, per ogni scadenza, quante sono e la prima" })
+  @ApiOperation({ summary: "Per ogni scadenza quante sono e la prima" })
   @ApiOkResponse({ type: ScadenzeRisposta })
   async elenca(): Promise<ScadenzeRisposta> {
     const adesso = this.orologio.adesso();
     const oggi = oggiInItalia(adesso);
-    const { mese, ultimoGiorno, entro } = estrattoAtteso(oggi);
-    const [importato, scadenze] = await Promise.all([this.repository.estrattoImportato(ultimoGiorno), this.repository.scadenze({ adesso, periodo: { dal: oggi, al: oggi } })]);
-    return { estratto: { mese, entro, importato, inRitardo: !importato && oggi > entro }, scadenze: scadenze.map((s) => ({ ...s, prima: s.prima?.toISOString() ?? null })) };
+    const scadenze = await this.repository.scadenze({ adesso, periodo: { dal: oggi, al: oggi } });
+    return { scadenze: scadenze.map((s) => ({ ...s, prima: s.prima?.toISOString() ?? null })) };
   }
 }
 

@@ -134,22 +134,18 @@ describe("vista d'insieme (AMM-07, FR-DASH-01)", () => {
     await request(http).get("/api/v1/vista-insieme").expect(401);
   });
 
-  it("scadenze: estratto conto, impegni e adozioni, con gli stessi numeri degli elenchi (AMM-05 AC-09, AMM-03 AC-06)", async () => {
+  it("scadenze: impegni e adozioni, con gli stessi numeri degli elenchi (FR-REP-01, AMM-03 AC-06)", async () => {
     const scadenze = async () => (await request(http).get("/api/v1/scadenze").set("Authorization", admin).expect(200)).body;
     const conta = (s: { scadenze: Numero[] }) => Object.fromEntries(s.scadenze.map((x) => [x.voce, x.numero]));
     const prima = await scadenze();
     expect(prima.scadenze.map((s: Numero) => s.voce)).toEqual([...SCADENZE]);
-    expect(prima.estratto.importato).toBe(false);
 
     const impegno = await donazione({ stato: "impegno", creato_il: new Date("2001-01-01T10:00:00Z") });
     const n = ++numero;
     const famiglia = await prisma.famiglia.create({ data: { codice: `FAM-${n}`, genitore_tutore: "Prova", villaggio: "V", distretto: "Lira" } });
     const b = await prisma.bambino.create({ data: { codice: `BAM-${n}`, nome: "Grace", data_nascita: new Date("2018-05-09"), famiglia_id: famiglia.id, villaggio: "V" } });
     const adozione = await prisma.adozione.create({ data: { sostenitore_id: impegno.sostenitore_id, bambino_id: b.id, importo_annuale_centesimi: 18000, inizio: new Date("2001-03-01"), annualita: { create: [{ anno: 2001, importo_centesimi: 18000, stato: "non_rinnovata" }, { anno: 2002, importo_centesimi: 18000 }] } } });
-    const estratto = await prisma.estrattoConto.create({ data: { nome_file: "prova.csv", impronta_file: corsa, periodo_dal: new Date("2001-01-01"), periodo_al: new Date("2999-01-31") } });
     const dopo = await scadenze();
-    await prisma.estrattoConto.delete({ where: { id: estratto.id } });
-    expect(dopo.estratto).toMatchObject({ importato: true, inRitardo: false });
     for (const voce of SOLO_SCADENZE) {
       expect([voce, conta(dopo)[voce]]).toEqual([voce, conta(prima)[voce] + 1]);
       expect((await leggi(`/${voce}`).expect(200)).body.totalItems).toBe(conta(dopo)[voce]);

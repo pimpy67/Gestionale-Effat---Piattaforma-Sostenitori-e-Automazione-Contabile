@@ -46,19 +46,12 @@ export class VistaInsiemeRisposta {
   @ApiProperty({ type: [NumeroRisposta] }) numeri!: NumeroRisposta[];
   @ApiProperty({ type: [InterventiTipoRisposta] }) interventiPerTipo!: InterventiTipoRisposta[];
 }
-export class EstrattoAttesoRisposta {
-  @ApiProperty({ example: "2026-11" }) mese!: string;
-  @ApiProperty({ example: "2026-12-10" }) entro!: string;
-  @ApiProperty() importato!: boolean;
-  @ApiProperty() inRitardo!: boolean;
-}
 export class ScadenzaRisposta {
   @ApiProperty({ enum: SCADENZE }) voce!: string;
   @ApiProperty() numero!: number;
   @ApiProperty({ type: String, nullable: true, description: "La data della prima" }) prima!: string | null;
 }
 export class ScadenzeRisposta {
-  @ApiProperty({ type: EstrattoAttesoRisposta }) estratto!: EstrattoAttesoRisposta;
   @ApiProperty({ type: [ScadenzaRisposta] }) scadenze!: ScadenzaRisposta[];
 }
 export class RigaVoceRisposta {

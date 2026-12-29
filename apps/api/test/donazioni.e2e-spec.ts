@@ -189,6 +189,19 @@ describe("donare con bonifico (SOS-05)", () => {
     expect(postino.di(chi.email)).toEqual(["istruzioni-bonifico", "conferma-donazione"]);
     expect((await prisma.ruoloUtente.findMany({ where: { utente_id: chi.id } })).map((x) => x.ruolo)).toEqual(["sostenitore"]);
     expect((await prisma.registroModifiche.findFirstOrThrow({ where: { record_id: d, campo: "stato" }, include: { utente: true } })).utente!.nome).toBe("Anna");
+
+    // Poi la conferma, a mano: una volta sola, e da lì non si annulla più (AMM-04 AC-10, FR-DON-02).
+    const conferma = (donazione: string, bearer: string) => request(http).post(`/api/v1/donazioni/${donazione}/conferma`).set("Authorization", bearer);
+    await conferma(d, chi.bearer).expect(403);
+    await conferma(d, (await persona("Vito", ["volontario"])).bearer).expect(403);
+    await conferma(d2, admin).expect(409); // è ancora un impegno
+    await conferma("0190a000-0000-7000-8000-000000000000", admin).expect(404);
+    const due = await Promise.all([conferma(d, admin), conferma(d, admin)]);
+    expect(due.map((x) => x.status).sort()).toEqual([200, 409]);
+    expect(due.find((x) => x.status === 200)!.body.stato).toBe("confermata");
+    expect((await prisma.donazione.findUniqueOrThrow({ where: { id: d } })).confermata_il).not.toBeNull();
+    expect(await prisma.registroModifiche.count({ where: { record_id: d, valore_nuovo: { contains: "confermata" } } })).toBe(1);
+    await request(http).post(`/api/v1/donazioni/${d}/annullamento`).set("Authorization", admin).send({ motivo: "Prova" }).expect(409);
     await quietanza(chi.bearer, d, 25000).expect(409);
     expect((await ricevuto(d2, admin, { importoCentesimi: 25000 }).expect(200)).body.crediti).toHaveLength(1);
   });

@@ -1214,6 +1214,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/donazioni/{id}/conferma": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Il bonifico dichiarato è arrivato sul conto: la donazione è confermata (AMM-04 AC-10) */
+        post: operations["DonazioniController_conferma"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/donazioni/{id}/annullamento": {
         parameters: {
             query?: never;
@@ -2062,7 +2079,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Estratto conto da importare e, per ogni scadenza, quante sono e la prima */
+        /** Per ogni scadenza quante sono e la prima */
         get: operations["ScadenzeController_elenca"];
         put?: never;
         post?: never;
@@ -3440,14 +3457,6 @@ export interface components {
             pageSize: number;
             totalItems: number;
         };
-        EstrattoAttesoRisposta: {
-            /** @example 2026-11 */
-            mese: string;
-            /** @example 2026-12-10 */
-            entro: string;
-            importato: boolean;
-            inRitardo: boolean;
-        };
         ScadenzaRisposta: {
             /** @enum {string} */
             voce: "impegni_in_attesa" | "crediti_attivi" | "richieste_senza_sostenitori" | "adozioni_da_rinnovare" | "adozioni_non_rinnovate";
@@ -3456,7 +3465,6 @@ export interface components {
             prima: string | null;
         };
         ScadenzeRisposta: {
-            estratto: components["schemas"]["EstrattoAttesoRisposta"];
             scadenze: components["schemas"]["ScadenzaRisposta"][];
         };
         TrovatoRisposta: {
@@ -5892,6 +5900,34 @@ export interface operations {
                 };
             };
             /** @description Pagamento già registrato, o donazione annullata */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DonazioniController_conferma: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DonazioneAmministratoreRisposta"];
+                };
+            };
+            /** @description Donazione non dichiarata */
             409: {
                 headers: {
                     [name: string]: unknown;

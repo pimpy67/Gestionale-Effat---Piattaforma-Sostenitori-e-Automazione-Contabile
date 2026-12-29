@@ -75,11 +75,6 @@ export class RepositoryVista {
     );
   }
 
-  // C'è un estratto conto che arriva fino a quel giorno?
-  async estrattoImportato(ultimoGiorno: string): Promise<boolean> {
-    return (await this.prisma.estrattoConto.count({ where: { periodo_al: { gte: new Date(ultimoGiorno) } } })) > 0;
-  }
-
   async elenco(voce: Voce, filtri: Filtri, salta: number, quante: number) {
     const fonte = (await this.fonti(filtri))[voce];
     const [totale, righe] = await Promise.all([fonte.conta(), fonte.righe(salta, quante)]);

@@ -261,4 +261,14 @@ describe("donazioni e area del sostenitore", () => {
     expect(await screen.findByText("Adozione di Grace chiusa.")).toBeInTheDocument();
     expect(api.POST).toHaveBeenCalledWith("/api/v1/adozioni/{id}/chiusura", { params: { path: { id: "a1" } }, body: { data: expect.stringMatching(/^\d{4}-\d\d-\d\d$/), motivo: "Mancato rinnovo" } });
   });
+
+  it("l'amministratore conferma a mano un bonifico arrivato sul conto (AMM-04 AC-10)", async () => {
+    mostra("/gestione");
+    fireEvent.click(await screen.findByRole("button", { name: "Il bonifico di Anna Rossi è arrivato sul conto" }));
+    expect(screen.getByText(/non si può più annullare/)).toBeInTheDocument();
+    expect(api.POST).not.toHaveBeenCalled(); // prima chiede
+    fireEvent.click(screen.getByRole("button", { name: "Confermo, è arrivato" }));
+    await waitFor(() => expect(api.POST).toHaveBeenCalledWith("/api/v1/donazioni/{id}/conferma", { params: { path: { id: registrata.id } } }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Confermo, è arrivato" })).not.toBeInTheDocument());
+  });
 });

@@ -1,5 +1,5 @@
 import { inCsv } from "./csv";
-import { eGiorno, estrattoAtteso, inizioGiorno, leggiPeriodo, limiti } from "./periodo";
+import { eGiorno, inizioGiorno, leggiPeriodo, limiti } from "./periodo";
 
 describe("periodo della vista d'insieme (FR-DASH-01)", () => {
   const adesso = new Date("2026-12-31T23:30:00Z"); // in Italia è già il 2027
@@ -16,11 +16,6 @@ describe("periodo della vista d'insieme (FR-DASH-01)", () => {
     // Il 29 marzo 2026 dura 23 ore, il 25 ottobre 25.
     const ore = (giorno: string) => (+limiti({ dal: giorno, al: giorno }).lt - +limiti({ dal: giorno, al: giorno }).gte) / 3_600_000;
     expect([ore("2026-03-29"), ore("2026-10-25"), ore("2026-05-01")]).toEqual([23, 25, 24]);
-  });
-
-  it("l'estratto da importare è quello del mese scorso, entro il 10", () => {
-    expect(estrattoAtteso("2027-01-05")).toEqual({ mese: "2026-12", ultimoGiorno: "2026-12-31", entro: "2027-01-10" });
-    expect(estrattoAtteso("2028-03-31").ultimoGiorno).toBe("2028-02-29");
   });
 
   it("riconosce solo i giorni veri", () => {

@@ -7,25 +7,17 @@ import { api } from "../../../servizi/api";
 import { dataLeggibile } from "../../../servizi/date";
 import { useLettura } from "../../../servizi/useLettura";
 
-// Le date da rispettare, in un solo punto (FR-REP-01, AMM-05 AC-09).
+// Le date da rispettare, in un solo punto (FR-REP-01).
 export default function Scadenze() {
   const { t } = useTranslation();
   const { dati, errore } = useLettura(() => api.GET("/api/v1/scadenze"), "scadenze");
-  const estratto = dati?.estratto;
   return (
     <PaginaGestione titolo={t("scadenze.titolo")} indietro="/area-riservata">
       <h1>{t("scadenze.titolo")}</h1>
       {errore && <Avviso tipo="errore">{errore}</Avviso>}
       {!dati && !errore && <Caricamento testo={t("comune.caricamento")} />}
-      {dati && estratto && (
+      {dati && (
         <ul className="righe-carrello" aria-label={t("scadenze.titolo")}>
-          <li>
-            <div>
-              <strong>{t("scadenze.estratto", { mese: new Date(`${estratto.mese}-15`).toLocaleDateString("it-IT", { month: "long", year: "numeric" }) })}</strong>
-              <br />
-              <span className="nota">{t(`scadenze.${estratto.importato ? "importato" : estratto.inRitardo ? "inRitardo" : "daImportare"}`, { entro: dataLeggibile(estratto.entro) })}</span>
-            </div>
-          </li>
           {dati.scadenze.map(({ voce, numero, prima }) => (
             <li key={voce}>
               <div>

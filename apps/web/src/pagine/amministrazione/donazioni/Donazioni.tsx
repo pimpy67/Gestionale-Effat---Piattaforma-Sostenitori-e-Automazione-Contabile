@@ -17,7 +17,7 @@ import { Segnalazioni } from "./Segnalazioni";
 const STATI = ["impegno", "dichiarata", "confermata", "annullata"] as const;
 type Stato = (typeof STATI)[number];
 
-// Le donazioni appena arrivano, senza aspettare l'estratto conto (NFR-18), con quietanza e annullamento (FR-DON-02).
+// Le donazioni appena arrivano, senza aspettare l'estratto conto (NFR-18), con quietanza, conferma e annullamento (FR-DON-02).
 export default function DonazioniAmministratore() {
   const { t } = useTranslation();
   const idStato = useId();
@@ -27,6 +27,7 @@ export default function DonazioniAmministratore() {
   const azione = useInvio();
   const [daAnnullare, setDaAnnullare] = useState<string | null>(null);
   const [daRegistrare, setDaRegistrare] = useState<string | null>(null);
+  const [daConfermare, setDaConfermare] = useState<string | null>(null);
   const [motivo, setMotivo] = useState("");
 
   async function apri(id: string) {
@@ -39,6 +40,13 @@ export default function DonazioniAmministratore() {
     if (!esito.ok) return;
     setDaAnnullare(null);
     setMotivo("");
+    await ricarica();
+  }
+
+  async function conferma(id: string) {
+    const esito = await azione.invia(() => api.POST("/api/v1/donazioni/{id}/conferma", { params: { path: { id } } }));
+    if (!esito.ok) return;
+    setDaConfermare(null);
     await ricarica();
   }
 
@@ -91,12 +99,28 @@ export default function DonazioniAmministratore() {
                     {t("gestioneDonazioni.ricevuto")}
                   </IonButton>
                 )}
+                {d.stato === "dichiarata" && daConfermare !== d.id && (
+                  <IonButton size="small" fill="outline" aria-label={t("gestioneDonazioni.confermaDi", { nome: d.sostenitore })} onClick={() => { setDaConfermare(d.id); setDaAnnullare(null); }}>
+                    {t("gestioneDonazioni.conferma")}
+                  </IonButton>
+                )}
                 {(d.stato === "impegno" || d.stato === "dichiarata") && daAnnullare !== d.id && (
-                  <IonButton size="small" fill="clear" color="danger" aria-label={t("gestioneDonazioni.annullaDi", { nome: d.sostenitore })} onClick={() => { setDaAnnullare(d.id); setDaRegistrare(null); setMotivo(""); }}>
+                  <IonButton size="small" fill="clear" color="danger" aria-label={t("gestioneDonazioni.annullaDi", { nome: d.sostenitore })} onClick={() => { setDaAnnullare(d.id); setDaRegistrare(null); setDaConfermare(null); setMotivo(""); }}>
                     {t("gestioneDonazioni.annulla")}
                   </IonButton>
                 )}
                 {daRegistrare === d.id && <PagamentoRicevuto donazione={d} chiudi={() => setDaRegistrare(null)} registrato={() => { setDaRegistrare(null); void ricarica(); }} />}
+                {daConfermare === d.id && (
+                  <div className="pagina-modulo" role="group" aria-label={t("gestioneDonazioni.conferma")}>
+                    <p>{t("gestioneDonazioni.spiegaConferma", { importo: inEuro(d.importoCentesimi) })}</p>
+                    <IonButton size="small" disabled={azione.inCorso} onClick={() => void conferma(d.id)}>
+                      {t("gestioneDonazioni.confermaArrivato")}
+                    </IonButton>
+                    <IonButton size="small" fill="clear" onClick={() => setDaConfermare(null)}>
+                      {t("comune.annulla")}
+                    </IonButton>
+                  </div>
+                )}
                 {daAnnullare === d.id && (
                   <form className="pagina-modulo" aria-label={t("gestioneDonazioni.annulla")} noValidate onSubmit={(e) => { e.preventDefault(); void annulla(d.id); }}>
                     <p>{t("gestioneDonazioni.spiegaAnnulla")}</p>

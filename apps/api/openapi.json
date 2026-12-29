@@ -3725,6 +3725,45 @@
         ]
       }
     },
+    "/api/v1/donazioni/{id}/conferma": {
+      "post": {
+        "operationId": "DonazioniController_conferma",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DonazioneAmministratoreRisposta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Donazione non dichiarata"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Il bonifico dichiarato è arrivato sul conto: la donazione è confermata (AMM-04 AC-10)",
+        "tags": [
+          "donazioni"
+        ]
+      }
+    },
     "/api/v1/donazioni/{id}/annullamento": {
       "post": {
         "operationId": "DonazioniController_annulla",
@@ -6479,7 +6518,7 @@
             "bearer": []
           }
         ],
-        "summary": "Estratto conto da importare e, per ogni scadenza, quante sono e la prima",
+        "summary": "Per ogni scadenza quante sono e la prima",
         "tags": [
           "vista-insieme"
         ]
@@ -10922,31 +10961,6 @@
           "totalItems"
         ]
       },
-      "EstrattoAttesoRisposta": {
-        "type": "object",
-        "properties": {
-          "mese": {
-            "type": "string",
-            "example": "2026-11"
-          },
-          "entro": {
-            "type": "string",
-            "example": "2026-12-10"
-          },
-          "importato": {
-            "type": "boolean"
-          },
-          "inRitardo": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "mese",
-          "entro",
-          "importato",
-          "inRitardo"
-        ]
-      },
       "ScadenzaRisposta": {
         "type": "object",
         "properties": {
@@ -10978,9 +10992,6 @@
       "ScadenzeRisposta": {
         "type": "object",
         "properties": {
-          "estratto": {
-            "$ref": "#/components/schemas/EstrattoAttesoRisposta"
-          },
           "scadenze": {
             "type": "array",
             "items": {
@@ -10989,7 +11000,6 @@
           }
         },
         "required": [
-          "estratto",
           "scadenze"
         ]
       },

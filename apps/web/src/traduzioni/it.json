@@ -804,8 +804,12 @@
     "annullaDi": "Annulla la donazione di {{nome}}",
     "ricevuto": "Pagamento ricevuto",
     "ricevutoDi": "Pagamento ricevuto da {{nome}}",
-    "spiegaRicevuto": "Usalo quando vedi il bonifico sul conto e la quietanza manca. Vale come la quietanza: il sostegno è assegnato e parte il ringraziamento. La conferma definitiva arriva con l'estratto conto.",
+    "spiegaRicevuto": "Usalo quando vedi il bonifico sul conto e la quietanza manca. Vale come la quietanza: il sostegno è assegnato e parte il ringraziamento. Poi conferma la donazione, quando hai controllato il conto.",
     "confermaRicevuto": "Registra il pagamento",
+    "conferma": "È arrivato sul conto",
+    "confermaDi": "Il bonifico di {{nome}} è arrivato sul conto",
+    "spiegaConferma": "Controlla sul conto che ci sia un bonifico di {{importo}}. Dopo la conferma la donazione non si può più annullare.",
+    "confermaArrivato": "Confermo, è arrivato",
     "spiegaAnnulla": "La donazione resta nell'elenco con il motivo, e le richieste tornano disponibili in vetrina.",
     "motivo": "Motivo",
     "confermaAnnulla": "Conferma l'annullamento"
@@ -876,10 +880,6 @@
   },
   "scadenze": {
     "titolo": "Scadenze",
-    "estratto": "Estratto conto di {{mese}}",
-    "daImportare": "Da importare entro il {{entro}}.",
-    "inRitardo": "Non è ancora stato importato: andava fatto entro il {{entro}}.",
-    "importato": "Importato.",
     "niente": "Nessuna",
     "prima": {
       "impegni_in_attesa": "Il primo decade il {{data}}",

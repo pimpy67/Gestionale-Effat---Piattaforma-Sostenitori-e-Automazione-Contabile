@@ -170,6 +170,15 @@ export class RepositoryDonazioni {
     });
   }
 
+  // L'amministratore ha visto il bonifico sul conto (AMM-04 AC-10). false se non era dichiarata.
+  conferma(id: string, autoreId: string, adesso: Date): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.donazione.updateMany({ where: { id, stato: "dichiarata" }, data: { stato: "confermata", confermata_il: adesso } });
+      if (count) await registra(tx, autoreId, "donazione", id, "stato", "dichiarata", "confermata: bonifico visto sul conto");
+      return count > 0;
+    });
+  }
+
   // Annullare una donazione non la cancella: resta con il motivo, e le richieste tornano aperte (FR-DON-02).
   // "in_corso" se l'aiuto è già partito o il credito è già stato usato e consegnato.
   annulla(id: string, motivo: string, autoreId: string): Promise<"annullata" | "non_annullabile" | "in_corso"> {

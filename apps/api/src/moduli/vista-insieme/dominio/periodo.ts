@@ -22,12 +22,6 @@ export function inizioGiorno(giorno: string): Date {
   return oggiInItalia(estate) === giorno ? estate : new Date(utc - ORA);
 }
 
-// L'estratto conto da importare: quello del mese scorso, entro il giorno 10 (AMM-05 AC-09).
-export function estrattoAtteso(oggi: string): { mese: string; ultimoGiorno: string; entro: string } {
-  const ultimoGiorno = new Date(Date.UTC(Number(oggi.slice(0, 4)), Number(oggi.slice(5, 7)) - 1, 0)).toISOString().slice(0, 10);
-  return { mese: ultimoGiorno.slice(0, 7), ultimoGiorno, entro: `${oggi.slice(0, 7)}-10` };
-}
-
 export function limiti({ dal, al }: Periodo): { gte: Date; lt: Date } {
   return { gte: inizioGiorno(dal), lt: inizioGiorno(new Date(Date.parse(al) + GIORNO).toISOString().slice(0, 10)) };
 }

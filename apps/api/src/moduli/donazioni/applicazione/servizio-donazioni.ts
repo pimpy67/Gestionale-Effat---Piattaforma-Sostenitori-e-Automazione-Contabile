@@ -135,6 +135,12 @@ export class ServizioDonazioni {
     return this.repository.elenca(filtri, pagina, dimensione);
   }
 
+  async conferma(id: string, autoreId: string) {
+    await this.trova(id);
+    if (!(await this.repository.conferma(id, autoreId, this.orologio.adesso()))) throw new ConflictException("Si conferma solo una donazione dichiarata.");
+    return this.trova(id);
+  }
+
   async annulla(id: string, motivo: string, autoreId: string) {
     await this.trova(id);
     const esito = await this.repository.annulla(id, motivo.trim(), autoreId);
