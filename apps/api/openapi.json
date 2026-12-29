@@ -2545,6 +2545,33 @@
             }
           },
           {
+            "name": "dal",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "al",
+            "required": false,
+            "in": "query",
+            "description": "Compreso",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoriaId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "stato",
             "required": false,
             "in": "query",
@@ -2615,6 +2642,106 @@
           }
         ],
         "summary": "Nuova richiesta in bozza: nessun donatore la vede fino all'approvazione",
+        "tags": [
+          "richieste"
+        ]
+      }
+    },
+    "/api/v1/richieste/csv": {
+      "get": {
+        "operationId": "RichiesteController_csv",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dal",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "al",
+            "required": false,
+            "in": "query",
+            "description": "Compreso",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoriaId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stato",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "bozza",
+                "aperta",
+                "sostenuta",
+                "chiusa"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lo stesso elenco, intero, in un file CSV per Excel (FR-REP-01)",
         "tags": [
           "richieste"
         ]
@@ -3367,6 +3494,25 @@
             }
           },
           {
+            "name": "dal",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "al",
+            "required": false,
+            "in": "query",
+            "description": "Compreso",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
             "name": "stato",
             "required": false,
             "in": "query",
@@ -3631,6 +3777,25 @@
             }
           },
           {
+            "name": "dal",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "al",
+            "required": false,
+            "in": "query",
+            "description": "Compreso",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
             "name": "stato",
             "required": false,
             "in": "query",
@@ -3671,6 +3836,106 @@
           }
         ],
         "summary": "Tutte le donazioni, anche appena dichiarate (NFR-18)",
+        "tags": [
+          "donazioni"
+        ]
+      }
+    },
+    "/api/v1/donazioni/csv": {
+      "get": {
+        "operationId": "DonazioniController_csv",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dal",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "al",
+            "required": false,
+            "in": "query",
+            "description": "Compreso",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "stato",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "impegno",
+                "dichiarata",
+                "confermata",
+                "annullata"
+              ]
+            }
+          },
+          {
+            "name": "anno",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lo stesso elenco, intero, in un file CSV per Excel (FR-REP-01)",
         "tags": [
           "donazioni"
         ]
@@ -4135,6 +4400,25 @@
             }
           },
           {
+            "name": "dal",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "al",
+            "required": false,
+            "in": "query",
+            "description": "Compreso",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
             "name": "stato",
             "required": false,
             "in": "query",
@@ -4174,6 +4458,105 @@
           }
         ],
         "summary": "Le adozioni con le annualità; anche solo quelle non rinnovate (AMM-03 AC-06)",
+        "tags": [
+          "donazioni"
+        ]
+      }
+    },
+    "/api/v1/adozioni/csv": {
+      "get": {
+        "operationId": "GestioneSostegniController_csvAdozioni",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dal",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "al",
+            "required": false,
+            "in": "query",
+            "description": "Compreso",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "stato",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "attiva",
+                "chiusa"
+              ]
+            }
+          },
+          {
+            "name": "nonRinnovate",
+            "required": false,
+            "in": "query",
+            "description": "Solo le adozioni attive con un anno non rinnovato (AMM-03 AC-06)",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lo stesso elenco, intero, in un file CSV per Excel (FR-REP-01)",
         "tags": [
           "donazioni"
         ]
@@ -4734,6 +5117,25 @@
             }
           },
           {
+            "name": "dal",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "al",
+            "required": false,
+            "in": "query",
+            "description": "Compreso",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
             "name": "mostra",
             "required": false,
             "in": "query",
@@ -4775,6 +5177,107 @@
           }
         ],
         "summary": "Gli aiuti pagati, con le prove che mancano: prima i più vecchi",
+        "tags": [
+          "interventi"
+        ]
+      }
+    },
+    "/api/v1/interventi/csv": {
+      "get": {
+        "operationId": "InterventiController_csv",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dal",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "al",
+            "required": false,
+            "in": "query",
+            "description": "Compreso",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "mostra",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "da_rendicontare",
+              "type": "string",
+              "enum": [
+                "da_rendicontare",
+                "rendicontati"
+              ]
+            }
+          },
+          {
+            "name": "testo",
+            "required": false,
+            "in": "query",
+            "description": "Nome o codice del bambino, codice della famiglia, villaggio, tipo di aiuto, codice o titolo della richiesta",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lo stesso elenco, intero, in un file CSV per Excel (FR-REP-01)",
         "tags": [
           "interventi"
         ]
@@ -6330,6 +6833,7 @@
             "name": "al",
             "required": false,
             "in": "query",
+            "description": "Compreso",
             "schema": {
               "example": "2026-12-31",
               "type": "string"
@@ -6455,6 +6959,7 @@
             "name": "al",
             "required": false,
             "in": "query",
+            "description": "Compreso",
             "schema": {
               "example": "2026-12-31",
               "type": "string"

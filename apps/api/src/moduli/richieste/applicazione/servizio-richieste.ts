@@ -1,6 +1,6 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
 import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
-import { DatiRichiesta, RepositoryRichieste, RichiestaCompleta } from "../dati/repository-richieste";
+import { DatiRichiesta, type FiltriRichieste, RepositoryRichieste, RichiestaCompleta } from "../dati/repository-richieste";
 import { erroreBambino, erroreCategoria, erroreFoto, erroreModifica, mancaPerApprovare, statiModificabili, unSoloBeneficiario, type StatoRichiesta } from "../dominio/richieste";
 import { parole } from "../../../comune/ricerca";
 
@@ -18,8 +18,8 @@ export interface Autore {
 export class ServizioRichieste {
   constructor(private readonly repository: RepositoryRichieste) {}
 
-  elenca(stato: StatoRichiesta | undefined, pagina: number, dimensione: number) {
-    return this.repository.elenca(stato, pagina, dimensione);
+  elenca(filtri: FiltriRichieste, pagina: number, dimensione: number) {
+    return this.repository.elenca(filtri, pagina, dimensione);
   }
 
   async trova(id: string): Promise<RichiestaCompleta> {

@@ -1,5 +1,7 @@
 import { Controller, Get, NotFoundException, Param, Query, StreamableFile } from "@nestjs/common";
-import { ApiBearerAuth, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiProduces, ApiTags } from "@nestjs/swagger";
+import { ApiBearerAuth, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
+import { euroCsv, fileCsv, giornoCsv, MASSIMO_RIGHE_CSV, RispostaCsv } from "../../../comune/elenchi/file-csv";
+import { leggiPeriodo } from "../../../comune/elenchi/periodo";
 import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
 import { Orologio } from "../../../comune/orologio/orologio";
 import { salto } from "../../../comune/paginazione/paginazione";
@@ -7,11 +9,7 @@ import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { oggiInItalia } from "../../famiglie/dominio/uscita";
 import { type Filtri, RepositoryVista, type Voce, VOCI } from "../dati/repository-vista";
-import { inCsv } from "../dominio/csv";
-import { leggiPeriodo } from "../dominio/periodo";
 import { ElencoVoceDto, PaginaVoceRisposta, PeriodoDto, ScadenzeRisposta, VistaInsiemeRisposta } from "./dto";
-
-const MASSIMO_RIGHE_CSV = 50_000;
 
 // La vista d'insieme (AMM-07, FR-DASH-01): numeri in tempo reale, ognuno con il suo elenco.
 @ApiTags("vista-insieme")
@@ -49,17 +47,12 @@ export class VistaInsiemeController {
   @Ruoli("amministratore")
   @ApiOperation({ summary: "Lo stesso elenco, intero, in un file CSV per Excel (AC-05, FR-REP-01)" })
   @ApiParam({ name: "voce", enum: VOCI })
-  @ApiProduces("text/csv")
-  @ApiOkResponse({ schema: { type: "string", format: "binary" } })
+  @RispostaCsv()
   @ApiNotFoundResponse()
   async csv(@Param("voce") nome: string, @Query() { dal, al, categoriaId }: ElencoVoceDto): Promise<StreamableFile> {
     const voce = leggiVoce(nome);
     const { righe } = await this.repository.elenco(voce, { ...this.filtri(dal, al), categoriaId }, 0, MASSIMO_RIGHE_CSV);
-    const testo = inCsv([
-      ["Nome", "Dettaglio", "Data", "Importo in euro"],
-      ...righe.map((r) => [r.titolo, r.dettaglio, r.data && oggiInItalia(r.data).split("-").reverse().join("/"), r.importoCentesimi === null ? null : (r.importoCentesimi / 100).toFixed(2).replace(".", ",")]),
-    ]);
-    return new StreamableFile(Buffer.from(testo, "utf8"), { type: "text/csv; charset=utf-8", disposition: `attachment; filename="${voce}.csv"` });
+    return fileCsv(voce, ["Nome", "Dettaglio", "Data", "Importo in euro"], righe.map((r) => [r.titolo, r.dettaglio, giornoCsv(r.data), euroCsv(r.importoCentesimi)]));
   }
 
   private filtri(dal?: string, al?: string): Filtri {

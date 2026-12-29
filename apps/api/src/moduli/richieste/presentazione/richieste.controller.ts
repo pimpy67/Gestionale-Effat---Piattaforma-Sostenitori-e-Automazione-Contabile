@@ -1,5 +1,6 @@
-import { Body, Controller, Delete, Get, HttpCode, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query, StreamableFile } from "@nestjs/common";
 import { ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags, ApiUnprocessableEntityResponse } from "@nestjs/swagger";
+import { euroCsv, fileCsv, giornoCsv, MASSIMO_RIGHE_CSV, RispostaCsv } from "../../../comune/elenchi/file-csv";
 import { IdentitaCorrente, Permesso, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { oggiInItalia } from "../../famiglie/dominio/uscita";
@@ -23,8 +24,21 @@ export class RichiesteController {
   @ApiOperation({ summary: "Richieste di sostegno, dalla più recente, anche in bozza" })
   @ApiOkResponse({ type: ElencoRichiesteRisposta })
   async elenca(@IdentitaCorrente() chi: Identita, @Query() parametri: ElencoRichiesteDto): Promise<ElencoRichiesteRisposta> {
-    const { righe, totale } = await this.richieste.elenca(parametri.stato, parametri.page, parametri.pageSize);
+    const { righe, totale } = await this.richieste.elenca(parametri, parametri.page, parametri.pageSize);
     return { items: await this.risposte(righe, chi), page: parametri.page, pageSize: parametri.pageSize, totalItems: totale };
+  }
+
+  @Get("csv")
+  @Ruoli("amministratore")
+  @ApiOperation({ summary: "Lo stesso elenco, intero, in un file CSV per Excel (FR-REP-01)" })
+  @RispostaCsv()
+  async csv(@Query() parametri: ElencoRichiesteDto): Promise<StreamableFile> {
+    const { righe } = await this.richieste.elenca(parametri, 1, MASSIMO_RIGHE_CSV);
+    return fileCsv(
+      "richieste",
+      ["Codice", "Titolo", "Tipo", "Per", "Costo in euro", "Stato", "Creata il"],
+      righe.map((r) => [r.codice, r.titolo, r.categoria.nome, [r.bambino?.nome, r.bambino?.codice ?? r.famiglia?.codice].filter(Boolean).join(" "), euroCsv(r.costo_centesimi), r.stato, giornoCsv(r.creato_il)]),
+    );
   }
 
   // Prima di ":id", altrimenti "beneficiari" verrebbe letto come un id.

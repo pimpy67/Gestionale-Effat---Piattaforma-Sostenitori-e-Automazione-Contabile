@@ -12,7 +12,7 @@ import { RepositoryImpostazioni } from "../../impostazioni/dati/repository-impos
 import { type EmailDaInviare, InvioEmail } from "../../notifiche/applicazione/invio-email";
 import { RepositoryCarrello } from "../../richieste/dati/repository-carrello";
 import { erroreImporto, leggiVoce } from "../../richieste/dominio/carrello";
-import { type DonazioneConSostenitore, RepositoryDonazioni, type VoceDaPagare } from "../dati/repository-donazioni";
+import { type DonazioneConSostenitore, type FiltriDonazioni, RepositoryDonazioni, type VoceDaPagare } from "../dati/repository-donazioni";
 import { CAPITOLO_CASSA } from "../dati/sostegno";
 import { decadeIl, erroreDataBonifico, MOTIVO_ANNULLATA_DA_CHI_DONA } from "../dominio/impegni";
 import { AvvisiPreferiti } from "./avvisi-preferiti";
@@ -133,7 +133,7 @@ export class ServizioDonazioni {
     return donazione;
   }
 
-  elenca(filtri: { stato?: StatoDonazione; utenteId?: string; anno?: number }, pagina: number, dimensione: number) {
+  elenca(filtri: FiltriDonazioni, pagina: number, dimensione: number) {
     return this.repository.elenca(filtri, pagina, dimensione);
   }
 

@@ -1,6 +1,7 @@
 import { applyDecorators, BadRequestException, Body, Controller, Get, Headers, HttpCode, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query, StreamableFile, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { ApiBearerAuth, ApiBody, ApiConflictResponse, ApiConsumes, ApiCreatedResponse, ApiExtraModels, ApiForbiddenResponse, ApiHeader, ApiOkResponse, ApiOperation, ApiTags, getSchemaPath } from "@nestjs/swagger";
+import { euroCsv, fileCsv, giornoCsv, MASSIMO_RIGHE_CSV, RispostaCsv } from "../../../comune/elenchi/file-csv";
 import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { DIMENSIONE_MASSIMA_SCANSIONE } from "../../famiglie/dominio/scansione";
@@ -86,9 +87,9 @@ export class DonazioniController {
   @Ruoli("simpatizzante", "sostenitore")
   @ApiOperation({ summary: "Le mie donazioni, le più recenti per prime (SOS-08)" })
   @ApiOkResponse({ type: PaginaDonazioniRisposta })
-  async mie(@IdentitaCorrente() chi: Identita, @Query() { page, pageSize, stato, anno }: ElencoDonazioniDto): Promise<PaginaDonazioniRisposta> {
+  async mie(@IdentitaCorrente() chi: Identita, @Query() { page, pageSize, stato, anno, dal, al }: ElencoDonazioniDto): Promise<PaginaDonazioniRisposta> {
     const giorni = await this.giorni();
-    const { totale, righe } = await this.donazioni.elenca({ utenteId: chi.id, stato, anno }, page, pageSize);
+    const { totale, righe } = await this.donazioni.elenca({ utenteId: chi.id, stato, anno, dal, al }, page, pageSize);
     return { items: righe.map((d) => donazioneRisposta(d, giorni)), page, pageSize, totalItems: totale };
   }
 
@@ -145,10 +146,24 @@ export class DonazioniController {
   @Ruoli("amministratore")
   @ApiOperation({ summary: "Tutte le donazioni, anche appena dichiarate (NFR-18)" })
   @ApiOkResponse({ type: PaginaDonazioniAmministratoreRisposta })
-  async elenca(@Query() { page, pageSize, stato, anno }: ElencoDonazioniDto): Promise<PaginaDonazioniAmministratoreRisposta> {
+  async elenca(@Query() { page, pageSize, stato, anno, dal, al }: ElencoDonazioniDto): Promise<PaginaDonazioniAmministratoreRisposta> {
     const giorni = await this.giorni();
-    const { totale, righe } = await this.donazioni.elenca({ stato, anno }, page, pageSize);
+    const { totale, righe } = await this.donazioni.elenca({ stato, anno, dal, al }, page, pageSize);
     return { items: righe.map((d) => donazioneAmministratore(d, giorni)), page, pageSize, totalItems: totale };
+  }
+
+  @Get("donazioni/csv")
+  @Ruoli("amministratore")
+  @ApiOperation({ summary: "Lo stesso elenco, intero, in un file CSV per Excel (FR-REP-01)" })
+  @RispostaCsv()
+  async csv(@Query() { stato, anno, dal, al }: ElencoDonazioniDto): Promise<StreamableFile> {
+    const { righe } = await this.donazioni.elenca({ stato, anno, dal, al }, 1, MASSIMO_RIGHE_CSV);
+    const giorni = await this.giorni();
+    return fileCsv(
+      "donazioni",
+      ["Data", "Sostenitore", "Email", "Importo in euro", "Metodo", "Stato", "Destinazione", "Causale"],
+      righe.map((r) => donazioneAmministratore(r, giorni)).map((d) => [giornoCsv(d.data), d.sostenitore, d.email, euroCsv(d.importoCentesimi), d.metodo, d.stato, d.quote.map((q) => q.nome).join(", "), d.causale]),
+    );
   }
 
   @Post("donazioni/:id/pagamento-ricevuto")

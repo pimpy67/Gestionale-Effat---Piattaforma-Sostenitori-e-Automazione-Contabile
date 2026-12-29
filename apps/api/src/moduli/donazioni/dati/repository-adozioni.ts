@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import type { Prisma, StatoAdozione } from "@prisma/client";
+import { fraDate } from "../../../comune/elenchi/periodo";
 import { PrismaService } from "../../../comune/database/prisma.service";
 import { registra } from "../../../comune/database/registro-modifiche";
 
@@ -17,6 +18,8 @@ const INTERVENTO = {
 } satisfies Prisma.InterventoInclude;
 
 export interface FiltriAdozioni {
+  dal?: string; // il giorno di inizio
+  al?: string;
   stato?: StatoAdozione;
   nonRinnovate?: boolean;
 }
@@ -26,7 +29,8 @@ export class RepositoryAdozioni {
   constructor(private readonly prisma: PrismaService) {}
 
   async elenca(filtri: FiltriAdozioni, pagina: number, dimensione: number) {
-    const where: Prisma.AdozioneWhereInput = filtri.nonRinnovate ? { stato: "attiva", annualita: { some: { stato: "non_rinnovata" } } } : { stato: filtri.stato };
+    const inizio = fraDate(filtri.dal, filtri.al);
+    const where: Prisma.AdozioneWhereInput = filtri.nonRinnovate ? { inizio, stato: "attiva", annualita: { some: { stato: "non_rinnovata" } } } : { inizio, stato: filtri.stato };
     const [totale, righe] = await this.prisma.$transaction([
       this.prisma.adozione.count({ where }),
       this.prisma.adozione.findMany({ where, include: DETTAGLI, orderBy: [{ stato: "asc" }, { inizio: "desc" }, { id: "desc" }], skip: (pagina - 1) * dimensione, take: dimensione }),

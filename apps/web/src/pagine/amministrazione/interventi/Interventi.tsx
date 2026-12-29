@@ -5,11 +5,14 @@ import { Link } from "react-router-dom";
 import { Avviso } from "../../../componenti/Avviso";
 import { CampoTesto } from "../../../componenti/CampoTesto";
 import { Caricamento } from "../../../componenti/Caricamento";
+import { FiltroPeriodo, type Periodo } from "../../../componenti/FiltroPeriodo";
 import { PaginaGestione } from "../../../componenti/PaginaGestione";
 import { Paginazione } from "../../../componenti/Paginazione";
 import { api } from "../../../servizi/api";
 import { dataLeggibile } from "../../../servizi/date";
+import { useScarica } from "../../../servizi/scarica";
 import { useLettura } from "../../../servizi/useLettura";
+import { useSessione } from "../../../sessione/ContestoSessione";
 
 const VISTE = ["da_rendicontare", "rendicontati"] as const;
 
@@ -18,8 +21,12 @@ export default function Interventi() {
   const { t } = useTranslation();
   const idVista = useId();
   const [testo, setTesto] = useState("");
-  const [query, setQuery] = useState<{ mostra: (typeof VISTE)[number]; page: number; testo?: string }>({ mostra: "da_rendicontare", page: 1 });
+  const [query, setQuery] = useState<{ mostra: (typeof VISTE)[number]; page: number; testo?: string } & Periodo>({ mostra: "da_rendicontare", page: 1 });
   const { dati, errore } = useLettura(() => api.GET("/api/v1/interventi", { params: { query } }), JSON.stringify(query));
+
+  const { stato: sessione } = useSessione();
+  const amministratore = sessione.fase === "autenticato" && sessione.profilo.ruoli.includes("amministratore");
+  const file = useScarica();
 
   function cerca(evento: FormEvent) {
     evento.preventDefault();
@@ -47,6 +54,7 @@ export default function Interventi() {
           {t("richieste.cerca")}
         </IonButton>
       </form>
+      <FiltroPeriodo etichetta={t("filtro.aiuti")} scegli={(p) => setQuery({ ...query, dal: undefined, al: undefined, ...p, page: 1 })} file={file} scarica={amministratore ? () => void file.scarica("aiuti.csv", () => api.GET("/api/v1/interventi/csv", { params: { query: { ...query, page: undefined } }, parseAs: "blob" })) : undefined} />
       {errore && <Avviso tipo="errore">{errore}</Avviso>}
       {!dati && !errore && <Caricamento testo={t("comune.caricamento")} />}
       {dati && (

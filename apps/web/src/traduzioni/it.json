@@ -1236,5 +1236,17 @@
     "salvato": "Testo salvato.",
     "ripristina": "Rimetti il testo iniziale",
     "ripristinaDomanda": "Il testo che hai scritto si perde."
+  },
+  "filtro": {
+    "dal": "{{che}}, dal",
+    "al": "Al",
+    "applica": "Mostra",
+    "togli": "Togli le date",
+    "tutte": "Tutte",
+    "donazioni": "Donazioni",
+    "adozioni": "Adozioni iniziate",
+    "aiuti": "Aiuti",
+    "richieste": "Richieste create",
+    "tipo": "Tipo di aiuto"
   }
 }

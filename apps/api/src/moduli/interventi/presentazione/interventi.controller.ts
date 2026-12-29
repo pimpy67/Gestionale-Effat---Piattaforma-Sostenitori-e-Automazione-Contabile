@@ -1,6 +1,8 @@
-import { BadRequestException, Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, StreamableFile, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { ApiBadRequestResponse, ApiBearerAuth, ApiBody, ApiConflictResponse, ApiConsumes, ApiCreatedResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { fileCsv, giornoCsv, MASSIMO_RIGHE_CSV, RispostaCsv } from "../../../comune/elenchi/file-csv";
+import { fraIstanti } from "../../../comune/elenchi/periodo";
 import { parole } from "../../../comune/ricerca";
 import { IdentitaCorrente, Permesso, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
@@ -25,9 +27,22 @@ export class InterventiController {
   @Permesso("carica_prove")
   @ApiOperation({ summary: "Gli aiuti pagati, con le prove che mancano: prima i più vecchi" })
   @ApiOkResponse({ type: PaginaInterventiRisposta })
-  async elenca(@Query() { mostra, testo, page, pageSize }: CercaInterventiDto): Promise<PaginaInterventiRisposta> {
-    const { totale, righe } = await this.repository.elenca(mostra === "rendicontati", parole(testo ?? ""), page, pageSize);
+  async elenca(@Query() { mostra, testo, page, pageSize, dal, al }: CercaInterventiDto): Promise<PaginaInterventiRisposta> {
+    const { totale, righe } = await this.repository.elenca(mostra === "rendicontati", parole(testo ?? ""), fraIstanti(dal, al), page, pageSize);
     return { items: righe.map(interventoRiga), page, pageSize, totalItems: totale };
+  }
+
+  @Get("interventi/csv")
+  @Ruoli("amministratore")
+  @ApiOperation({ summary: "Lo stesso elenco, intero, in un file CSV per Excel (FR-REP-01)" })
+  @RispostaCsv()
+  async csv(@Query() { mostra, testo, dal, al }: CercaInterventiDto): Promise<StreamableFile> {
+    const { righe } = await this.repository.elenca(mostra === "rendicontati", parole(testo ?? ""), fraIstanti(dal, al), 1, MASSIMO_RIGHE_CSV);
+    return fileCsv(
+      "aiuti",
+      ["Tipo", "Titolo", "Per", "Villaggio", "Dal", "Stato", "Prove mancanti"],
+      righe.map(interventoRiga).map((i) => [i.categoria, i.titolo, i.beneficiario, i.villaggio, giornoCsv(i.dal), i.stato, i.proveMancanti.join(", ")]),
+    );
   }
 
   @Get("interventi/:id")

@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Transform, Type } from "class-transformer";
 import { IsBoolean, IsIn, IsInt, IsISO8601, IsOptional, IsString, IsUUID, Length, Matches, Max, Min } from "class-validator";
+import { ElencoPeriodoDto } from "../../../comune/elenchi/periodo-dto";
 import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
 import { comeModulo } from "../../famiglie/dati/repository-famiglie";
 import { consensiEffettivi, moduloCorrente } from "../../famiglie/dominio/consensi";
@@ -23,7 +24,7 @@ export class ElencoCreditiDto extends ParametriPaginazione {
   @ApiPropertyOptional({ enum: CREDITI }) @IsOptional() @IsIn(CREDITI) stato?: (typeof CREDITI)[number];
 }
 
-export class ElencoAdozioniDto extends ParametriPaginazione {
+export class ElencoAdozioniDto extends ElencoPeriodoDto {
   @ApiPropertyOptional({ enum: ADOZIONI }) @IsOptional() @IsIn(ADOZIONI) stato?: (typeof ADOZIONI)[number];
   @ApiPropertyOptional({ description: "Solo le adozioni attive con un anno non rinnovato (AMM-03 AC-06)" })
   @IsOptional()

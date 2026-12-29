@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsIn, IsInt, IsISO8601, IsOptional, IsString, Length, Matches, Max, MaxLength, Min, ValidateNested } from "class-validator";
-import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
+import { ElencoPeriodoDto } from "../../../comune/elenchi/periodo-dto";
 import type { DonazioneCompleta, DonazioneConSostenitore } from "../dati/repository-donazioni";
 import { decadeIl } from "../dominio/impegni";
 import { nomeQuota } from "../applicazione/voci";
@@ -65,7 +65,7 @@ export class AnnullamentoDto {
   motivo!: string;
 }
 
-export class ElencoDonazioniDto extends ParametriPaginazione {
+export class ElencoDonazioniDto extends ElencoPeriodoDto {
   @ApiPropertyOptional({ enum: STATI })
   @IsOptional()
   @IsIn(STATI)

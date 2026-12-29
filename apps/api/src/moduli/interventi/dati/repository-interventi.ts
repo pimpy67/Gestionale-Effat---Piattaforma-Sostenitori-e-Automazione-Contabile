@@ -20,9 +20,10 @@ export class RepositoryInterventi {
   constructor(private readonly prisma: PrismaService) {}
 
   // Da rendicontare: prima i più vecchi (VOL-03 AC-01). Rendicontati: prima gli ultimi.
-  async elenca(rendicontati: boolean, parole: string[], pagina: number, dimensione: number) {
+  async elenca(rendicontati: boolean, parole: string[], creato_il: Prisma.InterventoWhereInput["creato_il"], pagina: number, dimensione: number) {
     const contiene = (contains: string) => ({ contains, mode: "insensitive" as const });
     const where: Prisma.InterventoWhereInput = {
+      creato_il,
       stato: rendicontati ? "rendicontato" : { not: "rendicontato" },
       AND: parole.map((p) => ({
         OR: [

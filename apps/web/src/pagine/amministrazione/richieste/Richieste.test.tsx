@@ -99,9 +99,9 @@ describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
     fireEvent.click(screen.getByText("Cerca"));
     fireEvent.click(await screen.findByText("Scegli"));
 
-    await screen.findByRole("option", { name: "Carrozzina" });
+    await within(form).findByRole("option", { name: "Carrozzina" });
     expect(screen.queryByRole("option", { name: "Materassi" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("option", { name: "Vecchia" })).not.toBeInTheDocument();
+    expect(within(form).queryByRole("option", { name: "Vecchia" })).not.toBeInTheDocument();
     scrivi("Categoria", "c2");
     expect(screen.getByLabelText("Costo in euro")).toHaveValue("250,00");
     scrivi("Categoria", "c1");
@@ -114,6 +114,29 @@ describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
     fireEvent.submit(form);
     await vi.waitFor(() => expect(api.POST).toHaveBeenCalledOnce());
     expect(api.POST).toHaveBeenCalledWith("/api/v1/richieste", { body: { bambinoId: "b1", categoriaId: "c2", titolo: "La scuola di Joseph", storia: "", costoCentesimi: 20000 } });
+  });
+
+  it("si filtra per stato, tipo e periodo, e il file per Excel segue gli stessi filtri (FR-REP-01)", async () => {
+    mostra("/amministrazione/richieste");
+    await screen.findByRole("option", { name: "Carrozzina" });
+    scrivi("Stato", "aperta");
+    scrivi("Tipo di aiuto", "c2");
+    scrivi("Richieste create, dal", "2026-01-01");
+    scrivi("Al", "2026-06-30");
+    fireEvent.submit(screen.getByRole("form", { name: "Richieste create" }));
+    const filtri = { stato: "aperta", categoriaId: "c2", dal: "2026-01-01", al: "2026-06-30" };
+    await vi.waitFor(() => expect(api.GET).toHaveBeenLastCalledWith("/api/v1/richieste", { params: { query: { ...filtri, page: 1 } } }));
+    fireEvent.click(screen.getByText("Scarica in CSV"));
+    await vi.waitFor(() => expect(api.GET).toHaveBeenLastCalledWith("/api/v1/richieste/csv", { params: { query: filtri }, parseAs: "blob" }));
+    fireEvent.click(screen.getByText("Togli le date"));
+    await vi.waitFor(() => expect(api.GET).toHaveBeenLastCalledWith("/api/v1/richieste", { params: { query: { stato: "aperta", categoriaId: "c2", page: 1 } } }));
+  });
+
+  it("il volontario filtra, ma non scarica il file", async () => {
+    chi.ruoli = ["volontario"];
+    mostra("/amministrazione/richieste");
+    expect(await screen.findByLabelText("Richieste create, dal")).toBeInTheDocument();
+    expect(screen.queryByText("Scarica in CSV")).not.toBeInTheDocument();
   });
 
   it("corregge la bozza", async () => {

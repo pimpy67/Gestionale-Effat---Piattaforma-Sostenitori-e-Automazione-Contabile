@@ -1,5 +1,5 @@
-import { inCsv } from "./csv";
-import { eGiorno, inizioGiorno, leggiPeriodo, limiti } from "./periodo";
+import { inCsv } from "../../../comune/elenchi/csv";
+import { eGiorno, fraDate, fraIstanti, inizioGiorno, leggiPeriodo, limiti } from "../../../comune/elenchi/periodo";
 
 describe("periodo della vista d'insieme (FR-DASH-01)", () => {
   const adesso = new Date("2026-12-31T23:30:00Z"); // in Italia è già il 2027
@@ -26,5 +26,13 @@ describe("periodo della vista d'insieme (FR-DASH-01)", () => {
 describe("file CSV (FR-REP-01)", () => {
   it("separa con il punto e virgola e protegge testi e formule", () => {
     expect(inCsv([["Nome", "Nota"], ["Rossi; Anna", 'detta "Nina"'], ["=1+1", null]])).toBe('\uFEFFNome;Nota\r\n"Rossi; Anna";"detta ""Nina"""\r\n\'=1+1;\r\n');
+  });
+
+  it("un elenco si filtra anche con una data sola (FR-REP-01)", () => {
+    expect(fraIstanti()).toBeUndefined();
+    expect(fraIstanti("2026-07-01")).toEqual({ gte: new Date("2026-06-30T22:00:00Z"), lt: undefined });
+    expect(fraIstanti(undefined, "2026-12-31")).toEqual({ gte: undefined, lt: new Date("2026-12-31T23:00:00Z") });
+    expect(fraDate("2026-01-01", "2026-12-31")).toEqual({ gte: new Date("2026-01-01"), lte: new Date("2026-12-31") });
+    expect(() => fraDate("2026-02-01", "2026-01-01")).toThrow();
   });
 });

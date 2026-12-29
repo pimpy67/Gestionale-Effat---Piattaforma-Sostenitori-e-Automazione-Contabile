@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { Prisma, type Sostenitore, type StatoDonazione } from "@prisma/client";
+import { fraIstanti } from "../../../comune/elenchi/periodo";
 import { PrismaService } from "../../../comune/database/prisma.service";
 import { registra } from "../../../comune/database/registro-modifiche";
 import { causaleStandard, type VoceCausale } from "../dominio/causale";
@@ -44,6 +45,14 @@ export interface PagamentoCarta {
   giorno: Date;
 }
 export type EsitoPagamento = { esito: "dichiarata"; donazione: DonazioneConSostenitore } | { esito: "non_in_attesa" };
+
+export interface FiltriDonazioni {
+  stato?: StatoDonazione;
+  utenteId?: string;
+  anno?: number;
+  dal?: string;
+  al?: string;
+}
 
 @Injectable()
 export class RepositoryDonazioni {
@@ -207,10 +216,11 @@ export class RepositoryDonazioni {
       });
   }
 
-  async elenca(filtri: { stato?: StatoDonazione; utenteId?: string; anno?: number }, pagina: number, dimensione: number) {
+  async elenca(filtri: FiltriDonazioni, pagina: number, dimensione: number) {
     const where: Prisma.DonazioneWhereInput = {
       stato: filtri.stato,
       ...(filtri.utenteId ? { sostenitore: { utente_id: filtri.utenteId } } : {}),
+      pagata_il: fraIstanti(filtri.dal, filtri.al),
       ...(filtri.anno ? { pagata_il: { gte: new Date(Date.UTC(filtri.anno, 0, 1)), lt: new Date(Date.UTC(filtri.anno + 1, 0, 1)) } } : {}),
     };
     const [totale, righe] = await this.prisma.$transaction([

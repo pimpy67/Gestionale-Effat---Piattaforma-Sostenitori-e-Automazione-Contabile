@@ -261,6 +261,14 @@ ion-content {
   flex-wrap: wrap;
   gap: 0 1.5rem;
 }
+.filtro-periodo {
+  align-items: end;
+  gap: 0 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.righe-carrello form {
+  margin-top: 1rem;
+}
 .filtri-vetrina select {
   font: inherit;
   padding: 0.5rem;

@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { IsBoolean, IsIn, IsOptional, IsString, MaxLength } from "class-validator";
-import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
+import { ElencoPeriodoDto } from "../../../comune/elenchi/periodo-dto";
 import { comeModulo } from "../../famiglie/dati/repository-famiglie";
 import { consensiEffettivi, moduloCorrente } from "../../famiglie/dominio/consensi";
 import type { Intervento } from "../dati/repository-interventi";
@@ -8,7 +8,7 @@ import type { Intervento } from "../dati/repository-interventi";
 const STATI = ["pagato", "in_corso", "realizzato", "rendicontato"] as const;
 const STATI_A_MANO = ["pagato", "in_corso", "realizzato"] as const;
 
-export class CercaInterventiDto extends ParametriPaginazione {
+export class CercaInterventiDto extends ElencoPeriodoDto {
   @ApiPropertyOptional({ enum: ["da_rendicontare", "rendicontati"], default: "da_rendicontare" })
   @IsOptional()
   @IsIn(["da_rendicontare", "rendicontati"], { message: "Il filtro deve essere da_rendicontare o rendicontati." })

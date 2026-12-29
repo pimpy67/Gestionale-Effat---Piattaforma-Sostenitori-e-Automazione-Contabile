@@ -156,7 +156,7 @@ describe("il profilo (SOS-09)", () => {
     mostra("/conferma-nuova-email?token=abc");
     expect(await screen.findByText(/^Email confermata/)).toBeInTheDocument();
     expect(api.POST).toHaveBeenCalledTimes(1);
-    expect(aggiornaProfilo).toHaveBeenCalled();
+    await vi.waitFor(() => expect(aggiornaProfilo).toHaveBeenCalled());
     cleanup();
     vi.mocked(api.POST).mockResolvedValue(no({ detail: "Il link non è valido o è scaduto." }));
     mostra("/conferma-nuova-email?token=vecchio");

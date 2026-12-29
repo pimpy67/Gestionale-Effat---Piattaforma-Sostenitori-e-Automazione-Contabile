@@ -900,6 +900,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/richieste/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lo stesso elenco, intero, in un file CSV per Excel (FR-REP-01) */
+        get: operations["RichiesteController_csv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/richieste/beneficiari": {
         parameters: {
             query?: never;
@@ -1197,6 +1214,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/donazioni/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lo stesso elenco, intero, in un file CSV per Excel (FR-REP-01) */
+        get: operations["DonazioniController_csv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/donazioni/{id}/pagamento-ricevuto": {
         parameters: {
             query?: never;
@@ -1401,6 +1435,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/adozioni/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lo stesso elenco, intero, in un file CSV per Excel (FR-REP-01) */
+        get: operations["GestioneSostegniController_csvAdozioni"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/adozioni/{id}/annualita": {
         parameters: {
             query?: never;
@@ -1564,6 +1615,23 @@ export interface paths {
         };
         /** Gli aiuti pagati, con le prove che mancano: prima i più vecchi */
         get: operations["InterventiController_elenca"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/interventi/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lo stesso elenco, intero, in un file CSV per Excel (FR-REP-01) */
+        get: operations["InterventiController_csv"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5238,6 +5306,10 @@ export interface operations {
                 pageSize?: number;
                 /** @description Campo di ordinamento; con "-" davanti è decrescente */
                 sort?: string;
+                dal?: string;
+                /** @description Compreso */
+                al?: string;
+                categoriaId?: string;
                 stato?: "bozza" | "aperta" | "sostenuta" | "chiusa";
             };
             header?: never;
@@ -5283,6 +5355,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    RichiesteController_csv: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Campo di ordinamento; con "-" davanti è decrescente */
+                sort?: string;
+                dal?: string;
+                /** @description Compreso */
+                al?: string;
+                categoriaId?: string;
+                stato?: "bozza" | "aperta" | "sostenuta" | "chiusa";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
             };
         };
     };
@@ -5802,6 +5903,9 @@ export interface operations {
                 pageSize?: number;
                 /** @description Campo di ordinamento; con "-" davanti è decrescente */
                 sort?: string;
+                dal?: string;
+                /** @description Compreso */
+                al?: string;
                 stato?: "impegno" | "dichiarata" | "confermata" | "annullata";
                 anno?: number;
             };
@@ -5958,6 +6062,9 @@ export interface operations {
                 pageSize?: number;
                 /** @description Campo di ordinamento; con "-" davanti è decrescente */
                 sort?: string;
+                dal?: string;
+                /** @description Compreso */
+                al?: string;
                 stato?: "impegno" | "dichiarata" | "confermata" | "annullata";
                 anno?: number;
             };
@@ -5973,6 +6080,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginaDonazioniAmministratoreRisposta"];
+                };
+            };
+        };
+    };
+    DonazioniController_csv: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Campo di ordinamento; con "-" davanti è decrescente */
+                sort?: string;
+                dal?: string;
+                /** @description Compreso */
+                al?: string;
+                stato?: "impegno" | "dichiarata" | "confermata" | "annullata";
+                anno?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
                 };
             };
         };
@@ -6278,6 +6414,9 @@ export interface operations {
                 pageSize?: number;
                 /** @description Campo di ordinamento; con "-" davanti è decrescente */
                 sort?: string;
+                dal?: string;
+                /** @description Compreso */
+                al?: string;
                 stato?: "attiva" | "chiusa";
                 /** @description Solo le adozioni attive con un anno non rinnovato (AMM-03 AC-06) */
                 nonRinnovate?: boolean;
@@ -6294,6 +6433,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginaAdozioniRisposta"];
+                };
+            };
+        };
+    };
+    GestioneSostegniController_csvAdozioni: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Campo di ordinamento; con "-" davanti è decrescente */
+                sort?: string;
+                dal?: string;
+                /** @description Compreso */
+                al?: string;
+                stato?: "attiva" | "chiusa";
+                /** @description Solo le adozioni attive con un anno non rinnovato (AMM-03 AC-06) */
+                nonRinnovate?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
                 };
             };
         };
@@ -6582,6 +6751,9 @@ export interface operations {
                 pageSize?: number;
                 /** @description Campo di ordinamento; con "-" davanti è decrescente */
                 sort?: string;
+                dal?: string;
+                /** @description Compreso */
+                al?: string;
                 mostra?: "da_rendicontare" | "rendicontati";
                 /** @description Nome o codice del bambino, codice della famiglia, villaggio, tipo di aiuto, codice o titolo della richiesta */
                 testo?: string;
@@ -6598,6 +6770,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginaInterventiRisposta"];
+                };
+            };
+        };
+    };
+    InterventiController_csv: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Campo di ordinamento; con "-" davanti è decrescente */
+                sort?: string;
+                dal?: string;
+                /** @description Compreso */
+                al?: string;
+                mostra?: "da_rendicontare" | "rendicontati";
+                /** @description Nome o codice del bambino, codice della famiglia, villaggio, tipo di aiuto, codice o titolo della richiesta */
+                testo?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
                 };
             };
         };
@@ -7562,6 +7764,7 @@ export interface operations {
                 /** @description Campo di ordinamento; con "-" davanti è decrescente */
                 sort?: string;
                 dal?: string;
+                /** @description Compreso */
                 al?: string;
                 /** @description Solo per gli aiuti: un tipo solo */
                 categoriaId?: string;
@@ -7598,6 +7801,7 @@ export interface operations {
                 /** @description Campo di ordinamento; con "-" davanti è decrescente */
                 sort?: string;
                 dal?: string;
+                /** @description Compreso */
                 al?: string;
                 /** @description Solo per gli aiuti: un tipo solo */
                 categoriaId?: string;

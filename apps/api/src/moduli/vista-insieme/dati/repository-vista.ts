@@ -7,7 +7,7 @@ import { decadeIl } from "../../donazioni/dominio/impegni";
 import { termineRinnovo } from "../../donazioni/dominio/rinnovi";
 import { leggiImpostazioni } from "../../impostazioni/dati/repository-impostazioni";
 import type { DateRinnovo } from "../../impostazioni/dominio/impostazioni";
-import { limiti, type Periodo } from "../dominio/periodo";
+import { limiti, type Periodo } from "../../../comune/elenchi/periodo";
 import { nome, unisci } from "./nomi";
 
 export const GRUPPI = ["controllo", "donazioni", "aiuti", "beneficiari", "persone", "scadenze"] as const;

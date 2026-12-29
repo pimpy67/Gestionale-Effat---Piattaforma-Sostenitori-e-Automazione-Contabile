@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Headers, HttpCode, NotFoundException, Param, Post, Query } from "@nestjs/common";
+import { Body, Controller, Get, Headers, HttpCode, NotFoundException, Param, Post, Query, StreamableFile } from "@nestjs/common";
 import { ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiHeader, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
 import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
+import { euroCsv, fileCsv, giornoCsv, MASSIMO_RIGHE_CSV, RispostaCsv } from "../../../comune/elenchi/file-csv";
 import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { vetrinaRisposta } from "../../richieste/presentazione/vetrina.controller";
@@ -120,9 +121,21 @@ export class GestioneSostegniController {
   @Get("adozioni")
   @ApiOperation({ summary: "Le adozioni con le annualità; anche solo quelle non rinnovate (AMM-03 AC-06)" })
   @ApiOkResponse({ type: PaginaAdozioniRisposta })
-  async elencaAdozioni(@Query() { page, pageSize, stato, nonRinnovate }: ElencoAdozioniDto): Promise<PaginaAdozioniRisposta> {
-    const { totale, righe } = await this.adozioni.elenca({ stato, nonRinnovate }, page, pageSize);
+  async elencaAdozioni(@Query() { page, pageSize, stato, nonRinnovate, dal, al }: ElencoAdozioniDto): Promise<PaginaAdozioniRisposta> {
+    const { totale, righe } = await this.adozioni.elenca({ stato, nonRinnovate, dal, al }, page, pageSize);
     return { items: righe.map(adozioneAmministratore), page, pageSize, totalItems: totale };
+  }
+
+  @Get("adozioni/csv")
+  @ApiOperation({ summary: "Lo stesso elenco, intero, in un file CSV per Excel (FR-REP-01)" })
+  @RispostaCsv()
+  async csvAdozioni(@Query() { stato, nonRinnovate, dal, al }: ElencoAdozioniDto): Promise<StreamableFile> {
+    const { righe } = await this.adozioni.elenca({ stato, nonRinnovate, dal, al }, 1, MASSIMO_RIGHE_CSV);
+    return fileCsv(
+      "adozioni",
+      ["Bambino", "Codice", "Sostenitore", "Email", "Inizio", "Fine", "Importo annuale in euro", "Anni", "Motivo della chiusura"],
+      righe.map(adozioneAmministratore).map((a) => [a.nomeBambino, a.codiceBambino, a.sostenitore, a.email, giornoCsv(a.inizio), giornoCsv(a.fine), euroCsv(a.importoAnnualeCentesimi), a.annualita.map((x) => `${x.anno} ${x.stato.replace("_", " ")}`).join(", "), a.motivoChiusura]),
+    );
   }
 
   @Get("adozioni/:id/annualita")

@@ -9,7 +9,7 @@ import { Paginazione } from "../../../componenti/Paginazione";
 import { api, type Schemi } from "../../../servizi/api";
 import { dataLeggibile } from "../../../servizi/date";
 import { inEuro } from "../../../servizi/importi";
-import { useInvio } from "../../../servizi/useInvio";
+import { useScarica } from "../../../servizi/scarica";
 import { useLettura } from "../../../servizi/useLettura";
 
 type Riga = Schemi["RigaVoceRisposta"];
@@ -25,16 +25,9 @@ export default function ElencoVoce() {
   const filtri = { dal: parametri.get("dal") ?? undefined, al: parametri.get("al") ?? undefined, categoriaId: parametri.get("categoriaId") ?? undefined };
   const path = { voce: voce as "ospiti" };
   const { dati, errore } = useLettura(() => api.GET("/api/v1/vista-insieme/{voce}", { params: { path, query: { ...filtri, page: pagina } } }), `${voce}/${pagina}/${parametri}`);
-  const file = useInvio();
+  const file = useScarica();
 
-  async function scarica() {
-    const esito = await file.invia(() => api.GET("/api/v1/vista-insieme/{voce}/csv", { params: { path, query: filtri }, parseAs: "blob" }));
-    if (!esito.ok || !(esito.data instanceof Blob)) return;
-    const url = URL.createObjectURL(esito.data);
-    const link = Object.assign(document.createElement("a"), { href: url, download: `${voce}.csv` });
-    link.click();
-    URL.revokeObjectURL(url);
-  }
+  const scarica = () => file.scarica(`${voce}.csv`, () => api.GET("/api/v1/vista-insieme/{voce}/csv", { params: { path, query: filtri }, parseAs: "blob" }));
 
   const titolo = t(`vista.voci.${voce}`, { defaultValue: t("vista.titolo") });
   const problema = file.errore ?? errore;

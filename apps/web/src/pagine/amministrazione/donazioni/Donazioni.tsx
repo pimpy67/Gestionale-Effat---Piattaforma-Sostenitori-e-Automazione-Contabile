@@ -4,11 +4,13 @@ import { useTranslation } from "react-i18next";
 import { Avviso } from "../../../componenti/Avviso";
 import { CampoTesto } from "../../../componenti/CampoTesto";
 import { Caricamento } from "../../../componenti/Caricamento";
+import { FiltroPeriodo, type Periodo } from "../../../componenti/FiltroPeriodo";
 import { PaginaGestione } from "../../../componenti/PaginaGestione";
 import { Paginazione } from "../../../componenti/Paginazione";
 import { api } from "../../../servizi/api";
 import { dataLeggibile } from "../../../servizi/date";
 import { inEuro } from "../../../servizi/importi";
+import { useScarica } from "../../../servizi/scarica";
 import { useInvio } from "../../../servizi/useInvio";
 import { useLettura } from "../../../servizi/useLettura";
 import { PagamentoRicevuto } from "./PagamentoRicevuto";
@@ -23,7 +25,10 @@ export default function DonazioniAmministratore() {
   const idStato = useId();
   const [stato, setStato] = useState<Stato | "">("");
   const [pagina, setPagina] = useState(1);
-  const { dati, errore, ricarica } = useLettura(() => api.GET("/api/v1/donazioni", { params: { query: { page: pagina, stato: stato || undefined } } }), `${pagina}/${stato}`);
+  const [periodo, setPeriodo] = useState<Periodo>({});
+  const filtri = { ...periodo, stato: stato || undefined };
+  const { dati, errore, ricarica } = useLettura(() => api.GET("/api/v1/donazioni", { params: { query: { ...filtri, page: pagina } } }), JSON.stringify([pagina, filtri]));
+  const file = useScarica();
   const azione = useInvio();
   const [daAnnullare, setDaAnnullare] = useState<string | null>(null);
   const [daRegistrare, setDaRegistrare] = useState<string | null>(null);
@@ -73,6 +78,7 @@ export default function DonazioniAmministratore() {
           ))}
         </select>
       </div>
+      <FiltroPeriodo etichetta={t("filtro.donazioni")} scegli={(p) => { setPeriodo(p); setPagina(1); }} file={file} scarica={() => void file.scarica("donazioni.csv", () => api.GET("/api/v1/donazioni/csv", { params: { query: filtri }, parseAs: "blob" }))} />
       {problema && <Avviso tipo="errore">{problema}</Avviso>}
       {!dati && !errore && <Caricamento testo={t("comune.caricamento")} />}
       {dati && (

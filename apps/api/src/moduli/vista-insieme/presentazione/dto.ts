@@ -2,9 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { IsOptional, IsUUID, ValidateBy } from "class-validator";
 import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
 import { GRUPPI, SCADENZE, VOCI } from "../dati/repository-vista";
-import { eGiorno } from "../dominio/periodo";
-
-const Giorno = () => ValidateBy({ name: "giorno", validator: { validate: (v) => typeof v === "string" && eGiorno(v), defaultMessage: () => "La data deve essere un giorno, per esempio 2026-12-31." } });
+import { ElencoPeriodoDto, Giorno } from "../../../comune/elenchi/periodo-dto";
 
 export class PeriodoDto {
   @ApiPropertyOptional({ example: "2026-01-01", description: "Se manca, il 1° gennaio dell'anno di «al»" })
@@ -18,9 +16,7 @@ export class PeriodoDto {
   al?: string;
 }
 
-export class ElencoVoceDto extends ParametriPaginazione {
-  @ApiPropertyOptional({ example: "2026-01-01" }) @IsOptional() @Giorno() dal?: string;
-  @ApiPropertyOptional({ example: "2026-12-31" }) @IsOptional() @Giorno() al?: string;
+export class ElencoVoceDto extends ElencoPeriodoDto {
   @ApiPropertyOptional({ description: "Solo per gli aiuti: un tipo solo" }) @IsOptional() @IsUUID(undefined, { message: "La categoria non è valida." }) categoriaId?: string;
 }
 

@@ -1,5 +1,6 @@
 import { ConflictException, Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
+import { fraIstanti } from "../../../comune/elenchi/periodo";
 import { PrismaService } from "../../../comune/database/prisma.service";
 import { prossimoCodice } from "../../../comune/database/codici";
 import { registra, registraCambi } from "../../../comune/database/registro-modifiche";
@@ -14,6 +15,13 @@ const COMPLETA = {
 } satisfies Prisma.RichiestaInclude;
 export type RichiestaCompleta = Prisma.RichiestaGetPayload<{ include: typeof COMPLETA }>;
 
+export interface FiltriRichieste {
+  stato?: StatoRichiesta;
+  categoriaId?: string;
+  dal?: string; // il giorno in cui è stata creata
+  al?: string;
+}
+
 export interface DatiRichiesta {
   categoriaId: string;
   titolo: string;
@@ -27,8 +35,8 @@ const MASSIMO_CANDIDATI = 10; // per tipo: se sono di più si scrive qualche let
 export class RepositoryRichieste {
   constructor(private readonly prisma: PrismaService) {}
 
-  async elenca(stato: StatoRichiesta | undefined, pagina: number, dimensione: number) {
-    const where = { stato };
+  async elenca({ stato, categoriaId, dal, al }: FiltriRichieste, pagina: number, dimensione: number) {
+    const where = { stato, categoria_id: categoriaId, creato_il: fraIstanti(dal, al) };
     const [totale, righe] = await this.prisma.$transaction([
       this.prisma.richiesta.count({ where }),
       this.prisma.richiesta.findMany({ where, include: COMPLETA, orderBy: [{ creato_il: "desc" }, { id: "desc" }], skip: (pagina - 1) * dimensione, take: dimensione }),

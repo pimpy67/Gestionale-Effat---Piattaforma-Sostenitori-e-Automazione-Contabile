@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional, OmitType, PartialType } from "@nestjs/swagger";
 import { ArrayMaxSize, ArrayUnique, IsArray, IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Matches, Max, MaxLength, Min } from "class-validator";
-import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
+import { ElencoPeriodoDto } from "../../../comune/elenchi/periodo-dto";
 import { STATI_RICHIESTA, type StatoRichiesta } from "../dominio/richieste";
 
 const IMPORTO = { message: "Il costo è un importo maggiore di zero." };
@@ -41,7 +41,9 @@ export class CreaRichiestaDto {
 // Il beneficiario non si cambia: se è sbagliato si cancella la bozza. I campi non inviati restano come sono, null è rifiutato.
 export class AggiornaRichiestaDto extends PartialType(OmitType(CreaRichiestaDto, ["bambinoId", "famigliaId"] as const), { skipNullProperties: false }) {}
 
-export class ElencoRichiesteDto extends ParametriPaginazione {
+export class ElencoRichiesteDto extends ElencoPeriodoDto {
+  @ApiPropertyOptional() @IsOptional() @IsUUID(undefined, { message: "La categoria non è valida." }) categoriaId?: string;
+
   @ApiPropertyOptional({ enum: STATI_RICHIESTA })
   @IsOptional()
   @IsIn(STATI_RICHIESTA, { message: "Lo stato non è valido." })

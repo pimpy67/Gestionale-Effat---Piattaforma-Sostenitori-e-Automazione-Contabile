@@ -5,10 +5,12 @@ import { useSearchParams } from "react-router-dom";
 import { Avviso } from "../../../componenti/Avviso";
 import { CampoTesto } from "../../../componenti/CampoTesto";
 import { Caricamento } from "../../../componenti/Caricamento";
+import { FiltroPeriodo, type Periodo } from "../../../componenti/FiltroPeriodo";
 import { PaginaGestione } from "../../../componenti/PaginaGestione";
 import { Paginazione } from "../../../componenti/Paginazione";
 import { api, type Schemi } from "../../../servizi/api";
 import { dataLeggibile, oggi } from "../../../servizi/date";
+import { useScarica } from "../../../servizi/scarica";
 import { useInvio } from "../../../servizi/useInvio";
 import { useLettura } from "../../../servizi/useLettura";
 
@@ -24,8 +26,10 @@ export default function Adozioni() {
   const [pagina, setPagina] = useState(1);
   const [daChiudere, setDaChiudere] = useState<string | null>(null);
   const [chiusa, setChiusa] = useState<string | null>(null);
-  const query = { page: pagina, ...(vista === "nonRinnovate" ? { nonRinnovate: true } : { stato: vista }) };
-  const { dati, errore, ricarica } = useLettura(() => api.GET("/api/v1/adozioni", { params: { query } }), `${vista}/${pagina}`);
+  const [periodo, setPeriodo] = useState<Periodo>({});
+  const file = useScarica();
+  const filtri = { ...periodo, ...(vista === "nonRinnovate" ? { nonRinnovate: true } : { stato: vista }) };
+  const { dati, errore, ricarica } = useLettura(() => api.GET("/api/v1/adozioni", { params: { query: { ...filtri, page: pagina } } }), JSON.stringify([pagina, filtri]));
 
   return (
     <PaginaGestione titolo={t("adozioni.titolo")} indietro="/area-riservata">
@@ -47,6 +51,7 @@ export default function Adozioni() {
           ))}
         </select>
       </div>
+      <FiltroPeriodo etichetta={t("filtro.adozioni")} scegli={(p) => { setPeriodo(p); setPagina(1); }} file={file} scarica={() => void file.scarica("adozioni.csv", () => api.GET("/api/v1/adozioni/csv", { params: { query: filtri }, parseAs: "blob" }))} />
       {errore && <Avviso tipo="errore">{errore}</Avviso>}
       {chiusa && <Avviso tipo="successo">{t("adozioni.fatto", { nome: chiusa })}</Avviso>}
       {!dati && !errore && <Caricamento testo={t("comune.caricamento")} />}
