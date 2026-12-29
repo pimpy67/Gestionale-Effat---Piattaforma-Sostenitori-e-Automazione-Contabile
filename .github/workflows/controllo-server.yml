@@ -1,9 +1,15 @@
 # Controllo della configurazione del server (PRD cap. 16), avviato a mano da Actions > Controllo server.
-# SOLA LETTURA. Il risultato è pubblico come la repository: contiene i nomi delle voci, mai i valori.
+# "controlla" è in sola lettura; "aggiungi" crea CHIAVE_LINK_FIRMATI solo se manca. Il risultato è pubblico come la repository: contiene i nomi delle voci, mai i valori.
 name: Controllo server
 
 on:
   workflow_dispatch:
+    inputs:
+      azione:
+        description: Che cosa fare
+        type: choice
+        options: [controlla, aggiungi]
+        default: controlla
 
 permissions:
   contents: read
@@ -26,7 +32,8 @@ jobs:
           IMPRONTA: ${{ secrets.SERVER_IMPRONTA }}
           SERVER: deploy@${{ vars.SERVER_INDIRIZZO }}
           CARTELLA: ${{ vars.SERVER_CARTELLA }}
+          AZIONE: ${{ inputs.azione }}
         run: |
           install -d -m 700 ~/.ssh
           (umask 077; printf '%s\n' "$CHIAVE" > ~/.ssh/id_ed25519; printf '%s\n' "$IMPRONTA" > ~/.ssh/known_hosts)
-          ssh -o BatchMode=yes -o ConnectTimeout=20 "$SERVER" "CARTELLA='$CARTELLA' bash -s controlla" < rilascio/configurazione-server.sh
+          ssh -o BatchMode=yes -o ConnectTimeout=20 "$SERVER" "CARTELLA='$CARTELLA' bash -s '$AZIONE'" < rilascio/configurazione-server.sh

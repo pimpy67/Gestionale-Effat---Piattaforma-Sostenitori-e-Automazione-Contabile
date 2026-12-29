@@ -1773,3 +1773,13 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Nuovo `rilascio/configurazione-server.sh`: dice quali voci del file .env ci sono e quali mancano, senza mostrare i valori, chi può entrare nel server e gli ultimi spegnimenti.
 - Da solo non cambia niente. Con `aggiungi` crea CHIAVE_LINK_FIRMATI, dopo una copia del file, e solo se manca.
 - Provato su Ubuntu 24.04 in Docker; sul server vero non è ancora stato usato.
+
+## 30/12/2026 – Il server si controlla da GitHub, senza Mac (cap. 16)
+
+- GitHub entra ancora nel server con la chiave dell'utente deploy: nuovo flusso "Controllo server", avviato a mano.
+- Primo controllo, in sola lettura: fra le voci obbligatorie manca solo CHIAVE_LINK_FIRMATI. La chiave Brevo e il mittente ci sono.
+- Mancano le voci delle copie di sicurezza esterne (COPIE_*), l'IBAN, Stripe e l'email dello sviluppatore: quelle funzioni restano spente.
+- Il flusso ora ha anche la scelta "aggiungi", per creare la voce che manca. Non ancora usata.
+
+**Aperto**
+- Chi ha chiesto lo spegnimento del 29/12: da sapere prima del rilascio.
