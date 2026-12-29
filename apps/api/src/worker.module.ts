@@ -29,12 +29,15 @@ import { RiepilogoBozze } from "./moduli/richieste/applicazione/riepilogo-bozze"
 import { PuliziaDati } from "./moduli/pulizia/pulizia-dati";
 import { RepositoryCarrello } from "./moduli/richieste/dati/repository-carrello";
 import { RepositoryRichieste } from "./moduli/richieste/dati/repository-richieste";
+import { AvvisoTecnico } from "./moduli/server/avviso-tecnico";
+import { ControlloServer } from "./moduli/server/controllo-server";
+import { RepositoryStatoServer } from "./moduli/server/repository-stato-server";
 
 // Modulo del worker: lavori lenti e pianificati (cap. 10.2), senza API HTTP.
 // Oggi consegna le email e manda i promemoria a ospiti e donatori; qui arriveranno le foto, i PDF e i lavori notturni.
 // Degli accessi prende solo quello che serve: AccessiModule porterebbe le rotte e le guardie dell'API.
 @Module({
   imports: [ConfigModule.forRoot(opzioniConfigurazione), DatabaseModule, ArchivioModule, CodaModule, OrologioModule, ImpostazioniModule, NotificheModule],
-  providers: [ImpostazioniAccessi, RepositoryOspiti, PromemoriaOspiti, ImpostazioniDonazioni, RepositoryDonazioni, PromemoriaImpegni, RepositoryCrediti, RepositoryCarrello, AvvisiPreferiti, ServizioCrediti, RepositoryAdozioni, ServizioAdozioni, ServizioCarta, RepositoryCoseDaFare, PreseInCarico, RepositoryRichieste, RiepilogoBozze, PuliziaDati, ArchivioCopie, CopiaNotturna, { provide: Pagamenti, useClass: PagamentiStripe }],
+  providers: [ImpostazioniAccessi, RepositoryOspiti, PromemoriaOspiti, ImpostazioniDonazioni, RepositoryDonazioni, PromemoriaImpegni, RepositoryCrediti, RepositoryCarrello, AvvisiPreferiti, ServizioCrediti, RepositoryAdozioni, ServizioAdozioni, ServizioCarta, RepositoryCoseDaFare, PreseInCarico, RepositoryRichieste, RiepilogoBozze, PuliziaDati, ArchivioCopie, CopiaNotturna, AvvisoTecnico, RepositoryStatoServer, ControlloServer, { provide: Pagamenti, useClass: PagamentiStripe }],
 })
 export class WorkerModule {}

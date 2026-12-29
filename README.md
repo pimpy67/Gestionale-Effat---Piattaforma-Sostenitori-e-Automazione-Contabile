@@ -91,6 +91,11 @@ npm run web:build         # build di produzione
 - Copie disponibili: `versioni/<numero>/ripristina.sh elenco`. Ripristino: `versioni/<numero>/ripristina.sh latest`; su un server di prova si aggiunge `--prova`, così il worker resta spento e non scrive alle persone.
 - Prova completa in Docker, anche a ogni push: `rilascio/prova-ripristino.sh IMMAGINE_API IMMAGINE_WEB`.
 
+## Controllo del server (PRD cap. 15 e 16)
+
+- UptimeRobot va puntato su due indirizzi: `/api/v1/salute` (sito, database e coda) e `/api/v1/salute/lavori` (worker: email, promemoria e copie). Il secondo risponde 503 se il worker è fermo da più di due ore e mezza.
+- Ogni ora il worker misura disco e memoria; oltre l'80% per una settimana scrive agli amministratori e a `EMAIL_SVILUPPATORE`.
+
 ## Documentazione
 
 | File | Contenuto |

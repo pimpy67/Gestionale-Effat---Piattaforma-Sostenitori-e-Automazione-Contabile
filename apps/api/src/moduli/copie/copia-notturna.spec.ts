@@ -2,6 +2,7 @@ import type { ConfigService } from "@nestjs/config";
 import type { CodaLavori } from "../../comune/coda/coda-lavori";
 import type { InvioEmail, Postino } from "../notifiche/applicazione/invio-email";
 import type { RepositoryRichieste } from "../richieste/dati/repository-richieste";
+import { AvvisoTecnico } from "../server/avviso-tecnico";
 import { type ArchivioCopie, CopiaNonRiuscita } from "./archivio-copie";
 import { CopiaNotturna } from "./copia-notturna";
 
@@ -16,13 +17,12 @@ function prepara({ errore, sviluppatore, attivo = true }: { errore?: Error; svil
     invia: jest.fn(),
     consegna: jest.fn(),
   };
+  const config = { get: (nome: string) => (nome === "EMAIL_SVILUPPATORE" ? sviluppatore : undefined) } as ConfigService;
   const notturna = new CopiaNotturna(
     { pianifica: finti.pianifica } as unknown as CodaLavori,
     { copia: finti.copia, attivo: () => attivo } as unknown as ArchivioCopie,
-    { amministratori: async () => [ANNA] } as unknown as RepositoryRichieste,
-    { invia: finti.invia } as InvioEmail,
-    { consegna: finti.consegna } as Postino,
-    { get: (nome: string) => (nome === "EMAIL_SVILUPPATORE" ? sviluppatore : undefined) } as ConfigService,
+    new AvvisoTecnico({ amministratori: async () => [ANNA] } as unknown as RepositoryRichieste, { invia: finti.invia } as InvioEmail, { consegna: finti.consegna } as Postino, config),
+    config,
   );
   Object.assign(notturna, { logger: { log: jest.fn(), error: jest.fn(), warn: jest.fn() } });
   return { notturna, ...finti };

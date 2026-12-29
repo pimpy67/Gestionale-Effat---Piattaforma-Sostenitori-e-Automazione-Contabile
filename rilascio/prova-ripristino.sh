@@ -57,7 +57,7 @@ worker() { compose run --rm -T "$@" </dev/null; }
 # I dati di tutte le tabelle e i file, in una forma che si può confrontare.
 fotografia() {
   # shellcheck disable=SC2016
-  compose exec -T db sh -c 'pg_dump -n public --no-owner -U "$POSTGRES_USER" "$POSTGRES_DB"' </dev/null | grep -vE '^\\(un)?restrict ' >"$LAVORO/$1.sql"
+  compose exec -T db sh -c 'pg_dump -n public --no-owner -U "$POSTGRES_USER" "$POSTGRES_DB"' </dev/null | grep -vE '^\\(un)?restrict |sistema\.server' >"$LAVORO/$1.sql"
   worker worker sh -c 'cd /dati/file && find . -type f -exec sha256sum {} + | sort' >"$LAVORO/$1.file"
 }
 
@@ -93,6 +93,8 @@ prepara "$NUOVO"
 CONFERMA=si bash "$LAVORO/versioni/$VERSIONE/ripristina.sh" latest
 compose ps --services --status running | sort | tr '\n' ' '
 curl -fsS http://127.0.0.1:3300/api/v1/salute
+curl -fsS --retry 10 --retry-all-errors --retry-delay 2 http://127.0.0.1:3300/api/v1/salute/lavori # il worker lavora e misura il server
+compose logs worker | grep -E 'Disco [0-9]+%, memoria [0-9]+%'
 
 # La copia notturna è pianificata, e la coda le lascia due ore e un secondo tentativo dopo un'ora.
 # shellcheck disable=SC2016

@@ -2261,6 +2261,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/salute/lavori": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Controlla che il worker sia attivo: email, promemoria e copie di sicurezza (cap. 16) */
+        get: operations["SaluteController_lavori"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3716,6 +3733,7 @@ export interface components {
             testo: string;
         };
         StatoSalute: Record<string, never>;
+        StatoLavori: Record<string, never>;
     };
     responses: never;
     parameters: never;
@@ -8049,6 +8067,32 @@ export interface operations {
                 };
             };
             /** @description Database o coda non raggiungibili */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SaluteController_lavori: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatoLavori"];
+                };
+            };
+            /** @description Il worker non dà segni di vita da più di due ore */
             503: {
                 headers: {
                     [name: string]: unknown;

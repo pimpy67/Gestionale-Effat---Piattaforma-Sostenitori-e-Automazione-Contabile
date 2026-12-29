@@ -60,6 +60,9 @@ async function main() {
       return db.creditoSolidale.create({ data: { donazione_id: d.id, quota_donazione_id: d.quote[0].id, categoria_id: categoria.id, importo_centesimi: 25000, scade_il: new Date(oggi.getTime() + 20 * 24 * 3600 * 1000) } });
     };
     const [creditoMio, creditoAltrui] = [await credito(sLaura), await credito(sMarco)];
+    // Come se il worker avesse appena misurato il server: senza, GET /salute/lavori risponde 503.
+    const voce = { percento: 10, pienoDal: null, avvisatoIl: null };
+    await db.impostazione.create({ data: { chiave: "sistema.server", valore: { misuratoIl: oggi.toISOString(), disco: voce, memoria: voce } } });
     const linkScaduto = "link-di-prova-scaduto";
     await db.tokenMonouso.create({ data: { utente_id: laura.id, scopo: "conferma_email", hash_token: impronta(linkScaduto), scade_il: new Date(oggi.getTime() - 1000) } });
 

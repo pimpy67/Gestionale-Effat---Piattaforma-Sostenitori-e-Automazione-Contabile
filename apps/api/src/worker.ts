@@ -11,6 +11,7 @@ import { PreseInCarico } from "./moduli/interventi/applicazione/prese-in-carico"
 import { LavoroEmail } from "./moduli/notifiche/applicazione/lavoro-email";
 import { RiepilogoBozze } from "./moduli/richieste/applicazione/riepilogo-bozze";
 import { PuliziaDati } from "./moduli/pulizia/pulizia-dati";
+import { ControlloServer } from "./moduli/server/controllo-server";
 import { WorkerModule } from "./worker.module";
 
 // Avvio del worker (cap. 14.1): stesso codice dell'API, processo separato.
@@ -27,6 +28,7 @@ async function avvia(): Promise<void> {
   await app.get(RiepilogoBozze).avvia();
   await app.get(PuliziaDati).avvia();
   await app.get(CopiaNotturna).avvia();
+  await app.get(ControlloServer).avvia();
   Logger.log("Worker avviato: consegna le email in coda e manda i promemoria a ospiti e donatori.", "Worker");
 }
 

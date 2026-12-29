@@ -145,6 +145,12 @@ export const MODELLI = {
     testo: `Ciao {{nome}},\n\nquesta notte la copia di sicurezza del gestionale non è riuscita, nemmeno al secondo tentativo.\n\n{{motivo}}\n\nIl gestionale funziona e i dati non sono persi, ma finché la copia non riesce manca una protezione. Avvisa chi si occupa della parte tecnica. La prossima copia parte la notte seguente.`,
     obbligatorie: ["motivo"],
   },
+  "server-quasi-pieno": {
+    quando: "Quando disco o memoria del server sono oltre l'80% da una settimana, agli amministratori",
+    oggetto: "Il server del gestionale è quasi pieno",
+    testo: `Ciao {{nome}},\n\n{{risorsa}} del server del gestionale è oltre l'80% da almeno una settimana: ora è al {{percento}}%.\n\nIl gestionale funziona, ma conviene passare a un server più grande prima che rallenti o si fermi. Avvisa chi si occupa della parte tecnica.`,
+    obbligatorie: ["risorsa", "percento"],
+  },
   "bozze-da-approvare": {
     quando: "Ogni mattina agli amministratori, se ci sono bozze da approvare",
     oggetto: "Richieste da approvare: {{numero}}",

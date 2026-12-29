@@ -1675,3 +1675,21 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Con il PC molto carico (prova di ripristino e due gruppi di e2e insieme) tre test su pagamenti e crediti hanno avuto un errore 500. Da soli passano, e con un database rallentato apposta il test della carta non lo riproduce: causa non trovata. Da riguardare nel test di carico sul server.
 - Se il worker è spento non parte né la copia né l'avviso. Manca anche il controllo di disco e memoria oltre l'80% (cap. 16).
 - Il file `.env` del server non è nelle copie: i segreti vanno nel gestore di password dell'associazione.
+
+## 29/12/2026 – Avvisi su disco, memoria e worker fermo (cap. 15 e 16)
+
+**Fatto**
+- Ogni ora il worker misura disco e memoria del server. Oltre l'80% per una settimana intera avvisa amministratori e sviluppatore, poi una volta a settimana.
+- Nuovo indirizzo `GET /api/v1/salute/lavori`: risponde 503 se il worker non dà segni di vita da più di due ore e mezza. È separato da `/salute`, così un rilascio non torna indietro per questo. L'avviso lo manda UptimeRobot, perché con il worker spento il gestionale non può spedire email.
+
+**Risposte di Andrea nel quaderno** (confermano come funziona già)
+- Il volontario vede solo le richieste da completare create da lui; l'amministratore tutte.
+- Una consegna vale per una famiglia sola e prende tutte le donazioni in attesa.
+- La foto di un aiuto non conta come novità del bambino.
+
+**Aperto**
+- Il nuovo indirizzo va scritto nel PRD (cap. 11.1 e 16), se Andrea è d'accordo.
+- UptimeRobot si configura quando il gestionale è sul server.
+
+**Verifica**
+- Unitari 1262, e2e 215, web 184, Postman 456 controlli, prova di ripristino con il worker che misura il server: tutti superati. Verdi anche i controlli di GitHub sulle copie (d644e2a).

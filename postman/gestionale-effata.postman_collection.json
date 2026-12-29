@@ -1545,6 +1545,40 @@
               }
             }
           ]
+        },
+        {
+          "name": "GET /salute/lavori · Controlla che il worker sia attivo: email, promemoria e copie di sicurezza (cap. 16)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{indirizzo}}/api/v1/salute/lavori",
+              "host": [
+                "{{indirizzo}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "salute",
+                "lavori"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"risponde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"è JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -15918,6 +15952,29 @@
                     "api",
                     "v1",
                     "salute"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "GET /salute/lavori · Controlla che il worker sia attivo: email, promemoria e copie di sicurezza (cap. 16)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{indirizzo}}/api/v1/salute/lavori",
+                  "host": [
+                    "{{indirizzo}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "salute",
+                    "lavori"
                   ]
                 },
                 "auth": {

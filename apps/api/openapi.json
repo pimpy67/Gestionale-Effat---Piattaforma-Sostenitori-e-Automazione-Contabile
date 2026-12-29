@@ -7324,6 +7324,31 @@
           "salute"
         ]
       }
+    },
+    "/api/v1/salute/lavori": {
+      "get": {
+        "operationId": "SaluteController_lavori",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatoLavori"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Il worker non dà segni di vita da più di due ore"
+          }
+        },
+        "summary": "Controlla che il worker sia attivo: email, promemoria e copie di sicurezza (cap. 16)",
+        "tags": [
+          "salute"
+        ]
+      }
     }
   },
   "info": {
@@ -12198,6 +12223,10 @@
         ]
       },
       "StatoSalute": {
+        "type": "object",
+        "properties": {}
+      },
+      "StatoLavori": {
         "type": "object",
         "properties": {}
       }

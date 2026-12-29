@@ -2,7 +2,14 @@ import { Controller, Get, ServiceUnavailableException } from "@nestjs/common";
 import { ApiOkResponse, ApiOperation, ApiServiceUnavailableResponse, ApiTags } from "@nestjs/swagger";
 import { CodaLavori } from "../../comune/coda/coda-lavori";
 import { PrismaService } from "../../comune/database/prisma.service";
+import { Orologio } from "../../comune/orologio/orologio";
 import { Pubblica } from "../../comune/sicurezza/decoratori";
+import { RepositoryStatoServer } from "../server/repository-stato-server";
+import { workerAttivo } from "../server/stato-server";
+
+export class StatoLavori {
+  stato: "ok";
+}
 
 export class StatoSalute {
   stato: "ok";
@@ -18,6 +25,8 @@ export class SaluteController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly coda: CodaLavori,
+    private readonly server: RepositoryStatoServer,
+    private readonly orologio: Orologio,
   ) {}
 
   @Get()
@@ -36,5 +45,15 @@ export class SaluteController {
       throw new ServiceUnavailableException("La coda dei lavori non risponde.");
     }
     return { stato: "ok", database: "ok", coda: "ok" };
+  }
+
+  // Separato dal precedente: con il worker fermo il sito funziona, e un rilascio non deve tornare indietro per questo.
+  @Get("lavori")
+  @ApiOperation({ summary: "Controlla che il worker sia attivo: email, promemoria e copie di sicurezza (cap. 16)" })
+  @ApiOkResponse({ type: StatoLavori })
+  @ApiServiceUnavailableResponse({ description: "Il worker non dà segni di vita da più di due ore" })
+  async lavori(): Promise<StatoLavori> {
+    if (!workerAttivo(await this.server.leggi(), this.orologio.adesso())) throw new ServiceUnavailableException("I lavori in background sono fermi.");
+    return { stato: "ok" };
   }
 }
