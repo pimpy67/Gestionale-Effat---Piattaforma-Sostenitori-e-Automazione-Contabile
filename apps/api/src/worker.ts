@@ -2,6 +2,7 @@ import "reflect-metadata";
 import { Logger } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { PromemoriaOspiti } from "./moduli/accessi/applicazione/promemoria-ospiti";
+import { CopiaNotturna } from "./moduli/copie/copia-notturna";
 import { PromemoriaImpegni } from "./moduli/donazioni/applicazione/promemoria-impegni";
 import { ServizioAdozioni } from "./moduli/donazioni/applicazione/servizio-adozioni";
 import { ServizioCarta } from "./moduli/donazioni/applicazione/servizio-carta";
@@ -25,6 +26,7 @@ async function avvia(): Promise<void> {
   await app.get(PreseInCarico).avvia();
   await app.get(RiepilogoBozze).avvia();
   await app.get(PuliziaDati).avvia();
+  await app.get(CopiaNotturna).avvia();
   Logger.log("Worker avviato: consegna le email in coda e manda i promemoria a ospiti e donatori.", "Worker");
 }
 

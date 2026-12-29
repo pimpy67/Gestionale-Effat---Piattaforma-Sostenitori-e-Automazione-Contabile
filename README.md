@@ -84,6 +84,13 @@ npm run web:build         # build di produzione
 - CI con GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): a ogni push su `main` e a ogni pull request, scansione dei segreti su tutta la storia (Gitleaks), controllo dei tipi, test unitari, migrazioni e test end-to-end su PostgreSQL 16, build. I falsi positivi controllati a mano sono in `.gitleaksignore`.
 - Le email passano da una coda (pg-boss, nello stesso database). Sul server le consegna il worker; in sviluppo le consegna anche l'API, quindi il worker non serve. Per provarlo: `npm run start:worker:dev --workspace apps/api`.
 
+## Copie di sicurezza (PRD NFR-04 e cap. 16)
+
+- Ogni notte all'1:30 il worker copia database e file, li cifra e li manda fuori dal server con restic: 30 copie giornaliere. Se non riesce riprova dopo un'ora, poi scrive agli amministratori e a `EMAIL_SVILUPPATORE`. Senza `COPIE_DESTINAZIONE` le copie sono spente. Le variabili sono in `.env.example`; lo spazio su Backblaze va creato prima.
+- **Il file `.env` del server non è nelle copie.** I suoi segreti, soprattutto `COPIE_PASSWORD` e `TOTP_CHIAVE`, vanno conservati nel gestore di password: senza, una copia non basta a ripartire.
+- Copie disponibili: `versioni/<numero>/ripristina.sh elenco`. Ripristino: `versioni/<numero>/ripristina.sh latest`; su un server di prova si aggiunge `--prova`, così il worker resta spento e non scrive alle persone.
+- Prova completa in Docker, anche a ogni push: `rilascio/prova-ripristino.sh IMMAGINE_API IMMAGINE_WEB`.
+
 ## Documentazione
 
 | File | Contenuto |

@@ -6,6 +6,14 @@ import { PgBoss } from "pg-boss";
 const UN_MINUTO = 60;
 const UN_ORA = 60 * UN_MINUTO;
 
+// Per i lavori lunghi, in secondi. Oltre la durata massima la coda li considera interrotti e li fa ripartire.
+export interface Regole {
+  durataMassima: number;
+  tentativi: number; // dopo il primo
+  attesa: number;
+}
+const REGOLE: Regole = { durataMassima: UN_MINUTO, tentativi: 5, attesa: UN_MINUTO };
+
 // Coda dei lavori in background (cap. 9 e 14.2): pg-boss, nello schema "pgboss" dello stesso
 // database. Le sue tabelle le crea e le aggiorna pg-boss all'avvio, non le migrazioni di Prisma.
 @Injectable()
@@ -48,11 +56,11 @@ export class CodaLavori implements OnModuleInit, OnModuleDestroy {
   }
 
   // Un lavoro a orari fissi (cap. 10.2), con l'ora italiana. Ripianificarlo a ogni avvio aggiorna l'orario, non lo raddoppia.
-  async pianifica(coda: string, cron: string, lavoro: () => Promise<unknown>): Promise<void> {
-    await this.prepara(coda);
+  async pianifica(coda: string, cron: string, lavoro: (ultimoTentativo: boolean) => Promise<unknown>, regole = REGOLE): Promise<void> {
+    await this.prepara(coda, regole);
     await this.boss.schedule(coda, cron, null, { tz: "Europe/Rome" });
-    await this.boss.work(coda, async () => {
-      await lavoro();
+    await this.boss.work(coda, { includeMetadata: true }, async ([{ retryCount, retryLimit }]) => {
+      await lavoro(retryCount >= retryLimit);
     });
   }
 
@@ -61,15 +69,15 @@ export class CodaLavori implements OnModuleInit, OnModuleDestroy {
     await this.boss.getQueues();
   }
 
-  private prepara(coda: string): Promise<void> {
+  private prepara(coda: string, regole = REGOLE): Promise<void> {
     let pronta = this.pronte.get(coda);
     if (!pronta) {
       pronta = this.boss
         .createQueue(coda, {
           // Solo per i lavori interrotti da un guasto: i nuovi tentativi previsti li decide chi esegue il lavoro.
-          expireInSeconds: UN_MINUTO,
-          retryLimit: 5,
-          retryDelay: UN_MINUTO,
+          expireInSeconds: regole.durataMassima,
+          retryLimit: regole.tentativi,
+          retryDelay: regole.attesa,
           deleteAfterSeconds: UN_ORA, // un lavoro finito non serve più
         })
         .catch((errore) => {

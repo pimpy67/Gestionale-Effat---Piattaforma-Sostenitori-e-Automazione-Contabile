@@ -20,5 +20,5 @@ export abstract class InvioEmail {
 
 // Adattatore verso il fornitore delle email (infrastruttura).
 export abstract class Postino {
-  abstract consegna(email: EmailDaInviare): Promise<void>;
+  abstract consegna(email: Omit<EmailDaInviare, "destinatario">): Promise<void>;
 }

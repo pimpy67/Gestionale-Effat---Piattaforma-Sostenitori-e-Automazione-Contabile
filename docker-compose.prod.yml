@@ -92,6 +92,14 @@ services:
 
   worker:
     <<: *api
+    environment:
+      <<: *variabili-api
+      # Copie di sicurezza (NFR-04): solo il worker ha le chiavi. Senza destinazione restano spente.
+      COPIE_DESTINAZIONE: ${COPIE_DESTINAZIONE:-}
+      COPIE_PASSWORD: ${COPIE_PASSWORD:-}
+      COPIE_CHIAVE_ID: ${COPIE_CHIAVE_ID:-}
+      COPIE_CHIAVE: ${COPIE_CHIAVE:-}
+      EMAIL_SVILUPPATORE: ${EMAIL_SVILUPPATORE:-}
     command: ["node", "dist/worker.js"]
     volumes: [file-dati:/dati/file] # stesso volume dell'API (PRD cap. 10)
     stop_grace_period: 20s # il tempo di finire l'email in consegna

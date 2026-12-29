@@ -97,7 +97,7 @@ jobs:
       - name: File della versione
         run: |
           ssh "$SERVER" "mkdir -p '$CARTELLA/versioni/$NUMERO'"
-          scp docker-compose.prod.yml rilascio/rilascia.sh "$SERVER:$CARTELLA/versioni/$NUMERO/"
+          scp docker-compose.prod.yml rilascio/rilascia.sh rilascio/ripristina.sh "$SERVER:$CARTELLA/versioni/$NUMERO/"
       # Il server legge le immagini con il permesso temporaneo di questo lavoro: nessuna chiave resta lì.
       - name: Rilascio
         env:

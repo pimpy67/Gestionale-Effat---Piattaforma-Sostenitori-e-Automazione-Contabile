@@ -19,6 +19,8 @@ import { RepositoryAdozioni } from "./moduli/donazioni/dati/repository-adozioni"
 import { RepositoryCrediti } from "./moduli/donazioni/dati/repository-crediti";
 import { RepositoryDonazioni } from "./moduli/donazioni/dati/repository-donazioni";
 import { PagamentiStripe } from "./moduli/donazioni/infrastruttura/pagamenti-stripe";
+import { ArchivioCopie } from "./moduli/copie/archivio-copie";
+import { CopiaNotturna } from "./moduli/copie/copia-notturna";
 import { ImpostazioniModule } from "./moduli/impostazioni/impostazioni.module";
 import { PreseInCarico } from "./moduli/interventi/applicazione/prese-in-carico";
 import { RepositoryCoseDaFare } from "./moduli/interventi/dati/repository-cose-da-fare";
@@ -33,6 +35,6 @@ import { RepositoryRichieste } from "./moduli/richieste/dati/repository-richiest
 // Degli accessi prende solo quello che serve: AccessiModule porterebbe le rotte e le guardie dell'API.
 @Module({
   imports: [ConfigModule.forRoot(opzioniConfigurazione), DatabaseModule, ArchivioModule, CodaModule, OrologioModule, ImpostazioniModule, NotificheModule],
-  providers: [ImpostazioniAccessi, RepositoryOspiti, PromemoriaOspiti, ImpostazioniDonazioni, RepositoryDonazioni, PromemoriaImpegni, RepositoryCrediti, RepositoryCarrello, AvvisiPreferiti, ServizioCrediti, RepositoryAdozioni, ServizioAdozioni, ServizioCarta, RepositoryCoseDaFare, PreseInCarico, RepositoryRichieste, RiepilogoBozze, PuliziaDati, { provide: Pagamenti, useClass: PagamentiStripe }],
+  providers: [ImpostazioniAccessi, RepositoryOspiti, PromemoriaOspiti, ImpostazioniDonazioni, RepositoryDonazioni, PromemoriaImpegni, RepositoryCrediti, RepositoryCarrello, AvvisiPreferiti, ServizioCrediti, RepositoryAdozioni, ServizioAdozioni, ServizioCarta, RepositoryCoseDaFare, PreseInCarico, RepositoryRichieste, RiepilogoBozze, PuliziaDati, ArchivioCopie, CopiaNotturna, { provide: Pagamenti, useClass: PagamentiStripe }],
 })
 export class WorkerModule {}

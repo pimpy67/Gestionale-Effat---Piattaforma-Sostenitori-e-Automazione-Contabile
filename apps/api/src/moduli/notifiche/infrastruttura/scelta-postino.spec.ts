@@ -19,7 +19,7 @@ describe("sceltaPostino", () => {
 
   it("in produzione senza fornitore l'email risulta non consegnata", async () => {
     const postino = sceltaPostino(new ConfigService({ NODE_ENV: "production" }));
-    await expect(postino.consegna({ indirizzo: "a@example.org", destinatario: { utenteId: "1" }, modello: "m", oggetto: "o", testo: "t" })).rejects.toThrow("BREVO_CHIAVE_API");
+    await expect(postino.consegna({ indirizzo: "a@example.org", modello: "m", oggetto: "o", testo: "t" })).rejects.toThrow("BREVO_CHIAVE_API");
   });
 
   it("con SMTP_HOST spedisce via SMTP", () => {

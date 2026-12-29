@@ -1655,3 +1655,23 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 **Verifica**
 - Guastando apposta i colori, la prova segnala l'errore. Senza guasto: accessibilità 4 su 4, Postman 454 su 454, test web 184 su 184.
 - I controlli di GitHub sull'invio precedente (24d1f28) sono tutti verdi.
+
+## 29/12/2026 – Copie di sicurezza e prova di ripristino (NFR-04, cap. 13.3 e 16)
+
+**Fatto**
+- Copia notturna nel worker: database e file insieme, cifrati con restic, 30 copie giornaliere. Un secondo tentativo dopo un'ora, poi email ad amministratori e sviluppatore. Resta spenta finché manca lo spazio su Backblaze.
+- `rilascio/ripristina.sh`: elenco delle copie e ripristino, anche su un server di prova con il worker spento.
+- `rilascio/prova-ripristino.sh`: un server con dati finti fa la copia e si perde, uno vuoto la ripristina, poi si confrontano tutti i dati e i file. Si ripete a ogni push.
+
+**Difetti trovati e corretti**
+- Nell'immagine per il server il programma non poteva scrivere nella cartella dei file: foto, moduli di consenso e quietanze non si sarebbero salvati. Riguarda anche le immagini v0.1.0 e v0.2.0.
+- La coda considerava interrotto ogni lavoro oltre il minuto: per la copia ora sono due ore.
+
+**Verifica**
+- Ripristino sul PC in circa 1 minuto con pochi dati: database identico e 42 file su 42. La soglia di 4 ore va misurata sul server vero.
+- Test unitari 1252 su 1252, e2e 214 su 214.
+
+**Aperto**
+- Con il PC molto carico (prova di ripristino e due gruppi di e2e insieme) tre test su pagamenti e crediti hanno avuto un errore 500. Da soli passano, e con un database rallentato apposta il test della carta non lo riproduce: causa non trovata. Da riguardare nel test di carico sul server.
+- Se il worker è spento non parte né la copia né l'avviso. Manca anche il controllo di disco e memoria oltre l'80% (cap. 16).
+- Il file `.env` del server non è nelle copie: i segreti vanno nel gestore di password dell'associazione.

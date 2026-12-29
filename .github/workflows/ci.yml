@@ -168,6 +168,20 @@ jobs:
       - name: Build
         run: npx vite build
 
+  copie:
+    name: Copie di sicurezza e ripristino (NFR-04)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Immagini come sul server
+        run: |
+          docker buildx build --load -f apps/api/Dockerfile -t effata-api:prova .
+          docker buildx build --load -f apps/web/Dockerfile -t effata-web:prova .
+      - name: Copia, server perso, ripristino e confronto
+        run: rilascio/prova-ripristino.sh effata-api:prova effata-web:prova
+
   accessibilita:
     name: Accessibilità delle pagine dei sostenitori (NFR-10)
     runs-on: ubuntu-latest

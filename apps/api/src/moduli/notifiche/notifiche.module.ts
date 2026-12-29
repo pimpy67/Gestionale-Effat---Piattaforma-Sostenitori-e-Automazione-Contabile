@@ -21,6 +21,6 @@ const cifraturaEmail = (config: ConfigService) =>
     { provide: CifraturaSegreti, useFactory: cifraturaEmail, inject: [ConfigService] },
     { provide: InvioEmail, useClass: ServizioEmail },
   ],
-  exports: [RepositoryPreferenze, InvioEmail, LavoroEmail],
+  exports: [RepositoryPreferenze, InvioEmail, LavoroEmail, Postino],
 })
 export class NotificheModule {}

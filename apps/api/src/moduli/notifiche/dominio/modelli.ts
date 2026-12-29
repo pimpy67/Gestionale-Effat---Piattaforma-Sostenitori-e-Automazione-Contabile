@@ -139,6 +139,12 @@ export const MODELLI = {
     testo: `Ciao {{nome}},\n\nabbiamo ricevuto la richiesta di cancellare il tuo account: la gestisce una persona dell'associazione, che ti risponderà via email.\n\nSe hai fatto donazioni, i loro dati restano conservati per 10 anni, perché lo chiedono gli obblighi fiscali. Gli altri dati vengono cancellati.\n\nSe non l'hai chiesto tu, o hai cambiato idea, rispondi a questa email.${FIRMA}`,
     obbligatorie: [],
   },
+  "copia-non-riuscita": {
+    quando: "Quando la copia di sicurezza della notte non riesce, agli amministratori",
+    oggetto: "Attenzione: la copia di sicurezza non è riuscita",
+    testo: `Ciao {{nome}},\n\nquesta notte la copia di sicurezza del gestionale non è riuscita, nemmeno al secondo tentativo.\n\n{{motivo}}\n\nIl gestionale funziona e i dati non sono persi, ma finché la copia non riesce manca una protezione. Avvisa chi si occupa della parte tecnica. La prossima copia parte la notte seguente.`,
+    obbligatorie: ["motivo"],
+  },
   "bozze-da-approvare": {
     quando: "Ogni mattina agli amministratori, se ci sono bozze da approvare",
     oggetto: "Richieste da approvare: {{numero}}",
