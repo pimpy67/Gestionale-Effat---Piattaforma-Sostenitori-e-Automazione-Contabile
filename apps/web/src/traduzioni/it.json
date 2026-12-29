@@ -147,7 +147,8 @@
     "erroreGenerico": "Si è verificato un problema. Riprova più tardi.",
     "erroreRete": "Non riusciamo a raggiungere il server. Controlla la connessione e riprova.",
     "annulla": "Annulla",
-    "conferma": "Conferma"
+    "conferma": "Conferma",
+    "tornaBenvenuto": "Torna alla pagina di benvenuto"
   },
   "campi": {
     "nome": "Nome",

@@ -46,6 +46,22 @@ html {
 ion-content {
   font-size: 1rem;
 }
+/* Ionic scrive più in piccolo pulsanti, aiuti ed etichette dei campi. */
+ion-button {
+  font-size: 1rem;
+  white-space: normal;
+}
+.campo-modulo .helper-text,
+.campo-modulo .error-text {
+  font-size: 1rem;
+}
+/* L'etichetta sopra il campo viene ridotta a tre quarti: partendo da 4/3 torna a 16 px, e così il suo spazio nel bordo. */
+.campo-modulo .label-text {
+  font-size: 1.3333rem;
+}
+.campo-modulo .notch-spacer {
+  font-size: 1rem !important; /* Ionic usa una regola più specifica */
+}
 
 /* Testo letto dagli screen reader ma non visibile */
 .solo-lettori {
@@ -84,7 +100,7 @@ ion-content {
 }
 .errore-campo {
   color: var(--ion-color-danger);
-  font-size: 0.875rem;
+  font-size: 1rem;
   margin-top: -0.25rem;
 }
 .avviso {

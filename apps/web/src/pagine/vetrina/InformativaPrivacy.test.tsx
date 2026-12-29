@@ -1,3 +1,4 @@
+import { MemoryRouter } from "react-router-dom";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import impostazioniApi from "../../../../api/src/moduli/accessi/applicazione/impostazioni-accessi.ts?raw";
@@ -8,7 +9,7 @@ vi.mock("../../componenti/PaginaModulo", () => ({ PaginaModulo: ({ children }: {
 
 describe("InformativaPrivacy", () => {
   it("mostra la versione e tutte le sezioni", () => {
-    render(<InformativaPrivacy />);
+    render(<InformativaPrivacy />, { wrapper: MemoryRouter });
     expect(screen.getByText(`Versione ${informativa.versione}`)).toBeInTheDocument();
     for (const { titolo } of informativa.sezioni) expect(screen.getByRole("heading", { name: titolo })).toBeInTheDocument();
   });

@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { Avviso } from "../../componenti/Avviso";
 import { PaginaModulo } from "../../componenti/PaginaModulo";
 import informativa from "../../traduzioni/informativa.it.json";
@@ -36,6 +37,9 @@ export default function InformativaPrivacy() {
           {sezione.chiusura && <p>{sezione.chiusura}</p>}
         </section>
       ))}
+      <p>
+        <Link to="/benvenuto">{t("comune.tornaBenvenuto")}</Link>
+      </p>
     </PaginaModulo>
   );
 }
