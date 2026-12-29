@@ -1,4 +1,4 @@
-import { inCsv } from "../../../comune/elenchi/csv";
+import { righeCsv } from "../../../comune/elenchi/csv";
 import { eGiorno, fraDate, fraIstanti, inizioGiorno, leggiPeriodo, limiti } from "../../../comune/elenchi/periodo";
 
 describe("periodo della vista d'insieme (FR-DASH-01)", () => {
@@ -25,7 +25,7 @@ describe("periodo della vista d'insieme (FR-DASH-01)", () => {
 
 describe("file CSV (FR-REP-01)", () => {
   it("separa con il punto e virgola e protegge testi e formule", () => {
-    expect(inCsv([["Nome", "Nota"], ["Rossi; Anna", 'detta "Nina"'], ["=1+1", null]])).toBe('\uFEFFNome;Nota\r\n"Rossi; Anna";"detta ""Nina"""\r\n\'=1+1;\r\n');
+    expect(righeCsv([["Nome", "Nota"], ["Rossi; Anna", 'detta "Nina"'], ["=1+1", null]])).toBe('Nome;Nota\r\n"Rossi; Anna";"detta ""Nina"""\r\n\'=1+1;\r\n');
   });
 
   it("un elenco si filtra anche con una data sola (FR-REP-01)", () => {

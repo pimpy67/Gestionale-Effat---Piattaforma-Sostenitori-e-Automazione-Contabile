@@ -1,7 +1,6 @@
 // CSV che Excel in italiano apre con un doppio clic: punto e virgola, virgola nei decimali, segno iniziale per gli accenti.
-export function inCsv(righe: (string | null)[][]): string {
-  return `\uFEFF${righe.map((r) => r.map(campo).join(";")).join("\r\n")}\r\n`;
-}
+export const SEGNO_INIZIALE = "\uFEFF";
+export const righeCsv = (righe: (string | null)[][]): string => righe.map((r) => `${r.map(campo).join(";")}\r\n`).join("");
 
 // Un testo che comincia come una formula verrebbe eseguito da Excel: l'apostrofo lo fa restare testo.
 function campo(valore: string | null): string {

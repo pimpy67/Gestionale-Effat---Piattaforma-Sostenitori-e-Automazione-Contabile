@@ -2,7 +2,7 @@ import { Body, Controller, Get, Headers, HttpCode, NotFoundException, Param, Pos
 import { ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiHeader, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
 import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
-import { euroCsv, fileCsv, giornoCsv, MASSIMO_RIGHE_CSV, RispostaCsv } from "../../../comune/elenchi/file-csv";
+import { euroCsv, fileCsv, giornoCsv, RispostaCsv } from "../../../comune/elenchi/file-csv";
 import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { vetrinaRisposta } from "../../richieste/presentazione/vetrina.controller";
@@ -130,11 +130,14 @@ export class GestioneSostegniController {
   @ApiOperation({ summary: "Lo stesso elenco, intero, in un file CSV per Excel (FR-REP-01)" })
   @RispostaCsv()
   async csvAdozioni(@Query() { stato, nonRinnovate, dal, al }: ElencoAdozioniDto): Promise<StreamableFile> {
-    const { righe } = await this.adozioni.elenca({ stato, nonRinnovate, dal, al }, 1, MASSIMO_RIGHE_CSV);
     return fileCsv(
       "adozioni",
       ["Bambino", "Codice", "Sostenitore", "Email", "Inizio", "Fine", "Importo annuale in euro", "Anni", "Motivo della chiusura"],
-      righe.map(adozioneAmministratore).map((a) => [a.nomeBambino, a.codiceBambino, a.sostenitore, a.email, giornoCsv(a.inizio), giornoCsv(a.fine), euroCsv(a.importoAnnualeCentesimi), a.annualita.map((x) => `${x.anno} ${x.stato.replace("_", " ")}`).join(", "), a.motivoChiusura]),
+      (pagina, quante) => this.adozioni.elenca({ stato, nonRinnovate, dal, al }, pagina, quante),
+      (r) => {
+        const a = adozioneAmministratore(r);
+        return [a.nomeBambino, a.codiceBambino, a.sostenitore, a.email, giornoCsv(a.inizio), giornoCsv(a.fine), euroCsv(a.importoAnnualeCentesimi), a.annualita.map((x) => `${x.anno} ${x.stato.replace("_", " ")}`).join(", "), a.motivoChiusura];
+      },
     );
   }
 

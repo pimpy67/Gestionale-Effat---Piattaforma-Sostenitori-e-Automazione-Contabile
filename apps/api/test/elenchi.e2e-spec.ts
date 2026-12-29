@@ -7,6 +7,7 @@ import request from "supertest";
 import { AppModule } from "../src/app.module";
 import { configuraApp } from "../src/comune/configura-app";
 import { PrismaService } from "../src/comune/database/prisma.service";
+import { RIGHE_PER_BLOCCO } from "../src/comune/elenchi/file-csv";
 import { ServizioSessioni } from "../src/moduli/accessi/applicazione/servizio-sessioni";
 import { RepositoryUtenti } from "../src/moduli/accessi/dati/repository-utenti";
 
@@ -72,6 +73,16 @@ describe("elenchi per periodo e in CSV (FR-REP-01)", () => {
     await leggi(`${elenco}?dal=2015-03-11&al=2015-03-10`).expect(400);
     await leggi(`${elenco}/csv`, volontario).expect(403);
     await request(http).get(`/api/v1/${elenco}/csv`).expect(401);
+  });
+
+  // Il file si legge a blocchi: qui ne servono tre, tutti con la stessa data.
+  it("un elenco lungo finisce nel file intero, senza righe saltate o doppie", async () => {
+    const sostenitore = await prisma.sostenitore.create({ data: { nome: "Ada", cognome: corsa, email: `a.${corsa}@esempio.invalid` } });
+    const importi = Array.from({ length: 2 * RIGHE_PER_BLOCCO + 1 }, (_, i) => 10_000 + i);
+    await prisma.donazione.createMany({ data: importi.map((importo_centesimi) => ({ sostenitore_id: sostenitore.id, importo_centesimi, metodo: "bonifico" as const, stato: "confermata" as const, pagata_il: new Date("2013-04-04T10:00:00Z") })) });
+    const righe = (await leggi("donazioni/csv?dal=2013-04-04&al=2013-04-04").buffer().expect(200)).text.trim().split("\r\n").slice(1).filter((r) => r.includes(corsa));
+    expect(righe).toHaveLength(importi.length);
+    expect(new Set(righe.map((r) => r.split(";")[3])).size).toBe(importi.length);
   });
 
   it("le richieste si filtrano anche per tipo di aiuto", async () => {

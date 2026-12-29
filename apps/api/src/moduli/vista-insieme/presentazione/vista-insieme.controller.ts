@@ -1,6 +1,6 @@
 import { Controller, Get, NotFoundException, Param, Query, StreamableFile } from "@nestjs/common";
 import { ApiBearerAuth, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
-import { euroCsv, fileCsv, giornoCsv, MASSIMO_RIGHE_CSV, RispostaCsv } from "../../../comune/elenchi/file-csv";
+import { euroCsv, fileCsv, giornoCsv, RispostaCsv } from "../../../comune/elenchi/file-csv";
 import { leggiPeriodo } from "../../../comune/elenchi/periodo";
 import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
 import { Orologio } from "../../../comune/orologio/orologio";
@@ -51,8 +51,13 @@ export class VistaInsiemeController {
   @ApiNotFoundResponse()
   async csv(@Param("voce") nome: string, @Query() { dal, al, categoriaId }: ElencoVoceDto): Promise<StreamableFile> {
     const voce = leggiVoce(nome);
-    const { righe } = await this.repository.elenco(voce, { ...this.filtri(dal, al), categoriaId }, 0, MASSIMO_RIGHE_CSV);
-    return fileCsv(voce, ["Nome", "Dettaglio", "Data", "Importo in euro"], righe.map((r) => [r.titolo, r.dettaglio, giornoCsv(r.data), euroCsv(r.importoCentesimi)]));
+    const filtri = { ...this.filtri(dal, al), categoriaId };
+    return fileCsv(
+      voce,
+      ["Nome", "Dettaglio", "Data", "Importo in euro"],
+      (pagina, quante) => this.repository.elenco(voce, filtri, (pagina - 1) * quante, quante),
+      (r) => [r.titolo, r.dettaglio, giornoCsv(r.data), euroCsv(r.importoCentesimi)],
+    );
   }
 
   private filtri(dal?: string, al?: string): Filtri {

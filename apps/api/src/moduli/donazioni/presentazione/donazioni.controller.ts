@@ -1,7 +1,7 @@
 import { applyDecorators, BadRequestException, Body, Controller, Get, Headers, HttpCode, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query, StreamableFile, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { ApiBearerAuth, ApiBody, ApiConflictResponse, ApiConsumes, ApiCreatedResponse, ApiExtraModels, ApiHeader, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags, getSchemaPath } from "@nestjs/swagger";
-import { euroCsv, fileCsv, giornoCsv, MASSIMO_RIGHE_CSV, RispostaCsv } from "../../../comune/elenchi/file-csv";
+import { euroCsv, fileCsv, giornoCsv, RispostaCsv } from "../../../comune/elenchi/file-csv";
 import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { DIMENSIONE_MASSIMA_SCANSIONE } from "../../famiglie/dominio/scansione";
@@ -157,12 +157,15 @@ export class DonazioniController {
   @ApiOperation({ summary: "Lo stesso elenco, intero, in un file CSV per Excel (FR-REP-01)" })
   @RispostaCsv()
   async csv(@Query() { stato, anno, dal, al, categoriaId }: ElencoDonazioniAmministratoreDto): Promise<StreamableFile> {
-    const { righe } = await this.donazioni.elenca({ stato, anno, dal, al, categoriaId }, 1, MASSIMO_RIGHE_CSV);
     const giorni = await this.giorni();
     return fileCsv(
       "donazioni",
       ["Data", "Sostenitore", "Email", "Importo in euro", "Metodo", "Stato", "Destinazione", "Causale"],
-      righe.map((r) => donazioneAmministratore(r, giorni)).map((d) => [giornoCsv(d.data), d.sostenitore, d.email, euroCsv(d.importoCentesimi), d.metodo, d.stato, d.quote.map((q) => q.nome).join(", "), d.causale]),
+      (pagina, quante) => this.donazioni.elenca({ stato, anno, dal, al, categoriaId }, pagina, quante),
+      (r) => {
+        const d = donazioneAmministratore(r, giorni);
+        return [giornoCsv(d.data), d.sostenitore, d.email, euroCsv(d.importoCentesimi), d.metodo, d.stato, d.quote.map((q) => q.nome).join(", "), d.causale];
+      },
     );
   }
 

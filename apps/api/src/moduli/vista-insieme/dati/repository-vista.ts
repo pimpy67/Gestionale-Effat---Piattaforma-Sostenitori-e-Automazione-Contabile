@@ -270,7 +270,7 @@ export class RepositoryVista {
     return {
       conta: () => this.prisma.famiglia.count({ where }),
       righe: async (skip: number, take: number) =>
-        (await this.prisma.famiglia.findMany({ where, orderBy: [{ codice: "asc" }], skip, take })).map((f) => ({ ...vuota, tipo: "famiglia" as const, id: f.id, titolo: f.genitore_tutore, dettaglio: unisci(f.codice, f.villaggio) })),
+        (await this.prisma.famiglia.findMany({ where, orderBy: [{ codice: "asc" }, { id: "asc" }], skip, take })).map((f) => ({ ...vuota, tipo: "famiglia" as const, id: f.id, titolo: f.genitore_tutore, dettaglio: unisci(f.codice, f.villaggio) })),
     };
   }
 

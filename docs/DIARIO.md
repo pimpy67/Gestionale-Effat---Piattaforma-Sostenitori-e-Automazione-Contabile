@@ -1758,5 +1758,13 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Per la memoria il piano attuale (4 GB) sembra bastare. La misura non dice niente sul processore: il server ne ha uno solo, il PC quattro.
 
 **Aperto**
-- Con gli elenchi e i CSV completi l'API arriva al suo limite di 512 MB: da ridurre prima che i dati diventino tanti.
 - Il server è condiviso e fragile: circa 65 modifiche insieme al sito WordPress hanno fermato per poco il suo database. Prova di carico solo in un orario concordato.
+
+**File CSV più leggeri (FR-REP-01)**
+- Si leggono a blocchi di 500 righe invece che tutti insieme, e il convertitore delle date è uno solo.
+- Stessa misura di prima: l'API scende da 512 a 125 MB, il totale da 704 a 298 MB. Nessun errore su 1.668 richieste.
+- Il file parte solo quando è completo: un errore a metà non lascia un file tagliato.
+- Una prova nuova controlla che un elenco di 1.001 righe arrivi intero, senza righe saltate o doppie.
+
+**Server**
+- Il 29/12 la console mostrava lo spegnimento completo del server. Alle 23:36 sito e gestionale rispondevano di nuovo. Causa da controllare in hPanel.

@@ -1,7 +1,7 @@
 import { BadRequestException, Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, StreamableFile, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { ApiBadRequestResponse, ApiBearerAuth, ApiBody, ApiConflictResponse, ApiConsumes, ApiCreatedResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
-import { fileCsv, giornoCsv, MASSIMO_RIGHE_CSV, RispostaCsv } from "../../../comune/elenchi/file-csv";
+import { fileCsv, giornoCsv, RispostaCsv } from "../../../comune/elenchi/file-csv";
 import { fraIstanti } from "../../../comune/elenchi/periodo";
 import { parole } from "../../../comune/ricerca";
 import { IdentitaCorrente, Permesso, Ruoli } from "../../../comune/sicurezza/decoratori";
@@ -37,11 +37,15 @@ export class InterventiController {
   @ApiOperation({ summary: "Lo stesso elenco, intero, in un file CSV per Excel (FR-REP-01)" })
   @RispostaCsv()
   async csv(@Query() { mostra, testo, dal, al }: CercaInterventiDto): Promise<StreamableFile> {
-    const { righe } = await this.repository.elenca(mostra === "rendicontati", parole(testo ?? ""), fraIstanti(dal, al), 1, MASSIMO_RIGHE_CSV);
+    const periodo = fraIstanti(dal, al);
     return fileCsv(
       "aiuti",
       ["Tipo", "Titolo", "Per", "Villaggio", "Dal", "Stato", "Prove mancanti"],
-      righe.map(interventoRiga).map((i) => [i.categoria, i.titolo, i.beneficiario, i.villaggio, giornoCsv(i.dal), i.stato, i.proveMancanti.join(", ")]),
+      (pagina, quante) => this.repository.elenca(mostra === "rendicontati", parole(testo ?? ""), periodo, pagina, quante),
+      (r) => {
+        const i = interventoRiga(r);
+        return [i.categoria, i.titolo, i.beneficiario, i.villaggio, giornoCsv(i.dal), i.stato, i.proveMancanti.join(", ")];
+      },
     );
   }
 
