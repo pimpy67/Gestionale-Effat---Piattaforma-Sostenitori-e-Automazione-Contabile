@@ -1,0 +1,32 @@
+# Controllo della configurazione del server (PRD cap. 16), avviato a mano da Actions > Controllo server.
+# SOLA LETTURA. Il risultato è pubblico come la repository: contiene i nomi delle voci, mai i valori.
+name: Controllo server
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: # mai durante un rilascio
+  group: rilascio
+  cancel-in-progress: false
+
+jobs:
+  controllo:
+    name: Controllo
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Voci di configurazione
+        env:
+          CHIAVE: ${{ secrets.SERVER_CHIAVE_SSH }}
+          IMPRONTA: ${{ secrets.SERVER_IMPRONTA }}
+          SERVER: deploy@${{ vars.SERVER_INDIRIZZO }}
+          CARTELLA: ${{ vars.SERVER_CARTELLA }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077; printf '%s\n' "$CHIAVE" > ~/.ssh/id_ed25519; printf '%s\n' "$IMPRONTA" > ~/.ssh/known_hosts)
+          ssh -o BatchMode=yes -o ConnectTimeout=20 "$SERVER" "CARTELLA='$CARTELLA' bash -s controlla" < rilascio/configurazione-server.sh
