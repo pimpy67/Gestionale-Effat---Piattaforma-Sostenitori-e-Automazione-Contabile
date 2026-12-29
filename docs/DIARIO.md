@@ -1627,7 +1627,7 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 
 **Casi negativi non compresi**
 - AMM-04 AC-06, AMM-05 AC-05, AMM-06 AC-06 (extra finale) e quelli dei soci: le funzioni non ci sono ancora.
-- SOS-04 AC-02 (pagamento rifiutato), VOL-02 AC-07 e VOL-04 AC-05 dipendono da Stripe e dal bot: stanno negli altri test.
+- SOS-04 AC-02 (pagamento rifiutato o abbandonato), VOL-02 AC-07 e VOL-04 AC-05 dipendono da Stripe e dal bot: stanno negli altri test. Quello di SOS-04 AC-02 era coperto solo in parte: aggiunto un test e2e completo.
 
 **Da sapere**
 - Per interventi e bambini di altri il gestionale risponde 404 "non trovato", non 403 come scrive il cap. 14.3: così non si scopre nemmeno che esistono.
@@ -1636,4 +1636,4 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - L'invio delle 13:03 è fallito nei controlli di GitHub: un test nuovo contava anche i dati più vecchi creati da altri test. In locale non si vedeva, perché i test giravano in due gruppi con database separati. Il programma era giusto. Prima di un invio ora si provano anche con un database solo.
 
 **Verifica**
-- Postman 454 controlli su 454; e2e 213 su 213 con un database solo.
+- Postman 454 controlli su 454; e2e 214 su 214 con un database solo.

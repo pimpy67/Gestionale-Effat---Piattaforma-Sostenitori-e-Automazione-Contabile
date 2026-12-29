@@ -137,6 +137,23 @@ describe("donare con carta (SOS-04)", () => {
     expect((await prisma.ruoloUtente.findMany({ where: { utente_id: laura.id } })).map((x) => x.ruolo)).toEqual(["sostenitore"]);
   });
 
+  it("pagamento rifiutato o abbandonato: niente donazione, il carrello resta e si può riprovare (AC-02)", async () => {
+    const chi = await persona("Riprova");
+    const r = await richiesta();
+    await post("me/carrello", chi.bearer, { voce: r.codice }).expect(204);
+    const fallita = await apri(chi.bearer, r.codice);
+    await notifica(fallita).expect(200);
+    expect((await verifica(fallita, chi.bearer).expect(200)).body).toEqual({ donazioneId: null });
+    await worker.get(ServizioCarta).controlla();
+    expect([await donazioni(chi), await stato(r), postino.di(chi.email)]).toEqual([[], "aperta", []]);
+    expect(await prisma.carrello.count({ where: { utente_id: chi.id } })).toBe(1);
+
+    const riuscita = await apri(chi.bearer, r.codice);
+    stripe.paga(riuscita);
+    await notifica(riuscita).expect(200);
+    expect([(await donazioni(chi)).length, await stato(r)]).toEqual([1, "sostenuta"]);
+  });
+
   it("notifica, ritorno e controllo periodico insieme: una donazione e un'email sole (AC-04)", async () => {
     const chi = await persona("Tre");
     const r = await richiesta();
