@@ -1588,3 +1588,32 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 
 **Verifica**
 - Unit API 1242 su 1242, web 182 su 182, e2e 210 su 210 in due gruppi (129 e 81). Pagine provate in Chrome su una copia dei dati di prova: nessun errore.
+
+## 29/12/2026 – App installabile e prime verifiche di M6 (NFR-01, NFR-05, NFR-09, NFR-10, NFR-11, NFR-20)
+
+**Fatto**
+- App installabile sul telefono (M1), con una pagina che spiega quando manca la rete. Sul telefono non si salvano dati personali.
+- Le pagine si scaricano quando si aprono, e i componenti di Ionic mai usati restano fuori: il file principale passa da 379 a 283 KB compressi.
+- Pulizia automatica ogni notte: ospiti mai registrati dopo 6 mesi, sessioni e link scaduti dopo 12 mesi, bambini usciti da 10 anni resi anonimi (via nome, foto, storia e note sanitarie; restano codice e aiuti). Le donazioni non si toccano.
+- Testi di almeno 16 px anche in pulsanti, etichette e aiuti dei campi; corretto l'unico errore WCAG trovato.
+
+**Misure, sul PC di sviluppo**
+- Carico, su una copia con 4.000 bambini, 50.000 foto, 3.000 sostenitori e 15.000 donazioni. Con 100 persone in 20 secondi il 95% delle risposte dell'API arriva entro 0,15 s; con 50 persone nello stesso istante entro 1,9 s.
+- Bot, 5 volontari insieme: il 95% entro 0,22 s (limite 1 s).
+- Rete 3G simulata, prima apertura: benvenuto 2,5 s e vetrina 2,8 s a 1,6 Mbit/s (limite 3 s). A 0,4 Mbit/s servono 7-8 s.
+- Accessibilità con axe-core: 15 indirizzi dei sostenitori, su telefono e PC, senza violazioni WCAG 2.1 A e AA. Il controllo automatico non sostituisce la prova con le persone.
+
+**Limiti**
+- Le misure vanno ripetute sul server vero, che è diverso da questo PC. Il tempo di caricamento delle foto non è misurato.
+- Il file CSV di 15.000 donazioni richiede 6 secondi.
+- Le pagine di dettaglio di un sostegno e di una donazione non sono ancora state controllate con axe-core.
+- L'icona dell'app è provvisoria.
+
+**Da decidere**
+- Quando un bambino diventa anonimo restano i dati della famiglia (tutore, villaggio, modulo di consenso): il PRD non dice che cosa farne.
+
+**Resta di M6**
+- Collezione Postman con i casi negativi, eseguita a ogni push; axe-core nei controlli automatici; copie fuori dal server e prova di ripristino; collaudo con le persone.
+
+**Verifica**
+- Unit API 1246 su 1246, web 184 su 184, e2e 213 su 213 in due gruppi (129 e 84).
