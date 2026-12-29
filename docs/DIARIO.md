@@ -1742,3 +1742,21 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Per la prossima versione serve `CHIAVE_LINK_FIRMATI` nel `.env` del server: senza, il rilascio si ferma e resta attiva la 0.2.0.
 - La 0.2.0 non può scrivere foto e documenti: corretto nel codice, da portare online.
 - Al primo accesso dal Mac: confermare chi ha chiuso gli accessi e ridare l'ingresso al PC Windows.
+
+## 29/12/2026 – Memoria della versione nuova (cap. 15)
+
+**Misura sul PC**, con docker-compose.prod.yml, i limiti del server e dati finti (4.000 bambini, 50.000 foto, 15.000 donazioni):
+
+| Momento | API | Database | Worker | Web | Totale |
+| --- | --- | --- | --- | --- | --- |
+| Fermo | 78 MB | 93 MB | 56 MB | 5 MB | 231 MB |
+| 100 persone in 20 secondi | 175 MB | 101 MB | 57 MB | 5 MB | 338 MB |
+| Foto grandi, tre alla volta | 185 MB | 109 MB | 58 MB | 5 MB | 357 MB |
+| Elenchi e file CSV completi dell'amministratore | 512 MB | 127 MB | 60 MB | 5 MB | 704 MB |
+
+- 1.668 richieste, nessun errore e nessun container fermato.
+- Per la memoria il piano attuale (4 GB) sembra bastare. La misura non dice niente sul processore: il server ne ha uno solo, il PC quattro.
+
+**Aperto**
+- Con gli elenchi e i CSV completi l'API arriva al suo limite di 512 MB: da ridurre prima che i dati diventino tanti.
+- Il server è condiviso e fragile: circa 65 modifiche insieme al sito WordPress hanno fermato per poco il suo database. Prova di carico solo in un orario concordato.
