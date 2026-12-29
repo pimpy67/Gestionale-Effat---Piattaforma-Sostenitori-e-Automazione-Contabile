@@ -58,7 +58,8 @@ describe("elenchi per periodo e in CSV (FR-REP-01)", () => {
     const totale = async (periodo: string) => (await leggi(`${elenco}?${periodo}`).expect(200)).body.totalItems;
     expect(await totale("dal=2015-03-10&al=2015-03-10")).toBe(2);
     expect(await totale("dal=2015-03-01&al=2015-03-31")).toBe(4);
-    expect(await totale("al=2015-03-10")).toBe(3);
+    // Senza data di inizio contano anche i dati più vecchi degli altri test: si guarda solo la differenza.
+    expect((await totale("al=2015-03-10")) - (await totale("al=2015-03-08"))).toBe(3);
     const file = await leggi(`${elenco}/csv?dal=2015-03-10&al=2015-03-10`).buffer().expect(200);
     expect(file.headers["content-type"]).toContain("text/csv");
     expect(file.text.trim().split("\r\n")).toHaveLength(3);
