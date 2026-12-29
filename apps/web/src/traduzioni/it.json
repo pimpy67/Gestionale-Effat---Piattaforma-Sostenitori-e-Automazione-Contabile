@@ -827,7 +827,8 @@
       "richiesta_cancellazione": "Richiesta di cancellazione dell'account",
       "email_non_consegnata": "Email non consegnata",
       "presa_in_carico_scaduta": "Voce tornata libera in “Cose da fare”",
-      "invio_bot_rifiutato": "Materiale dal bot non accettato"
+      "invio_bot_rifiutato": "Materiale dal bot non accettato",
+      "aiuto_senza_intervento": "Prove di un aiuto che non risulta pagato"
     }
   },
   "adozioni": {

@@ -3227,6 +3227,8 @@ export interface components {
             provaId?: string;
             /** @description Consegna di una voce fissa: la voce della checklist; si può omettere se è una sola */
             voceChecklistId?: string;
+            /** @description Il volontario voleva mandare le prove di un aiuto, ma non ce n'è nessuno pagato: l'amministratore riceve una segnalazione. Per un bambino si manda come aggiornamento; per una famiglia, come aiuto consegnato, l'invio è rifiutato */
+            senzaIntervento?: boolean;
         };
         EsitoInvioRisposta: {
             id: string;

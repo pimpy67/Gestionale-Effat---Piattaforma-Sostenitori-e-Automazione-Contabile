@@ -129,6 +129,11 @@ export class InvioDto {
   @IsOptional()
   @IsUUID(undefined, { message: "La voce della checklist non è valida." })
   voceChecklistId?: string;
+
+  @ApiPropertyOptional({ description: "Il volontario voleva mandare le prove di un aiuto, ma non ce n'è nessuno pagato: l'amministratore riceve una segnalazione. Per un bambino si manda come aggiornamento; per una famiglia, come aiuto consegnato, l'invio è rifiutato" })
+  @IsOptional()
+  @IsBoolean()
+  senzaIntervento?: boolean;
 }
 
 export class VolontarioBotRisposta {

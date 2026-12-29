@@ -6,12 +6,13 @@ import { type Caselle, consensiEffettivi, moduloCorrente } from "../../famiglie/
 import type { TipoInvio } from "../dominio/invii";
 
 const MASSIMO_CANDIDATI = 10; // per tipo: se sono di più il volontario scrive qualche lettera in più
-const DA_RENDICONTARE = { interventi: { some: { stato: { not: "rendicontato" as const } } } };
+export const DA_RENDICONTARE = { stato: { not: "rendicontato" as const } };
+const CON_AIUTI = { interventi: { some: DA_RENDICONTARE } };
 
 // I bambini che hanno senso per quel tipo di invio (FR-BOT-05). "tutti" allarga la ricerca.
 const BAMBINI: Record<TipoInvio, Prisma.BambinoWhereInput> = {
   richiesta_aiuto: { adozioni: { none: { stato: "attiva" } }, richieste: { none: { stato: "aperta" } } },
-  aiuto_consegnato: DA_RENDICONTARE,
+  aiuto_consegnato: CON_AIUTI,
   aggiornamento: { adozioni: { some: { stato: "attiva" } } },
 };
 
@@ -45,7 +46,7 @@ export class RepositoryBeneficiari {
       }),
       conFamiglie
         ? this.prisma.famiglia.findMany({
-            where: { codice: { not: null }, AND: [...(tutti ? [] : [DA_RENDICONTARE]), ...parole.map((p) => ({ OR: [{ codice: contiene(p) }, { villaggio: contiene(p) }, { bambini: { some: { nome: contiene(p) } } }] }))] },
+            where: { codice: { not: null }, AND: [...(tutti ? [] : [CON_AIUTI]), ...parole.map((p) => ({ OR: [{ codice: contiene(p) }, { villaggio: contiene(p) }, { bambini: { some: { nome: contiene(p) } } }] }))] },
             select: { codice: true, villaggio: true, bambini: { select: { nome: true }, orderBy: { nome: "asc" } } },
             orderBy: { codice: "asc" },
             take: MASSIMO_CANDIDATI,
@@ -71,7 +72,7 @@ export class RepositoryBeneficiari {
 
   daRendicontare(codice: string) {
     return this.prisma.intervento.findMany({
-      where: { stato: { not: "rendicontato" }, OR: [{ bambino: { codice } }, { famiglia: { codice } }] },
+      where: { ...DA_RENDICONTARE, OR: [{ bambino: { codice } }, { famiglia: { codice } }] },
       select: {
         id: true,
         stato: true,

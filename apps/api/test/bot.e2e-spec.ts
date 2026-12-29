@@ -284,6 +284,38 @@ describe("collegamento con il bot (VOL-04, FR-BOT-01…06)", () => {
     expect(JSON.stringify(await prisma.registroModifiche.findMany({ where: { record_id: { in: [si.id, no.id] } } }))).not.toContain("malaria");
   });
 
+  it("prove senza un aiuto pagato: foto nella scheda e una segnalazione (VOL-01)", async () => {
+    const b = await bambino();
+    const { id: categoriaId, nome } = await categoria();
+    const segnalate = () => prisma.segnalazione.findMany({ where: { tipo: "aiuto_senza_intervento", record_id: b.id } });
+    const dati = () => ({ chiave: chiave(), tipo: "aggiornamento", beneficiario: b.codice, categoriaId, senzaIntervento: true, file: [foto()] });
+    const primo = dati();
+    await invia(primo, [PNG]).expect(201);
+    await invia(primo, [PNG]).expect(201); // ripetuto
+    await invia(dati(), [PNG]).expect(201); // altre foto dello stesso aiuto
+    expect(await prisma.contenuto.count({ where: { bambino_id: b.id } })).toBe(2);
+    const [s, ...altre] = await segnalate();
+    expect(altre).toEqual([]);
+    expect(s!.descrizione).toContain(`(${nome}) per ${b.codice}`);
+    expect(s!.descrizione).not.toMatch(/Segreto|Grace/);
+
+    // Senza la richiesta del bot, o se un aiuto pagato c'è, non si segnala niente.
+    const c = await bambino();
+    await invia({ ...dati(), beneficiario: c.codice, senzaIntervento: undefined }, [PNG]).expect(201);
+    await aiuto({ bambino_id: c.id });
+    await invia({ ...dati(), beneficiario: c.codice }, [PNG]).expect(201);
+    expect(await prisma.segnalazione.count({ where: { record_id: c.id } })).toBe(0);
+  });
+
+  it("una famiglia senza aiuti pagati: invio rifiutato e segnalato una volta (VOL-01, FR-BOT-06)", async () => {
+    const b = await bambino();
+    const dati = { chiave: chiave(), tipo: "aiuto_consegnato", beneficiario: b.famiglia, senzaIntervento: true, file: [] };
+    expect((await invia(dati).expect(422)).body.detail).toContain("non ci sono aiuti pagati");
+    await invia(dati).expect(422);
+    const { id } = await prisma.invioBot.findUniqueOrThrow({ where: { chiave_invio: dati.chiave } });
+    expect(await prisma.segnalazione.count({ where: { record_id: id } })).toBe(1);
+  });
+
   it("un invio ripetuto, anche due volte insieme, non crea doppioni (FR-BOT-06)", async () => {
     const b = await bambino();
     const dati = { chiave: chiave(), tipo: "aggiornamento", beneficiario: b.codice, file: [foto()] };
