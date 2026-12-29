@@ -2055,6 +2055,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/scadenze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Estratto conto da importare e, per ogni scadenza, quante sono e la prima */
+        get: operations["ScadenzeController_elenca"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/salute": {
         parameters: {
             query?: never;
@@ -3347,9 +3364,9 @@ export interface components {
         };
         NumeroRisposta: {
             /** @enum {string} */
-            voce: "segnalazioni" | "richieste_senza_sostenitori" | "invii_rifiutati" | "donazioni_da_quadrare" | "donazioni_confermate" | "donazioni_dichiarate" | "cassa_sostegno" | "crediti_attivi" | "interventi_pagato" | "interventi_in_corso" | "interventi_realizzato" | "interventi_rendicontato" | "prove_mancanti" | "bambini_con_sostenitore" | "bambini_senza_sostenitore" | "famiglie_con_modulo" | "famiglie_senza_modulo" | "ospiti" | "ospiti_sostenitori" | "simpatizzanti" | "sostenitori" | "archiviati" | "senza_codice_fiscale" | "padrini_senza_bambino";
+            voce: "segnalazioni" | "richieste_senza_sostenitori" | "invii_rifiutati" | "donazioni_da_quadrare" | "donazioni_confermate" | "donazioni_dichiarate" | "cassa_sostegno" | "crediti_attivi" | "interventi_pagato" | "interventi_in_corso" | "interventi_realizzato" | "interventi_rendicontato" | "prove_mancanti" | "bambini_con_sostenitore" | "bambini_senza_sostenitore" | "famiglie_con_modulo" | "famiglie_senza_modulo" | "ospiti" | "ospiti_sostenitori" | "simpatizzanti" | "sostenitori" | "archiviati" | "senza_codice_fiscale" | "padrini_senza_bambino" | "impegni_in_attesa" | "adozioni_da_rinnovare" | "adozioni_non_rinnovate";
             /** @enum {string} */
-            gruppo: "controllo" | "donazioni" | "aiuti" | "beneficiari" | "persone";
+            gruppo: "controllo" | "donazioni" | "aiuti" | "beneficiari" | "persone" | "scadenze";
             numero: number;
             /** @description La somma degli importi; mai per il volontario */
             totaleCentesimi: number | null;
@@ -3388,6 +3405,25 @@ export interface components {
             page: number;
             pageSize: number;
             totalItems: number;
+        };
+        EstrattoAttesoRisposta: {
+            /** @example 2026-11 */
+            mese: string;
+            /** @example 2026-12-10 */
+            entro: string;
+            importato: boolean;
+            inRitardo: boolean;
+        };
+        ScadenzaRisposta: {
+            /** @enum {string} */
+            voce: "impegni_in_attesa" | "crediti_attivi" | "richieste_senza_sostenitori" | "adozioni_da_rinnovare" | "adozioni_non_rinnovate";
+            numero: number;
+            /** @description La data della prima */
+            prima: string | null;
+        };
+        ScadenzeRisposta: {
+            estratto: components["schemas"]["EstrattoAttesoRisposta"];
+            scadenze: components["schemas"]["ScadenzaRisposta"][];
         };
         StatoSalute: Record<string, never>;
     };
@@ -7282,7 +7318,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                voce: "segnalazioni" | "richieste_senza_sostenitori" | "invii_rifiutati" | "donazioni_da_quadrare" | "donazioni_confermate" | "donazioni_dichiarate" | "cassa_sostegno" | "crediti_attivi" | "interventi_pagato" | "interventi_in_corso" | "interventi_realizzato" | "interventi_rendicontato" | "prove_mancanti" | "bambini_con_sostenitore" | "bambini_senza_sostenitore" | "famiglie_con_modulo" | "famiglie_senza_modulo" | "ospiti" | "ospiti_sostenitori" | "simpatizzanti" | "sostenitori" | "archiviati" | "senza_codice_fiscale" | "padrini_senza_bambino";
+                voce: "segnalazioni" | "richieste_senza_sostenitori" | "invii_rifiutati" | "donazioni_da_quadrare" | "donazioni_confermate" | "donazioni_dichiarate" | "cassa_sostegno" | "crediti_attivi" | "interventi_pagato" | "interventi_in_corso" | "interventi_realizzato" | "interventi_rendicontato" | "prove_mancanti" | "bambini_con_sostenitore" | "bambini_senza_sostenitore" | "famiglie_con_modulo" | "famiglie_senza_modulo" | "ospiti" | "ospiti_sostenitori" | "simpatizzanti" | "sostenitori" | "archiviati" | "senza_codice_fiscale" | "padrini_senza_bambino" | "impegni_in_attesa" | "adozioni_da_rinnovare" | "adozioni_non_rinnovate";
             };
             cookie?: never;
         };
@@ -7318,7 +7354,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                voce: "segnalazioni" | "richieste_senza_sostenitori" | "invii_rifiutati" | "donazioni_da_quadrare" | "donazioni_confermate" | "donazioni_dichiarate" | "cassa_sostegno" | "crediti_attivi" | "interventi_pagato" | "interventi_in_corso" | "interventi_realizzato" | "interventi_rendicontato" | "prove_mancanti" | "bambini_con_sostenitore" | "bambini_senza_sostenitore" | "famiglie_con_modulo" | "famiglie_senza_modulo" | "ospiti" | "ospiti_sostenitori" | "simpatizzanti" | "sostenitori" | "archiviati" | "senza_codice_fiscale" | "padrini_senza_bambino";
+                voce: "segnalazioni" | "richieste_senza_sostenitori" | "invii_rifiutati" | "donazioni_da_quadrare" | "donazioni_confermate" | "donazioni_dichiarate" | "cassa_sostegno" | "crediti_attivi" | "interventi_pagato" | "interventi_in_corso" | "interventi_realizzato" | "interventi_rendicontato" | "prove_mancanti" | "bambini_con_sostenitore" | "bambini_senza_sostenitore" | "famiglie_con_modulo" | "famiglie_senza_modulo" | "ospiti" | "ospiti_sostenitori" | "simpatizzanti" | "sostenitori" | "archiviati" | "senza_codice_fiscale" | "padrini_senza_bambino" | "impegni_in_attesa" | "adozioni_da_rinnovare" | "adozioni_non_rinnovate";
             };
             cookie?: never;
         };
@@ -7337,6 +7373,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ScadenzeController_elenca: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScadenzeRisposta"];
+                };
             };
         };
     };

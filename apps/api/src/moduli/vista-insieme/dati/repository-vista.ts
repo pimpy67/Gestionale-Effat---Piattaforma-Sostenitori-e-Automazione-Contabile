@@ -3,16 +3,21 @@ import type { Prisma, StatoDonazione, StatoIntervento } from "@prisma/client";
 import { PrismaService } from "../../../comune/database/prisma.service";
 import { dopo, GIORNO } from "../../../comune/orologio/orologio";
 import { CAPITOLO_CASSA } from "../../donazioni/dati/sostegno";
+import { decadeIl } from "../../donazioni/dominio/impegni";
+import { termineRinnovo } from "../../donazioni/dominio/rinnovi";
 import { limiti, type Periodo } from "../dominio/periodo";
 
-export const GRUPPI = ["controllo", "donazioni", "aiuti", "beneficiari", "persone"] as const;
+export const GRUPPI = ["controllo", "donazioni", "aiuti", "beneficiari", "persone", "scadenze"] as const;
 export const VOCI = [
   "segnalazioni", "richieste_senza_sostenitori", "invii_rifiutati", "donazioni_da_quadrare",
   "donazioni_confermate", "donazioni_dichiarate", "cassa_sostegno", "crediti_attivi",
   "interventi_pagato", "interventi_in_corso", "interventi_realizzato", "interventi_rendicontato", "prove_mancanti",
   "bambini_con_sostenitore", "bambini_senza_sostenitore", "famiglie_con_modulo", "famiglie_senza_modulo",
   "ospiti", "ospiti_sostenitori", "simpatizzanti", "sostenitori", "archiviati", "senza_codice_fiscale", "padrini_senza_bambino",
+  "impegni_in_attesa", "adozioni_da_rinnovare", "adozioni_non_rinnovate",
 ] as const;
+// Le voci con una data da rispettare, dalla più vicina (FR-REP-01).
+export const SCADENZE = ["impegni_in_attesa", "crediti_attivi", "richieste_senza_sostenitori", "adozioni_da_rinnovare", "adozioni_non_rinnovate"] as const satisfies readonly Voce[];
 export type Voce = (typeof VOCI)[number];
 
 export interface Riga {
@@ -58,13 +63,29 @@ export class RepositoryVista {
   constructor(private readonly prisma: PrismaService) {}
 
   async numeri(filtri: Filtri, soloOperative: boolean) {
-    const fonti = Object.entries(await this.fonti(filtri)).filter(([, f]) => !soloOperative || f.operativa);
+    const fonti = Object.entries(await this.fonti(filtri)).filter(([, f]) => (soloOperative ? f.operativa : f.gruppo !== "scadenze"));
     return Promise.all(
       fonti.map(async ([voce, f]) => {
         const [numero, totaleCentesimi, su] = await Promise.all([f.conta(), f.totale?.() ?? null, f.su?.() ?? null]);
         return { voce: voce as Voce, gruppo: f.gruppo, numero, totaleCentesimi, su };
       }),
     );
+  }
+
+  // Per ogni scadenza quante sono e la data della prima.
+  async scadenze(filtri: Filtri) {
+    const fonti = await this.fonti(filtri);
+    return Promise.all(
+      SCADENZE.map(async (voce) => {
+        const [numero, [prima]] = await Promise.all([fonti[voce].conta(), fonti[voce].righe(0, 1)]);
+        return { voce, numero, prima: prima?.data ?? null };
+      }),
+    );
+  }
+
+  // C'è un estratto conto che arriva fino a quel giorno?
+  async estrattoImportato(ultimoGiorno: string): Promise<boolean> {
+    return (await this.prisma.estrattoConto.count({ where: { periodo_al: { gte: new Date(ultimoGiorno) } } })) > 0;
   }
 
   async elenco(voce: Voce, filtri: Filtri, salta: number, quante: number) {
@@ -119,6 +140,9 @@ export class RepositoryVista {
       archiviati: sostenitori({ archiviato_il: { not: null } }),
       senza_codice_fiscale: sostenitori({ archiviato_il: null, codice_fiscale: null, avente_diritto_cf: null, ...pagate }),
       padrini_senza_bambino: sostenitori({ archiviato_il: null, padrino_storico: true, ...senzaAdozione }),
+      impegni_in_attesa: { gruppo: "scadenze", ...this.impegni() },
+      adozioni_da_rinnovare: { gruppo: "scadenze", ...this.annualita("in_attesa") },
+      adozioni_non_rinnovate: { gruppo: "scadenze", ...this.annualita("non_rinnovata") },
     };
   }
 
@@ -146,6 +170,32 @@ export class RepositoryVista {
           dettaglio: unisci(...new Set(d.quote.map((q) => q.capitolo.nome))),
           data: d.pagata_il,
           importoCentesimi: d.importo_centesimi,
+        })),
+    };
+  }
+
+  // Chi ha scelto il bonifico e non ha ancora mandato la quietanza; la data è quella in cui l'impegno decade.
+  private impegni() {
+    const where = { stato: "impegno", metodo: "bonifico" } satisfies Prisma.DonazioneWhereInput;
+    return {
+      conta: () => this.prisma.donazione.count({ where }),
+      righe: async (skip: number, take: number) =>
+        (await this.prisma.donazione.findMany({ where, include: { sostenitore: true }, orderBy: [{ creato_il: "asc" }, { id: "asc" }], skip, take })).map((d) => ({ ...vuota, titolo: nome(d.sostenitore), dettaglio: d.sostenitore.email, data: decadeIl(d.creato_il), importoCentesimi: d.importo_centesimi })),
+    };
+  }
+
+  private annualita(stato: "in_attesa" | "non_rinnovata") {
+    const where = { stato, adozione: { stato: "attiva" } } satisfies Prisma.AnnualitaAdozioneWhereInput;
+    return {
+      conta: () => this.prisma.annualitaAdozione.count({ where }),
+      righe: async (skip: number, take: number) =>
+        (await this.prisma.annualitaAdozione.findMany({ where, include: { adozione: { include: { bambino: true, sostenitore: true } } }, orderBy: [{ anno: "asc" }, { id: "asc" }], skip, take })).map((a) => ({
+          tipo: "bambino" as const,
+          id: a.adozione.bambino.codice,
+          titolo: a.adozione.bambino.nome,
+          dettaglio: unisci(a.adozione.bambino.codice, nome(a.adozione.sostenitore), `anno ${a.anno}`),
+          data: termineRinnovo(a.anno),
+          importoCentesimi: a.importo_centesimi,
         })),
     };
   }

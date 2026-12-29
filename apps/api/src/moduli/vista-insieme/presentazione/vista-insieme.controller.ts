@@ -8,8 +8,8 @@ import type { Identita } from "../../../comune/sicurezza/identita";
 import { oggiInItalia } from "../../famiglie/dominio/uscita";
 import { type Filtri, RepositoryVista, type Voce, VOCI } from "../dati/repository-vista";
 import { inCsv } from "../dominio/csv";
-import { leggiPeriodo } from "../dominio/periodo";
-import { ElencoVoceDto, PaginaVoceRisposta, PeriodoDto, VistaInsiemeRisposta } from "./dto";
+import { estrattoAtteso, leggiPeriodo } from "../dominio/periodo";
+import { ElencoVoceDto, PaginaVoceRisposta, PeriodoDto, ScadenzeRisposta, VistaInsiemeRisposta } from "./dto";
 
 const MASSIMO_RIGHE_CSV = 50_000;
 
@@ -67,6 +67,29 @@ export class VistaInsiemeController {
     const periodo = leggiPeriodo(dal, al, adesso);
     if (typeof periodo === "string") throw new ErroreValidazione([{ campo: "dal", messaggio: periodo }]);
     return { periodo, adesso };
+  }
+}
+
+// Le date da rispettare in un solo punto (AMM-05 AC-09, FR-REP-01). Gli elenchi sono quelli della vista d'insieme.
+@ApiTags("vista-insieme")
+@ApiBearerAuth()
+@Controller("scadenze")
+export class ScadenzeController {
+  constructor(
+    private readonly repository: RepositoryVista,
+    private readonly orologio: Orologio,
+  ) {}
+
+  @Get()
+  @Ruoli("amministratore")
+  @ApiOperation({ summary: "Estratto conto da importare e, per ogni scadenza, quante sono e la prima" })
+  @ApiOkResponse({ type: ScadenzeRisposta })
+  async elenca(): Promise<ScadenzeRisposta> {
+    const adesso = this.orologio.adesso();
+    const oggi = oggiInItalia(adesso);
+    const { mese, ultimoGiorno, entro } = estrattoAtteso(oggi);
+    const [importato, scadenze] = await Promise.all([this.repository.estrattoImportato(ultimoGiorno), this.repository.scadenze({ adesso, periodo: { dal: oggi, al: oggi } })]);
+    return { estratto: { mese, entro, importato, inRitardo: !importato && oggi > entro }, scadenze: scadenze.map((s) => ({ ...s, prima: s.prima?.toISOString() ?? null })) };
   }
 }
 

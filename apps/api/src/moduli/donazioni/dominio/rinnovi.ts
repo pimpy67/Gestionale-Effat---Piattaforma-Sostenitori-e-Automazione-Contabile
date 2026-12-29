@@ -26,6 +26,9 @@ export function entroQuando(oggi: string): string | null {
   return oggi.slice(5, 7) >= "11" && oggi.slice(5) <= ENTRO ? "10 dicembre" : null;
 }
 
+// Il giorno da cui l'anno non pagato risulta "non rinnovata".
+export const termineRinnovo = (anno: number) => new Date(`${anno}-${TERMINE}`);
+
 // Gli anni fino a questo compreso non si aspettano più.
 export function ultimoAnnoScaduto(oggi: string): number {
   return Number(oggi.slice(0, 4)) - (oggi.slice(5) >= TERMINE ? 0 : 1);

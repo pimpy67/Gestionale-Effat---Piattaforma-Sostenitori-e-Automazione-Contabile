@@ -1,6 +1,7 @@
 import { IonButton } from "@ionic/react";
 import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import { Avviso } from "../../../componenti/Avviso";
 import { CampoTesto } from "../../../componenti/CampoTesto";
 import { Caricamento } from "../../../componenti/Caricamento";
@@ -18,7 +19,8 @@ const VISTE: readonly Vista[] = ["attiva", "nonRinnovate", "chiusa"];
 export default function Adozioni() {
   const { t } = useTranslation();
   const idVista = useId();
-  const [vista, setVista] = useState<Vista>("attiva");
+  const [parametri] = useSearchParams(); // dalle Scadenze si arriva già su quelle non rinnovate
+  const [vista, setVista] = useState<Vista>(VISTE.find((v) => v === parametri.get("vista")) ?? "attiva");
   const [pagina, setPagina] = useState(1);
   const [daChiudere, setDaChiudere] = useState<string | null>(null);
   const [chiusa, setChiusa] = useState<string | null>(null);

@@ -6240,7 +6240,10 @@
                 "sostenitori",
                 "archiviati",
                 "senza_codice_fiscale",
-                "padrini_senza_bambino"
+                "padrini_senza_bambino",
+                "impegni_in_attesa",
+                "adozioni_da_rinnovare",
+                "adozioni_non_rinnovate"
               ],
               "type": "string"
             }
@@ -6362,7 +6365,10 @@
                 "sostenitori",
                 "archiviati",
                 "senza_codice_fiscale",
-                "padrini_senza_bambino"
+                "padrini_senza_bambino",
+                "impegni_in_attesa",
+                "adozioni_da_rinnovare",
+                "adozioni_non_rinnovate"
               ],
               "type": "string"
             }
@@ -6447,6 +6453,33 @@
           }
         ],
         "summary": "Lo stesso elenco, intero, in un file CSV per Excel (AC-05, FR-REP-01)",
+        "tags": [
+          "vista-insieme"
+        ]
+      }
+    },
+    "/api/v1/scadenze": {
+      "get": {
+        "operationId": "ScadenzeController_elenca",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScadenzeRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Estratto conto da importare e, per ogni scadenza, quante sono e la prima",
         "tags": [
           "vista-insieme"
         ]
@@ -10633,7 +10666,10 @@
               "sostenitori",
               "archiviati",
               "senza_codice_fiscale",
-              "padrini_senza_bambino"
+              "padrini_senza_bambino",
+              "impegni_in_attesa",
+              "adozioni_da_rinnovare",
+              "adozioni_non_rinnovate"
             ]
           },
           "gruppo": {
@@ -10643,7 +10679,8 @@
               "donazioni",
               "aiuti",
               "beneficiari",
-              "persone"
+              "persone",
+              "scadenze"
             ]
           },
           "numero": {
@@ -10802,6 +10839,77 @@
           "page",
           "pageSize",
           "totalItems"
+        ]
+      },
+      "EstrattoAttesoRisposta": {
+        "type": "object",
+        "properties": {
+          "mese": {
+            "type": "string",
+            "example": "2026-11"
+          },
+          "entro": {
+            "type": "string",
+            "example": "2026-12-10"
+          },
+          "importato": {
+            "type": "boolean"
+          },
+          "inRitardo": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mese",
+          "entro",
+          "importato",
+          "inRitardo"
+        ]
+      },
+      "ScadenzaRisposta": {
+        "type": "object",
+        "properties": {
+          "voce": {
+            "type": "string",
+            "enum": [
+              "impegni_in_attesa",
+              "crediti_attivi",
+              "richieste_senza_sostenitori",
+              "adozioni_da_rinnovare",
+              "adozioni_non_rinnovate"
+            ]
+          },
+          "numero": {
+            "type": "number"
+          },
+          "prima": {
+            "type": "string",
+            "nullable": true,
+            "description": "La data della prima"
+          }
+        },
+        "required": [
+          "voce",
+          "numero",
+          "prima"
+        ]
+      },
+      "ScadenzeRisposta": {
+        "type": "object",
+        "properties": {
+          "estratto": {
+            "$ref": "#/components/schemas/EstrattoAttesoRisposta"
+          },
+          "scadenze": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScadenzaRisposta"
+            }
+          }
+        },
+        "required": [
+          "estratto",
+          "scadenze"
         ]
       },
       "StatoSalute": {

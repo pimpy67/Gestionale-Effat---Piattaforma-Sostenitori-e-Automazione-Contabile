@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { IsOptional, IsUUID, ValidateBy } from "class-validator";
 import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
-import { GRUPPI, VOCI } from "../dati/repository-vista";
+import { GRUPPI, SCADENZE, VOCI } from "../dati/repository-vista";
 import { eGiorno } from "../dominio/periodo";
 
 const Giorno = () => ValidateBy({ name: "giorno", validator: { validate: (v) => typeof v === "string" && eGiorno(v), defaultMessage: () => "La data deve essere un giorno, per esempio 2026-12-31." } });
@@ -45,6 +45,21 @@ export class VistaInsiemeRisposta {
   @ApiProperty() al!: string;
   @ApiProperty({ type: [NumeroRisposta] }) numeri!: NumeroRisposta[];
   @ApiProperty({ type: [InterventiTipoRisposta] }) interventiPerTipo!: InterventiTipoRisposta[];
+}
+export class EstrattoAttesoRisposta {
+  @ApiProperty({ example: "2026-11" }) mese!: string;
+  @ApiProperty({ example: "2026-12-10" }) entro!: string;
+  @ApiProperty() importato!: boolean;
+  @ApiProperty() inRitardo!: boolean;
+}
+export class ScadenzaRisposta {
+  @ApiProperty({ enum: SCADENZE }) voce!: string;
+  @ApiProperty() numero!: number;
+  @ApiProperty({ type: String, nullable: true, description: "La data della prima" }) prima!: string | null;
+}
+export class ScadenzeRisposta {
+  @ApiProperty({ type: EstrattoAttesoRisposta }) estratto!: EstrattoAttesoRisposta;
+  @ApiProperty({ type: [ScadenzaRisposta] }) scadenze!: ScadenzaRisposta[];
 }
 export class RigaVoceRisposta {
   @ApiProperty({ type: String, nullable: true, enum: ["utente", "bambino", "famiglia", "intervento", "richiesta"], description: "La scheda da aprire" }) tipo!: string | null;

@@ -851,7 +851,10 @@
       "sostenitori": "Sostenitori",
       "archiviati": "Sostenitori archiviati",
       "senza_codice_fiscale": "Donatori senza codice fiscale",
-      "padrini_senza_bambino": "Padrini storici senza bambino"
+      "padrini_senza_bambino": "Padrini storici senza bambino",
+      "impegni_in_attesa": "Bonifici promessi, senza quietanza",
+      "adozioni_da_rinnovare": "Adozioni da rinnovare",
+      "adozioni_non_rinnovate": "Adozioni non rinnovate"
     },
     "perTipo": "Aiuti per tipo",
     "tipo": "Tipo di aiuto",
@@ -870,6 +873,29 @@
       "periodo": "Dal {{dal}} al {{al}}",
       "categoria": "Solo: {{nome}}"
     }
+  },
+  "scadenze": {
+    "titolo": "Scadenze",
+    "estratto": "Estratto conto di {{mese}}",
+    "daImportare": "Da importare entro il {{entro}}.",
+    "inRitardo": "Non è ancora stato importato: andava fatto entro il {{entro}}.",
+    "importato": "Importato.",
+    "niente": "Nessuna",
+    "prima": {
+      "impegni_in_attesa": "Il primo decade il {{data}}",
+      "crediti_attivi": "Il primo scade il {{data}}",
+      "richieste_senza_sostenitori": "La prima è aperta dal {{data}}",
+      "adozioni_da_rinnovare": "Da rinnovare prima del {{data}}",
+      "adozioni_non_rinnovate": "La prima dal {{data}}"
+    },
+    "voci": {
+      "impegni_in_attesa": "Bonifici promessi, senza quietanza",
+      "crediti_attivi": "Crediti solidali in scadenza",
+      "richieste_senza_sostenitori": "Richieste senza sostenitori da troppo tempo",
+      "adozioni_da_rinnovare": "Adozioni da rinnovare",
+      "adozioni_non_rinnovate": "Adozioni non rinnovate"
+    },
+    "chiudi": "Chiudi o riaffida"
   },
   "segnalazioni": {
     "titolo": "Da controllare",
