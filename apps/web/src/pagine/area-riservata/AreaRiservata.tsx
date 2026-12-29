@@ -34,6 +34,9 @@ export default function AreaRiservata() {
         <p>{t("areaRiservata.entratoCome", { email: profilo.email })}</p>
         <p>{t("areaRiservata.ruoli", { ruoli: profilo.ruoli.map((ruolo) => t(`ruoli.${ruolo}`, { defaultValue: ruolo })).join(", ") })}</p>
         {profilo.ruoli.some((r) => r === "amministratore" || r === "volontario") && (
+          <IonButton routerLink="/amministrazione/vista-insieme">{t("vista.titolo")}</IonButton>
+        )}
+        {profilo.ruoli.some((r) => r === "amministratore" || r === "volontario") && (
           <IonButton routerLink="/amministrazione/cose-da-fare">{t("cose.titolo")}</IonButton>
         )}
         {profilo.ruoli.includes("amministratore") && (

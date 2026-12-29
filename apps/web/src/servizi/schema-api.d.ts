@@ -2004,6 +2004,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vista-insieme": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tutti i numeri; il volontario vede solo quelli operativi, senza importi (AC-01, AC-06) */
+        get: operations["VistaInsiemeController_numeri"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vista-insieme/{voce}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** L'elenco che sta dietro a un numero */
+        get: operations["VistaInsiemeController_elenco"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vista-insieme/{voce}/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lo stesso elenco, intero, in un file CSV per Excel (AC-05, FR-REP-01) */
+        get: operations["VistaInsiemeController_csv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/salute": {
         parameters: {
             query?: never;
@@ -3293,6 +3344,50 @@ export interface components {
              * @example 2027-01-06
              */
             fineIl?: string | null;
+        };
+        NumeroRisposta: {
+            /** @enum {string} */
+            voce: "segnalazioni" | "richieste_senza_sostenitori" | "invii_rifiutati" | "donazioni_da_quadrare" | "donazioni_confermate" | "donazioni_dichiarate" | "cassa_sostegno" | "crediti_attivi" | "interventi_pagato" | "interventi_in_corso" | "interventi_realizzato" | "interventi_rendicontato" | "prove_mancanti" | "bambini_con_sostenitore" | "bambini_senza_sostenitore" | "famiglie_con_modulo" | "famiglie_senza_modulo" | "ospiti" | "ospiti_sostenitori" | "simpatizzanti" | "sostenitori" | "archiviati" | "senza_codice_fiscale" | "padrini_senza_bambino";
+            /** @enum {string} */
+            gruppo: "controllo" | "donazioni" | "aiuti" | "beneficiari" | "persone";
+            numero: number;
+            /** @description La somma degli importi; mai per il volontario */
+            totaleCentesimi: number | null;
+            /** @description Il numero è una parte di questo */
+            su: number | null;
+        };
+        StatoTipoRisposta: {
+            stato: string;
+            numero: number;
+        };
+        InterventiTipoRisposta: {
+            categoriaId: string;
+            nome: string;
+            stati: components["schemas"]["StatoTipoRisposta"][];
+        };
+        VistaInsiemeRisposta: {
+            dal: string;
+            al: string;
+            numeri: components["schemas"]["NumeroRisposta"][];
+            interventiPerTipo: components["schemas"]["InterventiTipoRisposta"][];
+        };
+        RigaVoceRisposta: {
+            /**
+             * @description La scheda da aprire
+             * @enum {string|null}
+             */
+            tipo: "utente" | "bambino" | "famiglia" | "intervento" | "richiesta" | null;
+            id: string | null;
+            titolo: string;
+            dettaglio: string | null;
+            data: string | null;
+            importoCentesimi: number | null;
+        };
+        PaginaVoceRisposta: {
+            items: components["schemas"]["RigaVoceRisposta"][];
+            page: number;
+            pageSize: number;
+            totalItems: number;
         };
         StatoSalute: Record<string, never>;
     };
@@ -7140,6 +7235,102 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VistaInsiemeController_numeri: {
+        parameters: {
+            query?: {
+                /** @description Se manca, il 1° gennaio dell'anno di «al» */
+                dal?: string;
+                /** @description Compreso; se manca, oggi */
+                al?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VistaInsiemeRisposta"];
+                };
+            };
+        };
+    };
+    VistaInsiemeController_elenco: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Campo di ordinamento; con "-" davanti è decrescente */
+                sort?: string;
+                dal?: string;
+                al?: string;
+                /** @description Solo per gli aiuti: un tipo solo */
+                categoriaId?: string;
+            };
+            header?: never;
+            path: {
+                voce: "segnalazioni" | "richieste_senza_sostenitori" | "invii_rifiutati" | "donazioni_da_quadrare" | "donazioni_confermate" | "donazioni_dichiarate" | "cassa_sostegno" | "crediti_attivi" | "interventi_pagato" | "interventi_in_corso" | "interventi_realizzato" | "interventi_rendicontato" | "prove_mancanti" | "bambini_con_sostenitore" | "bambini_senza_sostenitore" | "famiglie_con_modulo" | "famiglie_senza_modulo" | "ospiti" | "ospiti_sostenitori" | "simpatizzanti" | "sostenitori" | "archiviati" | "senza_codice_fiscale" | "padrini_senza_bambino";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaVoceRisposta"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VistaInsiemeController_csv: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Campo di ordinamento; con "-" davanti è decrescente */
+                sort?: string;
+                dal?: string;
+                al?: string;
+                /** @description Solo per gli aiuti: un tipo solo */
+                categoriaId?: string;
+            };
+            header?: never;
+            path: {
+                voce: "segnalazioni" | "richieste_senza_sostenitori" | "invii_rifiutati" | "donazioni_da_quadrare" | "donazioni_confermate" | "donazioni_dichiarate" | "cassa_sostegno" | "crediti_attivi" | "interventi_pagato" | "interventi_in_corso" | "interventi_realizzato" | "interventi_rendicontato" | "prove_mancanti" | "bambini_con_sostenitore" | "bambini_senza_sostenitore" | "famiglie_con_modulo" | "famiglie_senza_modulo" | "ospiti" | "ospiti_sostenitori" | "simpatizzanti" | "sostenitori" | "archiviati" | "senza_codice_fiscale" | "padrini_senza_bambino";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
             };
             404: {
                 headers: {

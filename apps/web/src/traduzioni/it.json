@@ -810,6 +810,67 @@
     "motivo": "Motivo",
     "confermaAnnulla": "Conferma l'annullamento"
   },
+  "vista": {
+    "titolo": "Vista d'insieme",
+    "dal": "Dal",
+    "al": "Al",
+    "aggiorna": "Aggiorna",
+    "periodo": "Periodo delle donazioni",
+    "nota": "Il periodo vale per le donazioni e per il materiale del bot non accettato. Gli altri numeri sono quelli di adesso.",
+    "su": "su {{su}}",
+    "apri": "{{voce}}: {{numero}}, apri l'elenco",
+    "tuttoBene": "Niente da controllare.",
+    "gruppi": {
+      "controllo": "Da controllare",
+      "donazioni": "Donazioni",
+      "aiuti": "Aiuti",
+      "beneficiari": "Bambini e famiglie",
+      "persone": "Persone"
+    },
+    "voci": {
+      "segnalazioni": "Segnalazioni aperte",
+      "richieste_senza_sostenitori": "Richieste ferme da troppo tempo",
+      "invii_rifiutati": "Materiale dal bot non accettato",
+      "donazioni_da_quadrare": "Donazioni che non tornano",
+      "donazioni_confermate": "Donazioni confermate",
+      "donazioni_dichiarate": "Donazioni dichiarate, da confermare",
+      "cassa_sostegno": "Entrate della Cassa sostegno Effatà",
+      "crediti_attivi": "Crediti solidali attivi",
+      "interventi_pagato": "Aiuti pagati",
+      "interventi_in_corso": "Aiuti in corso",
+      "interventi_realizzato": "Aiuti realizzati",
+      "interventi_rendicontato": "Aiuti rendicontati",
+      "prove_mancanti": "Aiuti con prove mancanti",
+      "bambini_con_sostenitore": "Bambini con un sostenitore",
+      "bambini_senza_sostenitore": "Bambini senza sostenitore",
+      "famiglie_con_modulo": "Famiglie con il modulo di consenso",
+      "famiglie_senza_modulo": "Famiglie senza modulo di consenso",
+      "ospiti": "Ospiti",
+      "ospiti_sostenitori": "Ospiti diventati sostenitori",
+      "simpatizzanti": "Simpatizzanti",
+      "sostenitori": "Sostenitori",
+      "archiviati": "Sostenitori archiviati",
+      "senza_codice_fiscale": "Donatori senza codice fiscale",
+      "padrini_senza_bambino": "Padrini storici senza bambino"
+    },
+    "perTipo": "Aiuti per tipo",
+    "tipo": "Tipo di aiuto",
+    "stati": {
+      "pagato": "Pagati",
+      "in_corso": "In corso",
+      "realizzato": "Realizzati",
+      "rendicontato": "Rendicontati"
+    },
+    "elenco": {
+      "scarica": "Scarica in CSV",
+      "trovati_one": "{{count}} risultato",
+      "trovati_other": "{{count}} risultati",
+      "trovati_many": "{{count}} risultati",
+      "vuoto": "Nessun risultato.",
+      "periodo": "Dal {{dal}} al {{al}}",
+      "categoria": "Solo: {{nome}}"
+    }
+  },
   "segnalazioni": {
     "titolo": "Da controllare",
     "nessuna": "Niente da controllare.",

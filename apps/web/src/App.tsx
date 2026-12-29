@@ -15,6 +15,8 @@ import Richieste from "./pagine/amministrazione/richieste/Richieste";
 import SchedaRichiesta from "./pagine/amministrazione/richieste/SchedaRichiesta";
 import SchedaUtente from "./pagine/amministrazione/utenti/SchedaUtente";
 import Utenti from "./pagine/amministrazione/utenti/Utenti";
+import ElencoVoce from "./pagine/amministrazione/vista-insieme/ElencoVoce";
+import VistaInsieme from "./pagine/amministrazione/vista-insieme/VistaInsieme";
 import AreaRiservata from "./pagine/area-riservata/AreaRiservata";
 import Accesso from "./pagine/area-riservata/accesso/Accesso";
 import ConfermaEmail from "./pagine/area-riservata/accesso/ConfermaEmail";
@@ -105,6 +107,22 @@ export default function App() {
                 <PaginaProtetta>
                   <AreaRiservata />
                 </PaginaProtetta>
+              }
+            />
+            <Route
+              path="/amministrazione/vista-insieme"
+              element={
+                <PaginaAmministratore volontari>
+                  <VistaInsieme />
+                </PaginaAmministratore>
+              }
+            />
+            <Route
+              path="/amministrazione/vista-insieme/:voce"
+              element={
+                <PaginaAmministratore>
+                  <ElencoVoce />
+                </PaginaAmministratore>
               }
             />
             <Route

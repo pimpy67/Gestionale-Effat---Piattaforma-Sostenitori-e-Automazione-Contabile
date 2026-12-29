@@ -6159,6 +6159,299 @@
         ]
       }
     },
+    "/api/v1/vista-insieme": {
+      "get": {
+        "operationId": "VistaInsiemeController_numeri",
+        "parameters": [
+          {
+            "name": "dal",
+            "required": false,
+            "in": "query",
+            "description": "Se manca, il 1° gennaio dell'anno di «al»",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "al",
+            "required": false,
+            "in": "query",
+            "description": "Compreso; se manca, oggi",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VistaInsiemeRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tutti i numeri; il volontario vede solo quelli operativi, senza importi (AC-01, AC-06)",
+        "tags": [
+          "vista-insieme"
+        ]
+      }
+    },
+    "/api/v1/vista-insieme/{voce}": {
+      "get": {
+        "operationId": "VistaInsiemeController_elenco",
+        "parameters": [
+          {
+            "name": "voce",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "segnalazioni",
+                "richieste_senza_sostenitori",
+                "invii_rifiutati",
+                "donazioni_da_quadrare",
+                "donazioni_confermate",
+                "donazioni_dichiarate",
+                "cassa_sostegno",
+                "crediti_attivi",
+                "interventi_pagato",
+                "interventi_in_corso",
+                "interventi_realizzato",
+                "interventi_rendicontato",
+                "prove_mancanti",
+                "bambini_con_sostenitore",
+                "bambini_senza_sostenitore",
+                "famiglie_con_modulo",
+                "famiglie_senza_modulo",
+                "ospiti",
+                "ospiti_sostenitori",
+                "simpatizzanti",
+                "sostenitori",
+                "archiviati",
+                "senza_codice_fiscale",
+                "padrini_senza_bambino"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dal",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "al",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoriaId",
+            "required": false,
+            "in": "query",
+            "description": "Solo per gli aiuti: un tipo solo",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaVoceRisposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "L'elenco che sta dietro a un numero",
+        "tags": [
+          "vista-insieme"
+        ]
+      }
+    },
+    "/api/v1/vista-insieme/{voce}/csv": {
+      "get": {
+        "operationId": "VistaInsiemeController_csv",
+        "parameters": [
+          {
+            "name": "voce",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "segnalazioni",
+                "richieste_senza_sostenitori",
+                "invii_rifiutati",
+                "donazioni_da_quadrare",
+                "donazioni_confermate",
+                "donazioni_dichiarate",
+                "cassa_sostegno",
+                "crediti_attivi",
+                "interventi_pagato",
+                "interventi_in_corso",
+                "interventi_realizzato",
+                "interventi_rendicontato",
+                "prove_mancanti",
+                "bambini_con_sostenitore",
+                "bambini_senza_sostenitore",
+                "famiglie_con_modulo",
+                "famiglie_senza_modulo",
+                "ospiti",
+                "ospiti_sostenitori",
+                "simpatizzanti",
+                "sostenitori",
+                "archiviati",
+                "senza_codice_fiscale",
+                "padrini_senza_bambino"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dal",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "al",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoriaId",
+            "required": false,
+            "in": "query",
+            "description": "Solo per gli aiuti: un tipo solo",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lo stesso elenco, intero, in un file CSV per Excel (AC-05, FR-REP-01)",
+        "tags": [
+          "vista-insieme"
+        ]
+      }
+    },
     "/api/v1/salute": {
       "get": {
         "operationId": "SaluteController_controlla",
@@ -10310,6 +10603,206 @@
             "description": "L'ultimo giorno in cui si vede; null = senza fine"
           }
         }
+      },
+      "NumeroRisposta": {
+        "type": "object",
+        "properties": {
+          "voce": {
+            "type": "string",
+            "enum": [
+              "segnalazioni",
+              "richieste_senza_sostenitori",
+              "invii_rifiutati",
+              "donazioni_da_quadrare",
+              "donazioni_confermate",
+              "donazioni_dichiarate",
+              "cassa_sostegno",
+              "crediti_attivi",
+              "interventi_pagato",
+              "interventi_in_corso",
+              "interventi_realizzato",
+              "interventi_rendicontato",
+              "prove_mancanti",
+              "bambini_con_sostenitore",
+              "bambini_senza_sostenitore",
+              "famiglie_con_modulo",
+              "famiglie_senza_modulo",
+              "ospiti",
+              "ospiti_sostenitori",
+              "simpatizzanti",
+              "sostenitori",
+              "archiviati",
+              "senza_codice_fiscale",
+              "padrini_senza_bambino"
+            ]
+          },
+          "gruppo": {
+            "type": "string",
+            "enum": [
+              "controllo",
+              "donazioni",
+              "aiuti",
+              "beneficiari",
+              "persone"
+            ]
+          },
+          "numero": {
+            "type": "number"
+          },
+          "totaleCentesimi": {
+            "type": "number",
+            "nullable": true,
+            "description": "La somma degli importi; mai per il volontario"
+          },
+          "su": {
+            "type": "number",
+            "nullable": true,
+            "description": "Il numero è una parte di questo"
+          }
+        },
+        "required": [
+          "voce",
+          "gruppo",
+          "numero",
+          "totaleCentesimi",
+          "su"
+        ]
+      },
+      "StatoTipoRisposta": {
+        "type": "object",
+        "properties": {
+          "stato": {
+            "type": "string"
+          },
+          "numero": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "stato",
+          "numero"
+        ]
+      },
+      "InterventiTipoRisposta": {
+        "type": "object",
+        "properties": {
+          "categoriaId": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "stati": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatoTipoRisposta"
+            }
+          }
+        },
+        "required": [
+          "categoriaId",
+          "nome",
+          "stati"
+        ]
+      },
+      "VistaInsiemeRisposta": {
+        "type": "object",
+        "properties": {
+          "dal": {
+            "type": "string"
+          },
+          "al": {
+            "type": "string"
+          },
+          "numeri": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NumeroRisposta"
+            }
+          },
+          "interventiPerTipo": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InterventiTipoRisposta"
+            }
+          }
+        },
+        "required": [
+          "dal",
+          "al",
+          "numeri",
+          "interventiPerTipo"
+        ]
+      },
+      "RigaVoceRisposta": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "utente",
+              "bambino",
+              "famiglia",
+              "intervento",
+              "richiesta"
+            ],
+            "description": "La scheda da aprire"
+          },
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "titolo": {
+            "type": "string"
+          },
+          "dettaglio": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "type": "string",
+            "nullable": true
+          },
+          "importoCentesimi": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "tipo",
+          "id",
+          "titolo",
+          "dettaglio",
+          "data",
+          "importoCentesimi"
+        ]
+      },
+      "PaginaVoceRisposta": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RigaVoceRisposta"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "totalItems": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems"
+        ]
       },
       "StatoSalute": {
         "type": "object",
