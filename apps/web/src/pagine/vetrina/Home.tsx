@@ -1,24 +1,12 @@
-import { IonButton, IonContent, IonHeader, IonNote, IonPage, IonText, IonTitle, IonToolbar } from "@ionic/react";
-import { useEffect, useState } from "react";
+import { IonButton, IonContent, IonHeader, IonPage, IonText, IonTitle, IonToolbar } from "@ionic/react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { api } from "../../servizi/api";
 import { useSessione } from "../../sessione/ContestoSessione";
 
-type Stato = "controllo" | "ok" | "errore";
-
-// Pagina iniziale: porta alla vetrina o all'ingresso. Il controllo del server è provvisorio.
+// Pagina iniziale: porta alla vetrina o all'ingresso.
 export default function Home() {
   const { t } = useTranslation();
-  const [stato, setStato] = useState<Stato>("controllo");
   const { stato: sessione } = useSessione();
-
-  useEffect(() => {
-    api
-      .GET("/api/v1/salute")
-      .then(({ response }) => setStato(response.ok ? "ok" : "errore"))
-      .catch(() => setStato("errore"));
-  }, []);
 
   return (
     <IonPage>
@@ -66,10 +54,6 @@ export default function Home() {
             </IonButton>
           </>
         )}
-        <h2>{t("salute.titolo")}</h2>
-        <IonNote color={stato === "errore" ? "danger" : stato === "ok" ? "success" : "medium"}>
-          {t(`salute.${stato}`)}
-        </IonNote>
         <p>
           <Link to="/informativa-privacy">{t("informativa.titolo")}</Link>
         </p>

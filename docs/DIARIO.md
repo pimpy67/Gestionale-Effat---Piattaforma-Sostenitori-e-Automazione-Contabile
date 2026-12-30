@@ -1804,6 +1804,7 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Snapshot del server fatto da Andrea alle 10:37, poi etichetta v0.3.0: controlli verdi, 9 migrazioni applicate, tutti i servizi sani.
 - Controllato da fuori: pagina iniziale, app installabile e API rispondono; senza accesso i dati restano chiusi (401). Il sito WordPress funziona.
 - Il primo collegamento di GitHub al server è scaduto, il secondo è riuscito: da tenere d’occhio.
+- Tolto dalla pagina iniziale il riquadro tecnico "Collegamento con il server", che era provvisorio: andrà online con la prossima versione.
 
 **Prossimi passi**
 - Bottone "Area riservata" sul sito.

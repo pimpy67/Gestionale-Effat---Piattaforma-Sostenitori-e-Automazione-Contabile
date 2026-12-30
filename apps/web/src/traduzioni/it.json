@@ -136,12 +136,6 @@
     "linkMancante": "Il link non è completo. Aprilo di nuovo dall'email.",
     "chiediNuovo": "Chiedi un nuovo link"
   },
-  "salute": {
-    "titolo": "Collegamento con il server",
-    "controllo": "Controllo in corso…",
-    "ok": "Il server e il database rispondono.",
-    "errore": "Il server non risponde. Riprova tra poco."
-  },
   "comune": {
     "caricamento": "Caricamento in corso…",
     "erroreGenerico": "Si è verificato un problema. Riprova più tardi.",
