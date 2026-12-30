@@ -1825,3 +1825,11 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 **Prossimi passi**
 - Verificare la prima copia notturna, poi togliere i tre segreti da GitHub.
 - Ripristino completo di prova, con misura del tempo.
+
+## 30/12/2026 – Controllo della disponibilità con UptimeRobot (NFR-03)
+
+- Andrea ha creato l'account gratuito dell'associazione e due controlli ogni 5 minuti: `/api/v1/salute` (gestionale, database e coda) e `/api/v1/salute/lavori` (worker). Gli avvisi arrivano per email.
+- Il primo risulta attivo; il secondo è appena stato creato.
+
+**Prossimi passi**
+- Provare che l'email di avviso arrivi davvero.
