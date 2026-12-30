@@ -3473,7 +3473,7 @@ export interface components {
             salute?: boolean;
             /** @description Richiesta di aiuto: la categoria. Aiuto consegnato: la voce fissa consegnata, al posto di interventoId */
             categoriaId?: string;
-            /** @description Richiesta di aiuto; se manca vale il nome della categoria */
+            /** @description Richiesta di aiuto; se manca si propone dalla categoria e dal nome, es. “La scuola di Grace” */
             titolo?: string;
             /** @description Richiesta di aiuto: il testo per la vetrina, mai la diagnosi */
             storia?: string;

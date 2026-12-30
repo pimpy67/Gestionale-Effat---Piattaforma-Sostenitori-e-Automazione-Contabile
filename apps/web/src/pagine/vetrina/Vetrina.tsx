@@ -110,7 +110,7 @@ export default function Vetrina() {
             {elenco.items.map((r) => (
               <li key={r.codice}>
                 <Link to={`/vetrina/${r.codice}`}>
-                  <FotoVetrina url={link[r.fotoIds[0] ?? ""]} descrizione="" />
+                  <FotoVetrina url={link[r.fotoIds[0] ?? ""]} descrizione="" senzaFoto={r.fotoIds.length === 0} />
                   <strong>{titoloRichiesta(t, r)}</strong>
                 </Link>
                 <span>{perChi(t, r)}</span>

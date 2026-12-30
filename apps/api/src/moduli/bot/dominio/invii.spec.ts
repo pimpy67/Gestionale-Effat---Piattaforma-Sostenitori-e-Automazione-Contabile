@@ -1,6 +1,12 @@
-import { generaCodice, normalizzaCodice, NOTA_PER_FAMIGLIA, NOTA_SENZA_CONSENSO, smistaTesti } from "./invii";
+import { generaCodice, normalizzaCodice, NOTA_PER_FAMIGLIA, NOTA_SENZA_CONSENSO, smistaTesti, titoloProposto } from "./invii";
 
 const invio = { testo: " Va a scuola volentieri ", file: [{ testo: "Il primo giorno" }, {}] };
+
+it("il titolo proposto ha il nome del bambino, mai quello di una famiglia (AMM-01)", () => {
+  expect(titoloProposto("Adozione scolastica", "Grace")).toBe("La scuola di Grace");
+  expect(titoloProposto("Bicicletta", "Grace")).toBe("Bicicletta per Grace");
+  expect(titoloProposto("Casa", null)).toBe("Casa per una famiglia");
+});
 
 describe("testi di un invio del bot (FR-BOT-04, VOL-02 AC-06 e AC-07)", () => {
   it("senza informazioni sulla salute: la notizia al padrino, ogni didascalia alla sua foto", () => {

@@ -6,7 +6,7 @@ import { registraConsegna } from "../../interventi/dati/repository-consegne";
 import { aggiungiProve } from "../../interventi/dati/repository-interventi";
 import { creaBozza } from "../../richieste/dati/repository-richieste";
 import { erroreBambino, erroreCategoria } from "../../richieste/dominio/richieste";
-import { smistaTesti, type TipoInvio } from "../dominio/invii";
+import { smistaTesti, titoloProposto, type TipoInvio } from "../dominio/invii";
 import { DA_RENDICONTARE, trovaBeneficiario } from "./repository-beneficiari";
 
 type Tx = Prisma.TransactionClient;
@@ -160,13 +160,13 @@ async function salvaProve(tx: Tx, invio: Invio, beneficiario: { bambino_id?: str
 }
 
 // Una bozza da approvare, con le foto scelte per i social già in vetrina nell'ordine della storia (AMM-01).
-async function salvaRichiesta(tx: Tx, invio: Invio, chi: { id: string; bambino: boolean; stato: string; consensi: { pubblicazione: boolean } }, file: Contenuto[], autoreId: string): Promise<void> {
+async function salvaRichiesta(tx: Tx, invio: Invio, chi: { id: string; bambino: boolean; nome: string | null; stato: string; consensi: { pubblicazione: boolean } }, file: Contenuto[], autoreId: string): Promise<void> {
   const categoria = invio.categoriaId ? await tx.categoria.findUnique({ where: { id: invio.categoriaId } }) : null;
   const errore = erroreCategoria(categoria) ?? (chi.bambino ? erroreBambino(chi) : null) ?? (file.some((f) => f.tipo === "documento") ? "Le foto di una richiesta devono essere JPG o PNG." : null);
   if (errore || !categoria) return rifiuta(errore ?? "La categoria indicata non esiste.");
   if (!categoria.in_vetrina) rifiuta("Questa categoria è nascosta: non si usa per le nuove richieste.");
   const costoCentesimi = invio.costoCentesimi ?? categoria.costo_listino_centesimi ?? rifiuta("Questa categoria non ha un prezzo di listino: indica il costo.");
-  const richiesta = await creaBozza(tx, { categoriaId: categoria.id, titolo: invio.titolo?.trim() || categoria.nome, storia: invio.storia?.trim() ?? "", costoCentesimi, ...(chi.bambino ? { bambinoId: chi.id } : { famigliaId: chi.id }) }, autoreId);
+  const richiesta = await creaBozza(tx, { categoriaId: categoria.id, titolo: invio.titolo?.trim() || titoloProposto(categoria.nome, chi.nome), storia: invio.storia?.trim() ?? "", costoCentesimi, ...(chi.bambino ? { bambinoId: chi.id } : { famigliaId: chi.id }) }, autoreId);
   let ordine = 0;
   for (const f of file) {
     const contenuto_id = await crea(tx, f, autoreId);

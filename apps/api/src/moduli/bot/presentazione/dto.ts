@@ -96,7 +96,7 @@ export class InvioDto {
   @IsUUID(undefined, { message: "La categoria non è valida." })
   categoriaId?: string;
 
-  @ApiPropertyOptional({ maxLength: 150, description: "Richiesta di aiuto; se manca vale il nome della categoria" })
+  @ApiPropertyOptional({ maxLength: 150, description: "Richiesta di aiuto; se manca si propone dalla categoria e dal nome, es. “La scuola di Grace”" })
   @IsOptional()
   @IsString()
   @MaxLength(150, { message: "Il titolo può avere al massimo 150 caratteri." })

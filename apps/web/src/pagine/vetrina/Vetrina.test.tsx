@@ -81,6 +81,7 @@ describe("vetrina (SOS-03)", () => {
     const schede = within(await screen.findByRole("list", { name: "Richieste di sostegno" })).getAllByRole("listitem");
     expect(schede[0]).toHaveTextContent(/La scuola di Grace.*Grace, 7 anni.*180,00/);
     expect(schede[1]).toHaveTextContent(/Un aiuto per Joseph.*Joseph, 1 anno/);
+    expect(schede[1]!.querySelector(".senza-foto")).not.toBeNull();
     expect(schede[2]).toHaveTextContent(/Un aiuto per una famiglia.*Sostenuto ✓/);
     expect(schede[2]).not.toHaveTextContent("180,00");
     expect(screen.getByRole("link", { name: /Adotta un giorno/ })).toHaveAttribute("href", "https://calendario.effataitalia.it");

@@ -93,11 +93,11 @@ export class RepositoryBeneficiari {
 const consensi = (famiglia: { moduli_consenso: Parameters<typeof comeModulo>[0][] }): Caselle => consensiEffettivi(moduloCorrente(famiglia.moduli_consenso.map(comeModulo)));
 
 // Un bambino (BAM-) o una famiglia (FAM-), con i consensi di adesso. null se il codice non esiste.
-export async function trovaBeneficiario(tx: Prisma.TransactionClient, codice: string): Promise<{ id: string; bambino: boolean; stato: string; consensi: Caselle } | null> {
+export async function trovaBeneficiario(tx: Prisma.TransactionClient, codice: string): Promise<{ id: string; bambino: boolean; nome: string | null; stato: string; consensi: Caselle } | null> {
   if (codice.startsWith("BAM-")) {
-    const b = await tx.bambino.findUnique({ where: { codice }, select: { id: true, stato: true, famiglia: { select: { moduli_consenso: true } } } });
-    return b && { id: b.id, bambino: true, stato: b.stato, consensi: consensi(b.famiglia) };
+    const b = await tx.bambino.findUnique({ where: { codice }, select: { id: true, nome: true, stato: true, famiglia: { select: { moduli_consenso: true } } } });
+    return b && { id: b.id, bambino: true, nome: b.nome, stato: b.stato, consensi: consensi(b.famiglia) };
   }
   const f = await tx.famiglia.findUnique({ where: { codice }, select: { id: true, moduli_consenso: true } });
-  return f && { id: f.id, bambino: false, stato: "attivo", consensi: consensi(f) };
+  return f && { id: f.id, bambino: false, nome: null, stato: "attivo", consensi: consensi(f) };
 }

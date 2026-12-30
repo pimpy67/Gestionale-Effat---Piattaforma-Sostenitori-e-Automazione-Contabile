@@ -243,7 +243,7 @@ describe("collegamento con il bot (VOL-04, FR-BOT-01…06)", () => {
     const dati = { tipo: "richiesta_aiuto", beneficiario: b.codice, categoriaId: c.id, storia: "Vuole andare a scuola.", file: [foto("pubblica"), foto("pubblica"), foto()] };
     const { body } = await invia({ ...dati, chiave: chiave() }, [PNG, PNG, PNG]).expect(201);
     const bozza = await prisma.richiesta.findFirstOrThrow({ where: { bambino_id: b.id }, include: { foto: { orderBy: { ordine: "asc" } } } });
-    expect(bozza).toMatchObject({ stato: "bozza", codice: null, titolo: c.nome, storia: "Vuole andare a scuola.", costo_centesimi: 18000 });
+    expect(bozza).toMatchObject({ stato: "bozza", codice: null, titolo: `${c.nome} per ${b.nome}`, storia: "Vuole andare a scuola.", costo_centesimi: 18000 });
     const salvate = await prisma.contenuto.findMany({ where: { invio_bot_id: body.id }, orderBy: { creato_il: "asc" } });
     expect(bozza.foto.map((f) => f.contenuto_id)).toEqual(salvate.slice(0, 2).map((s) => s.id));
     expect((await chiama("get", `richieste/${bozza.id}/foto`, vera).expect(200)).body.foto).toHaveLength(2);

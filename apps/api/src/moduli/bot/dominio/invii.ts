@@ -34,6 +34,12 @@ export function smistaTesti(invio: { testo?: string; salute?: boolean; file: { t
   return { nota: avviso ? null : nota, notizia: null, didascalie: didascalie.map(() => null), avviso };
 }
 
+// Il titolo di partenza di una bozza, che l'amministratore può cambiare. Per una famiglia non c'è mai un nome (FR-VIS-01).
+export function titoloProposto(categoria: string, bambino: string | null): string {
+  if (!bambino) return `${categoria} per una famiglia`;
+  return categoria === "Adozione scolastica" ? `La scuola di ${bambino}` : `${categoria} per ${bambino}`;
+}
+
 // Codice da scrivere nel bot dopo /collega: senza lettere e cifre che si confondono (0 e O, 1 e I e L).
 const LETTERE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 export const generaCodice = () => Array.from({ length: 8 }, () => LETTERE[randomInt(LETTERE.length)]).join("");

@@ -11313,7 +11313,7 @@
           "titolo": {
             "type": "string",
             "maxLength": 150,
-            "description": "Richiesta di aiuto; se manca vale il nome della categoria"
+            "description": "Richiesta di aiuto; se manca si propone dalla categoria e dal nome, es. “La scuola di Grace”"
           },
           "storia": {
             "type": "string",
