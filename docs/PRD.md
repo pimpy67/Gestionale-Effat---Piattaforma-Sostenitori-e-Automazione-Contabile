@@ -101,8 +101,8 @@ Piattaforma Sostenitori e Automazione Contabile
 | Autori | Andrea Pavan |
 | Cliente reale | Effatà Italia ODV |
 | Contesto | Progetto ITS – 2° anno. Progetto personale che segue la metodologia della traccia “ScuolaChill”. |
-| Versione | 3.11 |
-| Data | 29/12/2026 |
+| Versione | 3.12 |
+| Data | 30/12/2026 |
 | Stato | Validato dal docente (v3.0); in sviluppo (M1) |
 
 ## Storico delle versioni
@@ -142,6 +142,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | 3.9 | 29/12/2026 | Andrea Pavan | Importazione dell’estratto conto, file del calendario solidale e file per VERIF!CO escono da M5 e diventano un **extra finale**, da sviluppare per ultimo: per un periodo l’associazione continua a mano (AMM-04, AMM-06, parte di AMM-05, cap. 17). L’amministratore conferma a mano i bonifici che vede sul conto (AMM-04 AC-10, FR-DON-02, cap. 11.1 e 13.2). Il promemoria dell’estratto conto nelle Scadenze arriva con l’importazione (FR-REP-01) |
 | 3.10 | 29/12/2026 | Andrea Pavan | Risposte di Andrea dopo M5: quando l’ultimo figlio è uscito da 10 anni si cancellano anche genitore o tutore, villaggio e modulo di consenso della famiglia (NFR-09); il limite di 3 secondi si misura su un 3G da 1,6 Mbit/s (NFR-11); chi chiede un dato di un altro riceve “non trovato” (404) invece di “vietato” (403), così non scopre che esiste (cap. 11.2, 13.2 e 14.3); nuovo indirizzo `/salute/lavori` per controllare il worker (cap. 11.1 e 16) |
 | 3.11 | 29/12/2026 | Andrea Pavan | I dati della famiglia si cancellano quando sono passati 10 anni sia dall’uscita dell’ultimo figlio sia dall’ultimo aiuto alla famiglia, e nessuna sua richiesta è in corso (NFR-09) |
+| 3.12 | 30/12/2026 | Andrea Pavan | **Porta chiusa** prima dell’apertura: finché l’amministratore non apre l’area riservata entrano solo gli amministratori e le email invitate (FR-REG-07, SOS-01 AC-09 e AC-10, FR-IMP-01, cap. 11.1). **Prova con dati reali** a porta chiusa, prima dell’apertura: foto senza persone, poi 2 o 3 famiglie con il sì della presidente e il modulo firmato (DIP-07, DIP-14, cap. 16) |
 
 Lo storico completo, con il dettaglio di ogni versione, è nell’Allegato E; la regola di gestione delle modifiche nell’Allegato A.
 
@@ -633,6 +634,8 @@ Con la v3.9 AMM-04 e AMM-06 sono un **extra finale**: si sviluppano per ultime (
 - **AC-06** · **Dato che** il link di conferma è scaduto, **Quando** lo apro, **Allora** posso richiederne uno nuovo.
 - **AC-07** · **Dato che** apro il link promozionale ricevuto dalla referente, **Quando** lascio la mia email e spunto la presa visione dell’informativa, **Allora** ricevo un link per entrare come ospite e vedo tutta la vetrina per 7 giorni, con un promemoria al 5° giorno. (FR-REG-05)
 - **AC-08** · **Dato che** sono ospite, **Quando** mi registro, **Allora** non devo prendere di nuovo visione dell’informativa (salvo una nuova versione) e ritrovo il mio carrello.
+- **AC-09** · **Dato che** l’area riservata non è ancora aperta e la mia email non è fra gli invitati, **Quando** provo a registrarmi, a entrare come ospite o ad accedere, **Allora** non entro; le pagine d’ingresso spiegano che l’area è in preparazione. (FR-REG-07)
+- **AC-10** · **Dato che** l’area non è ancora aperta e la mia email è fra gli invitati, **Quando** mi registro, **Allora** entro come se fosse aperta. (FR-REG-07)
 
 **Regole collegate.** I dati si chiedono per fasi (FR-REG-01). La pagina di accesso offre “Non hai un account? Registrati” e “Password dimenticata?”; l’accesso con Google o Apple e quello senza password per tutti sono in fase 2.
 
@@ -859,6 +862,8 @@ L’amministratore aggiunge o toglie dalla vetrina, dalla dashboard, sia le rich
 
 **FR-REG-06 · Primo amministratore** (ARC-001). Alla prima accensione, se il database non ha ancora un account amministratore e la configurazione indica l'indirizzo `ADMIN_EMAIL` con `ADMIN_NOME` e `ADMIN_COGNOME`, il sistema crea l'account amministratore con quell'email, già confermata, e manda il link per impostare la password (come “Password dimenticata”). Se un amministratore esiste già, la variabile non ha effetto. La password non passa mai dalla configurazione. **Motivazione:** su un database nuovo nessuno potrebbe accedere, e senza un amministratore non c'è chi configura permessi e volontari.
 
+**FR-REG-07 · Porta chiusa prima dell’apertura** (SOS-01, AMM-08). Il gestionale parte **chiuso**: entrano gli amministratori e le persone la cui email è nell’elenco degli invitati, qualunque sia il loro ruolo. Il controllo vale per registrazione, accesso, accesso ospite e rinnovo della sessione: chi viene tolto dall’elenco esce entro 15 minuti. A chi non è invitato la registrazione e l’ingresso come ospite danno la risposta di sempre, senza dire chi è nell’elenco, ma non creano nulla e non mandano email; le pagine d’ingresso avvisano che l’area è in preparazione. L’amministratore apre a tutti, o richiude, dalle impostazioni; ogni cambio resta nel registro. **Motivazione:** si prova il percorso vero dei contenuti sul server vero senza mostrarli a nessuno. La porta chiusa non sostituisce il consenso delle famiglie: anche a porta chiusa le foto restano sul server e nelle copie di sicurezza (FR-CON-01, DIP-07, DIP-14).
+
 **FR-SOS-02 · Vetrina e carrello solidale** (SOS-03). La vetrina è riservata agli utenti registrati e agli ospiti (FR-REG-05): richieste personali aperte e sostenute negli ultimi 30 giorni, voci fisse, card “Adotta un giorno” verso il calendario solidale. Mettere una richiesta nel carrello **non la prenota**; alla chiusura della sessione il contenuto passa nei **preferiti**, con un avviso se una richiesta salvata viene sostenuta da altri. La sessione si chiude con “Esci” oppure quando scade: in tutti e due i casi il carrello passa nei preferiti. Filtri, condivisione e comportamenti: SOS-03. **Motivazione:** il pubblico conosce già le storie dai social; la vetrina è il passo successivo per chi vuole seguire da vicino.
 
 **FR-PAG-01 · Metodi di pagamento** (SOS-04, SOS-05, SOC-01). Metodo principale: **carta**, tramite un fornitore di pagamenti esterno, con conferma immediata; i dati della carta non passano mai dal gestionale. Ultima scelta: **bonifico**, con IBAN e causale standard e caricamento della quietanza (FR-DON-01). Satispay è offerto dalla stessa pagina di Stripe, insieme alla carta, senza integrazioni in più; PayPal in fase 2.
@@ -952,6 +957,8 @@ Il tracciato di importazione di VERIF!CO non ha un campo per il conto di bilanci
 | Bambini senza aggiornamenti in “Cose da fare” | 6 mesi |
 | Scadenza della chiusura annuale | 15 febbraio |
 | Durata dell’accesso ospite e promemoria (FR-REG-05) | 7 giorni, promemoria al 5° |
+| Area riservata aperta a tutti (FR-REG-07) | No: entrano gli amministratori e gli invitati |
+| Email degli invitati a porta chiusa (FR-REG-07) | Nessuna; al massimo 50 |
 | Promemoria dell’importazione dell’estratto conto (extra finale, cap. 17.2) | Entro il giorno 10 del mese |
 | Scadenza della presa in carico in “Cose da fare” | 30 giorni |
 | Inattività dell’accesso (fase 2) | 12 mesi |
@@ -1082,14 +1089,14 @@ Le **assunzioni** sono ciò che diamo per vero senza poterlo garantire; i **vinc
 | DIP-04 | Account Anthropic intestato all’associazione, con chiavi separate per Development e Production | Inizio dello sviluppo delle modifiche al bot | Presidente / Andrea Pavan |
 | DIP-05 | Account Brevo (probabilmente già usato come relay SMTP da VERIF!CO, da verificare, Allegato F): chiave dedicata per le email del gestionale; verificare i limiti del piano | Prima del collaudo | Andrea Pavan |
 | DIP-06 | Sottodominio di effataitalia.it per il gestionale (es. gestionale.effataitalia.it) sul server Hostinger | Primo deploy | Andrea Pavan |
-| DIP-07 | Consenso dell’associazione a usare dati e foto reali nel collaudo | Prima dell’apertura (M7): il collaudo per la consegna usa dati di fantasia | Presidente |
+| DIP-07 | Consenso dell’associazione a usare dati e foto reali nel collaudo | Prima della prova con 2 o 3 famiglie reali a porta chiusa (FR-REG-07, cap. 16). Il collaudo per la consegna usa dati di fantasia | Presidente |
 | DIP-08 | Modifiche al bot social per il collegamento con il gestionale (FR-BOT-01…06 entro M4; FR-BOT-07 prima dell’apertura; FR-BOT-08 in fase 2) | Prima del collaudo della fase 1 | Andrea Pavan |
 | DIP-09 | API di Meta (Facebook, Instagram) per la pubblicazione | Già in uso nel bot: nessuna azione per il gestionale | Andrea Pavan |
 | DIP-10 | API di Anthropic (Claude) per i testi social | Già in uso nel bot | Andrea Pavan |
 | DIP-11 | Google Perspective e OpenAI Moderation (solo nel bot, per i commenti) | Nessuna azione per il gestionale | — |
 | DIP-12 | Risposta dell’assistenza VERIF!CO: tracciato per importare le anagrafiche da file; esportazione in blocco dei PDF delle ricevute; API disponibili | Tracciato anagrafiche: inizio dell’extra finale (cap. 17.2); PDF e API: prima della fase 2 | Andrea Pavan |
 | DIP-13 | Account del fornitore di pagamenti (Stripe) intestato all’associazione, con modalità di prova per il collaudo | Inizio di M3 (pagamenti) | Presidente / Andrea Pavan |
-| DIP-14 | Modulo di consenso della famiglia in italiano e inglese, con una casella per ogni scopo (bozza nell’Allegato I), confrontato con la referente e verificato dal referente privacy dell’associazione | Prima dell’apertura (M7): il collaudo usa moduli finti | Presidente / referente in Uganda |
+| DIP-14 | Modulo di consenso della famiglia in italiano e inglese, con una casella per ogni scopo (bozza nell’Allegato I), confrontato con la referente e verificato dal referente privacy dell’associazione | Prima della prova a porta chiusa per le 2 o 3 famiglie scelte; prima dell’apertura (M7) per le altre. Il collaudo usa moduli finti | Presidente / referente in Uganda |
 | DIP-15 | Progetti di VERIF!CO corrispondenti ai quattro conti (Adozioni scolastiche, Casa struttura, Aiuto famiglie in difficoltà, Cure ospedaliere), progetto e conto della gestione della casa famiglia e della Cassa sostegno, e conferma dell’assistenza che il progetto porti il movimento sul conto giusto (FR-INT-02) | Prima del collaudo della fase 1 | Amministratore |
 | DIP-16 | Esportazione da VERIF!CO delle anagrafiche dei padrini e delle donazioni, per l’importazione iniziale (AMM-09) | Prima dell’apertura (M7) | Amministratore |
 | DIP-17 | Elenchi dei bambini del primo villaggio compilati dalla referente, con i moduli di consenso delle famiglie | Prima dell’apertura (M7): il collaudo usa dati di fantasia | Referente in Uganda |
@@ -1265,7 +1272,7 @@ Le API seguono lo stile REST, rispondono in JSON su HTTPS e hanno un prefisso co
 
 | Risorsa / route | Verbi | Ruoli ammessi | Note |
 | --- | --- | --- | --- |
-| `/auth/…` (registrazione, accesso, rinnovo, uscita, password, ospite, verifica in due passaggi) | POST | Tutti | Nessuna risposta rivela se un’email è registrata (FR-SEC-01) |
+| `/auth/…` (registrazione, accesso, rinnovo, uscita, password, ospite, verifica in due passaggi) | POST | Tutti | Nessuna risposta rivela se un’email è registrata (FR-SEC-01). `GET /auth/apertura` dice solo se l’area è aperta a tutti (FR-REG-07) |
 | `/me` e `/me/…` (profilo, preferenze, dati fiscali, donazioni, sostegni, crediti, carrello, preferiti) | GET, PATCH, POST, DELETE | Ogni utente, solo sui propri dati | DELETE su preferiti e righe del carrello; `POST /me/richiesta-cancellazione` per il diritto all’oblio (SOS-09) |
 | `/sostenitori` | GET, POST, PATCH | Amministratore | Nessun DELETE: si archivia (`POST /sostenitori/{id}/archiviazione`), per la conservazione decennale dei dati fiscali (NFR-09) |
 | `/famiglie` | GET, POST, PATCH | Solo Amministratore | Nessun DELETE. Il volontario trova i bambini di una famiglia cercando il codice FAM in `/bambini` |
@@ -2045,8 +2052,9 @@ Il gestionale arriva sulla VPS Hostinger dell’associazione come insieme di con
 **Fasi di avvio.**
 1. **Sviluppo** sul computer di Andrea, con dati di fantasia (cap. 14.4).
 2. **Collaudo in Production con accesso limitato** (M6, consegna ITS): gestionale pubblicato ma riservato ad amministratori, volontari e ai collaudatori, con Stripe in modalità test; prova di ripristino, test di carico (NFR-01) e prova con i tre sostenitori sopra i 60 anni (NFR-10).
-3. **Importazione iniziale** (M7) dei padrini da VERIF!CO e del primo villaggio (FR-STO-01, DIP-16, DIP-17).
-4. **Apertura graduale:** Stripe in modalità live, link promozionale e vetrina ai primi sostenitori; poi a tutti. Il gruppo WhatsApp resta attivo durante il passaggio.
+3. **Prova a porta chiusa** (FR-REG-07): sul server vero entrano solo gli amministratori e gli invitati. Prima si provano bot e vetrina con foto senza persone; poi con 2 o 3 famiglie reali, dopo il sì della presidente (DIP-07) e con il loro modulo di consenso firmato (DIP-14).
+4. **Importazione iniziale** (M7) dei padrini da VERIF!CO e del primo villaggio (FR-STO-01, DIP-16, DIP-17).
+5. **Apertura graduale:** Stripe in modalità live, link promozionale e vetrina ai primi sostenitori; poi a tutti. Il gruppo WhatsApp resta attivo durante il passaggio.
 
 **Monitoraggio dopo il rilascio.** UptimeRobot controlla ogni 5 minuti `GET /api/v1/salute` (il servizio risponde) e `GET /api/v1/salute/lavori` (il worker è attivo) e avvisa via email (NFR-03): con il worker fermo il gestionale non può spedire email da solo; il worker segnala disco e memoria oltre l’80% e i backup non riusciti; le anomalie di dati compaiono nella vista d’insieme (NFR-17).
 
