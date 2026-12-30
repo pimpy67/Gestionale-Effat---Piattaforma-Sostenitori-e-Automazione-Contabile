@@ -2,6 +2,7 @@ import { IonButton, IonContent, IonHeader, IonPage, IonText, IonTitle, IonToolba
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useSessione } from "../../sessione/ContestoSessione";
+import { TestoChiuso, useChiuso } from "./AvvisoChiuso";
 
 // Pagina iniziale: porta alla vetrina o all'ingresso.
 export default function Home() {
@@ -44,20 +45,31 @@ export default function Home() {
             </IonButton>
           </>
         ) : (
-          <>
-            <IonButton routerLink="/accesso">{t("vetrina.accedi")}</IonButton>
-            <IonButton routerLink="/registrazione" fill="outline">
-              {t("vetrina.registrati")}
-            </IonButton>
-            <IonButton routerLink="/benvenuto" fill="clear">
-              {t("vetrina.entraOspite")}
-            </IonButton>
-          </>
+          <Ingresso />
         )}
         <p>
           <Link to="/informativa-privacy">{t("informativa.titolo")}</Link>
         </p>
       </IonContent>
     </IonPage>
+  );
+}
+
+function Ingresso() {
+  const { t } = useTranslation();
+  const chiuso = useChiuso();
+  return (
+    <>
+      {chiuso && <TestoChiuso />}
+      <IonButton routerLink="/accesso">{t("vetrina.accedi")}</IonButton>
+      <IonButton routerLink="/registrazione" fill="outline">
+        {t("vetrina.registrati")}
+      </IonButton>
+      {!chiuso && (
+        <IonButton routerLink="/benvenuto" fill="clear">
+          {t("vetrina.entraOspite")}
+        </IonButton>
+      )}
+    </>
   );
 }

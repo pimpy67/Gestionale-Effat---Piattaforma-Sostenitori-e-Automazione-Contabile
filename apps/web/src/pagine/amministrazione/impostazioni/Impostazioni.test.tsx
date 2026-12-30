@@ -88,3 +88,14 @@ it("il testo di un'email si riscrive e si rimette com'era, con la conferma", asy
   fireEvent.click(screen.getByRole("button", { name: "Conferma" }));
   expect(await screen.findByRole("button", { name: "Cambia il testo di: Conferma" })).toBeInTheDocument();
 });
+
+it("l'elenco degli invitati ha una email per riga e mostra l'errore accanto (FR-REG-07)", async () => {
+  vi.mocked(api.GET).mockResolvedValue(ok([voce("accessi.aperti", "apertura", "si_no", "no"), voce("accessi.invitati", "apertura", "elenco_email", "anna@esempio.invalid")]));
+  vi.mocked(api.PATCH).mockResolvedValue({ error: { status: 400, detail: "Controlla i dati.", errors: [{ campo: "accessi.invitati", messaggio: "Questa email non è scritta bene: luca" }] }, response: new Response(null, { status: 400 }) } as never);
+  mostra(<Impostazioni />);
+  const campo = await screen.findByLabelText("Email degli invitati");
+  fireEvent.change(campo, { target: { value: "anna@esempio.invalid\nluca" } });
+  fireEvent.click(screen.getByRole("button", { name: "Salva le impostazioni" }));
+  expect(await screen.findByText(/non è scritta bene: luca/)).toBeInTheDocument();
+  expect(api.PATCH).toHaveBeenCalledWith("/api/v1/impostazioni", { body: { valori: [{ chiave: "accessi.invitati", valore: "anna@esempio.invalid\nluca" }] } });
+});

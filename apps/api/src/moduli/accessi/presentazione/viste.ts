@@ -26,6 +26,10 @@ export function cancellaCookieRinnovo(risposta: Response): void {
 
 // ── Risposte
 
+export class AperturaRisposta {
+  @ApiProperty({ description: "false: per ora entrano solo gli amministratori e gli invitati" }) aperta!: boolean;
+}
+
 export class MessaggioRisposta {
   @ApiProperty({ example: "Controlla la tua email: ti abbiamo mandato un link." })
   messaggio: string;

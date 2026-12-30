@@ -8,6 +8,7 @@ import { RepositoryOspiti } from "../dati/repository-ospiti";
 import { RepositorySessioni, Titolare } from "../dati/repository-sessioni";
 import { RepositoryUtenti, UtenteCompleto } from "../dati/repository-utenti";
 import { DURATA_SESSIONE_BREVE, DURATA_SESSIONE_LUNGA, DURATA_TOKEN_ACCESSO, haRuoloProtetto } from "./impostazioni-accessi";
+import { PortaAccessi } from "./porta-accessi";
 import { generaToken, impronta } from "./segreti";
 
 // Quello che riceve l'app dopo un accesso o un rinnovo: il token di accesso resta nella memoria
@@ -30,10 +31,12 @@ export class ServizioSessioni {
     private readonly sessioni: RepositorySessioni,
     private readonly utenti: RepositoryUtenti,
     private readonly ospiti: RepositoryOspiti,
+    private readonly porta: PortaAccessi,
   ) {}
 
   async apriPerUtente(utente: UtenteCompleto): Promise<SessioneAperta> {
     const ruoli = utente.ruoli.map((r) => r.ruolo);
+    await this.porta.controlla(utente.email, ruoli); // ogni accesso passa di qui (FR-REG-07)
     const durata = haRuoloProtetto(ruoli) ? DURATA_SESSIONE_BREVE : DURATA_SESSIONE_LUNGA;
     const scadenza = dopo(this.orologio.adesso(), durata);
     await this.sessioni.riponiCarrello({ utenteId: utente.id }, this.orologio.adesso());
@@ -42,6 +45,7 @@ export class ServizioSessioni {
 
   // La sessione dell'ospite non va oltre i 7 giorni del suo accesso (cap. 13.1).
   async apriPerOspite(ospite: Ospite): Promise<SessioneAperta> {
+    await this.porta.controlla(ospite.email);
     const massimo = dopo(this.orologio.adesso(), DURATA_SESSIONE_LUNGA);
     const scadenza = ospite.scade_il < massimo ? ospite.scade_il : massimo;
     await this.sessioni.riponiCarrello({ ospiteId: ospite.id }, this.orologio.adesso());
@@ -92,10 +96,11 @@ export class ServizioSessioni {
     if ("utenteId" in titolare) {
       const utente = await this.utenti.trovaPerId(titolare.utenteId);
       if (!utente || utente.stato !== "attivo") return null;
-      return { id: utente.id, tipo: "utente", ruoli: utente.ruoli.map((r) => r.ruolo) };
+      const ruoli = utente.ruoli.map((r) => r.ruolo);
+      return (await this.porta.puoEntrare(utente.email, ruoli)) ? { id: utente.id, tipo: "utente", ruoli } : null;
     }
     const ospite = await this.ospiti.trovaPerId(titolare.ospiteId);
-    if (!ospite || ospite.utente_id || ospite.scade_il <= adesso) return null;
+    if (!ospite || ospite.utente_id || ospite.scade_il <= adesso || !(await this.porta.puoEntrare(ospite.email))) return null;
     return { id: ospite.id, tipo: "ospite", ruoli: ["ospite"] };
   }
 

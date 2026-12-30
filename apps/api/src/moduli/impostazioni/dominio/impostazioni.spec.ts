@@ -6,7 +6,7 @@ const con = (valori: Record<string, string>) => componiImpostazioni(new Map(Obje
 describe("impostazioni (FR-IMP-01)", () => {
   it("i valori predefiniti sono quelli del PRD e stanno insieme", () => {
     expect(PREDEFINITE).toEqual({
-      bonificoPromemoria: 7, bonificoDecadenza: 30, rinnovo: { primo: "11-01", secondo: "12-01", entro: "12-10", termine: "02-01" }, creditoMesi: 1,
+      accessiAperti: false, invitati: [], bonificoPromemoria: 7, bonificoDecadenza: 30, rinnovo: { primo: "11-01", secondo: "12-01", entro: "12-10", termine: "02-01" }, creditoMesi: 1,
       giorniSostenute: 30, giorniSenzaSostenitori: 30, ospiteDurata: 7, ospitePromemoria: 5, mesiSenzaAggiornamenti: 6, giorniPresaInCarico: 30,
       cognomeAlVolontario: false, scuolaAlSostenitore: true, storiaAlSostenitore: "riassunto", emailBozze: true,
     });
@@ -55,5 +55,19 @@ describe("impostazioni (FR-IMP-01)", () => {
     expect(riassunto(" Breve. ")).toBe("Breve.");
     expect(riassunto("Grace va a scuola. Le piace leggere e scrivere ogni giorno.", 30)).toBe("Grace va a scuola.");
     expect(riassunto("Grace va a scuola tutti i giorni a piedi", 30)).toBe("Grace va a scuola tutti i…");
+  });
+});
+
+describe("porta chiusa (FR-REG-07)", () => {
+  it("parte chiusa e senza invitati", () => {
+    expect(PREDEFINITE).toMatchObject({ accessiAperti: false, invitati: [] });
+  });
+  it("l'elenco accetta righe, virgole e maiuscole, e scarta i doppioni", () => {
+    expect(componiImpostazioni(new Map([["accessi.invitati", " Anna@esempio.invalid\nluca@esempio.invalid, anna@esempio.invalid;"]])).invitati).toEqual(["anna@esempio.invalid", "luca@esempio.invalid"]);
+  });
+  it("rifiuta un'email sbagliata e più di 50 persone", () => {
+    expect(erroreValore("accessi.invitati", "")).toBeNull();
+    expect(erroreValore("accessi.invitati", "anna@esempio.invalid luca")).toContain("luca");
+    expect(erroreValore("accessi.invitati", Array.from({ length: 51 }, (_, n) => `p${n}@esempio.invalid`).join("\n"))).toContain("50");
   });
 });

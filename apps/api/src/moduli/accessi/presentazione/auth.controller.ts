@@ -1,9 +1,10 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, Req, Res, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res, UseGuards } from "@nestjs/common";
 import { ApiAcceptedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags, ApiTooManyRequestsResponse } from "@nestjs/swagger";
 import { SkipThrottle, ThrottlerGuard } from "@nestjs/throttler";
 import type { Request, Response } from "express";
 import { IdentitaFacoltativa, Pubblica } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
+import { PortaAccessi } from "../applicazione/porta-accessi";
 import { ServizioAccessi } from "../applicazione/servizio-accessi";
 import { ServizioCambioEmail } from "../applicazione/servizio-cambio-email";
 import { ServizioPassword } from "../applicazione/servizio-password";
@@ -20,6 +21,7 @@ import {
   VerificaCodiceDto,
 } from "./dto";
 import {
+  AperturaRisposta,
   AttivazioneRisposta,
   cancellaCookieRinnovo,
   EsitoAccessoRisposta,
@@ -46,7 +48,17 @@ export class AuthController {
     private readonly password: ServizioPassword,
     private readonly sessioni: ServizioSessioni,
     private readonly cambioEmail: ServizioCambioEmail,
+    private readonly porta: PortaAccessi,
   ) {}
+
+  // La leggono le pagine d'ingresso: non deve consumare i tentativi di chi sta per accedere.
+  @Get("apertura")
+  @SkipThrottle({ ip: true, email: true })
+  @ApiOperation({ summary: "Dice se l'area riservata è aperta a tutti (FR-REG-07)" })
+  @ApiOkResponse({ type: AperturaRisposta })
+  async apertura(): Promise<AperturaRisposta> {
+    return { aperta: await this.porta.aperta() };
+  }
 
   @Post("registrazione")
   @HttpCode(HttpStatus.ACCEPTED)

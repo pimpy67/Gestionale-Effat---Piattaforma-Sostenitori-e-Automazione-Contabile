@@ -10,6 +10,7 @@ import { useInvio } from "../../servizi/useInvio";
 import { useSessione } from "../../sessione/ContestoSessione";
 import { conRitorno } from "../../sessione/ritorno";
 import { TornaDopoAccesso } from "../../sessione/TornaDopoAccesso";
+import { AvvisoChiuso } from "./AvvisoChiuso";
 
 // Il link promozionale che la referente manda a chi vuole aiutare, sempre lo stesso (FR-REG-05):
 // si lascia solo l'email, si prende visione dell'informativa e arriva un link per entrare
@@ -40,6 +41,7 @@ export default function Benvenuto() {
   return (
     <PaginaModulo titolo={t("benvenuto.titolo")}>
       <h1>{t("benvenuto.titolo")}</h1>
+      <AvvisoChiuso />
       <p>{t("benvenuto.spiegazione")}</p>
       {inviato ? (
         <>

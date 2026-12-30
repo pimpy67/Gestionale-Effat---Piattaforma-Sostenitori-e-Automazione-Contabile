@@ -158,8 +158,9 @@ export class ServizioAccessi {
   }
 
   private async completa(utente: UtenteCompleto): Promise<SessioneAperta> {
+    const sessione = await this.sessioni.apriPerUtente(utente);
     await this.utenti.registraAccesso(utente.id, this.orologio.adesso());
-    return this.sessioni.apriPerUtente(utente);
+    return sessione;
   }
 
   private tokenVerifica(utenteId: string, fase: ContenutoTokenVerifica["fase"]): Promise<string> {

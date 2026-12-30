@@ -11,6 +11,9 @@
     "^.+\\.ts$": "ts-jest"
   },
   "testTimeout": 30000,
+  "setupFilesAfterEnv": [
+    "<rootDir>/porta-aperta.ts"
+  ],
   "moduleNameMapper": {
     "^pg-boss$": "<rootDir>/pg-boss-nativo.cjs"
   }

@@ -9,6 +9,7 @@ import { RepositoryTokenMonouso } from "../dati/repository-sessioni";
 import { RepositoryUtenti, UtenteCompleto } from "../dati/repository-utenti";
 import { DURATA_CONFERMA_EMAIL, DURATA_LINK_OSPITE, ImpostazioniAccessi } from "./impostazioni-accessi";
 import * as modelli from "./modelli-email";
+import { PortaAccessi } from "./porta-accessi";
 import { generaToken, impronta, normalizzaEmail } from "./segreti";
 import { ServizioPassword } from "./servizio-password";
 import { ServizioSessioni, SessioneAperta } from "./servizio-sessioni";
@@ -37,6 +38,7 @@ export class ServizioRegistrazione {
     private readonly orologio: Orologio,
     private readonly impostazioni: ImpostazioniAccessi,
     private readonly regole: RepositoryImpostazioni,
+    private readonly porta: PortaAccessi,
   ) {}
 
   async registra(dati: DatiNuovaRegistrazione, chiama?: Identita): Promise<void> {
@@ -58,6 +60,8 @@ export class ServizioRegistrazione {
 
     const esistente = await this.utenti.trovaPerEmail(email);
     if (esistente) return this.avvisaTitolare(esistente);
+    // A porta chiusa la risposta è la stessa, ma non nasce nulla e non parte nessuna email (FR-REG-07).
+    if (!(await this.porta.puoEntrare(email))) return;
 
     const utente = await this.utenti.creaRegistrato({
       nome: dati.nome.trim(),
@@ -115,6 +119,8 @@ export class ServizioRegistrazione {
       await this.email.invia({ indirizzo: email, destinatario: { utenteId: utente.id }, ...testo });
       return;
     }
+
+    if (!(await this.porta.puoEntrare(email))) return;
 
     const versione = this.impostazioni.versioneInformativa;
     const giorni = (await this.regole.leggi()).ospiteDurata;

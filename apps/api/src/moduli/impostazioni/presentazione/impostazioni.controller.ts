@@ -13,7 +13,7 @@ export class ImpostazioneRisposta {
   @ApiProperty({ example: "bonifico.decadenza" }) chiave!: string;
   @ApiProperty({ enum: GRUPPI }) gruppo!: string;
   @ApiProperty({ enum: TIPI }) tipo!: string;
-  @ApiProperty({ type: String, example: "30", description: "Un numero, un giorno \"MM-GG\", \"si\" o \"no\", oppure una delle scelte" }) valore!: string;
+  @ApiProperty({ type: String, example: "30", description: "Un numero, un giorno \"MM-GG\", \"si\" o \"no\", oppure una delle scelte; per un elenco di email, una per riga" }) valore!: string;
   @ApiProperty({ type: String }) predefinito!: string;
   @ApiProperty({ type: Number, nullable: true }) minimo!: number | null;
   @ApiProperty({ type: Number, nullable: true }) massimo!: number | null;
@@ -22,7 +22,7 @@ export class ImpostazioneRisposta {
 
 class ValoreDto {
   @ApiProperty({ example: "bonifico.decadenza" }) @IsString() @MaxLength(100) chiave!: string;
-  @ApiProperty({ example: "45" }) @IsString() @MaxLength(100) valore!: string;
+  @ApiProperty({ example: "45" }) @IsString() @MaxLength(6000) valore!: string;
 }
 export class SalvaImpostazioniDto {
   @ApiProperty({ type: [ValoreDto] }) @IsArray() @ArrayNotEmpty() @ArrayMaxSize(50) @ValidateNested({ each: true }) @Type(() => ValoreDto) valori!: ValoreDto[];

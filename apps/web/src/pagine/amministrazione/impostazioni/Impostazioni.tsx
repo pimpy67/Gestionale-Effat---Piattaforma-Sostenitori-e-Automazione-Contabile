@@ -93,6 +93,17 @@ function Campo({ impostazione: i, valore, cambia, errore }: { impostazione: Impo
       </IonCheckbox>
     );
   }
+  if (i.tipo === "elenco_email") {
+    return (
+      <div className="campo-file">
+        <label htmlFor={id}>{nome}</label>
+        <textarea id={id} rows={4} value={valore} onChange={(e) => cambia(e.target.value)} autoCapitalize="none" spellCheck={false} aria-describedby={`${id}-aiuto`} aria-invalid={Boolean(errore)} />
+        <p id={`${id}-aiuto`} className={errore ? "errore-campo" : "nota"}>
+          {errore ?? t("impostazioni.aiutoEmail")}
+        </p>
+      </div>
+    );
+  }
   if (i.tipo === "scelta") {
     return (
       <div className="campo-file">

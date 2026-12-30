@@ -9,6 +9,7 @@ import { AutenticazioneGuard, PermessoGuard, RuoliGuard } from "../../comune/sic
 import { FontePermessi } from "../../comune/sicurezza/identita";
 import { NotificheModule } from "../notifiche/notifiche.module";
 import { ImpostazioniAccessi } from "./applicazione/impostazioni-accessi";
+import { PortaAccessi } from "./applicazione/porta-accessi";
 import { CifraturaPassword, ElencoPasswordViolate } from "./applicazione/porte";
 import { normalizzaEmail } from "./applicazione/segreti";
 import { ServizioAccessi } from "./applicazione/servizio-accessi";
@@ -63,6 +64,7 @@ function perEmail(richiesta: Record<string, unknown>): string {
     RepositorySessioni,
     RepositoryTokenMonouso,
     RepositoryOspiti,
+    PortaAccessi,
     ServizioSessioni,
     ServizioPassword,
     ServizioCambioEmail,

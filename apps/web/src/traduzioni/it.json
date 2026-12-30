@@ -124,6 +124,10 @@
     "nonPerVolontari": "Il carrello è per chi sostiene. Il tuo account è solo da volontario.",
     "nonDonatore": "Con questo account non si può donare: usa un account da sostenitore."
   },
+  "apertura": {
+    "titolo": "Stiamo preparando l'area riservata.",
+    "testo": "Per ora entra solo chi è stato invitato: usa l'email che ci hai dato. Torna a trovarci presto!"
+  },
   "benvenuto": {
     "titolo": "Scopri come aiutare",
     "spiegazione": "Lascia la tua email: ti mandiamo un link per entrare e vedere tutte le richieste di sostegno di Effatà per alcuni giorni, senza password. Per donare potrai registrarti quando vuoi.",
@@ -1173,6 +1177,7 @@
     "titolo": "Impostazioni",
     "spiega": "Qui cambi giorni, scadenze e visibilità senza interventi tecnici. Ogni modifica vale subito e resta registrata con chi l'ha fatta.",
     "gruppi": {
+      "apertura": "Chi può entrare",
       "bonifici": "Bonifici",
       "rinnovi": "Rinnovo delle adozioni",
       "crediti": "Credito solidale",
@@ -1183,6 +1188,7 @@
       "avvisi": "Avvisi agli amministratori"
     },
     "note": {
+      "apertura": "Finché non apri a tutti entrano solo gli amministratori e le email qui sotto, anche se una persona ha già un account. Chi togli dall'elenco esce entro 15 minuti. Il gestionale non manda l'invito: scrivi tu alla persona di registrarsi con quella email.",
       "bonifici": "Vale anche per i bonifici già in attesa, a cui abbiamo scritto la scadenza di prima: accorciala con prudenza.",
       "crediti": "Vale per i crediti nuovi. Quelli già dati tengono la loro scadenza.",
       "ospiti": "Vale per chi entra da adesso.",
@@ -1205,6 +1211,8 @@
       "volontario_cognome": "I volontari vedono il cognome del bambino",
       "sostenitore_scuola": "Il sostenitore vede scuola e classe",
       "sostenitore_storia": "Il sostenitore vede la storia del bambino",
+      "accessi_aperti": "Area riservata aperta a tutti",
+      "accessi_invitati": "Email degli invitati",
       "avvisi_bozze": "Ogni mattina un'email con le richieste da approvare"
     },
     "scelte": {
@@ -1213,6 +1221,7 @@
       "completa": "Tutta"
     },
     "aiutoNumero": "Da {{minimo}} a {{massimo}}. Valore iniziale: {{iniziale}}.",
+    "aiutoEmail": "Una per riga, al massimo 50.",
     "aiutoGiorno": "Giorno e mese. Valore iniziale: {{iniziale}}.",
     "salva": "Salva le impostazioni",
     "salvate": "Impostazioni salvate."

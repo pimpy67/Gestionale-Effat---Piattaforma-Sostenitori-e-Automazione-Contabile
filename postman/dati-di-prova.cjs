@@ -20,6 +20,7 @@ async function main() {
   const db = app.get(PrismaService);
   try {
     if ((await db.utente.count()) > 0) throw new Error("Il database contiene già degli utenti: serve un database vuoto.");
+    await db.impostazione.create({ data: { chiave: "accessi.aperti", valore: "si" } }); // le persone finte devono poter entrare (FR-REG-07)
     const oggi = new Date();
     const utente = (nome, ruolo, permessi = []) =>
       db.utente.create({ data: { nome, cognome: "Postman", email: `${nome.toLowerCase()}@esempio.invalid`, email_confermata_il: oggi, hash_password: "!non-impostata", ruoli: { create: { ruolo } }, permessi: { create: permessi.map((azione) => ({ azione })) } } });

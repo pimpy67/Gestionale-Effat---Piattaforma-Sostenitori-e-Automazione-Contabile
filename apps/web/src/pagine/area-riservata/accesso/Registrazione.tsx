@@ -8,6 +8,7 @@ import { PaginaModulo } from "../../../componenti/PaginaModulo";
 import { api } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
 import { useSessione } from "../../../sessione/ContestoSessione";
+import { AvvisoChiuso } from "../../vetrina/AvvisoChiuso";
 
 // Registrazione libera (SOS-01, FR-REG-01): solo identità, email e password; la presa visione
 // dell'informativa e il consenso alla newsletter sono caselle separate e non preselezionate.
@@ -63,6 +64,7 @@ export default function Registrazione() {
     <PaginaModulo titolo={t("registrazione.titolo")}>
       <form onSubmit={inviaModulo} noValidate>
         <h1>{t("registrazione.titolo")}</h1>
+        <AvvisoChiuso />
         {ospite && <p>{t("registrazione.daOspite")}</p>}
         {errore && <Avviso tipo="errore">{errore}</Avviso>}
         <CampoTesto etichetta={t("campi.nome")} valore={nome} cambia={setNome} errore={campi.nome} autocomplete="given-name" name="nome" />

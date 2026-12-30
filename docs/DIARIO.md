@@ -1841,3 +1841,12 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - In vetrina, dove manca il consenso, c'è un cuore al posto del riquadro grigio.
 - Test: 1264 unitari e 187 del sito; e2e di bot, richieste e vetrina 32 su 32.
 - Informativa del sito confrontata con la bozza del gestionale: servono due testi separati. Punti da aggiungere e decisioni sono nel quaderno, scheda "Privacy" (DIP-14).
+
+## 30/12/2026 – PRD v3.12: porta chiusa prima dell'apertura (FR-REG-07)
+
+- Andrea vuole provare il percorso vero (bot, vetrina, contenuti) sul gestionale online prima di aprirlo. Fino a ieri chiunque poteva registrarsi o entrare come ospite.
+- Il gestionale ora parte chiuso: entrano gli amministratori e le email invitate, da Impostazioni → Chi può entrare. Il controllo sta dove si aprono e si rinnovano le sessioni, quindi vale per ogni ingresso.
+- Chi non è invitato riceve la risposta di sempre, ma non nasce nessun account e non parte nessuna email.
+- Prova con dati reali: prima foto senza persone, poi 2 o 3 famiglie con il sì della presidente (DIP-07) e il modulo firmato (DIP-14).
+- Grafica: tre proposte da confrontare nella vetrina di prova. Si aspetta la scelta di Andrea.
+- Prossimi passi: pubblicare la porta chiusa, bottone "Area riservata" sul sito, bot di prova collegato al gestionale online.

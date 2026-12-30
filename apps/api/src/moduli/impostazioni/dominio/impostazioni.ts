@@ -1,7 +1,7 @@
 // Le impostazioni che l'amministratore cambia da sé (AMM-08, FR-IMP-01), con i valori predefiniti e i limiti.
 // Tutti i valori viaggiano come testo: "30", "11-01" (mese-giorno), "si", "riassunto".
-export const GRUPPI = ["bonifici", "rinnovi", "crediti", "vetrina", "ospiti", "volontari", "visibilita", "avvisi"] as const;
-export const TIPI = ["numero", "giorno", "si_no", "scelta"] as const;
+export const GRUPPI = ["apertura", "bonifici", "rinnovi", "crediti", "vetrina", "ospiti", "volontari", "visibilita", "avvisi"] as const;
+export const TIPI = ["numero", "giorno", "si_no", "scelta", "elenco_email"] as const;
 
 interface Definizione {
   chiave: string;
@@ -16,6 +16,8 @@ interface Definizione {
 // Dati sanitari, moduli di consenso, cognome e luogo di residenza per il sostenitore non sono qui:
 // restano protetti, e una chiave che non è in elenco viene rifiutata (AMM-08 AC-02, FR-RUO-04).
 export const DEFINIZIONI = [
+  { chiave: "accessi.aperti", gruppo: "apertura", tipo: "si_no", predefinito: "no" }, // si parte a porta chiusa (FR-REG-07)
+  { chiave: "accessi.invitati", gruppo: "apertura", tipo: "elenco_email", predefinito: "" },
   { chiave: "bonifico.promemoria", gruppo: "bonifici", tipo: "numero", predefinito: "7", minimo: 1, massimo: 90 },
   { chiave: "bonifico.decadenza", gruppo: "bonifici", tipo: "numero", predefinito: "30", minimo: 3, massimo: 180 },
   { chiave: "rinnovo.primo_promemoria", gruppo: "rinnovi", tipo: "giorno", predefinito: "11-01" },
@@ -54,6 +56,8 @@ export function componiImpostazioni(scelte: ReadonlyMap<string, string>) {
   };
   const numero = (chiave: Chiave) => Number(testo(chiave));
   return {
+    accessiAperti: testo("accessi.aperti") === "si",
+    invitati: elencoEmail(testo("accessi.invitati")),
     bonificoPromemoria: numero("bonifico.promemoria"),
     bonificoDecadenza: numero("bonifico.decadenza"),
     rinnovo: { primo: testo("rinnovo.primo_promemoria"), secondo: testo("rinnovo.secondo_promemoria"), entro: testo("rinnovo.entro"), termine: testo("rinnovo.termine") } satisfies DateRinnovo as DateRinnovo,
@@ -73,6 +77,12 @@ export function componiImpostazioni(scelte: ReadonlyMap<string, string>) {
 export type Impostazioni = ReturnType<typeof componiImpostazioni>;
 export const PREDEFINITE: Impostazioni = componiImpostazioni(new Map());
 
+const MASSIMO_INVITATI = 50;
+// Una email per riga; vanno bene anche virgole, punti e virgola e spazi.
+function elencoEmail(valore: string): string[] {
+  return [...new Set(valore.toLowerCase().split(/[\s,;]+/).filter(Boolean))];
+}
+
 // Il 29 febbraio non c'è tutti gli anni: non si può scegliere.
 const giornoValido = (valore: string) => /^\d{2}-\d{2}$/.test(valore) && new Date(`2027-${valore}T00:00:00Z`).toJSON()?.slice(5, 10) === valore;
 
@@ -84,6 +94,12 @@ export function erroreValore(chiave: string, valore: string): string | null {
     return /^\d{1,4}$/.test(valore) && n >= d.minimo! && n <= d.massimo! ? null : `Scrivi un numero intero da ${d.minimo} a ${d.massimo}.`;
   }
   if (d.tipo === "giorno") return giornoValido(valore) ? null : "Scrivi un giorno e un mese, per esempio 01/11.";
+  if (d.tipo === "elenco_email") {
+    const email = elencoEmail(valore);
+    const errata = email.find((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+    if (errata) return `Questa email non è scritta bene: ${errata.slice(0, 100)}`;
+    return email.length <= MASSIMO_INVITATI ? null : `Puoi invitare al massimo ${MASSIMO_INVITATI} persone.`;
+  }
   return (d.tipo === "si_no" ? ["si", "no"] : d.scelte!).includes(valore) ? null : "Scegli una delle opzioni.";
 }
 

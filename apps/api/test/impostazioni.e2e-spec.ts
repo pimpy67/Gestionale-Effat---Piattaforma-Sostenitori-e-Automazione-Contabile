@@ -39,7 +39,8 @@ describe("impostazioni (AMM-08, FR-IMP-01)", () => {
     await app.init();
     http = app.getHttpServer();
     prisma = app.get(PrismaService);
-    [admin, volontario, mario] = [await persona("amministratore"), await persona("volontario"), await persona("sostenitore")];
+    [admin, volontario, mario] = [await persona("amministratore"), await persona("volontario"), await persona("sostenitore")]; // entrano prima di richiudere la porta
+    await pulisci();
   });
   afterEach(pulisci);
   afterAll(() => app?.close());
