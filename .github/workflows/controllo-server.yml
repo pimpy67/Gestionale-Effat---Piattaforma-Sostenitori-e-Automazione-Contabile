@@ -1,5 +1,5 @@
 # Controllo della configurazione del server (PRD cap. 16), avviato a mano da Actions > Controllo server.
-# "controlla" è in sola lettura; "aggiungi" crea CHIAVE_LINK_FIRMATI solo se manca; "accessi", in sola lettura, dice quando il server è stato spento e se qualcuno è entrato. Il risultato è pubblico come la repository: contiene i nomi delle voci, mai i valori né gli indirizzi.
+# "controlla" è in sola lettura; "aggiungi" crea CHIAVE_LINK_FIRMATI solo se manca; "accessi", in sola lettura, dice quando il server è stato spento e se qualcuno è entrato; "accendi-copie" porta sul server i segreti COPIE_* di GitHub, fa la prima copia e la rilegge. Il risultato è pubblico come la repository: contiene i nomi delle voci, mai i valori né gli indirizzi.
 name: Controllo server
 
 on:
@@ -8,7 +8,7 @@ on:
       azione:
         description: Che cosa fare
         type: choice
-        options: [controlla, aggiungi, accessi]
+        options: [controlla, aggiungi, accessi, accendi-copie]
         default: controlla
 
 permissions:
@@ -23,7 +23,7 @@ jobs:
     name: Controllo
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - name: Voci di configurazione
@@ -33,8 +33,15 @@ jobs:
           SERVER: deploy@${{ vars.SERVER_INDIRIZZO }}
           CARTELLA: ${{ vars.SERVER_CARTELLA }}
           AZIONE: ${{ inputs.azione }}
+          COPIE_DESTINAZIONE: ${{ vars.COPIE_DESTINAZIONE }}
+          COPIE_PASSWORD: ${{ inputs.azione == 'accendi-copie' && secrets.COPIE_PASSWORD || '' }}
+          COPIE_CHIAVE_ID: ${{ inputs.azione == 'accendi-copie' && secrets.COPIE_CHIAVE_ID || '' }}
+          COPIE_CHIAVE: ${{ inputs.azione == 'accendi-copie' && secrets.COPIE_CHIAVE || '' }}
         run: |
           install -d -m 700 ~/.ssh
           (umask 077; printf '%s\n' "$CHIAVE" > ~/.ssh/id_ed25519; printf '%s\n' "$IMPRONTA" > ~/.ssh/known_hosts)
-          script=configurazione-server.sh; [ "$AZIONE" = accessi ] && script=accessi-server.sh
-          ssh -o BatchMode=yes -o ConnectTimeout=20 "$SERVER" "CARTELLA='$CARTELLA' bash -s '$AZIONE'" < "rilascio/$script"
+          case "$AZIONE" in accessi) script=accessi-server.sh ;; accendi-copie) script=copie-server.sh ;; *) script=configurazione-server.sh ;; esac
+          { # i segreti passano dallo standard input, mai dalla riga di comando
+            if [ "$AZIONE" = accendi-copie ]; then for v in COPIE_DESTINAZIONE COPIE_PASSWORD COPIE_CHIAVE_ID COPIE_CHIAVE; do printf "%s=%q\n" "$v" "${!v}"; done; fi
+            cat "rilascio/$script"
+          } | ssh -o BatchMode=yes -o ConnectTimeout=20 "$SERVER" "CARTELLA='$CARTELLA' bash -s '$AZIONE'"

@@ -1809,3 +1809,10 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 **Prossimi passi**
 - Bottone "Area riservata" sul sito.
 - Copie di sicurezza esterne prima di inserire dati veri.
+
+## 30/12/2026 – Copie di sicurezza esterne: spazio creato, chiavi da mettere (NFR-04)
+
+- Pubblicata anche la 0.3.1, con la pagina iniziale pulita.
+- Spazio Backblaze creato da Andrea nella regione europea (EU Central): privato, cifrato, senza blocco degli oggetti, con la sola ultima versione dei file. Le 30 copie le conserva il gestionale.
+- Il flusso "Controllo server" ha la nuova scelta "accendi-copie": porta sul server i segreti di GitHub, fa subito una copia e la rilegge. Se qualcosa non va rimette la configurazione di prima.
+- Provato sul PC con uno spazio finto: chiave sbagliata, password sbagliata, valori giusti e ripetizione.
