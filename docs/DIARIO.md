@@ -1781,8 +1781,8 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Mancano le voci delle copie di sicurezza esterne (COPIE_*), l'IBAN, Stripe e l'email dello sviluppatore: quelle funzioni restano spente.
 - Il flusso ora ha anche la scelta "aggiungi": usata il 30/12, CHIAVE_LINK_FIRMATI è sul server. Un secondo controllo lo conferma.
 
-**Aperto**
-- Chi ha chiesto lo spegnimento del 29/12: da sapere prima del rilascio.
+**Chiarito**
+- Lo spegnimento del 29/12 era di Andrea. Il controllo in sola lettura (scelta "accessi") non mostra accessi con terminale dalla rete dopo il 24/12.
 
 **Errore 500 sui pagamenti a server carico: trovato e corretto (NFR-01)**
 - Prisma annullava ogni operazione più lunga di 5 secondi. Riprodotto con un database molto rallentato: "5202 ms passed".
@@ -1798,3 +1798,13 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Con `DATI_SOSTENITORI=no` il bot non chiede più nome, provincia ed email e non manda ringraziamenti. Per ora resta acceso come prima: si spegne prima dell'apertura (M7).
 - Resta da fare con i dati veri, in M7: portare nel gestionale gli indizi già raccolti e cancellarli dal bot.
 - Test del bot: 171 su 171. Gestionale: 1263 unitari e 218 e2e.
+
+## 30/12/2026 – Pubblicata la versione 0.3.0 (cap. 16)
+
+- Snapshot del server fatto da Andrea alle 10:37, poi etichetta v0.3.0: controlli verdi, 9 migrazioni applicate, tutti i servizi sani.
+- Controllato da fuori: pagina iniziale, app installabile e API rispondono; senza accesso i dati restano chiusi (401). Il sito WordPress funziona.
+- Il primo collegamento di GitHub al server è scaduto, il secondo è riuscito: da tenere d’occhio.
+
+**Prossimi passi**
+- Bottone "Area riservata" sul sito.
+- Copie di sicurezza esterne prima di inserire dati veri.
