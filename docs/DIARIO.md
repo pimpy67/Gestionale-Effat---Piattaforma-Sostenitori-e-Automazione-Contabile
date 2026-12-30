@@ -1833,3 +1833,11 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 
 **Prossimi passi**
 - Provare che l'email di avviso arrivi davvero.
+
+## 30/12/2026 – Dal bot alla vetrina, provato con dati finti (AMM-01, SOS-03, FR-CON-01)
+
+- Giro completo sul PC con il codice del bot e disegni al posto delle foto: bozza, approvazione, vetrina. La foto riservata non esce; senza consenso si vedono solo nome, età e costo.
+- La bozza che arriva dal bot ha un titolo proposto, per esempio "La scuola di Grace". Per una famiglia non c'è mai un nome.
+- In vetrina, dove manca il consenso, c'è un cuore al posto del riquadro grigio.
+- Test: 1264 unitari e 187 del sito; e2e di bot, richieste e vetrina 32 su 32.
+- Informativa del sito confrontata con la bozza del gestionale: servono due testi separati. Punti da aggiungere e decisioni sono nel quaderno, scheda "Privacy" (DIP-14).
