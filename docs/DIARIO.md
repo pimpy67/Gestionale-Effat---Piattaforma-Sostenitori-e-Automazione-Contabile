@@ -1816,3 +1816,12 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Spazio Backblaze creato da Andrea nella regione europea (EU Central): privato, cifrato, senza blocco degli oggetti, con la sola ultima versione dei file. Le 30 copie le conserva il gestionale.
 - Il flusso "Controllo server" ha la nuova scelta "accendi-copie": porta sul server i segreti di GitHub, fa subito una copia e la rilegge. Se qualcosa non va rimette la configurazione di prima.
 - Provato sul PC con uno spazio finto: chiave sbagliata, password sbagliata, valori giusti e ripetizione.
+
+**Copie accese (30/12/2026, 17:55)**
+- Andrea ha creato la chiave limitata allo spazio e ha messo i tre segreti in GitHub; password e chiave sono nel gestore di password.
+- Prima copia riuscita e riletta: database leggibile, 51 tabelle. Sul server non c'erano ancora file caricati, quindi la rilettura dei file è provata solo sul PC.
+- Dopo l'accensione gestionale e sito rispondono. La copia parte ogni notte all'1:30.
+
+**Prossimi passi**
+- Verificare la prima copia notturna, poi togliere i tre segreti da GitHub.
+- Ripristino completo di prova, con misura del tempo.
