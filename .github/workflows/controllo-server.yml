@@ -1,5 +1,5 @@
 # Controllo della configurazione del server (PRD cap. 16), avviato a mano da Actions > Controllo server.
-# "controlla" è in sola lettura; "aggiungi" crea CHIAVE_LINK_FIRMATI solo se manca. Il risultato è pubblico come la repository: contiene i nomi delle voci, mai i valori.
+# "controlla" è in sola lettura; "aggiungi" crea CHIAVE_LINK_FIRMATI solo se manca; "accessi", in sola lettura, dice quando il server è stato spento e se qualcuno è entrato. Il risultato è pubblico come la repository: contiene i nomi delle voci, mai i valori né gli indirizzi.
 name: Controllo server
 
 on:
@@ -8,7 +8,7 @@ on:
       azione:
         description: Che cosa fare
         type: choice
-        options: [controlla, aggiungi]
+        options: [controlla, aggiungi, accessi]
         default: controlla
 
 permissions:
@@ -36,4 +36,5 @@ jobs:
         run: |
           install -d -m 700 ~/.ssh
           (umask 077; printf '%s\n' "$CHIAVE" > ~/.ssh/id_ed25519; printf '%s\n' "$IMPRONTA" > ~/.ssh/known_hosts)
-          ssh -o BatchMode=yes -o ConnectTimeout=20 "$SERVER" "CARTELLA='$CARTELLA' bash -s '$AZIONE'" < rilascio/configurazione-server.sh
+          script=configurazione-server.sh; [ "$AZIONE" = accessi ] && script=accessi-server.sh
+          ssh -o BatchMode=yes -o ConnectTimeout=20 "$SERVER" "CARTELLA='$CARTELLA' bash -s '$AZIONE'" < "rilascio/$script"
