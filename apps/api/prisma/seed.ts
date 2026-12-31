@@ -17,7 +17,7 @@ async function main() {
     return;
   }
 
-  // Capitoli di imputazione (FR-INT-02, FR-INT-05, FR-INT-07)
+  // Capitoli di imputazione (FR-INT-02, FR-INT-05, FR-INT-07): li crea già la migrazione, qui si aggiunge l'obiettivo.
   const [adozioni, struttura, famiglie, cure, gestioneCasa, cassa] = await Promise.all(
     [
       { nome: "Adozioni scolastiche", id_progetto_verifico: "215.020.01", obiettivo_annuale_centesimi: euro(150000) },
@@ -26,7 +26,7 @@ async function main() {
       { nome: "Cure ospedaliere", id_progetto_verifico: "215.020.04" },
       { nome: "Gestione casa famiglia Effatà" }, // progetto e conto da definire (Allegato F)
       { nome: "Cassa sostegno Effatà" }, // progetto e conto da definire (Allegato F)
-    ].map((data) => prisma.capitolo.create({ data })),
+    ].map((data) => prisma.capitolo.upsert({ where: { nome: data.nome }, create: data, update: data })),
   );
 
   // Categorie e checklist (FR-CAT-01, FR-INT-03)

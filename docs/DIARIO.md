@@ -1864,3 +1864,9 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 **Prossimi passi**
 - Andrea toglie da GitHub i tre segreti delle copie.
 - Bot di prova collegato al gestionale online, con foto senza persone.
+
+**Bot di prova collegato al gestionale online**
+- Il gestionale accetta il codice del bot di prova e l'account Telegram di Andrea è collegato come amministratore.
+- Online non c'era nessuna categoria e non si poteva crearne: ogni categoria vuole un capitolo, e i capitoli li creavano solo i dati finti dello sviluppo.
+- Ora i sei capitoli del PRD (FR-INT-02) nascono con l'aggiornamento del database. Uno che esiste già resta com'è. E2e 225 su 225, su database nuovi.
+- Le categorie e i loro prezzi li inserisce Andrea.

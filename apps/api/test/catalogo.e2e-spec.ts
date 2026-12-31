@@ -147,6 +147,14 @@ describe("catalogo: categorie e checklist (PRD FR-CAT-01, FR-INT-03, FR-INT-04, 
     await request(http).get("/api/v1/capitoli").expect(401);
   });
 
+  it("un'installazione nuova ha già i sei capitoli del PRD (FR-INT-02)", async () => {
+    const { body } = await request(http).get("/api/v1/capitoli").set("Authorization", admin()).expect(200);
+    const nomi = body.map((c: { nome: string }) => c.nome);
+    expect(nomi).toEqual(
+      expect.arrayContaining(["Adozioni scolastiche", "Casa struttura", "Aiuto famiglie in difficoltà", "Cure ospedaliere", "Gestione casa famiglia Effatà", "Cassa sostegno Effatà"]),
+    );
+  });
+
   it("un capitolo che non esiste è rifiutato", async () => {
     await request(http)
       .post("/api/v1/categorie")
