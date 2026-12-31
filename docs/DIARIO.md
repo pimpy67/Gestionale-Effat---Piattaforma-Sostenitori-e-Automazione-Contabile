@@ -1858,6 +1858,9 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Online: `/auth/apertura` risponde "chiusa", la pagina iniziale lo spiega, gestionale, worker e sito rispondono.
 - Ora i collegamenti al server fanno cinque tentativi. Nel "Controllo server" c'è la scelta "copie", in sola lettura, che elenca le copie esterne.
 
+- La copia notturna è partita da sola all'1:30: nell'archivio esterno ci sono due copie (NFR-04).
+- Sul sito effataitalia.it c'è la voce di menu "Area riservata", che porta al gestionale. Dai 1366 pixel in su il menu resta su una riga; sotto, qualche voce va a capo.
+
 **Prossimi passi**
-- Vedere se è partita la copia dell'1:30, poi togliere da GitHub i tre segreti delle copie.
-- Bottone "Area riservata" sul sito, poi bot di prova collegato al gestionale online.
+- Andrea toglie da GitHub i tre segreti delle copie.
+- Bot di prova collegato al gestionale online, con foto senza persone.
