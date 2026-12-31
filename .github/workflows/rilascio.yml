@@ -94,6 +94,7 @@ jobs:
         run: |
           install -d -m 700 ~/.ssh
           (umask 077; printf '%s\n' "$CHIAVE" > ~/.ssh/id_ed25519; printf '%s\n' "$IMPRONTA" > ~/.ssh/known_hosts)
+          printf 'ConnectTimeout 20\nConnectionAttempts 5\n' > ~/.ssh/config # il 31/12/2026 un solo tentativo non è bastato
       - name: File della versione
         run: |
           ssh "$SERVER" "mkdir -p '$CARTELLA/versioni/$NUMERO'"

@@ -1850,3 +1850,14 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Prova con dati reali: prima foto senza persone, poi 2 o 3 famiglie con il sì della presidente (DIP-07) e il modulo firmato (DIP-14).
 - Grafica: tre proposte da confrontare nella vetrina di prova. Si aspetta la scelta di Andrea.
 - Prossimi passi: pubblicare la porta chiusa, bottone "Area riservata" sul sito, bot di prova collegato al gestionale online.
+
+## 31/12/2026 – Pubblicata la 0.4.0: gestionale online a porta chiusa (FR-REG-07)
+
+- Prima dell'invio ripetuta l'accessibilità, 4 su 4. Su GitHub tutti i controlli verdi.
+- Il primo aggiornamento del server non è partito: GitHub non è riuscito a collegarsi. Il server non era stato toccato e la 0.3.1 ha continuato a funzionare. Ripetuto l'ultimo passaggio, è andato a buon fine.
+- Online: `/auth/apertura` risponde "chiusa", la pagina iniziale lo spiega, gestionale, worker e sito rispondono.
+- Ora i collegamenti al server fanno cinque tentativi. Nel "Controllo server" c'è la scelta "copie", in sola lettura, che elenca le copie esterne.
+
+**Prossimi passi**
+- Vedere se è partita la copia dell'1:30, poi togliere da GitHub i tre segreti delle copie.
+- Bottone "Area riservata" sul sito, poi bot di prova collegato al gestionale online.
