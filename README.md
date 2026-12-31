@@ -8,13 +8,14 @@ Progetto personale di Andrea Pavan per l'ITS (2° anno), sviluppato con la metod
 
 ## Stato del progetto
 
-**Fase attuale: PRD validato (v3.0, oggi alla v3.13), sviluppo della fase 1 in corso.** Le milestone sono nel capitolo 17 del PRD.
+**Fase attuale: PRD validato (v3.0, oggi alla v3.13), sviluppo della fase 1 in corso.** Le milestone sono nel capitolo 17 del PRD. Il gestionale è online (versione 0.4.1) **a porta chiusa**: entrano solo gli amministratori e le persone invitate.
 
-- **M1, accessi:** registrazione, accesso, verifica in due passaggi, ruoli e permessi, app web. Manca la pubblicazione sul server.
+- **M1, accessi:** registrazione, accesso, verifica in due passaggi, ruoli e permessi, app web, pubblicazione sul server.
 - **M2, beneficiari e richieste:** famiglie, bambini, consensi, categorie, richieste con approvazione, notizie, vetrina, carrello e preferiti.
 - **M3, donazioni:** pronti pagamento con carta, bonifico con quietanza, credito solidale, adozioni con rinnovo, area e profilo del sostenitore, padrini storici inseriti a mano, avviso per le richieste salvate.
-- **M4, rendicontazione e bot (in corso):** interventi con checklist e prove, visibili a chi ha donato. Pronte anche le consegne delle voci fisse e le “Cose da fare” dei volontari. Pronte le API che ricevono foto e testi dal bot, e il bot di prova che le usa, in un ramo della sua repository: manca il passaggio al bot in uso.
-- **M5, vista d'insieme e impostazioni (in corso):** pronte la conferma a mano dei bonifici, la vista d'insieme con elenchi e file CSV, le Scadenze e la ricerca con la situazione completa di una persona. Mancano le impostazioni. L'estratto conto e il file per VERIF!CO sono un extra finale.
+- **M4, rendicontazione e bot (in corso):** interventi con checklist e prove, visibili a chi ha donato. Pronte anche le consegne delle voci fisse e le “Cose da fare” dei volontari. Il bot di prova è collegato al gestionale online e la prima richiesta con foto è arrivata: manca il passaggio al bot in uso.
+- **M5, vista d'insieme e impostazioni:** pronte la conferma a mano dei bonifici, la vista d'insieme con elenchi e file CSV, le Scadenze e la ricerca con la situazione completa di una persona, le impostazioni e l'email giornaliera delle bozze da approvare. L'estratto conto e il file per VERIF!CO sono un extra finale.
+- **M6, collaudo e consegna (in corso):** app installabile, porta chiusa e copie di sicurezza notturne pronte. In corso la prova interna; restano le prove con i volontari e i sostenitori.
 
 ## Avviare il database in locale
 
