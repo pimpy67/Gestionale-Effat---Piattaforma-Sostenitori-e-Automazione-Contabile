@@ -1876,3 +1876,9 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Andrea vuole provare le adozioni con foto vere, a porta chiusa e con il sì della presidente. I moduli sono segnati "DI PROVA"; prima dell'apertura si cancella tutto, copie comprese.
 - Manca nel gestionale il modo di nascondere o eliminare una foto (FR-FOTO-01): da sviluppare, insieme alla pulizia finale.
 - Il bot va reso più chiaro: `/invia` prepara soltanto il riepilogo, e senza consenso deve dire che la foto resta nascosta.
+
+**Esempi per la prova interna**
+- La prima adozione di prova è approvata e si vede in vetrina, sempre a porta chiusa. Altre tre richieste sono in bozza: due adozioni scolastiche e una casa.
+- Create le categorie: adozione in casa famiglia, costruzione casa, materassi, tre animali, sostegno della casa famiglia.
+- Mancanza trovata: dal gestionale si caricano solo le foto dei bambini. Quelle di una famiglia, per esempio la casa da costruire, arrivano soltanto dal bot. Da sviluppare.
+- Da migliorare: "Approva la richiesta" anche in alto nella pagina, e le richieste visibili dalla scheda del bambino.
