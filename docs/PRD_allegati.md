@@ -2,7 +2,7 @@
 
 Piattaforma Sostenitori e Automazione Contabile
 
-*Versione 3.12 – file di accompagnamento a `docs/PRD.md`*
+*Versione 3.13 – file di accompagnamento a `docs/PRD.md`*
 
 Questo file raccoglie le sezioni aggiunte da noi al template del docente e il materiale di lavoro. I riferimenti “cap.” rimandano ai capitoli del PRD.
 
@@ -201,6 +201,7 @@ Le domande che un cliente o un valutatore potrebbe porre sul PRD, con la rispost
 | 3.10 | 29/12/2026 | Andrea Pavan | Risposte di Andrea dopo M5: quando l’ultimo figlio è uscito da 10 anni si cancellano anche genitore o tutore, villaggio e modulo di consenso della famiglia (NFR-09); il limite di 3 secondi si misura su un 3G da 1,6 Mbit/s (NFR-11); chi chiede un dato di un altro riceve “non trovato” (404) invece di “vietato” (403), così non scopre che esiste (cap. 11.2, 13.2 e 14.3); nuovo indirizzo `/salute/lavori` per controllare il worker (cap. 11.1 e 16) |
 | 3.11 | 29/12/2026 | Andrea Pavan | I dati della famiglia si cancellano quando sono passati 10 anni sia dall’uscita dell’ultimo figlio sia dall’ultimo aiuto alla famiglia, e nessuna sua richiesta è in corso (NFR-09) |
 | 3.12 | 30/12/2026 | Andrea Pavan | **Porta chiusa** prima dell’apertura: finché l’amministratore non apre l’area riservata entrano solo gli amministratori e le email invitate (FR-REG-07, SOS-01 AC-09 e AC-10, FR-IMP-01, cap. 11.1). **Prova con dati reali** a porta chiusa, prima dell’apertura: foto senza persone, poi 2 o 3 famiglie con il sì della presidente e il modulo firmato (DIP-07, DIP-14, cap. 16) |
+| 3.13 | 31/12/2026 | Andrea Pavan | **Prova interna con foto e dati reali** a porta chiusa: con il sì della presidente (DIP-07) basta un modulo segnato “DI PROVA”, che non vale come consenso della famiglia; niente social, persone esterne o informazioni sulla salute; prima dell’apertura si cancella tutto, copie di sicurezza comprese, e i codici ripartono da 1. Il modulo firmato (DIP-14) serve quando le famiglie rientrano (FR-REG-07, FR-CON-01, cap. 7.3 e 16) |
 
 
 # Allegato F – Domande da fare all’associazione

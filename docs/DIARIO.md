@@ -1870,3 +1870,9 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Online non c'era nessuna categoria e non si poteva crearne: ogni categoria vuole un capitolo, e i capitoli li creavano solo i dati finti dello sviluppo.
 - Ora i sei capitoli del PRD (FR-INT-02) nascono con l'aggiornamento del database. Uno che esiste già resta com'è. E2e 225 su 225, su database nuovi.
 - Le categorie e i loro prezzi li inserisce Andrea.
+
+**PRD v3.13: prova interna con foto e dati reali (FR-REG-07)**
+- La prima richiesta mandata dal bot è arrivata nel gestionale online. Senza modulo di consenso la foto resta nascosta, anche all'amministratore, come vuole FR-CON-01.
+- Andrea vuole provare le adozioni con foto vere, a porta chiusa e con il sì della presidente. I moduli sono segnati "DI PROVA"; prima dell'apertura si cancella tutto, copie comprese.
+- Manca nel gestionale il modo di nascondere o eliminare una foto (FR-FOTO-01): da sviluppare, insieme alla pulizia finale.
+- Il bot va reso più chiaro: `/invia` prepara soltanto il riepilogo, e senza consenso deve dire che la foto resta nascosta.
