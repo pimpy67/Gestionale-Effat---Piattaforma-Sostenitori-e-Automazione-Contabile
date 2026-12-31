@@ -4,9 +4,10 @@ import { ConfigService } from "@nestjs/config";
 import { ArchivioFile } from "../../../comune/archivio/archivio-file";
 import { oggiInItalia } from "../../famiglie/dominio/uscita";
 import { riconosciTipoScansione, tipoDaPercorso, TipoScansione } from "../../famiglie/dominio/scansione";
-import { RepositoryMedia, TipoContenuto } from "../dati/repository-media";
+import { type Beneficiario, RepositoryMedia, TipoContenuto } from "../dati/repository-media";
+import type { AzioneContenuto } from "../dati/togli-contenuto";
 import { DURATA_LINK_MS, firma, verificaFirma } from "../dominio/firma";
-import { livelliVisibili, puoVedere } from "../dominio/visibilita";
+import { type ConsensiFamiglia, livelliVisibili, puoVedere, TUTTI_I_LIVELLI } from "../dominio/visibilita";
 
 export interface LinkFirmato {
   url: string;
@@ -58,18 +59,38 @@ export class ServizioMedia {
 
   // Elenco dei contenuti di un bambino (foto o notizie): lo vedono l'amministratore, il volontario abilitato e il padrino.
   // Le notizie sono sempre riservate: le vede solo chi vede le foto riservate. Chi non può vedere il bambino riceve "non trovato".
-  async elencaContenuti(codice: string, chiId: string, tipo: TipoContenuto, pagina: number, dimensione: number) {
+  async elencaContenuti(codice: string, chiId: string, tipo: TipoContenuto, pagina: number, dimensione: number, gestione = false) {
     const bambino = await this.trovaBambinoOFallisci(codice);
     const chi = await this.repository.caricaChi(chiId, bambino.id);
     const puoLeggere = chi.ruoli.includes("amministratore") || chi.padrinoDelBambino || (chi.ruoli.includes("volontario") && chi.aggiornaSchede);
     if (!puoLeggere) throw new NotFoundException("Bambino non trovato.");
-    const tutti = livelliVisibili(chi, bambino.consensi);
+    const tutti = gestione && chi.ruoli.includes("amministratore") ? TUTTI_I_LIVELLI : livelliVisibili(chi, bambino.consensi);
     // Notizie e pagelle sono sempre riservate al padrino: a loro si applica solo il livello riservato, e chi le ha caricate
     // non le rilegge (FR-FOTO-01 parla solo di foto).
     const livelli = tipo === "foto" ? tutti : tutti.filter((l) => l.visibilita === "riservata" && !l.soloSue);
     if (livelli.length === 0) return { items: [], page: pagina, pageSize: dimensione, totalItems: 0 };
-    const { righe, totale } = await this.repository.elencaContenuti(bambino.id, chiId, tipo, livelli, pagina, dimensione, solo(chi) ? chi.finoA : null, !solo(chi)); // il padrino non vede gli altri aiuti ricevuti (FR-VIS-01)
-    return { items: righe, page: pagina, pageSize: dimensione, totalItems: totale };
+    const { righe, totale } = await this.repository.elencaContenuti({ bambino_id: bambino.id }, chiId, tipo, livelli, pagina, dimensione, solo(chi) ? chi.finoA : null, !solo(chi)); // il padrino non vede gli altri aiuti ricevuti (FR-VIS-01)
+    return { items: righe.map((r) => conConsenso(r, bambino.consensi)), page: pagina, pageSize: dimensione, totalItems: totale };
+  }
+
+  // Le foto di una famiglia, per esempio la casa da costruire: le gestisce solo l'amministratore, che vede anche quelle senza consenso
+  // per poterle eliminare. L'immagine resta coperta finché manca il consenso (FR-CON-01).
+  async elencaFotoFamiglia(famigliaId: string, chiId: string, pagina: number, dimensione: number) {
+    const famiglia = await this.trovaFamigliaOFallisci(famigliaId);
+    const { righe, totale } = await this.repository.elencaContenuti(famiglia.chi, chiId, "foto", TUTTI_I_LIVELLI, pagina, dimensione);
+    return { items: righe.map((r) => conConsenso(r, famiglia.consensi)), page: pagina, pageSize: dimensione, totalItems: totale };
+  }
+
+  async caricaFotoFamiglia(famigliaId: string, contenuto: Buffer, visibilita: VisibilitaFoto, autoreId: string) {
+    const famiglia = await this.trovaFamigliaOFallisci(famigliaId);
+    return this.salvaFile(famiglia, contenuto, "foto", visibilita, autoreId);
+  }
+
+  // L'amministratore nasconde, mostra di nuovo o elimina qualsiasi foto (FR-FOTO-01). Vale subito, anche per i link già dati.
+  async togli(id: string, azione: AzioneContenuto, autoreId: string): Promise<void> {
+    const esito = await this.repository.togli(id, azione, autoreId);
+    if (!esito) throw new NotFoundException("Contenuto non trovato.");
+    if (azione === "elimina" && esito.percorso) await this.archivio.elimina(esito.percorso);
   }
 
   // Caricamento di una foto: l'amministratore, o il volontario con il permesso di aggiornare le schede.
@@ -80,6 +101,10 @@ export class ServizioMedia {
     const chi = await this.repository.caricaChi(autoreId, bambino.id);
     const puoCaricare = chi.ruoli.includes("amministratore") || (chi.ruoli.includes("volontario") && chi.aggiornaSchede);
     if (!puoCaricare) throw new ForbiddenException("Non hai il permesso di caricare contenuti.");
+    return this.salvaFile({ chi: { bambino_id: bambino.id }, consensi: bambino.consensi }, contenuto, tipoContenuto, visibilita, autoreId);
+  }
+
+  private async salvaFile(beneficiario: Beneficiario, contenuto: Buffer, tipoContenuto: "foto" | "pagella", visibilita: VisibilitaFoto, autoreId: string) {
     const tipo = riconosciTipoScansione(contenuto);
     const ammessi = tipoContenuto === "foto" ? tipo?.estensione !== "pdf" : true;
     if (!tipo || !ammessi) {
@@ -88,9 +113,9 @@ export class ServizioMedia {
     const cartella = tipoContenuto === "foto" ? "foto" : "pagelle";
     const percorso = await this.archivio.salva(`${cartella}/${randomUUID()}.${tipo.estensione}`, contenuto);
     try {
-      const riga = await this.repository.creaFile({ tipo: tipoContenuto, bambinoId: bambino.id, visibilita, percorso, autoreId });
+      const riga = await this.repository.creaFile({ tipo: tipoContenuto, beneficiario: beneficiario.chi, visibilita, percorso, autoreId });
       await this.repository.registra(autoreId, riga.id, "creazione", `${tipoContenuto} caricata`);
-      return riga;
+      return conConsenso(riga, beneficiario.consensi);
     } catch (errore) {
       await this.archivio.elimina(percorso);
       throw errore;
@@ -105,13 +130,19 @@ export class ServizioMedia {
     if (!puoScrivere) throw new ForbiddenException("Non hai il permesso di aggiornare le schede.");
     const riga = await this.repository.creaNotizia({ bambinoId: bambino.id, testo, autoreId });
     await this.repository.registra(autoreId, riga.id, "creazione", "notizia scritta");
-    return riga;
+    return conConsenso(riga, bambino.consensi);
   }
 
   private async trovaBambinoOFallisci(codice: string) {
     const bambino = await this.repository.trovaBambino(codice);
     if (!bambino) throw new NotFoundException("Bambino non trovato.");
     return bambino;
+  }
+
+  private async trovaFamigliaOFallisci(id: string) {
+    const famiglia = await this.repository.trovaFamiglia(id);
+    if (!famiglia) throw new NotFoundException("Famiglia non trovata.");
+    return famiglia;
   }
 
   // Chi non può vedere la foto riceve "non trovato": così non si scopre che esiste.
@@ -130,6 +161,9 @@ export class ServizioMedia {
     return { percorso: foto.percorso, tabella: "contenuto" };
   }
 }
+
+// Dice se il consenso della famiglia copre il livello del contenuto: senza, l'immagine non si apre (FR-CON-01).
+const conConsenso = <T extends { visibilita: VisibilitaFoto }>(riga: T, consensi: ConsensiFamiglia) => ({ ...riga, conConsenso: riga.visibilita === "pubblica" ? consensi.pubblicazione : consensi.padrino });
 
 // Il limite dell'adozione chiusa vale per il padrino, non per chi gestisce le schede.
 const solo = (chi: { ruoli: string[]; aggiornaSchede: boolean }) => !chi.ruoli.includes("amministratore") && !(chi.ruoli.includes("volontario") && chi.aggiornaSchede);

@@ -13,6 +13,7 @@ import { puoGestire } from "../../../sessione/PaginaAmministratore";
 import { FotoBambino } from "../famiglie/FotoBambino";
 import { NotizieBambino } from "../famiglie/NotizieBambino";
 import { PagelleBambino } from "../famiglie/PagelleBambino";
+import { RichiesteBeneficiario } from "../richieste/RichiesteBeneficiario";
 
 type Scheda = Schemi["SchedaBambinoRisposta"];
 
@@ -24,6 +25,7 @@ export default function SchedaBambino() {
   const { stato } = useSessione();
   const abilitato = stato.fase === "autenticato" && puoGestire(stato.profilo, "aggiorna_schede");
   const amministratore = stato.fase === "autenticato" && stato.profilo.ruoli.includes("amministratore");
+  const vedeRichieste = stato.fase === "autenticato" && puoGestire(stato.profilo, "prepara_richieste");
   const [scheda, setScheda] = useState<Scheda | null>(null);
   const { invia: leggi, errore } = useInvio();
 
@@ -66,11 +68,12 @@ export default function SchedaBambino() {
               </>
             )}
           </dl>
+          {vedeRichieste && <RichiesteBeneficiario codice={scheda.codice} />}
           {abilitato ? (
             <>
               <FormScheda scheda={scheda} salvata={setScheda} />
               {!amministratore && <p className="nota">{t("bambini.riservate")}</p>}
-              <FotoBambino codice={scheda.codice} />
+              <FotoBambino codice={scheda.codice} gestisci={amministratore} />
               <NotizieBambino codice={scheda.codice} soloScrittura={!amministratore} />
               <PagelleBambino codice={scheda.codice} soloScrittura={!amministratore} />
             </>

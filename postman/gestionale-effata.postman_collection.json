@@ -2854,6 +2854,80 @@
           ]
         },
         {
+          "name": "PATCH /media/{id} · senza accesso",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{indirizzo}}/api/v1/media/00000000-0000-4000-8000-000000000000",
+              "host": [
+                "{{indirizzo}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "media",
+                "00000000-0000-4000-8000-000000000000"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"risponde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"errore nel formato RFC 9457\", () => {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "  pm.expect(pm.response.json()).to.include({ status: 401 });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /media/{id} · senza accesso",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{indirizzo}}/api/v1/media/00000000-0000-4000-8000-000000000000",
+              "host": [
+                "{{indirizzo}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "media",
+                "00000000-0000-4000-8000-000000000000"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"risponde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"errore nel formato RFC 9457\", () => {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "  pm.expect(pm.response.json()).to.include({ status: 401 });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "GET /bambini/{codice}/contenuti · senza accesso",
           "request": {
             "method": "GET",
@@ -2986,6 +3060,82 @@
                 "bambini",
                 "00000000-0000-4000-8000-000000000000",
                 "pagelle"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"risponde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"errore nel formato RFC 9457\", () => {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "  pm.expect(pm.response.json()).to.include({ status: 401 });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /famiglie/{id}/contenuti · senza accesso",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{indirizzo}}/api/v1/famiglie/00000000-0000-4000-8000-000000000000/contenuti",
+              "host": [
+                "{{indirizzo}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "famiglie",
+                "00000000-0000-4000-8000-000000000000",
+                "contenuti"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"risponde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"errore nel formato RFC 9457\", () => {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "  pm.expect(pm.response.json()).to.include({ status: 401 });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /famiglie/{id}/contenuti · senza accesso",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{indirizzo}}/api/v1/famiglie/00000000-0000-4000-8000-000000000000/contenuti",
+              "host": [
+                "{{indirizzo}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "famiglie",
+                "00000000-0000-4000-8000-000000000000",
+                "contenuti"
               ]
             }
           },
@@ -10906,6 +11056,92 @@
               }
             },
             {
+              "name": "PATCH /media/{id} · Nasconde una foto, o la mostra di nuovo (FR-FOTO-01).",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nascosto\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{indirizzo}}/api/v1/media/:id",
+                  "host": [
+                    "{{indirizzo}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "media",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": ""
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAmministratore}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "DELETE /media/{id} · Elimina per sempre una foto, anche dalla vetrina (FR-FOTO-01).",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{indirizzo}}/api/v1/media/:id",
+                  "host": [
+                    "{{indirizzo}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "media",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": ""
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAmministratore}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
               "name": "GET /media/{id}/file · Il file della foto, con un link firmato non scaduto. Solo visualizzazione, mai download.",
               "request": {
                 "method": "GET",
@@ -10997,6 +11233,12 @@
                     {
                       "key": "tipo",
                       "value": "foto",
+                      "disabled": true
+                    },
+                    {
+                      "key": "gestione",
+                      "value": "false",
+                      "description": "Solo per l'amministratore: elenca anche i contenuti senza consenso, per poterli eliminare.",
                       "disabled": true
                     }
                   ],
@@ -11153,6 +11395,113 @@
                   "variable": [
                     {
                       "key": "codice",
+                      "value": ""
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAmministratore}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "GET /famiglie/{id}/contenuti · Foto della famiglia, anche nascoste o senza consenso, paginate.",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{indirizzo}}/api/v1/famiglie/:id/contenuti",
+                  "host": [
+                    "{{indirizzo}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "famiglie",
+                    ":id",
+                    "contenuti"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "20",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sort",
+                      "value": "testo",
+                      "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+                      "disabled": true
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": ""
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAmministratore}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "POST /famiglie/{id}/contenuti · Carica una foto della famiglia (JPG o PNG, fino a 10 MB).",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": []
+                    },
+                    {
+                      "key": "visibilita",
+                      "type": "text",
+                      "value": "pubblica"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{indirizzo}}/api/v1/famiglie/:id/contenuti",
+                  "host": [
+                    "{{indirizzo}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "famiglie",
+                    ":id",
+                    "contenuti"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
                       "value": ""
                     }
                   ]
@@ -11683,6 +12032,12 @@
                       "key": "stato",
                       "value": "bozza",
                       "disabled": true
+                    },
+                    {
+                      "key": "beneficiario",
+                      "value": "BAM-0215",
+                      "description": "Solo le richieste di questo bambino o di questa famiglia",
+                      "disabled": true
                     }
                   ]
                 },
@@ -11794,6 +12149,12 @@
                     {
                       "key": "stato",
                       "value": "bozza",
+                      "disabled": true
+                    },
+                    {
+                      "key": "beneficiario",
+                      "value": "BAM-0215",
+                      "description": "Solo le richieste di questo bambino o di questa famiglia",
                       "disabled": true
                     }
                   ]

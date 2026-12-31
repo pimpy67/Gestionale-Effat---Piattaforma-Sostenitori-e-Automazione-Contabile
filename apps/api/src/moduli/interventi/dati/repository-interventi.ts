@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import type { Prisma, StatoIntervento } from "@prisma/client";
 import { PrismaService } from "../../../comune/database/prisma.service";
 import { registra } from "../../../comune/database/registro-modifiche";
+import { type AzioneContenuto, togliContenuto } from "../../media/dati/togli-contenuto";
 import { statoDopoLeProve } from "../dominio/avanzamento";
 
 const DETTAGLI = {
@@ -67,22 +68,19 @@ export class RepositoryInterventi {
 
   // Una prova caricata per errore (VOL-01 AC-07): nel registro restano chi l'ha caricata e chi l'ha tolta.
   // Restituisce il percorso del file, null se non c'è.
-  togliFile(interventoId: string, fileId: string, azione: { nascosto: boolean } | "elimina", autoreId: string): Promise<string | null> {
-    return this.prisma.$transaction(async (tx) => {
-      const stato = await blocca(tx, interventoId);
-      const file = await tx.contenuto.findFirst({ where: { id: fileId, prova: { intervento_id: interventoId } } });
-      if (!stato || !file) return null;
-      if (azione === "elimina") {
-        await tx.contenuto.delete({ where: { id: fileId } });
-        await registra(tx, autoreId, "contenuto", fileId, "eliminazione", `prova caricata da ${file.autore_id}`, null);
-      } else if (file.nascosto !== azione.nascosto) {
-        await tx.contenuto.update({ where: { id: fileId }, data: { nascosto: azione.nascosto } });
-        await registra(tx, autoreId, "contenuto", fileId, "nascosto", String(file.nascosto), String(azione.nascosto));
-      }
-      await aggiornaStato(tx, interventoId, stato, autoreId);
-      return file.percorso_file;
-    });
+  togliFile(interventoId: string, fileId: string, azione: AzioneContenuto, autoreId: string): Promise<string | null> {
+    return this.prisma.$transaction((tx) => togliProva(tx, interventoId, fileId, azione, autoreId));
   }
+}
+
+// Anche dalla scheda del bambino o della famiglia (FR-FOTO-01): senza la sua prova l'aiuto torna da rendicontare.
+export async function togliProva(tx: Tx, interventoId: string, fileId: string, azione: AzioneContenuto, autoreId: string): Promise<string | null> {
+  const stato = await blocca(tx, interventoId);
+  const file = await tx.contenuto.findFirst({ where: { id: fileId, prova: { intervento_id: interventoId } } });
+  if (!stato || !file) return null;
+  await togliContenuto(tx, file, azione, autoreId);
+  await aggiornaStato(tx, interventoId, stato, autoreId);
+  return file.percorso_file;
 }
 
 // I file di una prova: uno dal gestionale, anche più di uno da un invio del bot.

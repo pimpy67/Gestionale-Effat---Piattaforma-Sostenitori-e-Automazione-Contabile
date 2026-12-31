@@ -18,6 +18,7 @@ export type RichiestaCompleta = Prisma.RichiestaGetPayload<{ include: typeof COM
 export interface FiltriRichieste {
   stato?: StatoRichiesta;
   categoriaId?: string;
+  beneficiario?: string; // codice BAM- o FAM-
   dal?: string; // il giorno in cui è stata creata
   al?: string;
 }
@@ -35,8 +36,8 @@ const MASSIMO_CANDIDATI = 10; // per tipo: se sono di più si scrive qualche let
 export class RepositoryRichieste {
   constructor(private readonly prisma: PrismaService) {}
 
-  async elenca({ stato, categoriaId, dal, al }: FiltriRichieste, pagina: number, dimensione: number) {
-    const where = { stato, categoria_id: categoriaId, creato_il: fraIstanti(dal, al) };
+  async elenca({ stato, categoriaId, beneficiario, dal, al }: FiltriRichieste, pagina: number, dimensione: number) {
+    const where = { stato, categoria_id: categoriaId, creato_il: fraIstanti(dal, al), ...(beneficiario && { OR: [{ bambino: { codice: beneficiario } }, { famiglia: { codice: beneficiario } }] }) };
     const [totale, righe] = await this.prisma.$transaction([
       this.prisma.richiesta.count({ where }),
       this.prisma.richiesta.findMany({ where, include: COMPLETA, orderBy: [{ creato_il: "desc" }, { id: "desc" }], skip: (pagina - 1) * dimensione, take: dimensione }),

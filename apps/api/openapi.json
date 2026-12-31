@@ -1822,6 +1822,76 @@
         "tags": [
           "media"
         ]
+      },
+      "patch": {
+        "operationId": "MediaController_nascondi",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NascondiContenutoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Nasconde una foto, o la mostra di nuovo (FR-FOTO-01).",
+        "tags": [
+          "media"
+        ]
+      },
+      "delete": {
+        "operationId": "MediaController_elimina",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Elimina per sempre una foto, anche dalla vetrina (FR-FOTO-01).",
+        "tags": [
+          "media"
+        ]
       }
     },
     "/api/v1/media/{id}/file": {
@@ -1930,6 +2000,16 @@
                 "notizia",
                 "pagella"
               ]
+            }
+          },
+          {
+            "name": "gestione",
+            "required": false,
+            "in": "query",
+            "description": "Solo per l'amministratore: elenca anche i contenuti senza consenso, per poterli eliminare.",
+            "schema": {
+              "default": false,
+              "type": "boolean"
             }
           }
         ],
@@ -2115,6 +2195,134 @@
           }
         ],
         "summary": "Carica la pagella del bambino (PDF, JPG o PNG, fino a 10 MB). È sempre riservata al padrino.",
+        "tags": [
+          "contenuti"
+        ]
+      }
+    },
+    "/api/v1/famiglie/{id}/contenuti": {
+      "get": {
+        "operationId": "FotoFamigliaController_elenca",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Campo di ordinamento; con \"-\" davanti è decrescente",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ElencoContenutiRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Foto della famiglia, anche nascoste o senza consenso, paginate.",
+        "tags": [
+          "contenuti"
+        ]
+      },
+      "post": {
+        "operationId": "FotoFamigliaController_carica",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file",
+                  "visibilita"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Foto: JPG o PNG, fino a 10 MB"
+                  },
+                  "visibilita": {
+                    "type": "string",
+                    "enum": [
+                      "pubblica",
+                      "riservata"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContenutoRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Carica una foto della famiglia (JPG o PNG, fino a 10 MB).",
         "tags": [
           "contenuti"
         ]
@@ -2609,6 +2817,16 @@
                 "chiusa"
               ]
             }
+          },
+          {
+            "name": "beneficiario",
+            "required": false,
+            "in": "query",
+            "description": "Solo le richieste di questo bambino o di questa famiglia",
+            "schema": {
+              "example": "BAM-0215",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2745,6 +2963,16 @@
                 "sostenuta",
                 "chiusa"
               ]
+            }
+          },
+          {
+            "name": "beneficiario",
+            "required": false,
+            "in": "query",
+            "description": "Solo le richieste di questo bambino o di questa famiglia",
+            "schema": {
+              "example": "BAM-0215",
+              "type": "string"
             }
           }
         ],
@@ -8437,6 +8665,18 @@
           "scadeAlle"
         ]
       },
+      "NascondiContenutoDto": {
+        "type": "object",
+        "properties": {
+          "nascosto": {
+            "type": "boolean",
+            "description": "true nasconde il contenuto a tutti tranne che all'amministratore, false lo mostra di nuovo."
+          }
+        },
+        "required": [
+          "nascosto"
+        ]
+      },
       "ContenutoRisposta": {
         "type": "object",
         "properties": {
@@ -8462,6 +8702,14 @@
           "nascosto": {
             "type": "boolean"
           },
+          "conConsenso": {
+            "type": "boolean",
+            "description": "Il consenso della famiglia copre questo contenuto: se è falso l'immagine non si apre (FR-CON-01)."
+          },
+          "prova": {
+            "type": "boolean",
+            "description": "È la prova di un aiuto: senza, l'aiuto torna da rendicontare."
+          },
           "testo": {
             "type": "string",
             "nullable": true,
@@ -8480,6 +8728,8 @@
           "tipo",
           "visibilita",
           "nascosto",
+          "conConsenso",
+          "prova",
           "testo",
           "ordine",
           "creatoIl"

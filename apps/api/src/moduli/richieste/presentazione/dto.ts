@@ -48,6 +48,11 @@ export class ElencoRichiesteDto extends ElencoPeriodoDto {
   @IsOptional()
   @IsIn(STATI_RICHIESTA, { message: "Lo stato non è valido." })
   stato?: StatoRichiesta;
+
+  @ApiPropertyOptional({ example: "BAM-0215", description: "Solo le richieste di questo bambino o di questa famiglia" })
+  @IsOptional()
+  @Matches(/^(BAM|FAM)-\d{4,}$/, { message: "Il codice non è valido." })
+  beneficiario?: string;
 }
 
 export class CercaBeneficiariDto {

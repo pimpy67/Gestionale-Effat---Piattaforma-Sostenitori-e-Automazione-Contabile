@@ -3,8 +3,16 @@ import { PrismaService } from "../../../comune/database/prisma.service";
 import { GIORNO } from "../../../comune/orologio/orologio";
 import { comeModulo } from "../../famiglie/dati/repository-famiglie";
 import { consensiEffettivi, moduloCorrente } from "../../famiglie/dominio/consensi";
+import { togliProva } from "../../interventi/dati/repository-interventi";
 import { percorsiPossibili } from "../../notizie/dominio/foto-notizia";
 import { ChiGuarda, ConsensiFamiglia, FotoDaVedere, LivelloVisibile } from "../dominio/visibilita";
+import { type AzioneContenuto, togliContenuto } from "./togli-contenuto";
+
+// Di chi è un contenuto: di un bambino oppure di una famiglia (cap. 12), con i consensi della famiglia.
+export interface Beneficiario {
+  chi: { bambino_id: string } | { famiglia_id: string };
+  consensi: ConsensiFamiglia;
+}
 
 export type TipoContenuto = "foto" | "notizia" | "pagella";
 
@@ -88,12 +96,30 @@ export class RepositoryMedia {
     return { id: riga.id, consensi: { padrino: consensi.padrino, pubblicazione: consensi.pubblicazione } };
   }
 
+  async trovaFamiglia(id: string): Promise<Beneficiario | null> {
+    const riga = await this.prisma.famiglia.findUnique({ where: { id }, include: { moduli_consenso: true } });
+    if (!riga) return null;
+    const consensi = consensiEffettivi(moduloCorrente(riga.moduli_consenso.map(comeModulo)));
+    return { chi: { famiglia_id: id }, consensi: { padrino: consensi.padrino, pubblicazione: consensi.pubblicazione } };
+  }
+
+  // Nasconde o elimina un contenuto. false se non c'è; il percorso è quello del file, da eliminare dal disco.
+  togli(id: string, azione: AzioneContenuto, autoreId: string): Promise<{ percorso: string | null } | false> {
+    return this.prisma.$transaction(async (tx) => {
+      const contenuto = await tx.contenuto.findUnique({ where: { id }, include: { prova: { select: { intervento_id: true } } } });
+      if (!contenuto) return false;
+      if (contenuto.prova) return (await togliProva(tx, contenuto.prova.intervento_id, id, azione, autoreId)) !== null && { percorso: contenuto.percorso_file };
+      await togliContenuto(tx, contenuto, azione, autoreId);
+      return { percorso: contenuto.percorso_file };
+    });
+  }
+
   // Il filtro di visibilità va nel database, così la paginazione conta solo le foto che si vedono.
-  async elencaContenuti(bambinoId: string, chiId: string, tipo: TipoContenuto, livelli: LivelloVisibile[], pagina: number, dimensione: number, finoA: Date | null = null, conProve = true) {
+  async elencaContenuti(beneficiario: Beneficiario["chi"], chiId: string, tipo: TipoContenuto, livelli: LivelloVisibile[], pagina: number, dimensione: number, finoA: Date | null = null, conProve = true) {
     const where = {
       ...(conProve ? {} : { prova_id: null }),
       ...(finoA ? { creato_il: { lt: finoA } } : {}),
-      bambino_id: bambinoId,
+      ...beneficiario,
       tipo,
       OR: livelli.map((l) => ({ visibilita: l.visibilita, ...(l.nascosta !== "qualsiasi" && { nascosto: l.nascosta }), ...(l.soloSue && { autore_id: chiId }) })),
     };
@@ -123,10 +149,10 @@ export class RepositoryMedia {
   }
 
   // Foto o pagella: un file sul volume, con il suo livello di visibilità.
-  async creaFile(dati: { tipo: "foto" | "pagella"; bambinoId: string; visibilita: "pubblica" | "riservata"; percorso: string; autoreId: string }) {
+  async creaFile(dati: { tipo: "foto" | "pagella"; beneficiario: Beneficiario["chi"]; visibilita: "pubblica" | "riservata"; percorso: string; autoreId: string }) {
     return this.prisma.contenuto.create({
       data: {
-        bambino_id: dati.bambinoId,
+        ...dati.beneficiario,
         tipo: dati.tipo,
         visibilita: dati.visibilita,
         percorso_file: dati.percorso,

@@ -30,6 +30,7 @@ export default function SchedaRichiesta() {
   const [chiediCancella, setChiediCancella] = useState(false);
   const [daSalvare, setDaSalvare] = useState(false);
   const [chiediApprova, setChiediApprova] = useState(false);
+  const [approvaDa, setApprovaDa] = useState<"alto" | "basso">("basso"); // l'errore si mostra vicino al pulsante usato
   const [approvata, setApprovata] = useState(false);
   const { invia: leggi, errore: erroreLettura } = useInvio();
   const modifica = useInvio();
@@ -69,6 +70,23 @@ export default function SchedaRichiesta() {
     if (esito.ok) naviga(ELENCO, { replace: true });
   }
 
+  // Lo stesso pulsante in cima e in fondo alla pagina: sotto ci sono il modulo e le foto, e in fondo non si trovava.
+  const pulsanteApprova = (dove: "alto" | "basso") => (
+    <>
+      <p className="nota">{t(daSalvare ? "richieste.salvaPrima" : "richieste.notaApprovazione")}</p>
+      {approvazione.errore && approvaDa === dove && <Avviso tipo="errore">{approvazione.errore}</Avviso>}
+      <IonButton
+        disabled={daSalvare || modifica.inCorso || approvazione.inCorso}
+        onClick={() => {
+          setApprovaDa(dove);
+          setChiediApprova(true);
+        }}
+      >
+        {t("richieste.approva")}
+      </IonButton>
+    </>
+  );
+
   return (
     <PaginaGestione titolo={t("richieste.scheda")} indietro={ELENCO}>
       {erroreLettura && <Avviso tipo="errore">{erroreLettura}</Avviso>}
@@ -95,6 +113,7 @@ export default function SchedaRichiesta() {
           {(amministratore ? richiesta.stato !== "chiusa" : richiesta.stato === "bozza") ? (
             <>
               <p className="nota">{t(`richieste.note.${richiesta.stato}`)}</p>
+              {amministratore && richiesta.stato === "bozza" && <div>{pulsanteApprova("alto")}</div>}
               {richiesta.notaRimando !== null && <RimandoRichiesta richiesta={richiesta} amministratore={amministratore} daSalvare={daSalvare} aggiorna={setRichiesta} />}
               <FormRichiesta key={richiesta.id} titolo={t("richieste.scheda")} iniziale={richiesta} invio={modifica} testoSalva={t("richieste.salva")} salva={(dati) => void salva(dati)} segnalaModifiche={setDaSalvare}>
                 {salvata && <Avviso tipo="successo">{t("richieste.salvata")}</Avviso>}
@@ -105,11 +124,7 @@ export default function SchedaRichiesta() {
                 <>
                   <section className="pagina-modulo" aria-labelledby="titolo-approvazione">
                     <h2 id="titolo-approvazione">{t("richieste.approvazione")}</h2>
-                    <p className="nota">{t(daSalvare ? "richieste.salvaPrima" : "richieste.notaApprovazione")}</p>
-                    {approvazione.errore && <Avviso tipo="errore">{approvazione.errore}</Avviso>}
-                    <IonButton disabled={daSalvare || modifica.inCorso || approvazione.inCorso} onClick={() => setChiediApprova(true)}>
-                      {t("richieste.approva")}
-                    </IonButton>
+                    {pulsanteApprova("basso")}
                   </section>
                   <IonAlert
                     isOpen={chiediApprova}

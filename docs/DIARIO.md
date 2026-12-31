@@ -1882,3 +1882,10 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Create le categorie: adozione in casa famiglia, costruzione casa, materassi, tre animali, sostegno della casa famiglia.
 - Mancanza trovata: dal gestionale si caricano solo le foto dei bambini. Quelle di una famiglia, per esempio la casa da costruire, arrivano soltanto dal bot. Da sviluppare.
 - Da migliorare: "Approva la richiesta" anche in alto nella pagina, e le richieste visibili dalla scheda del bambino.
+
+**Quattro novità nate dalle prove (FR-FOTO-01, AMM-01)**
+- Dalla scheda della famiglia si caricano le sue foto, per esempio la casa da costruire. Restano soggette al consenso come le altre.
+- L'amministratore nasconde o elimina una foto. Se era una prova di un intervento, lo stato dell'intervento si ricalcola; se era in vetrina, esce anche da lì.
+- "Approva la richiesta" c'è anche in alto, e le schede di bambino e famiglia elencano le loro richieste.
+- Prove: e2e su database nuovi, 232 su 232 (7 scadute per il PC carico e passate da sole); web 196; giro completo in un browser vero con dati finti.
+- Da proporre nel PRD: gli indirizzi `/famiglie/{id}/contenuti` e il filtro per beneficiario delle richieste, che la tabella delle API non elenca.

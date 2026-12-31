@@ -58,6 +58,29 @@ describe("schede dei bambini per i volontari (VOL-02)", () => {
     expect(screen.queryByText("Carica la foto")).not.toBeInTheDocument();
   });
 
+  it("chi prepara le richieste vede quelle del bambino e le apre; gli altri no (AMM-01)", async () => {
+    mostra("/amministrazione/bambini/BAM-0002");
+    await screen.findByText("St. Mary");
+    expect(screen.queryByRole("heading", { name: "Richieste di sostegno" })).not.toBeInTheDocument();
+    cleanup();
+    chi.permessi = ["prepara_richieste"];
+    mostra("/amministrazione/bambini/BAM-0002");
+    expect(await screen.findByText("Nessuna richiesta di sostegno.")).toBeInTheDocument();
+    cleanup();
+    const richiesta = { id: "r1", codice: null, stato: "bozza", titolo: "La scuola di Grace", costoCentesimi: 18000, categoria: { id: "c1", nome: "Adozione scolastica" } };
+    vi.mocked(api.GET).mockImplementation(((rotta: string) => Promise.resolve(ok(rotta === "/api/v1/bambini/{codice}" ? grace : { items: [richiesta], page: 1, pageSize: 100, totalItems: 1 }))) as never);
+    render(
+      <MemoryRouter initialEntries={["/amministrazione/bambini/BAM-0002"]}>
+        <Routes>
+          <Route path="/amministrazione/bambini/:codice" element={<SchedaBambino />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole("link", { name: "La scuola di Grace" })).toHaveAttribute("href", "/amministrazione/richieste/r1");
+    expect(screen.getByText(/Adozione scolastica · 180,00\s€ · Bozza/)).toBeInTheDocument();
+    expect(api.GET).toHaveBeenCalledWith("/api/v1/richieste", { params: { query: { beneficiario: "BAM-0002", pageSize: 100 } } });
+  });
+
   it("con il permesso salva solo i campi cambiati", async () => {
     chi.permessi = ["aggiorna_schede"];
     mostra("/amministrazione/bambini/BAM-0002");

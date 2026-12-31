@@ -48,6 +48,12 @@ export interface LivelloVisibile {
   soloSue: boolean; // solo le foto caricate da chi guarda
 }
 
+// Per gestire le foto l'amministratore le elenca tutte, anche senza consenso: vede che ci sono, non l'immagine.
+export const TUTTI_I_LIVELLI: LivelloVisibile[] = [
+  { visibilita: "pubblica", nascosta: "qualsiasi", soloSue: false },
+  { visibilita: "riservata", nascosta: "qualsiasi", soloSue: false },
+];
+
 export function livelliVisibili(chi: ChiGuarda, consensi: ConsensiFamiglia): LivelloVisibile[] {
   const amministratore = chi.ruoli.includes("amministratore");
   const volontario = chi.ruoli.includes("volontario");

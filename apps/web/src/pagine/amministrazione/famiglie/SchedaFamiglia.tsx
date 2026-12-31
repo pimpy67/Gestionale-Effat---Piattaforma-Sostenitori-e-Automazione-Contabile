@@ -9,7 +9,8 @@ import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
 import { FormBambino } from "./FormBambino";
 import { FormFamiglia, type DatiFamiglia } from "./FormFamiglia";
-import { FotoBambino } from "./FotoBambino";
+import { RichiesteBeneficiario } from "../richieste/RichiesteBeneficiario";
+import { FotoBambino, FotoFamiglia } from "./FotoBambino";
 import { NotizieBambino } from "./NotizieBambino";
 import { PagelleBambino } from "./PagelleBambino";
 import { FormModulo } from "./FormModulo";
@@ -116,6 +117,7 @@ export default function SchedaFamiglia() {
   }
 
   const ultimo = famiglia.ultimoModulo;
+  const consensiFoto = `${famiglia.consensi.padrino}-${famiglia.consensi.pubblicazione}`;
   const scelto = modulo && modulo.tipo !== "nuovo" ? famiglia.bambini?.find((b) => b.id === modulo.bambinoId) : undefined;
   return (
     <PaginaGestione titolo={t("famiglie.scheda")} indietro={ELENCO}>
@@ -238,7 +240,9 @@ export default function SchedaFamiglia() {
             <h3 id={`contenuti-${b.codice}`}>
               {b.nome} · {b.codice}
             </h3>
-            <FotoBambino codice={b.codice} />
+            <RichiesteBeneficiario codice={b.codice} titolo="h4" />
+            {/* La chiave cambia con i consensi: dopo una revoca le foto si coprono subito. */}
+            <FotoBambino key={consensiFoto} codice={b.codice} gestisci />
             <NotizieBambino codice={b.codice} />
             <PagelleBambino codice={b.codice} />
             {/* La chiave cambia con il consenso: dopo una revoca la sezione si richiude e i testi spariscono subito. */}
@@ -246,6 +250,9 @@ export default function SchedaFamiglia() {
           </section>
         ))}
       </section>
+
+      {famiglia.codice && <RichiesteBeneficiario codice={famiglia.codice} />}
+      <FotoFamiglia key={`foto-${consensiFoto}`} id={famiglia.id} />
 
       <section aria-labelledby="titolo-consensi">
         <h2 id="titolo-consensi">{t("famiglie.consensoTitolo")}</h2>

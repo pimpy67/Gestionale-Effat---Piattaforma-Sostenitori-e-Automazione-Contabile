@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { Type } from "class-transformer";
-import { IsIn, IsInt, IsOptional, IsString, IsUUID, Length } from "class-validator";
+import { Transform, Type } from "class-transformer";
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Length } from "class-validator";
 import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
 
 // Parametri del link firmato: sono gli stessi che la firma ha coperto (chi, scadenza, firma).
@@ -47,6 +47,12 @@ export class ContenutoRisposta {
   @ApiProperty()
   nascosto!: boolean;
 
+  @ApiProperty({ description: "Il consenso della famiglia copre questo contenuto: se è falso l'immagine non si apre (FR-CON-01)." })
+  conConsenso!: boolean;
+
+  @ApiProperty({ description: "È la prova di un aiuto: senza, l'aiuto torna da rendicontare." })
+  prova!: boolean;
+
   @ApiProperty({ type: String, nullable: true, description: "Il testo della notizia, o quello scritto dalla referente per la foto (VOL-02 AC-06)." })
   testo!: string | null;
 
@@ -71,6 +77,12 @@ export class ElencoContenutiRisposta {
   totalItems!: number;
 }
 
+export class NascondiContenutoDto {
+  @ApiProperty({ description: "true nasconde il contenuto a tutti tranne che all'amministratore, false lo mostra di nuovo." })
+  @IsBoolean({ message: "Indica se nascondere o mostrare." })
+  nascosto!: boolean;
+}
+
 export class ScriviNotiziaDto {
   @ApiProperty({ maxLength: 2000, description: "Il testo della referente. Le informazioni sanitarie vanno nel campo riservato, non qui." })
   @IsString()
@@ -84,4 +96,10 @@ export class ElencoContenutiDto extends ParametriPaginazione {
   @IsOptional()
   @IsIn(["foto", "notizia", "pagella"], { message: "Il tipo deve essere foto, notizia o pagella." })
   tipo: "foto" | "notizia" | "pagella" = "foto";
+
+  @ApiPropertyOptional({ default: false, description: "Solo per l'amministratore: elenca anche i contenuti senza consenso, per poterli eliminare." })
+  @IsOptional()
+  @Transform(({ value }) => (value === "true" ? true : value === "false" ? false : value))
+  @IsBoolean({ message: "Il valore di gestione deve essere true o false." })
+  gestione: boolean = false;
 }

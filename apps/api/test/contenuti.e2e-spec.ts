@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import type { Server } from "node:http";
-import { mkdtemp, rm } from "node:fs/promises";
+import { access, mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { INestApplication } from "@nestjs/common";
@@ -125,6 +125,8 @@ describe("contenuti: foto di un bambino, caricamento ed elenco (FR-FOTO-01)", ()
       data: { famiglia_id: famiglia.id, nome: "Grace", data_nascita: new Date("2016-03-14"), villaggio: "Lira", codice },
     });
     id.bambino = bambino.id;
+    id.famiglia = famiglia.id;
+    id.codiceFamiglia = famiglia.codice;
     await request(http)
       .post(`/api/v1/famiglie/${famiglia.id}/moduli-consenso`)
       .set("Authorization", adminBearer)
@@ -302,6 +304,97 @@ describe("contenuti: foto di un bambino, caricamento ed elenco (FR-FOTO-01)", ()
     const { body } = await request(http).get(`/api/v1/media/${id.pagella}`).set("Authorization", bearers.get("padrino")!).expect(200);
     const file = await request(http).get(body.url).expect(200);
     expect(file.headers["content-type"]).toContain("application/pdf");
+  });
+
+  describe("foto di una famiglia, nascondere ed eliminare (FR-FOTO-01)", () => {
+    const chiama = (metodo: "get" | "post" | "patch" | "delete", rotta: string, chi = "admin") => request(http)[metodo](`/api/v1${rotta}`).set("Authorization", bearers.get(chi)!);
+    const carica = async (rotta: string, visibilita: string) =>
+      (await chiama("post", rotta).field("visibilita", visibilita).attach("file", JPG, { filename: "foto.jpg", contentType: "image/jpeg" }).expect(201)).body as { id: string; conConsenso: boolean; prova: boolean };
+    const deiFile = async (idFoto: string) => (await prisma.contenuto.findUnique({ where: { id: idFoto } }))?.percorso_file ?? null;
+
+    it("l'amministratore carica la foto di una famiglia, che si può scegliere per la vetrina della sua richiesta", async () => {
+      const casa = await carica(`/famiglie/${id.famiglia}/contenuti`, "pubblica");
+      expect(casa).toMatchObject({ conConsenso: true, prova: false });
+      const elenco = await chiama("get", `/famiglie/${id.famiglia}/contenuti`).expect(200);
+      expect(elenco.body.items.map((c: { id: string }) => c.id)).toEqual([casa.id]); // non quelle dei bambini
+      const capitolo = await prisma.capitolo.create({ data: { nome: `Case ${corsa}` } });
+      const categoria = await prisma.categoria.create({ data: { nome: `Casa ${corsa}`, tipo: "richiesta_personale", capitolo_id: capitolo.id } });
+      const richiesta = await prisma.richiesta.create({ data: { categoria_id: categoria.id, famiglia_id: id.famiglia!, titolo: "Una casa", storia: "", costo_centesimi: 150000 } });
+      const foto = await chiama("patch", `/richieste/${richiesta.id}/foto`).send({ contenutoIds: [casa.id] }).expect(200);
+      expect(foto.body.foto).toEqual([{ id: casa.id, posizione: 1 }]);
+      id.casa = casa.id;
+      id.richiesta = richiesta.id;
+    });
+
+    it("le richieste si filtrano per il codice del bambino o della famiglia", async () => {
+      const dellaFamiglia = await chiama("get", `/richieste?beneficiario=${id.codiceFamiglia}`).expect(200);
+      expect(dellaFamiglia.body.items.map((r: { id: string }) => r.id)).toEqual([id.richiesta]);
+      expect((await chiama("get", `/richieste?beneficiario=${codice}`).expect(200)).body.totalItems).toBe(0);
+      await chiama("get", "/richieste?beneficiario=Grace").expect(400);
+    });
+
+    it("solo l'amministratore gestisce le foto: gli altri non elencano, non nascondono e non eliminano", async () => {
+      for (const chi of ["volontario-abilitato", "padrino", "ospite"]) {
+        await chiama("get", `/famiglie/${id.famiglia}/contenuti`, chi).expect(403);
+        await chiama("patch", `/media/${id.casa}`, chi).send({ nascosto: true }).expect(403);
+        await chiama("delete", `/media/${id.casa}`, chi).expect(403);
+      }
+      await request(http).delete(`/api/v1/media/${id.casa}`).expect(401);
+      await chiama("get", "/famiglie/non-un-id/contenuti").expect(404);
+      await chiama("post", "/famiglie/00000000-0000-7000-8000-000000000000/contenuti").field("visibilita", "pubblica").attach("file", JPG, { filename: "f.jpg", contentType: "image/jpeg" }).expect(404);
+      await chiama("post", `/famiglie/${id.famiglia}/contenuti`).field("visibilita", "pubblica").attach("file", PDF, { filename: "f.pdf", contentType: "application/pdf" }).expect(400);
+    });
+
+    it("una foto nascosta sparisce per tutti tranne che per l'amministratore, e si può mostrare di nuovo", async () => {
+      const link = await chiama("get", `/media/${id.pubblica}`, "ospite").expect(200);
+      await chiama("patch", `/media/${id.pubblica}`).send({ nascosto: true }).expect(204);
+      await chiama("get", `/media/${id.pubblica}`, "ospite").expect(404);
+      await request(http).get(link.body.url).expect(404); // anche il link già dato
+      await chiama("get", `/media/${id.pubblica}`).expect(200);
+      await chiama("patch", `/media/${id.pubblica}`).send({ nascosto: "forse" }).expect(400);
+      await chiama("patch", `/media/${id.pubblica}`).send({ nascosto: false }).expect(204);
+      await chiama("get", `/media/${id.pubblica}`, "ospite").expect(200);
+      expect(await prisma.registroModifiche.count({ where: { record_id: id.pubblica!, campo: "nascosto", utente_id: id.admin! } })).toBe(2);
+    });
+
+    it("una foto eliminata sparisce dalla vetrina, dal disco e dall'elenco; nel registro resta chi è stato", async () => {
+      const percorso = path.join(cartellaFile, (await deiFile(id.casa!))!);
+      await access(percorso);
+      await chiama("delete", `/media/${id.casa}`).expect(204);
+      await expect(access(percorso)).rejects.toThrow();
+      expect((await chiama("get", `/richieste/${id.richiesta}/foto`).expect(200)).body.foto).toEqual([]);
+      expect((await chiama("get", `/famiglie/${id.famiglia}/contenuti`).expect(200)).body.totalItems).toBe(0);
+      expect(await prisma.registroModifiche.count({ where: { record_id: id.casa!, campo: "eliminazione", utente_id: id.admin! } })).toBe(1);
+      await chiama("delete", `/media/${id.casa}`).expect(404);
+    });
+
+    it("eliminata la foto che è la prova di un aiuto, l'aiuto torna da rendicontare", async () => {
+      const { categoria_id } = await prisma.richiesta.findUniqueOrThrow({ where: { id: id.richiesta! } });
+      const intervento = await prisma.intervento.create({ data: { categoria_id, famiglia_id: id.famiglia!, costo_centesimi: 150000, stato: "in_corso", prove: { create: { nome: "Foto della casa finita" } } }, include: { prove: true } });
+      const prova = await chiama("post", `/interventi/${intervento.id}/prove/${intervento.prove[0]!.id}/file`).attach("file", JPG, { filename: "casa.jpg", contentType: "image/jpeg" }).expect(201);
+      expect(prova.body.stato).toBe("rendicontato");
+      const { body } = await chiama("get", `/famiglie/${id.famiglia}/contenuti`).expect(200);
+      expect(body.items).toEqual([expect.objectContaining({ prova: true })]);
+      await chiama("delete", `/media/${body.items[0].id}`).expect(204);
+      expect((await prisma.intervento.findUniqueOrThrow({ where: { id: intervento.id } })).stato).not.toBe("rendicontato");
+    });
+
+    it("senza consenso l'amministratore non vede l'immagine, ma trova la foto e la può eliminare (FR-CON-01)", async () => {
+      const foto = await carica(`/bambini/${codice}/contenuti`, "pubblica");
+      const casa = await carica(`/famiglie/${id.famiglia}/contenuti`, "pubblica");
+      const moduli = await prisma.moduloConsenso.findMany({ where: { famiglia_id: id.famiglia! } });
+      await chiama("post", `/famiglie/${id.famiglia}/revoche`).send({ scopo: "pubblicazione" }).expect(201);
+      await chiama("get", `/media/${foto.id}`).expect(404);
+      const trova = async (rotta: string, chi = "admin") => (await chiama("get", rotta, chi).expect(200)).body.items as { id: string; conConsenso: boolean }[];
+      const elenco = `/bambini/${codice}/contenuti`;
+      expect((await trova(elenco)).map((c) => c.id)).not.toContain(foto.id);
+      expect((await trova(`${elenco}?gestione=true`)).find((c) => c.id === foto.id)?.conConsenso).toBe(false);
+      expect((await trova(`${elenco}?gestione=true`, "padrino")).map((c) => c.id)).not.toContain(foto.id); // vale solo per l'amministratore
+      expect((await trova(`/famiglie/${id.famiglia}/contenuti`)).find((c) => c.id === casa.id)?.conConsenso).toBe(false);
+      await chiama("delete", `/media/${foto.id}`).expect(204);
+      await chiama("delete", `/media/${casa.id}`).expect(204);
+      for (const { id: modulo, ...prima } of moduli) await prisma.moduloConsenso.update({ where: { id: modulo }, data: prima }); // i test dopo ripartono dal consenso
+    });
   });
 
   describe("schede dei bambini per i volontari (VOL-02)", () => {

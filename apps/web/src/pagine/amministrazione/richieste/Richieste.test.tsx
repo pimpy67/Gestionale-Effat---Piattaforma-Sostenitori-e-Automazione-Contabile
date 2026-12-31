@@ -157,10 +157,12 @@ describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
     vi.mocked(api.POST).mockResolvedValue(ok({ ...bozza, stato: "aperta", codice: "RIC-0042", cancellabile: false }));
     await screen.findByRole("option", { name: "Adozione scolastica" });
     scrivi("Storia", "Vuole studiare.");
-    expect(await screen.findByText(/Hai modifiche non salvate/)).toBeInTheDocument();
+    expect(await screen.findAllByText(/Hai modifiche non salvate/)).toHaveLength(2);
     scrivi("Storia", "");
-    expect(await screen.findByText(/Servono la storia/)).toBeInTheDocument();
-    fireEvent.click(screen.getByText("Approva la richiesta"));
+    expect(await screen.findAllByText(/Servono la storia/)).toHaveLength(2);
+    const pulsanti = screen.getAllByText("Approva la richiesta");
+    expect(pulsanti).toHaveLength(2); // in cima e in fondo alla pagina
+    fireEvent.click(pulsanti[0]!);
     expect(api.POST).not.toHaveBeenCalled();
     fireEvent.click(await screen.findByText("conferma: Approva la richiesta"));
     expect(await screen.findByText("Richiesta approvata con il codice RIC-0042.")).toBeInTheDocument();
@@ -168,6 +170,14 @@ describe("richieste di sostegno (AMM-01, FR-CAT-01)", () => {
     expect(screen.queryByText("Approva la richiesta")).not.toBeInTheDocument();
     expect(screen.queryByText("Cancella la bozza")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Costo in euro")).toBeInTheDocument(); // aperta: il costo si cambia ancora
+  });
+
+  it("se l'approvazione non riesce, l'errore si legge una volta, vicino al pulsante usato", async () => {
+    mostra("/amministrazione/richieste/r1");
+    vi.mocked(api.POST).mockResolvedValue({ error: { messaggio: "Manca il modulo di consenso." }, response: new Response(null, { status: 422 }) } as never);
+    fireEvent.click((await screen.findAllByText("Approva la richiesta"))[0]!);
+    fireEvent.click(await screen.findByText("conferma: Approva la richiesta"));
+    expect(await screen.findAllByRole("alert")).toHaveLength(1);
   });
 
   it("dopo il primo pagamento si correggono i testi, non il costo e la categoria", async () => {

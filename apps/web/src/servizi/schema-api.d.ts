@@ -702,10 +702,12 @@ export interface paths {
         get: operations["MediaController_link"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Elimina per sempre una foto, anche dalla vetrina (FR-FOTO-01). */
+        delete: operations["MediaController_elimina"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Nasconde una foto, o la mostra di nuovo (FR-FOTO-01). */
+        patch: operations["MediaController_nascondi"];
         trace?: never;
     };
     "/api/v1/media/{id}/file": {
@@ -771,6 +773,24 @@ export interface paths {
         put?: never;
         /** Carica la pagella del bambino (PDF, JPG o PNG, fino a 10 MB). È sempre riservata al padrino. */
         post: operations["ContenutiController_caricaPagella"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/famiglie/{id}/contenuti": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Foto della famiglia, anche nascoste o senza consenso, paginate. */
+        get: operations["FotoFamigliaController_elenca"];
+        put?: never;
+        /** Carica una foto della famiglia (JPG o PNG, fino a 10 MB). */
+        post: operations["FotoFamigliaController_carica"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2630,6 +2650,10 @@ export interface components {
             /** Format: date-time */
             scadeAlle: string;
         };
+        NascondiContenutoDto: {
+            /** @description true nasconde il contenuto a tutti tranne che all'amministratore, false lo mostra di nuovo. */
+            nascosto: boolean;
+        };
         ContenutoRisposta: {
             /** Format: uuid */
             id: string;
@@ -2638,6 +2662,10 @@ export interface components {
             /** @enum {string} */
             visibilita: "pubblica" | "riservata";
             nascosto: boolean;
+            /** @description Il consenso della famiglia copre questo contenuto: se è falso l'immagine non si apre (FR-CON-01). */
+            conConsenso: boolean;
+            /** @description È la prova di un aiuto: senza, l'aiuto torna da rendicontare. */
+            prova: boolean;
             /** @description Il testo della notizia, o quello scritto dalla referente per la foto (VOL-02 AC-06). */
             testo: string | null;
             ordine: number;
@@ -4991,6 +5019,60 @@ export interface operations {
             };
         };
     };
+    MediaController_elimina: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MediaController_nascondi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NascondiContenutoDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     MediaController_file: {
         parameters: {
             query: {
@@ -5025,6 +5107,8 @@ export interface operations {
                 /** @description Campo di ordinamento; con "-" davanti è decrescente */
                 sort?: string;
                 tipo?: "foto" | "notizia" | "pagella";
+                /** @description Solo per l'amministratore: elenca anche i contenuti senza consenso, per poterli eliminare. */
+                gestione?: boolean;
             };
             header?: never;
             path: {
@@ -5119,6 +5203,65 @@ export interface operations {
                      * @description Pagella: PDF, JPG o PNG, fino a 10 MB
                      */
                     file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContenutoRisposta"];
+                };
+            };
+        };
+    };
+    FotoFamigliaController_elenca: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Campo di ordinamento; con "-" davanti è decrescente */
+                sort?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ElencoContenutiRisposta"];
+                };
+            };
+        };
+    };
+    FotoFamigliaController_carica: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Foto: JPG o PNG, fino a 10 MB
+                     */
+                    file: string;
+                    /** @enum {string} */
+                    visibilita: "pubblica" | "riservata";
                 };
             };
         };
@@ -5376,6 +5519,8 @@ export interface operations {
                 al?: string;
                 categoriaId?: string;
                 stato?: "bozza" | "aperta" | "sostenuta" | "chiusa";
+                /** @description Solo le richieste di questo bambino o di questa famiglia */
+                beneficiario?: string;
             };
             header?: never;
             path?: never;
@@ -5435,6 +5580,8 @@ export interface operations {
                 al?: string;
                 categoriaId?: string;
                 stato?: "bozza" | "aperta" | "sostenuta" | "chiusa";
+                /** @description Solo le richieste di questo bambino o di questa famiglia */
+                beneficiario?: string;
             };
             header?: never;
             path?: never;

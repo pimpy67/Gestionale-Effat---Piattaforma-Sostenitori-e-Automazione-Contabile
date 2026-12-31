@@ -461,7 +461,7 @@
       "aggiungi": "Aggiungi",
       "nessunaScelta": "Nessuna foto scelta.",
       "nessuna": "Questo bambino non ha ancora foto pubbliche. Si caricano dalla scheda del bambino, scegliendo Pubblica.",
-      "nessunaFamiglia": "Per ora si possono caricare solo le foto dei bambini, non quelle di una famiglia.",
+      "nessunaFamiglia": "Questa famiglia non ha ancora foto pubbliche. Si caricano dalla scheda della famiglia, scegliendo Pubblica.",
       "senzaConsenso": "La famiglia non ha dato il consenso alla pubblicazione: in vetrina la richiesta mostra solo nome ed età, senza foto né storia."
     },
     "salvaBozza": "Salva la bozza",
@@ -500,7 +500,8 @@
     "approvata": "Richiesta approvata con il codice {{codice}}.",
     "cancella": "Cancella la bozza",
     "cancellaTitolo": "Cancellare la bozza?",
-    "cancellaDomanda": "{{titolo}} verrà cancellata. Il bambino o la famiglia e le loro foto restano."
+    "cancellaDomanda": "{{titolo}} verrà cancellata. Il bambino o la famiglia e le loro foto restano.",
+    "nessunaPer": "Nessuna richiesta di sostegno."
   },
   "famiglie": {
     "titolo": "Famiglie e bambini",
@@ -583,8 +584,10 @@
       "scansioneGrande": "La scansione è più grande di 10 MB."
     },
     "foto": {
-      "titolo": "Foto",
-      "nessuna": "Nessuna foto visibile per questo bambino.",
+      "nessuna": {
+        "bambino": "Nessuna foto visibile per questo bambino.",
+        "famiglia": "Nessuna foto della famiglia. Qui vanno, per esempio, le foto della casa da costruire."
+      },
       "caricaTitolo": "Carica una foto",
       "file": "Foto (JPG o PNG, fino a 10 MB)",
       "visibilita": "Visibilità",
@@ -593,7 +596,28 @@
       "carica": "Carica la foto",
       "caricata": "Foto caricata.",
       "scadenza": "I link alle foto scadono dopo 10 minuti: la pagina li rinnova da sola.",
-      "alt": "Foto del bambino"
+      "alt": {
+        "bambino": "Foto del bambino",
+        "famiglia": "Foto della famiglia"
+      },
+      "titoli": {
+        "bambino": "Foto",
+        "famiglia": "Foto della famiglia"
+      },
+      "livelli": {
+        "pubblica": "pubblica",
+        "riservata": "riservata"
+      },
+      "prova": "prova di un aiuto",
+      "nascosta": "nascosta a tutti tranne che a te",
+      "senzaConsenso": "Immagine coperta: manca il consenso della famiglia per questa foto.",
+      "eliminaSpiega": "La foto sparisce anche dalla vetrina e non si può recuperare dal gestionale.",
+      "eliminaProva": "È la prova di un aiuto: eliminandola, l'aiuto può tornare da rendicontare. Non si può recuperare dal gestionale.",
+      "fatto": {
+        "nascondi": "Foto nascosta.",
+        "mostra": "La foto si vede di nuovo.",
+        "elimina": "Foto eliminata."
+      }
     },
     "notizie": {
       "titolo": "Notizie",
