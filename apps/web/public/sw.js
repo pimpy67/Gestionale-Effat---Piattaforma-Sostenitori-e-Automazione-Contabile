@@ -1,7 +1,7 @@
 // App installabile (PRD cap. 9): senza rete mostra una pagina che lo spiega, al posto dell'errore del browser.
 // Non tiene copie di altro: né le pagine, così un rilascio si vede subito, né i dati dell'API, che sono personali.
 // Se cambiano offline.html o l'icona va aumentato il numero.
-const COPIA = "effata-offline-1";
+const COPIA = "effata-offline-2";
 const FILE = ["/offline.html", "/icona-192.png"];
 
 self.addEventListener("install", (evento) => {

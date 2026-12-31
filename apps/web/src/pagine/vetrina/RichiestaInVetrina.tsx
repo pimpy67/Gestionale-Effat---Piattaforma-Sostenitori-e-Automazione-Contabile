@@ -46,31 +46,38 @@ export default function RichiestaInVetrina() {
       {errore && <Avviso tipo="errore">{errore}</Avviso>}
       {!richiesta && !errore && <Caricamento testo={t("comune.caricamento")} />}
       {richiesta && (
-        <>
-          <h1>{titoloRichiesta(t, richiesta)}</h1>
-          <p>
-            {perChi(t, richiesta)} · {richiesta.categoria.nome} · {richiesta.codice}
-          </p>
-          <p>
-            <strong className={richiesta.sostenuta ? "sostenuto" : undefined}>{richiesta.sostenuta ? t("vetrina.sostenuto") : inEuro(richiesta.costoCentesimi)}</strong>
-          </p>
-          {richiesta.fotoIds.length > 0 && (
-            <ul className="foto-richiesta" aria-label={t("vetrina.foto")}>
-              {richiesta.fotoIds.map((id, i) => (
-                <li key={id}>
-                  <FotoVetrina url={link[id]} descrizione={t("vetrina.numeroFoto", { numero: i + 1 })} />
-                </li>
-              ))}
-            </ul>
-          )}
-          {richiesta.storia && <p style={{ whiteSpace: "pre-line" }}>{richiesta.storia}</p>}
-          <AzioniRichiesta codice={richiesta.codice} sostenuta={richiesta.sostenuta} />
-          {!richiesta.sostenuta && <ComeFunziona />}
-          <InvitoOspite />
-          <IonButton href={`https://wa.me/?text=${encodeURIComponent(messaggio)}`} target="_blank" rel="noopener noreferrer" fill="outline">
-            {t("vetrina.condividi")}
-          </IonButton>
-        </>
+        <article className="scheda-richiesta">
+          <div>
+            {richiesta.fotoIds.length > 0 ? (
+              <ul className="foto-richiesta" aria-label={t("vetrina.foto")}>
+                {richiesta.fotoIds.map((id, i) => (
+                  <li key={id}>
+                    <FotoVetrina url={link[id]} descrizione={t("vetrina.numeroFoto", { numero: i + 1 })} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <FotoVetrina url={undefined} descrizione="" senzaFoto />
+            )}
+          </div>
+          <div className="scheda-testo">
+            <p className="tipo-aiuto">{richiesta.categoria.nome}</p>
+            <h1>{titoloRichiesta(t, richiesta)}</h1>
+            <p className="nota">
+              {perChi(t, richiesta)} · {richiesta.codice}
+            </p>
+            <p className="costo">
+              <strong className={richiesta.sostenuta ? "sostenuto" : undefined}>{richiesta.sostenuta ? t("vetrina.sostenuto") : inEuro(richiesta.costoCentesimi)}</strong>
+            </p>
+            {richiesta.storia && <p style={{ whiteSpace: "pre-line" }}>{richiesta.storia}</p>}
+            <AzioniRichiesta codice={richiesta.codice} sostenuta={richiesta.sostenuta} />
+            {!richiesta.sostenuta && <ComeFunziona />}
+            <InvitoOspite />
+            <IonButton href={`https://wa.me/?text=${encodeURIComponent(messaggio)}`} target="_blank" rel="noopener noreferrer" fill="outline">
+              {t("vetrina.condividi")}
+            </IonButton>
+          </div>
+        </article>
       )}
       <p>
         {richiesta?.sostenuta ? <Link to={`/vetrina?categoria=${richiesta.categoria.id}`}>{t("vetrina.simili")}</Link> : <Link to="/vetrina">{t("vetrina.altre")}</Link>}

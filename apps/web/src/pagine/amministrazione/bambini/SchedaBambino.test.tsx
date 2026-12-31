@@ -77,7 +77,7 @@ describe("schede dei bambini per i volontari (VOL-02)", () => {
       </MemoryRouter>,
     );
     expect(await screen.findByRole("link", { name: "La scuola di Grace" })).toHaveAttribute("href", "/amministrazione/richieste/r1");
-    expect(screen.getByText(/Adozione scolastica · 180,00\s€ · Bozza/)).toBeInTheDocument();
+    expect(screen.getByText(/Adozione scolastica · 180,00\s€/)).toBeInTheDocument();
     expect(api.GET).toHaveBeenCalledWith("/api/v1/richieste", { params: { query: { beneficiario: "BAM-0002", pageSize: 100 } } });
   });
 

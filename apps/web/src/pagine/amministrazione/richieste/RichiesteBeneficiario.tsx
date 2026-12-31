@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Avviso } from "../../../componenti/Avviso";
+import { Distintivo } from "../../../componenti/Distintivo";
 import { api, type Schemi } from "../../../servizi/api";
 import { inEuro } from "../../../servizi/importi";
 import { useInvio } from "../../../servizi/useInvio";
@@ -35,7 +36,7 @@ export function RichiesteBeneficiario({ codice, titolo: Titolo = "h2" }: { codic
           {richieste.map((r) => (
             <li key={r.id}>
               <Link to={`/amministrazione/richieste/${r.id}`}>{r.titolo}</Link>{" "}
-              <span className="nota">{[r.categoria.nome, inEuro(r.costoCentesimi), t(`richieste.stati.${r.stato}`), r.codice].filter(Boolean).join(" · ")}</span>
+              <span className="nota">{[r.categoria.nome, inEuro(r.costoCentesimi), r.codice].filter(Boolean).join(" · ")}</span> <Distintivo stato={r.stato}>{t(`richieste.stati.${r.stato}`)}</Distintivo>
             </li>
           ))}
         </ul>

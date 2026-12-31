@@ -3,6 +3,7 @@ import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Avviso } from "../../../componenti/Avviso";
+import { Distintivo } from "../../../componenti/Distintivo";
 import { CampoTesto } from "../../../componenti/CampoTesto";
 import { Caricamento } from "../../../componenti/Caricamento";
 import { FiltroPeriodo, type Periodo } from "../../../componenti/FiltroPeriodo";
@@ -74,7 +75,7 @@ export default function Interventi() {
                     </>
                   )}
                 </div>
-                <span>{t(`sostegni.stati.${i.stato}`)}</span>
+                <Distintivo stato={i.stato}>{t(`sostegni.stati.${i.stato}`)}</Distintivo>
               </li>
             ))}
           </ul>

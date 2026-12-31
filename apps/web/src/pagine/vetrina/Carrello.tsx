@@ -32,7 +32,7 @@ export default function Carrello() {
         {v.richiesta && <span className="nota"> {v.categoria.nome}</span>}
       </div>
       {v.disponibile ? (
-        v.importoCentesimi !== null && <span>{inEuro(v.importoCentesimi)}</span>
+        v.importoCentesimi !== null && <strong className="importo">{inEuro(v.importoCentesimi)}</strong>
       ) : (
         <span>
           <span className={v.richiesta?.sostenuta ? "sostenuto" : "nota"}>{t(v.richiesta?.sostenuta ? "vetrina.sostenuto" : "carrello.nonDisponibile")}</span>{" "}
@@ -68,8 +68,8 @@ export default function Carrello() {
                 <strong>{t("carrello.totale", { importo: inEuro(selezione.carrello.totaleCentesimi) })}</strong>
               </p>
               <p className="nota">{t("carrello.nonPrenota")}</p>
-              {ospite ? <IonButton routerLink="/registrazione">{t("vetrina.registratiPerDonare")}</IonButton> : null}
-              {dona && selezione.carrello.totaleCentesimi > 0 && <IonButton routerLink="/dona">{t("dona.titolo")}</IonButton>}
+              {ospite ? <IonButton routerLink="/registrazione" color="secondary">{t("vetrina.registratiPerDonare")}</IonButton> : null}
+              {dona && selezione.carrello.totaleCentesimi > 0 && <IonButton routerLink="/dona" color="secondary">{t("dona.titolo")}</IonButton>}
               {!ospite && !dona && <p className="nota">{t("carrello.nonDonatore")}</p>}
               <ComeFunziona />
             </>

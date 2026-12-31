@@ -2,6 +2,7 @@ import { IonApp, IonRouterOutlet } from "@ionic/react";
 import { IonReactRouter } from "@ionic/react-router";
 import { Navigate, Route } from "react-router-dom";
 import Vetrina from "./pagine/vetrina/Vetrina";
+import { Cornice } from "./componenti/Cornice";
 import { pigra } from "./componenti/pigra";
 import Benvenuto from "./pagine/vetrina/Benvenuto";
 import Home from "./pagine/vetrina/Home";
@@ -66,323 +67,325 @@ export default function App() {
     <IonApp>
       <FornitoreSessione>
         <IonReactRouter>
-          <IonRouterOutlet>
-            <Route path="/" element={<Home />} />
-            <Route path="/benvenuto" element={<Benvenuto />} />
-            <Route
-              path="/vetrina"
-              element={
-                <PaginaProtetta ingresso="/benvenuto">
-                  <Vetrina />
-                </PaginaProtetta>
-              }
-            />
-            <Route
-              path="/vetrina/:codice"
-              element={
-                <PaginaProtetta ingresso="/benvenuto">
-                  <RichiestaInVetrina />
-                </PaginaProtetta>
-              }
-            />
-            <Route
-              path="/carrello"
-              element={
-                <PaginaProtetta ingresso="/benvenuto">
-                  <Carrello />
-                </PaginaProtetta>
-              }
-            />
-            <Route path="/informativa-privacy" element={<InformativaPrivacy />} />
-            <Route path="/ospite" element={<EntraOspite />} />
-            <Route path="/accesso" element={<Accesso />} />
-            <Route path="/registrazione" element={<Registrazione />} />
-            <Route path="/conferma-email" element={<ConfermaEmail />} />
-            <Route path="/conferma-nuova-email" element={<ConfermaNuovaEmail />} />
-            <Route
-              path="/profilo"
-              element={
-                <PaginaProtetta>
-                  <Profilo />
-                </PaginaProtetta>
-              }
-            />
-            <Route path="/password-dimenticata" element={<PasswordDimenticata />} />
-            <Route path="/nuova-password" element={<NuovaPassword />} />
-            <Route
-              path="/area-riservata"
-              element={
-                <PaginaProtetta>
-                  <AreaRiservata />
-                </PaginaProtetta>
-              }
-            />
-            <Route
-              path="/amministrazione/ricerca"
-              element={
-                <PaginaAmministratore>
-                  <Ricerca />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/persone/:id"
-              element={
-                <PaginaAmministratore>
-                  <Persona />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/scadenze"
-              element={
-                <PaginaAmministratore>
-                  <Scadenze />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/vista-insieme"
-              element={
-                <PaginaAmministratore volontari>
-                  <VistaInsieme />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/vista-insieme/:voce"
-              element={
-                <PaginaAmministratore>
-                  <ElencoVoce />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/utenti"
-              element={
-                <PaginaAmministratore>
-                  <Utenti />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/utenti/:id"
-              element={
-                <PaginaAmministratore>
-                  <SchedaUtente />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/impostazioni"
-              element={
-                <PaginaAmministratore>
-                  <Impostazioni />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/impostazioni/email"
-              element={
-                <PaginaAmministratore>
-                  <TestiEmail />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/bot"
-              element={
-                <PaginaAmministratore>
-                  <Bot />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/famiglie"
-              element={
-                <PaginaAmministratore>
-                  <Famiglie />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/famiglie/:id"
-              element={
-                <PaginaAmministratore>
-                  <SchedaFamiglia />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/bambini"
-              element={
-                <PaginaAmministratore volontari>
-                  <Bambini />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/bambini/:codice"
-              element={
-                <PaginaAmministratore volontari>
-                  <SchedaBambino />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/notizie"
-              element={
-                <PaginaAmministratore>
-                  <Notizie />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/categorie"
-              element={
-                <PaginaAmministratore permesso="prepara_richieste">
-                  <Categorie />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/categorie/:id"
-              element={
-                <PaginaAmministratore permesso="prepara_richieste">
-                  <SchedaCategoria />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/richieste"
-              element={
-                <PaginaAmministratore permesso="prepara_richieste">
-                  <Richieste />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/richieste/:id"
-              element={
-                <PaginaAmministratore permesso="prepara_richieste">
-                  <SchedaRichiesta />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/dona"
-              element={
-                <PaginaProtetta>
-                  <Dona />
-                </PaginaProtetta>
-              }
-            />
-            <Route
-              path="/pagamento"
-              element={
-                <PaginaProtetta>
-                  <Pagamento />
-                </PaginaProtetta>
-              }
-            />
-            <Route
-              path="/donazioni"
-              element={
-                <PaginaProtetta>
-                  <Donazioni />
-                </PaginaProtetta>
-              }
-            />
-            <Route
-              path="/donazioni/:id"
-              element={
-                <PaginaProtetta>
-                  <SchedaDonazione />
-                </PaginaProtetta>
-              }
-            />
-            <Route
-              path="/crediti"
-              element={
-                <PaginaProtetta>
-                  <Crediti />
-                </PaginaProtetta>
-              }
-            />
-            <Route
-              path="/sostegni/aiuti/:id"
-              element={
-                <PaginaProtetta>
-                  <SchedaAiuto />
-                </PaginaProtetta>
-              }
-            />
-            <Route
-              path="/amministrazione/cose-da-fare"
-              element={
-                <PaginaAmministratore volontari>
-                  <CoseDaFare />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/consegna"
-              element={
-                <PaginaAmministratore permesso="carica_prove">
-                  <Consegna />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/interventi"
-              element={
-                <PaginaAmministratore permesso="carica_prove">
-                  <Interventi />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/interventi/:id"
-              element={
-                <PaginaAmministratore permesso="carica_prove">
-                  <SchedaIntervento />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/sostegni/:codice"
-              element={
-                <PaginaProtetta>
-                  <SchedaSostegno />
-                </PaginaProtetta>
-              }
-            />
-            <Route
-              path="/amministrazione/donazioni"
-              element={
-                <PaginaAmministratore>
-                  <DonazioniAmministratore />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/adozioni"
-              element={
-                <PaginaAmministratore>
-                  <Adozioni />
-                </PaginaAmministratore>
-              }
-            />
-            <Route
-              path="/amministrazione/padrini"
-              element={
-                <PaginaAmministratore>
-                  <Padrini />
-                </PaginaAmministratore>
-              }
-            />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </IonRouterOutlet>
+          <Cornice>
+            <IonRouterOutlet>
+              <Route path="/" element={<Home />} />
+              <Route path="/benvenuto" element={<Benvenuto />} />
+              <Route
+                path="/vetrina"
+                element={
+                  <PaginaProtetta ingresso="/benvenuto">
+                    <Vetrina />
+                  </PaginaProtetta>
+                }
+              />
+              <Route
+                path="/vetrina/:codice"
+                element={
+                  <PaginaProtetta ingresso="/benvenuto">
+                    <RichiestaInVetrina />
+                  </PaginaProtetta>
+                }
+              />
+              <Route
+                path="/carrello"
+                element={
+                  <PaginaProtetta ingresso="/benvenuto">
+                    <Carrello />
+                  </PaginaProtetta>
+                }
+              />
+              <Route path="/informativa-privacy" element={<InformativaPrivacy />} />
+              <Route path="/ospite" element={<EntraOspite />} />
+              <Route path="/accesso" element={<Accesso />} />
+              <Route path="/registrazione" element={<Registrazione />} />
+              <Route path="/conferma-email" element={<ConfermaEmail />} />
+              <Route path="/conferma-nuova-email" element={<ConfermaNuovaEmail />} />
+              <Route
+                path="/profilo"
+                element={
+                  <PaginaProtetta>
+                    <Profilo />
+                  </PaginaProtetta>
+                }
+              />
+              <Route path="/password-dimenticata" element={<PasswordDimenticata />} />
+              <Route path="/nuova-password" element={<NuovaPassword />} />
+              <Route
+                path="/area-riservata"
+                element={
+                  <PaginaProtetta>
+                    <AreaRiservata />
+                  </PaginaProtetta>
+                }
+              />
+              <Route
+                path="/amministrazione/ricerca"
+                element={
+                  <PaginaAmministratore>
+                    <Ricerca />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/persone/:id"
+                element={
+                  <PaginaAmministratore>
+                    <Persona />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/scadenze"
+                element={
+                  <PaginaAmministratore>
+                    <Scadenze />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/vista-insieme"
+                element={
+                  <PaginaAmministratore volontari>
+                    <VistaInsieme />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/vista-insieme/:voce"
+                element={
+                  <PaginaAmministratore>
+                    <ElencoVoce />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/utenti"
+                element={
+                  <PaginaAmministratore>
+                    <Utenti />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/utenti/:id"
+                element={
+                  <PaginaAmministratore>
+                    <SchedaUtente />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/impostazioni"
+                element={
+                  <PaginaAmministratore>
+                    <Impostazioni />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/impostazioni/email"
+                element={
+                  <PaginaAmministratore>
+                    <TestiEmail />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/bot"
+                element={
+                  <PaginaAmministratore>
+                    <Bot />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/famiglie"
+                element={
+                  <PaginaAmministratore>
+                    <Famiglie />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/famiglie/:id"
+                element={
+                  <PaginaAmministratore>
+                    <SchedaFamiglia />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/bambini"
+                element={
+                  <PaginaAmministratore volontari>
+                    <Bambini />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/bambini/:codice"
+                element={
+                  <PaginaAmministratore volontari>
+                    <SchedaBambino />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/notizie"
+                element={
+                  <PaginaAmministratore>
+                    <Notizie />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/categorie"
+                element={
+                  <PaginaAmministratore permesso="prepara_richieste">
+                    <Categorie />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/categorie/:id"
+                element={
+                  <PaginaAmministratore permesso="prepara_richieste">
+                    <SchedaCategoria />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/richieste"
+                element={
+                  <PaginaAmministratore permesso="prepara_richieste">
+                    <Richieste />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/richieste/:id"
+                element={
+                  <PaginaAmministratore permesso="prepara_richieste">
+                    <SchedaRichiesta />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/dona"
+                element={
+                  <PaginaProtetta>
+                    <Dona />
+                  </PaginaProtetta>
+                }
+              />
+              <Route
+                path="/pagamento"
+                element={
+                  <PaginaProtetta>
+                    <Pagamento />
+                  </PaginaProtetta>
+                }
+              />
+              <Route
+                path="/donazioni"
+                element={
+                  <PaginaProtetta>
+                    <Donazioni />
+                  </PaginaProtetta>
+                }
+              />
+              <Route
+                path="/donazioni/:id"
+                element={
+                  <PaginaProtetta>
+                    <SchedaDonazione />
+                  </PaginaProtetta>
+                }
+              />
+              <Route
+                path="/crediti"
+                element={
+                  <PaginaProtetta>
+                    <Crediti />
+                  </PaginaProtetta>
+                }
+              />
+              <Route
+                path="/sostegni/aiuti/:id"
+                element={
+                  <PaginaProtetta>
+                    <SchedaAiuto />
+                  </PaginaProtetta>
+                }
+              />
+              <Route
+                path="/amministrazione/cose-da-fare"
+                element={
+                  <PaginaAmministratore volontari>
+                    <CoseDaFare />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/consegna"
+                element={
+                  <PaginaAmministratore permesso="carica_prove">
+                    <Consegna />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/interventi"
+                element={
+                  <PaginaAmministratore permesso="carica_prove">
+                    <Interventi />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/interventi/:id"
+                element={
+                  <PaginaAmministratore permesso="carica_prove">
+                    <SchedaIntervento />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/sostegni/:codice"
+                element={
+                  <PaginaProtetta>
+                    <SchedaSostegno />
+                  </PaginaProtetta>
+                }
+              />
+              <Route
+                path="/amministrazione/donazioni"
+                element={
+                  <PaginaAmministratore>
+                    <DonazioniAmministratore />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/adozioni"
+                element={
+                  <PaginaAmministratore>
+                    <Adozioni />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route
+                path="/amministrazione/padrini"
+                element={
+                  <PaginaAmministratore>
+                    <Padrini />
+                  </PaginaAmministratore>
+                }
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </IonRouterOutlet>
+          </Cornice>
         </IonReactRouter>
       </FornitoreSessione>
     </IonApp>

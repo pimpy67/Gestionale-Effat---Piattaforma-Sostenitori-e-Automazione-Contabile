@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Avviso } from "../../componenti/Avviso";
+import { Distintivo } from "../../componenti/Distintivo";
 import { Caricamento } from "../../componenti/Caricamento";
 import { PaginaGestione } from "../../componenti/PaginaGestione";
 import { Paginazione } from "../../componenti/Paginazione";
@@ -71,10 +72,11 @@ export default function Donazioni() {
                     <Link to={`/donazioni/${d.id}`}>{d.quote.map((q) => q.nome).join(", ")}</Link>
                     <br />
                     <span className="nota">
-                      {dataLeggibile(d.data)} · {t(`donazioni.metodi.${d.metodo}`, { defaultValue: d.metodo })} · {t(`donazioni.stati.${d.stato}`)}
-                    </span>
+                      {dataLeggibile(d.data)} · {t(`donazioni.metodi.${d.metodo}`, { defaultValue: d.metodo })}
+                    </span>{" "}
+                    <Distintivo stato={d.stato}>{t(`donazioni.stati.${d.stato}`)}</Distintivo>
                   </div>
-                  <span>{inEuro(d.importoCentesimi)}</span>
+                  <strong className="importo">{inEuro(d.importoCentesimi)}</strong>
                 </li>
               ))}
             </ul>

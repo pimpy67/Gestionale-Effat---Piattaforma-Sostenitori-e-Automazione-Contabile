@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Avviso } from "../../../componenti/Avviso";
+import { Distintivo } from "../../../componenti/Distintivo";
 import { Caricamento } from "../../../componenti/Caricamento";
 import { PaginaGestione } from "../../../componenti/PaginaGestione";
 import { api, type Schemi } from "../../../servizi/api";
@@ -97,7 +98,9 @@ export default function SchedaRichiesta() {
           {approvata && <Avviso tipo="successo">{t("richieste.approvata", { codice: richiesta.codice })}</Avviso>}
           <dl className="dati">
             <dt>{t("richieste.stato")}</dt>
-            <dd>{t(`richieste.stati.${richiesta.stato}`)}</dd>
+            <dd>
+              <Distintivo stato={richiesta.stato}>{t(`richieste.stati.${richiesta.stato}`)}</Distintivo>
+            </dd>
             <dt>{t("richieste.codice")}</dt>
             <dd>{richiesta.codice ?? t("richieste.senzaCodice")}</dd>
             <dt>{t("richieste.per")}</dt>

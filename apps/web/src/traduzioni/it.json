@@ -3,8 +3,8 @@
     "nome": "Effatà"
   },
   "vetrina": {
-    "benvenuto": "Benvenuto nel Gestionale Effatà",
-    "presentazione": "Qui trovi le richieste di sostegno dei bambini e delle famiglie seguiti da Effatà.",
+    "benvenuto": "Insieme per i bambini in Uganda",
+    "presentazione": "Sostieni un'adozione a distanza o un aiuto concreto per una famiglia, e segui dove arriva il tuo gesto.",
     "apri": "Vedi le richieste di sostegno",
     "titolo": "Richieste di sostegno",
     "spiegazione": "Ogni richiesta è un aiuto concreto per un bambino o una famiglia.",
@@ -42,7 +42,9 @@
     "ospite": "Stai visitando la vetrina come ospite.",
     "ospiteFinoAl": "Stai visitando la vetrina come ospite fino al {{data}}.",
     "registratiPerDonare": "Registrati per donare",
-    "haiAccount": "Ho già un account"
+    "haiAccount": "Ho già un account",
+    "scopri": "Scopri la storia",
+    "allAnno": "all'anno"
   },
   "bambini": {
     "titolo": "Schede dei bambini",
@@ -1064,7 +1066,7 @@
     "modificaDi": "Correggi i dati di {{nome}}",
     "abbina": "Collega al bambino",
     "abbinaAltro": "Collega a un altro bambino",
-    "abbinaDi": "Collega {{nome}} al bambino",
+    "abbinaDi": "Collega al bambino: {{nome}}",
     "abbinato": "{{nome}} adesso è il padrino di {{bambino}}.",
     "scegli": "Bambino",
     "nessunoScelto": "Scegli…",
@@ -1281,5 +1283,57 @@
     "titolo": "Pagina non scaricata",
     "testo": "Non siamo riusciti ad aprire la pagina. Controlla la connessione e riprova.",
     "riprova": "Riprova"
+  },
+  "cornice": {
+    "inizio": "effatà, pagina iniziale",
+    "tuaArea": "effatà, la tua area",
+    "menu": "Menu",
+    "vetrina": "Vetrina",
+    "carrello": "Carrello",
+    "menuGestione": "Menu di gestione",
+    "guardaVetrina": "Guarda la vetrina",
+    "gruppi": {
+      "panoramica": "Panoramica",
+      "beneficiari": "Bambini e aiuti",
+      "donazioni": "Donazioni e adozioni",
+      "strumenti": "Strumenti"
+    }
+  },
+  "home": {
+    "fatti": {
+      "scuola": {
+        "titolo": "180 €",
+        "testo": "un anno di scuola per un bambino"
+      },
+      "legame": {
+        "titolo": "Un bambino, un nome",
+        "testo": "sai sempre chi stai aiutando"
+      },
+      "prove": {
+        "titolo": "Foto e notizie",
+        "testo": "quando il tuo aiuto arriva"
+      }
+    },
+    "passi": {
+      "titolo": "Come funziona",
+      "scegli": {
+        "titolo": "Scegli chi aiutare",
+        "testo": "Guarda le richieste di sostegno: la scuola di un bambino, un posto in casa famiglia, una casa in mattoni."
+      },
+      "sostieni": {
+        "titolo": "Dona come preferisci",
+        "testo": "Metti nel carrello uno o più aiuti e paga con carta o con bonifico."
+      },
+      "segui": {
+        "titolo": "Segui il tuo aiuto",
+        "testo": "Nella tua area trovi le notizie, le foto e lo stato di ciò che hai sostenuto."
+      }
+    },
+    "famiglia": {
+      "titolo": "Una famiglia allargata",
+      "testo": "Effatà è fatta di persone che si conoscono e si aiutano, tra l'Italia e l'Uganda. Quando entri nella tua area trovi le tue donazioni, i bambini che sostieni e i loro aggiornamenti."
+    },
+    "piede": "Effatà Italia Charity Organisation ODV",
+    "sito": "effataitalia.it"
   }
 }

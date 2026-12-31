@@ -16,7 +16,7 @@ export function AzioniRichiesta({ codice, sostenuta }: { codice: string; sostenu
     <div>
       {errore && <Avviso tipo="errore">{errore}</Avviso>}
       {selezione && !sostenuta && !nelCarrello && (
-        <IonButton disabled={inCorso} onClick={() => void metti(codice)}>
+        <IonButton color="secondary" disabled={inCorso} onClick={() => void metti(codice)}>
           {t("carrello.metti")}
         </IonButton>
       )}

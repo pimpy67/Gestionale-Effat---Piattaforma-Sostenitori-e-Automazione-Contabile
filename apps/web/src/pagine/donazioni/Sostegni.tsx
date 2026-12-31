@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Avviso } from "../../componenti/Avviso";
+import { Distintivo } from "../../componenti/Distintivo";
 import { Caricamento } from "../../componenti/Caricamento";
 import { api, type Schemi } from "../../servizi/api";
 import { dataLeggibile, giornoEMese, oggi } from "../../servizi/date";
@@ -60,7 +61,7 @@ export function Sostegni() {
                 <div>
                   <strong>{q.categoria}</strong> <span className="nota">{[inEuro(q.importoCentesimi), dataLeggibile(q.dal)].join(" · ")}</span>
                 </div>
-                <span>{t("sostegni.stati.in_attesa_di_consegna")}</span>
+                <Distintivo stato="in_attesa_di_consegna">{t("sostegni.stati.in_attesa_di_consegna")}</Distintivo>
               </li>
             ))}
             {dati.interventi.map((i) => (
@@ -68,7 +69,7 @@ export function Sostegni() {
                 <div>
                   <Link to={`/sostegni/aiuti/${i.id}`}>{i.titolo ?? i.categoria}</Link> <span className="nota">{[i.titolo && i.categoria, i.nomeBambino, dataLeggibile(i.dal)].filter(Boolean).join(" · ")}</span>
                 </div>
-                <span>{t(`sostegni.stati.${i.stato}`)}</span>
+                <Distintivo stato={i.stato}>{t(`sostegni.stati.${i.stato}`)}</Distintivo>
               </li>
             ))}
           </ul>

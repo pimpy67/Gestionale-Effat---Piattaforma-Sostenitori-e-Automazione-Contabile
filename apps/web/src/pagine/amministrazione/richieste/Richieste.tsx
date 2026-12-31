@@ -3,6 +3,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { Avviso } from "../../../componenti/Avviso";
+import { Distintivo } from "../../../componenti/Distintivo";
 import { Caricamento } from "../../../componenti/Caricamento";
 import { FiltroPeriodo, type Periodo } from "../../../componenti/FiltroPeriodo";
 import { PaginaGestione } from "../../../componenti/PaginaGestione";
@@ -114,7 +115,9 @@ export default function Richieste() {
                   <th scope="col">{t("richieste.nomeTitolo")}</th>
                   <th scope="col">{t("richieste.per")}</th>
                   <th scope="col">{t("richieste.categoria")}</th>
-                  <th scope="col">{t("richieste.costo")}</th>
+                  <th scope="col" className="importo">
+                    {t("richieste.costo")}
+                  </th>
                   <th scope="col">{t("richieste.stato")}</th>
                 </tr>
               </thead>
@@ -126,8 +129,10 @@ export default function Richieste() {
                     </td>
                     <td>{r.beneficiario.nome ?? `${t("richieste.tipi.famiglia")} ${r.beneficiario.codice}`}</td>
                     <td>{r.categoria.nome}</td>
-                    <td>{inEuro(r.costoCentesimi)}</td>
-                    <td>{[t(`richieste.stati.${r.stato}`), r.notaRimando !== null && t("richieste.rimando.daCorreggere"), r.codice].filter(Boolean).join(" · ")}</td>
+                    <td className="importo">{inEuro(r.costoCentesimi)}</td>
+                    <td>
+                      <Distintivo stato={r.stato}>{t(`richieste.stati.${r.stato}`)}</Distintivo> {[r.notaRimando !== null && t("richieste.rimando.daCorreggere"), r.codice].filter(Boolean).join(" · ")}
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -1,392 +1,62 @@
 /*
- * Colori e carattere di Effatà, dal tema del sito effataitalia.it (tema-effata2026).
- * Per pulsanti e testi si usano le varianti scure che il tema già usa (#c0151b, #2a6048):
- * con il testo bianco il rosso #ed1c23 (4,4:1) e il verde #3b8c6e (4,1:1) non arrivano
- * al contrasto 4,5:1 richiesto da WCAG 2.1 AA (NFR-10). Il rosso pieno resta per i decori.
+ * Stile "Caldo e comunitario", scelto da Andrea il 31/12/2026: avorio, verde bosco e terracotta.
+ * Qui ci sono solo i colori, i caratteri e le misure; le regole delle pagine sono in stile.css.
+ * Contrasti (WCAG 2.1 AA, NFR-10): il terracotta proposto (#c25938) con il testo bianco si ferma a 4,4:1,
+ * sotto il 4,5:1 richiesto: per pulsanti e scritte si usa la variante appena più scura #b84f2e (5:1).
  */
 :root {
-  --effata-rosso: #ed1c23;
-  --effata-verde: #3b8c6e;
-  --effata-grigio-scuro: #313131;
-  --effata-grigio-chiaro: #f2f2f2;
+  --effata-verde: #1b4d3e;
+  --effata-verde-scuro: #143a2f;
+  --effata-verde-velo: #e8f0ec;
+  --effata-terracotta: #b84f2e;
+  --effata-terracotta-chiaro: #c25938; /* solo decori, mai sotto un testo piccolo */
+  --effata-terracotta-velo: #f8ebe4;
+  --effata-avorio: #faf9f6;
+  --effata-sabbia: #f3eee4;
+  --effata-bordo: #e7e5e0;
+  --effata-bordo-campo: #7b8794; /* i campi devono staccarsi dallo sfondo almeno 3:1 */
+  --effata-testo: #1f2933;
+  --effata-testo-secondario: #52606d;
+  --effata-titoli: "Plus Jakarta Sans", system-ui, sans-serif;
+  --effata-raggio: 14px;
+  --effata-raggio-campo: 8px;
+  --effata-ombra: 0 1px 2px rgba(31, 41, 51, 0.04);
 
-  /* Rosso Effatà scuro: azioni principali (contrasto con il bianco 6,2:1) */
-  --ion-color-primary: #c0151b;
-  --ion-color-primary-rgb: 192, 21, 27;
+  /* Verde bosco: navigazione, titoli, azioni normali (contrasto con il bianco 9,7:1) */
+  --ion-color-primary: #1b4d3e;
+  --ion-color-primary-rgb: 27, 77, 62;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #a91218;
-  --ion-color-primary-tint: #c62c32;
+  --ion-color-primary-shade: #143a2f;
+  --ion-color-primary-tint: #325f51;
 
-  /* Verde Effatà scuro: azioni secondarie e conferme (contrasto con il bianco 7,3:1) */
-  --ion-color-secondary: #2a6048;
-  --ion-color-secondary-rgb: 42, 96, 72;
+  /* Terracotta: donare, adottare, carrello */
+  --ion-color-secondary: #b84f2e;
+  --ion-color-secondary-rgb: 184, 79, 46;
   --ion-color-secondary-contrast: #ffffff;
   --ion-color-secondary-contrast-rgb: 255, 255, 255;
-  --ion-color-secondary-shade: #25543f;
-  --ion-color-secondary-tint: #3f705a;
+  --ion-color-secondary-shade: #a24528;
+  --ion-color-secondary-tint: #a94829;
 
-  --ion-color-success: #2a6048;
-  --ion-color-success-rgb: 42, 96, 72;
+  --ion-color-success: #166534;
+  --ion-color-success-rgb: 22, 101, 52;
   --ion-color-success-contrast: #ffffff;
   --ion-color-success-contrast-rgb: 255, 255, 255;
-  --ion-color-success-shade: #25543f;
-  --ion-color-success-tint: #3f705a;
+  --ion-color-success-shade: #13592e;
+  --ion-color-success-tint: #2d7448;
 
-  --ion-text-color: #313131;
-  --ion-text-color-rgb: 49, 49, 49;
-  --ion-background-color: #ffffff;
-  --ion-font-family: "Noto Sans", system-ui, sans-serif;
-}
+  --ion-color-danger: #991b1b;
+  --ion-color-danger-rgb: 153, 27, 27;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #871818;
+  --ion-color-danger-tint: #a33232;
 
-/* Testo di almeno 16 px nelle pagine dei sostenitori (NFR-10) */
-html {
-  font-size: 16px;
-}
-ion-content,
-ion-content ion-note {
-  font-size: 1rem;
-}
-/* Ionic scrive più in piccolo pulsanti, aiuti ed etichette dei campi. */
-ion-button {
-  font-size: 1rem;
-  white-space: normal;
-}
-.campo-modulo .helper-text,
-.campo-modulo .error-text {
-  font-size: 1rem;
-}
-/* L'etichetta sopra il campo viene ridotta a tre quarti: partendo da 4/3 torna a 16 px, e così il suo spazio nel bordo. */
-.campo-modulo .label-text {
-  font-size: 1.3333rem;
-}
-.campo-modulo .notch-spacer {
-  font-size: 1rem !important; /* Ionic usa una regola più specifica */
-}
-
-/* Testo letto dagli screen reader ma non visibile */
-.solo-lettori {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-.caricamento-pagina {
-  display: flex;
-  justify-content: center;
-  padding: 3rem;
-}
-
-/* Moduli di accesso, registrazione e password: una colonna stretta al centro */
-.pagina-modulo {
-  max-width: 28rem;
-  margin: 0 auto;
-}
-.campo-modulo {
-  margin-bottom: 1rem;
-}
-.casella-modulo {
-  display: block;
-  margin: 0.75rem 0;
-  --size: 1.25rem;
-}
-.casella-modulo::part(label) {
-  white-space: normal;
-}
-.collegamenti-modulo {
-  text-align: center;
-}
-.errore-campo {
-  color: var(--ion-color-danger);
-  font-size: 1rem;
-  margin-top: -0.25rem;
-}
-.avviso {
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  margin: 1rem 0;
-}
-.avviso-errore {
-  background: #fdecec;
-  color: #8a1015;
-}
-.avviso-successo {
-  background: #e8f2ed;
-  color: #1f4a37;
-}
-.avviso-attenzione {
-  background: #fff4d6;
-  color: #5c4300;
-}
-/* La chiave della verifica in due passaggi: leggibile e facile da copiare */
-.segreto {
-  font-family: ui-monospace, monospace;
-  font-size: 1.125rem;
-  letter-spacing: 0.1em;
-  word-break: break-all;
-  background: var(--effata-grigio-chiaro);
-  padding: 0.75rem;
-  border-radius: 8px;
-  user-select: all;
-}
-
-/* Pagine di gestione dell'amministratore: larghe sul PC, a schede sul telefono */
-.pagina-gestione {
-  max-width: 64rem;
-  margin: 0 auto;
-}
-.filtri {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr auto;
-  gap: 0.75rem;
-  align-items: start;
-}
-.tabella {
-  width: 100%;
-  border-collapse: collapse;
-}
-.tabella th,
-.tabella td {
-  text-align: left;
-  padding: 0.75rem 0.5rem;
-  border-bottom: 1px solid #d9d9d9;
-}
-.tabella .email,
-.dati dd {
-  overflow-wrap: anywhere;
-}
-.paginazione {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  margin: 1rem 0;
-}
-.dati {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.5rem 1.5rem;
-}
-.dati dt {
-  font-weight: 600;
-}
-.dati dd {
-  margin: 0;
-}
-.gruppo {
-  border: 1px solid #d9d9d9;
-  border-radius: 8px;
-  margin: 1rem 0;
-  padding: 0.5rem 1rem;
-}
-.gruppo legend {
-  font-weight: 600;
-  padding: 0 0.5rem;
-}
-.nota {
-  color: #595959;
-}
-/* Le prove richieste di una categoria: nome a sinistra, pulsanti a destra. */
-.voci-checklist li > span {
-  display: inline-block;
-  min-width: 55%;
-  overflow-wrap: anywhere;
-}
-/* Caricamento di un file: etichetta sopra, campo a tutta larghezza. */
-.campo-file {
-  margin: 1rem 0;
-}
-.campo-file label {
-  display: block;
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-}
-.campo-file input[type="file"] {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-}
-/* Caselle del consenso una sotto l'altra, con spazio: le etichette non si toccano. */
-.caselle-modulo {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 0.5rem 0;
-}
-@media (max-width: 48rem) {
-  .filtri {
-    grid-template-columns: 1fr;
-  }
-  .tabella thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-  }
-  .tabella tr,
-  .tabella td {
-    display: block;
-  }
-  .tabella tr {
-    border-bottom: 1px solid #d9d9d9;
-    padding: 0.5rem 0;
-  }
-  .tabella td {
-    border: 0;
-    padding: 0.125rem 0;
-  }
-  .dati {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-  .dati dd {
-    margin-bottom: 0.75rem;
-  }
-}
-
-/* Testi lunghi (storia, notizie, note): tutta la larghezza, con lo stesso carattere degli altri campi. */
-.campo-file textarea {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 0.5rem;
-  font: inherit;
-}
-
-/* Foto di una richiesta: riquadri uguali, uno accanto all'altro, che vanno a capo sul telefono. */
-.griglia-foto {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: 1rem;
-  padding: 0;
-  list-style: none;
-}
-.griglia-foto img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: 0.25rem;
-}
-
-/* Vetrina (SOS-03): filtri in riga, schede che vanno a capo, foto che non si salvano. */
-.filtri-vetrina {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
-}
-.filtro-periodo {
-  align-items: end;
-  gap: 0 0.75rem;
-  margin-bottom: 0.75rem;
-}
-.righe-carrello form {
-  margin-top: 1rem;
-}
-.filtri-vetrina select {
-  font: inherit;
-  padding: 0.5rem;
-  max-width: 100%;
-}
-.schede-vetrina,
-.foto-richiesta {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: 1.5rem;
-  padding: 0;
-  list-style: none;
-}
-.schede-vetrina li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-.schede-vetrina a {
-  color: inherit;
-}
-/* La foto di una notizia: più larga che alta, e non troppo grande sul PC. */
-.foto-notizia {
-  max-width: 30rem;
-}
-
-.foto-notizia .foto-vetrina {
-  aspect-ratio: 3 / 2;
-}
-
-.foto-vetrina {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: 8px;
-  margin-bottom: 0.5rem;
-  background: var(--effata-grigio-chiaro);
-  user-select: none;
-  -webkit-touch-callout: none;
-}
-/* Al posto della foto, quando la famiglia non ha dato il consenso. */
-.foto-vetrina.senza-foto {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #f6e9e4;
-  color: #d9a79a;
-}
-.senza-foto svg {
-  width: 35%;
-}
-
-.sostenuto {
-  color: var(--ion-color-success);
-  font-weight: 600;
-}
-
-/* Voci fisse e carrello */
-.schede-vetrina input {
-  box-sizing: border-box;
-  width: 8rem;
-  padding: 0.5rem;
-  font: inherit;
-}
-.righe-carrello {
-  padding: 0;
-  list-style: none;
-}
-.righe-carrello li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 1.5rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid #d9d9d9;
-}
-.righe-carrello li > div {
-  flex: 1 1 14rem;
-}
-/* Vista d'insieme: un riquadro per ogni numero. */
-.numeri {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-  gap: 0.75rem;
-}
-.numeri li > * {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  height: 100%;
-  padding: 0.75rem 1rem;
-  border: 1px solid #d9d9d9;
-  border-radius: 8px;
-  color: inherit;
-}
-.numeri strong {
-  font-size: 1.5rem;
-}
-.numeri .da-controllare > * {
-  border: 2px solid #b26a00;
+  --ion-text-color: #1f2933;
+  --ion-text-color-rgb: 31, 41, 51;
+  --ion-background-color: #faf9f6;
+  --ion-background-color-rgb: 250, 249, 246;
+  --ion-toolbar-background: #ffffff;
+  --ion-card-background: #ffffff;
+  --ion-font-family: "Inter", system-ui, sans-serif;
 }

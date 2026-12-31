@@ -17,7 +17,7 @@ export function ScegliMetodo({ aperta = false, inCorso, errore, paga }: { aperta
       </IonCheckbox>
       {errore && <Avviso tipo="errore">{errore}</Avviso>}
       <p>{t("dona.spiegaCarta")}</p>
-      <IonButton disabled={!accettata || inCorso} onClick={() => paga("carta")}>
+      <IonButton color="secondary" disabled={!accettata || inCorso} onClick={() => paga("carta")}>
         {t("dona.paga")}
       </IonButton>
       <p>{t("dona.spiegaBonifico")}</p>

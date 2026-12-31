@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import { Avviso } from "../../../componenti/Avviso";
+import { Distintivo } from "../../../componenti/Distintivo";
 import { CampoTesto } from "../../../componenti/CampoTesto";
 import { Caricamento } from "../../../componenti/Caricamento";
 import { PaginaGestione } from "../../../componenti/PaginaGestione";
@@ -129,7 +130,9 @@ export default function Utenti() {
                     </td>
                     <td className="email">{u.email}</td>
                     <td>{u.ruoli.map((r) => t(`ruoli.${r}`, { defaultValue: r })).join(", ")}</td>
-                    <td>{t(`statiUtente.${u.stato}`, { defaultValue: u.stato })}</td>
+                    <td>
+                      <Distintivo stato={u.stato}>{t(`statiUtente.${u.stato}`, { defaultValue: u.stato })}</Distintivo>
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -48,7 +48,7 @@ describe("padrini storici (AMM-09)", () => {
   it("collega il padrino al bambino solo con la conferma della referente", async () => {
     mostra();
     expect(await screen.findByText("Indizio: Grace di Ayago")).toBeInTheDocument();
-    clic("Collega Piero Rossi al bambino");
+    clic("Collega al bambino: Piero Rossi");
     const modulo = within(screen.getByRole("form"));
     fireEvent.click(modulo.getByRole("button", { name: "Cerca" }));
     fireEvent.change(await modulo.findByLabelText("Bambino"), { target: { value: "BAM-0001" } });

@@ -24,7 +24,7 @@ export function VociFisse({ categorie, uso }: { categorie: Categoria[]; uso: Uso
       {[...gruppi].map(([gruppo, voci]) => (
         <div key={gruppo ?? ""}>
           {gruppo && <h3>{gruppo}</h3>}
-          <ul className="schede-vetrina">
+          <ul className="schede-vetrina schede-voci">
             {voci.map((c) => (
               <li key={c.id}>
                 <VoceFissa categoria={c} uso={uso} />
@@ -63,7 +63,7 @@ function VoceFissa({ categoria, uso }: { categoria: Categoria; uso: UsoSelezione
             <label htmlFor={id}>{t(listino === null ? "vociFisse.importo" : "vociFisse.quanti")}</label>
             <input id={id} type="text" inputMode={listino === null ? "decimal" : "numeric"} autoComplete="off" value={testo} onChange={(e) => setTesto(e.target.value)} />
           </div>
-          <IonButton type="submit" size="small" disabled={uso.inCorso || importo === null}>
+          <IonButton type="submit" size="small" color="secondary" fill="outline" disabled={uso.inCorso || importo === null}>
             {importo === null ? t("carrello.metti") : t("vociFisse.metti", { importo: inEuro(importo) })}
           </IonButton>
           <p role="status">

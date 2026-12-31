@@ -1889,3 +1889,11 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - "Approva la richiesta" c'è anche in alto, e le schede di bambino e famiglia elencano le loro richieste.
 - Prove: e2e su database nuovi, 232 su 232 (7 scadute per il PC carico e passate da sole); web 196; giro completo in un browser vero con dati finti.
 - Da proporre nel PRD: gli indirizzi `/famiglie/{id}/contenuti` e il filtro per beneficiario delle richieste, che la tabella delle API non elenca.
+
+**Nuovo stile grafico, "Caldo e comunitario" (NFR-10, cap. 10.1)**
+- Andrea ha scelto avorio, verde bosco e terracotta, con i caratteri Plus Jakarta Sans e Inter serviti dall'app stessa. Colori e misure sono in `tema/variabili.css`, le regole delle pagine in `tema/stile.css`.
+- Il terracotta proposto (#c25938) con il bianco non raggiunge il contrasto AA: per pulsanti e scritte si usa #b84f2e.
+- Sostenitori: barra in alto, pagina iniziale con un disegno (niente foto di bambini, è pubblica), schede della vetrina con la foto grande, richiesta con foto e testo affiancati.
+- Gestione: menu a sinistra dal PC, a riquadri dal telefono; le voci sono in un elenco solo (`amministrazione/menu.ts`) e seguono gli stessi permessi di prima. Gli stati sono distintivi colorati.
+- Non copiati dalla proposta perché mancano i dati: numeri di impatto e barre di avanzamento. Nella striscia ci sono solo fatti certi.
+- Prove: tipi, web 200 su 200, accessibilità 4 su 4, axe anche su 19 pagine di gestione. Pagina iniziale con rete 3G simulata: titolo in 2,2 s, tutto caricato in meno di 3 s.

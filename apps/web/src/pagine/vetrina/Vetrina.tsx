@@ -40,6 +40,8 @@ export default function Vetrina() {
     if (simili) setFiltri({ categoriaId: simili, costoMax: "", page: 1 });
   }, [simili]);
 
+  const annuali = new Set(categorie.filter((c) => c.adozione).map((c) => c.id)); // l'adozione è un impegno annuale (FR-ADO-04)
+
   // Cambiando filtro in fretta, vale solo l'ultima risposta.
   const ultima = useRef(0);
   const carica = useCallback(async () => {
@@ -72,7 +74,7 @@ export default function Vetrina() {
       <p>{t("vetrina.spiegazione")}</p>
       <InvitoOspite />
       {uso.attiva && (
-        <p>
+        <p className="nel-carrello">
           <Link to="/carrello">{t("carrello.collegamento", { count: inCarrello })}</Link>
         </p>
       )}
@@ -106,16 +108,29 @@ export default function Vetrina() {
       {elenco && (
         <>
           <p role="status">{t("vetrina.trovate", { count: elenco.totalItems })}</p>
-          <ul className="schede-vetrina" aria-label={t("vetrina.titolo")}>
+          <ul className="schede-vetrina schede-richieste" aria-label={t("vetrina.titolo")}>
             {elenco.items.map((r) => (
               <li key={r.codice}>
                 <Link to={`/vetrina/${r.codice}`}>
                   <FotoVetrina url={link[r.fotoIds[0] ?? ""]} descrizione="" senzaFoto={r.fotoIds.length === 0} />
                   <strong>{titoloRichiesta(t, r)}</strong>
                 </Link>
-                <span>{perChi(t, r)}</span>
-                <span className="nota">{r.categoria.nome}</span>
-                {r.sostenuta ? <span className="sostenuto">{t("vetrina.sostenuto")}</span> : <span>{inEuro(r.costoCentesimi)}</span>}
+                <span className="nota">{perChi(t, r)}</span>
+                <span className="tipo-aiuto">{r.categoria.nome}</span>
+                {r.sostenuta ? (
+                  <span className="sostenuto">{t("vetrina.sostenuto")}</span>
+                ) : (
+                  <>
+                    <span className="costo">
+                      <strong>{inEuro(r.costoCentesimi)}</strong>
+                      {annuali.has(r.categoria.id) && ` ${t("vetrina.allAnno")}`}
+                    </span>
+                    {/* Tutta la scheda è già un link: questo è solo il suo aspetto di pulsante. */}
+                    <span className="invito" aria-hidden="true">
+                      {t("vetrina.scopri")}
+                    </span>
+                  </>
+                )}
               </li>
             ))}
           </ul>
@@ -124,7 +139,7 @@ export default function Vetrina() {
       )}
       <VociFisse categorie={categorie.filter((c) => c.tipo === "voce_fissa" && c.inVetrina)} uso={uso} />
       <ElencoNotizie />
-      <section className="gruppo" aria-labelledby={`${id}-giorno`}>
+      <section className="gruppo giorno" aria-labelledby={`${id}-giorno`}>
         <h2 id={`${id}-giorno`}>{t("vetrina.giorno.titolo")}</h2>
         <p>{t("vetrina.giorno.testo")}</p>
         <p>

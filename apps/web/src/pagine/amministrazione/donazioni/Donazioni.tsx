@@ -2,6 +2,7 @@ import { IonButton } from "@ionic/react";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Avviso } from "../../../componenti/Avviso";
+import { Distintivo } from "../../../componenti/Distintivo";
 import { CampoTesto } from "../../../componenti/CampoTesto";
 import { Caricamento } from "../../../componenti/Caricamento";
 import { FiltroPeriodo, type Periodo } from "../../../componenti/FiltroPeriodo";
@@ -118,7 +119,7 @@ export default function DonazioniAmministratore() {
                   <br />
                   {d.quote.map((q) => `${q.nome} (${inEuro(q.importoCentesimi)})`).join(", ")}
                   <br />
-                  <span className="nota">{[dataLeggibile(d.data), t(`donazioni.stati.${d.stato}`), ...d.crediti.map((c) => t("gestioneDonazioni.conCredito", { importo: inEuro(c.importoCentesimi) })), d.motivoAnnullamento].filter(Boolean).join(" · ")}</span>
+                  <span className="nota">{[dataLeggibile(d.data), ...d.crediti.map((c) => t("gestioneDonazioni.conCredito", { importo: inEuro(c.importoCentesimi) })), d.motivoAnnullamento].filter(Boolean).join(" · ")}</span> <Distintivo stato={d.stato}>{t(`donazioni.stati.${d.stato}`)}</Distintivo>
                 </div>
                 <strong>{inEuro(d.importoCentesimi)}</strong>
                 {d.conQuietanza && (
