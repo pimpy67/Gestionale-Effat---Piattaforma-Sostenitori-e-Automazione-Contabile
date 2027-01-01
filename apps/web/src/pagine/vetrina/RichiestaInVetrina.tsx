@@ -8,6 +8,7 @@ import { PaginaGestione } from "../../componenti/PaginaGestione";
 import { api } from "../../servizi/api";
 import { inEuro } from "../../servizi/importi";
 import { useInvio } from "../../servizi/useInvio";
+import { useLettura } from "../../servizi/useLettura";
 import { useLinkFoto } from "../../servizi/useLinkFoto";
 import { ComeFunziona } from "../donazioni/ComeFunziona";
 import { AzioniRichiesta } from "./AzioniRichiesta";
@@ -22,6 +23,8 @@ export default function RichiestaInVetrina() {
   const [richiesta, setRichiesta] = useState<RichiestaVetrina | null>(null);
   const { invia: leggi, errore } = useInvio();
   const link = useLinkFoto(richiesta?.fotoIds ?? []);
+  const categorie = useLettura(() => api.GET("/api/v1/categorie"), "categorie");
+  const annuale = categorie.dati?.some((c) => c.adozione && c.id === richiesta?.categoria.id); // l'adozione è un impegno annuale (FR-ADO-04)
 
   const carica = useCallback(async () => {
     const esito = await leggi(() => api.GET("/api/v1/richieste/vetrina/{codice}", { params: { path: { codice } } }));
@@ -68,6 +71,7 @@ export default function RichiestaInVetrina() {
             </p>
             <p className="costo">
               <strong className={richiesta.sostenuta ? "sostenuto" : undefined}>{richiesta.sostenuta ? t("vetrina.sostenuto") : inEuro(richiesta.costoCentesimi)}</strong>
+              {annuale && !richiesta.sostenuta && ` ${t("vetrina.allAnno")}`}
             </p>
             {richiesta.storia && <p style={{ whiteSpace: "pre-line" }}>{richiesta.storia}</p>}
             <AzioniRichiesta codice={richiesta.codice} sostenuta={richiesta.sostenuta} />

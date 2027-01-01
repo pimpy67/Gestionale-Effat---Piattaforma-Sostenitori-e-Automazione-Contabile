@@ -137,6 +137,23 @@ ion-button {
 .dati dd {
   margin: 0;
 }
+/* I dati del bonifico: il nome sopra, il valore sotto con il suo "Copia" accanto */
+.dati-conto > div {
+  margin-bottom: 0.75rem;
+}
+.dati-conto dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.richiamo-carrello {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem 1rem;
+  border: 1px solid var(--effata-bordo);
+  border-radius: 8px;
+}
 .gruppo {
   border: 1px solid var(--effata-bordo);
   border-radius: 8px;

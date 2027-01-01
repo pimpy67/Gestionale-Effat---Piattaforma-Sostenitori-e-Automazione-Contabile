@@ -2,6 +2,7 @@ import { IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonPage, IonTitl
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { useSessione } from "../../sessione/ContestoSessione";
+import { RichiamoCarrello } from "../vetrina/RichiamoCarrello";
 import { ElencoNotizie } from "../vetrina/ElencoNotizie";
 import { Sostegni } from "../donazioni/Sostegni";
 import { puoDonare } from "../../sessione/PaginaAmministratore";
@@ -34,6 +35,7 @@ export default function AreaRiservata() {
       <IonContent className="ion-padding">
         <div className="pagina-gestione">
           <h1>{profilo.nome ? t("areaRiservata.saluto", { nome: profilo.nome }) : t("areaRiservata.salutoOspite")}</h1>
+          {puoDonare(profilo) && <RichiamoCarrello />}
           <p>{t("areaRiservata.entratoCome", { email: profilo.email })}</p>
           <p>{t("areaRiservata.ruoli", { ruoli: profilo.ruoli.map((ruolo) => t(`ruoli.${ruolo}`, { defaultValue: ruolo })).join(", ") })}</p>
           {menu.length > 0 && (

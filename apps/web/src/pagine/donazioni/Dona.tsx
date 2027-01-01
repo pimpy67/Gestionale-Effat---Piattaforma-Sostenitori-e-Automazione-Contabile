@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import { Avviso } from "../../componenti/Avviso";
@@ -9,7 +9,7 @@ import { inEuro } from "../../servizi/importi";
 import { useLettura } from "../../servizi/useLettura";
 import { titoloRichiesta } from "../vetrina/testi";
 import { useSelezione } from "../vetrina/useSelezione";
-import { DatiFiscali } from "./DatiFiscali";
+import { DatiFiscali, type ModuloFiscale } from "./DatiFiscali";
 import { ScegliMetodo } from "./ScegliMetodo";
 import { type Metodo, usePagamento } from "./usePagamento";
 
@@ -21,9 +21,17 @@ export default function Dona() {
   const fiscali = useLettura(() => api.GET("/api/v1/me/dati-fiscali"), "dati");
   const pagamento = usePagamento();
   const chiave = useRef<string | null>(null); // la stessa conferma ripetuta non crea due impegni
+  const modulo = useRef<ModuloFiscale>(null);
+  const [salvando, setSalvando] = useState(false);
+  const [datiDaCorreggere, setDatiDaCorreggere] = useState(false);
   const voci = selezione?.carrello.voci.filter((v) => v.disponibile) ?? [];
 
   async function paga(metodo: Metodo) {
+    setSalvando(true);
+    const salvati = await (modulo.current?.salvaSeServe() ?? true);
+    setSalvando(false);
+    setDatiDaCorreggere(!salvati);
+    if (!salvati) return;
     chiave.current ??= crypto.randomUUID();
     const body = { voci: voci.map((v) => ({ voce: v.voce, ...(v.richiesta ? {} : { importoCentesimi: v.importoCentesimi ?? undefined }) })), metodo, regolaAccettata: true };
     const ok = await pagamento.paga(() => api.POST("/api/v1/checkout", { body, params: { header: { "idempotency-key": chiave.current! } } }), { replace: true });
@@ -55,10 +63,10 @@ export default function Dona() {
           <p>
             <strong>{t("carrello.totale", { importo: inEuro(selezione.carrello.totaleCentesimi) })}</strong>
           </p>
-          <DatiFiscali dati={fiscali.dati} salvati={fiscali.setDati} />
+          <DatiFiscali ref={modulo} dati={fiscali.dati} salvati={fiscali.setDati} />
           {!fiscali.dati.codiceFiscale && !fiscali.dati.aventeDiritto && <Avviso tipo="attenzione">{t("dona.senzaCodice")}</Avviso>}
           <h2>{t("dona.comePaghi")}</h2>
-          <ScegliMetodo aperta inCorso={pagamento.inCorso} errore={pagamento.errore} paga={(metodo) => void paga(metodo)} />
+          <ScegliMetodo aperta inCorso={salvando || pagamento.inCorso} errore={datiDaCorreggere ? t("dona.dati.daCorreggere") : pagamento.errore} paga={(metodo) => void paga(metodo)} />
         </>
       )}
     </PaginaGestione>

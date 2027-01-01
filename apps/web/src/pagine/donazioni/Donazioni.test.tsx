@@ -6,6 +6,7 @@ import { api } from "../../servizi/api";
 import { vaiA } from "../../servizi/vai";
 import Adozioni from "../amministrazione/donazioni/Adozioni";
 import DonazioniAmministratore from "../amministrazione/donazioni/Donazioni";
+import { RichiamoCarrello } from "../vetrina/RichiamoCarrello";
 import Crediti from "./Crediti";
 import Dona from "./Dona";
 import Donazioni from "./Donazioni";
@@ -65,6 +66,7 @@ function mostra(percorso: string) {
         <Route path="/donazioni/:id" element={<SchedaDonazione />} />
         <Route path="/crediti" element={<Crediti />} />
         <Route path="/area" element={<Sostegni />} />
+        <Route path="/richiamo" element={<RichiamoCarrello />} />
         <Route path="/sostegni/:codice" element={<SchedaSostegno />} />
         <Route path="/gestione" element={<DonazioniAmministratore />} />
         <Route path="/adozioni" element={<Adozioni />} />
@@ -151,6 +153,22 @@ describe("donazioni e area del sostenitore", () => {
     await waitFor(() => expect(api.PATCH).toHaveBeenCalledWith("/api/v1/me/dati-fiscali", { body: { telefono: null, aventeDiritto: null, opposizioneAgenziaEntrate: false } }));
   });
 
+  it("chi paga senza premere Salva non perde il codice fiscale; se è sbagliato il pagamento non parte", async () => {
+    mostra("/dona");
+    const campo = await screen.findByLabelText(/^Codice fiscale/);
+    fireEvent.change(campo, { target: { value: "SBAGLIATO" } });
+    fireEvent.click(screen.getByLabelText(/Ho letto come funziona/));
+    vi.mocked(api.PATCH).mockResolvedValueOnce({ error: { detail: "Alcuni campi non sono corretti." }, response: new Response(null, { status: 400 }) } as never);
+    fireEvent.click(screen.getByRole("button", { name: /Conferma e vedi/ }));
+    expect(await screen.findByText(/Il pagamento non è partito/)).toBeInTheDocument();
+    expect(api.POST).not.toHaveBeenCalled();
+    vi.mocked(api.PATCH).mockResolvedValueOnce(ok({ codiceFiscale: "GIUSTO", telefono: null, aventeDiritto: null, opposizioneAgenziaEntrate: false }));
+    fireEvent.change(campo, { target: { value: "GIUSTO" } });
+    fireEvent.click(screen.getByRole("button", { name: /Conferma e vedi/ }));
+    expect(await screen.findByText("IT00X")).toBeInTheDocument();
+    expect(api.PATCH).toHaveBeenLastCalledWith("/api/v1/me/dati-fiscali", { body: { codiceFiscale: "GIUSTO", telefono: null, aventeDiritto: null, opposizioneAgenziaEntrate: false } });
+  });
+
   it("codice fiscale già salvato: si cambia, e parte solo se è diverso", async () => {
     risposte["/api/v1/me/dati-fiscali"] = { codiceFiscale: "VECCHIO", telefono: null, aventeDiritto: null, opposizioneAgenziaEntrate: false };
     mostra("/dona");
@@ -165,6 +183,12 @@ describe("donazioni e area del sostenitore", () => {
     fireEvent.change(campo, { target: { value: "NUOVO" } });
     fireEvent.click(modulo.getByRole("button", { name: "Salva i dati" }));
     await waitFor(() => expect(vi.mocked(api.PATCH).mock.calls[1]?.[1]).toMatchObject({ body: { codiceFiscale: "NUOVO" } }));
+  });
+
+  it("dopo la registrazione l'area riservata ricorda quello che è nel carrello e si può ancora sostenere", async () => {
+    mostra("/richiamo");
+    expect(await screen.findByText(/Hai 1 aiuto nel carrello/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Vai al carrello" })).toHaveAttribute("href", "/carrello");
   });
 
   it("chi dona annulla il bonifico non fatto solo dopo una conferma", async () => {

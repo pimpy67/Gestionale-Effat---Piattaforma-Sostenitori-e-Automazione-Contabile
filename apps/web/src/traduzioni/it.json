@@ -115,6 +115,9 @@
     "togliPreferito": "Togli dai preferiti",
     "nelCarrello": "È nel tuo carrello.",
     "vai": "Vai al carrello",
+    "tiAspetta_one": "Hai {{count}} aiuto nel carrello: puoi completare la donazione quando vuoi.",
+    "tiAspetta_other": "Hai {{count}} aiuti nel carrello: puoi completare la donazione quando vuoi.",
+    "tiAspetta_many": "Hai {{count}} aiuti nel carrello: puoi completare la donazione quando vuoi.",
     "nonPrenota": "Il carrello non prenota la richiesta: la sostiene chi dona per primo.",
     "vuoto": "Il carrello è vuoto.",
     "togli": "Togli",
@@ -682,7 +685,8 @@
       "cfAltro": "Codice fiscale della persona",
       "opposizione": "Non voglio che i miei dati siano inviati all'Agenzia delle Entrate",
       "salva": "Salva i dati",
-      "salvati": "Dati salvati."
+      "salvati": "Dati salvati.",
+      "daCorreggere": "Il pagamento non è partito: correggi prima i tuoi dati per la detrazione, qui sopra. Se non vuoi la certificazione, lascia vuoto il codice fiscale."
     }
   },
   "pagamento": {

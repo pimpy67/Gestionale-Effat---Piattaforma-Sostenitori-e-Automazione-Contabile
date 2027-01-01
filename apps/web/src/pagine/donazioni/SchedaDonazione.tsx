@@ -77,7 +77,7 @@ export default function SchedaDonazione() {
               {dati.conto ? (
                 <section aria-label={t("donazioni.bonifico")}>
                   <h2>{t("donazioni.bonifico")}</h2>
-                  <dl>
+                  <dl className="dati-conto">
                     {riga(t("donazioni.intestatario"), dati.conto.intestatario)}
                     {riga(t("donazioni.iban"), dati.conto.iban)}
                     {riga(t("donazioni.importo"), inEuro(dati.importoCentesimi))}

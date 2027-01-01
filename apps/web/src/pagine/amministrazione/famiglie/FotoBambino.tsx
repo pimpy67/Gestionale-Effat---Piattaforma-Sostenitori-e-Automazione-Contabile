@@ -43,6 +43,7 @@ function FotoScheda({ bambino, famiglia, gestisci }: { bambino?: string; famigli
   const foto = gestisci ? contenuti : contenuti.filter((c) => link[c.id]);
   const [visibilita, setVisibilita] = useState<Visibilita>("riservata");
   const [file, setFile] = useState<File | null>(null);
+  const [inviate, setInviate] = useState(0); // dopo ogni invio il campo riparte vuoto, senza il nome del file di prima
   const [daEliminare, setDaEliminare] = useState<string | null>(null);
   const [messaggio, setMessaggio] = useState<string | null>(null);
   const { invia: leggi } = lettura;
@@ -72,6 +73,7 @@ function FotoScheda({ bambino, famiglia, gestisci }: { bambino?: string; famigli
     const esito = await caricamento.invia(() => invia(bambino === undefined ? { famiglia: famiglia! } : { bambino }, corpo));
     if (esito.ok) {
       setFile(null);
+      setInviate((n) => n + 1);
       setVisibilita("riservata"); // ogni foto pubblica va scelta: la scelta non vale per la foto dopo
       setMessaggio(t("famiglie.foto.caricata"));
       await carica();
@@ -139,7 +141,7 @@ function FotoScheda({ bambino, famiglia, gestisci }: { bambino?: string; famigli
         <Sottotitolo>{t("famiglie.foto.caricaTitolo")}</Sottotitolo>
         <div className="campo-file">
           <label htmlFor={idFile}>{t("famiglie.foto.file")}</label>
-          <input id={idFile} type="file" accept="image/jpeg,image/png" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          <input key={inviate} id={idFile} type="file" accept="image/jpeg,image/png" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </div>
         <div className="campo-file">
           <label htmlFor={idVisibilita}>{t("famiglie.foto.visibilita")}</label>
