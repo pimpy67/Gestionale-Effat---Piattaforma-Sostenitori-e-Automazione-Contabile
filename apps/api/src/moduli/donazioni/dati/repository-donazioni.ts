@@ -17,10 +17,10 @@ export const DETTAGLI = {
     orderBy: { id: "asc" },
     include: {
       capitolo: { select: { nome: true } },
-      categoria: { select: { id: true, nome: true } },
-      richiesta: { select: { codice: true, titolo: true, categoria: { select: { nome: true, adozione: true } }, ...BENEFICIARIO } },
+      categoria: { select: { id: true, nome: true, percorso_foto: true } },
+      richiesta: { select: { codice: true, titolo: true, categoria: { select: { nome: true, adozione: true, percorso_foto: true } }, ...BENEFICIARIO } },
       intervento: { select: { stato: true } },
-      annualita_adozione: { select: { anno: true, adozione: { select: { id: true, ...BENEFICIARIO } } } },
+      annualita_adozione: { select: { anno: true, adozione: { select: { id: true, richiesta: { select: { categoria: { select: { nome: true, percorso_foto: true } } } }, ...BENEFICIARIO } } } },
     },
   },
   quietanza: { select: { data_bonifico: true, importo_centesimi: true } },

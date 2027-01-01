@@ -1,7 +1,9 @@
 import { Transform } from "class-transformer";
 import { ApiPropertyOptional, ApiProperty } from "@nestjs/swagger";
-import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Min } from "class-validator";
+import { Equals, IsBoolean, IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Matches, MaxLength, Min } from "class-validator";
 import { TIPI_CATEGORIA, TipoCategoria } from "../dominio/categorie";
+
+const DATA = { message: "La data non è valida (AAAA-MM-GG)." };
 
 export class CreaCategoriaDto {
   @ApiProperty({ example: "Materassi" })
@@ -38,6 +40,18 @@ export class CreaCategoriaDto {
   @IsOptional()
   @IsBoolean()
   adozione?: boolean;
+
+  @ApiPropertyOptional({ type: String, nullable: true, example: "Dormire all'asciutto, non più per terra.", description: "Una riga sotto il nome, in vetrina (FR-CAT-02)" })
+  @IsOptional()
+  @IsString()
+  @MaxLength(160, { message: "La frase può avere al massimo 160 caratteri." })
+  frase?: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true, example: "2027-01-31", description: "L'ultimo giorno in cima alla vetrina; null = non in evidenza (FR-CAT-02)" })
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, DATA)
+  @IsDateString({ strict: true }, DATA)
+  inEvidenzaFinoAl?: string | null;
 }
 
 export class AggiornaCategoriaDto {
@@ -78,6 +92,25 @@ export class AggiornaCategoriaDto {
   @IsOptional()
   @IsBoolean()
   adozione?: boolean;
+
+  @ApiPropertyOptional({ type: String, nullable: true, example: "Dormire all'asciutto, non più per terra.", description: "Una riga sotto il nome, in vetrina (FR-CAT-02)" })
+  @IsOptional()
+  @IsString()
+  @MaxLength(160, { message: "La frase può avere al massimo 160 caratteri." })
+  frase?: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true, example: "2027-01-31", description: "L'ultimo giorno in cima alla vetrina; null = non in evidenza (FR-CAT-02)" })
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, DATA)
+  @IsDateString({ strict: true }, DATA)
+  inEvidenzaFinoAl?: string | null;
+}
+
+// La foto può mostrare persone e minori solo con la liberatoria: chi carica conferma (FR-CON-01).
+export class CaricaFotoCategoriaDto {
+  @ApiProperty({ enum: ["true"], description: "Conferma che c'è la liberatoria di tutte le persone riconoscibili" })
+  @Equals("true", { message: "Conferma che c'è la liberatoria di tutte le persone riconoscibili nella foto." })
+  conLiberatoria!: "true";
 }
 
 export class VoceChecklistDto {
@@ -135,5 +168,9 @@ export class CategoriaRisposta {
   @ApiProperty() capitoloId!: string;
   @ApiProperty() inVetrina!: boolean;
   @ApiProperty() adozione!: boolean;
+  @ApiProperty({ type: String, nullable: true }) frase!: string | null;
+  @ApiProperty({ type: String, nullable: true, description: "L'immagine si apre con /media/{id}; null = senza foto" }) fotoId!: string | null;
+  @ApiProperty({ type: String, nullable: true }) inEvidenzaFinoAl!: string | null;
+  @ApiProperty({ description: "Oggi è in cima alla vetrina" }) inEvidenza!: boolean;
   @ApiProperty({ type: [VoceChecklistRisposta] }) vociChecklist!: VoceChecklistRisposta[];
 }

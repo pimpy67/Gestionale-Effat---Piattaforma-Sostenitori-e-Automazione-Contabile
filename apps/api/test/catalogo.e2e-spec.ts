@@ -1,5 +1,8 @@
 import { randomBytes } from "node:crypto";
+import { mkdtemp, rm } from "node:fs/promises";
 import type { Server } from "node:http";
+import os from "node:os";
+import path from "node:path";
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
@@ -25,12 +28,15 @@ describe("catalogo: categorie e checklist (PRD FR-CAT-01, FR-INT-03, FR-INT-04, 
   let app: INestApplication;
   let http: Server;
   let prisma: PrismaService;
+  let cartella: string;
   const segreti = new Map<string, string>();
   const emails = new Map<string, string>();
   const bearers = new Map<string, string>();
   const id: Record<string, string> = {};
 
   beforeAll(async () => {
+    cartella = await mkdtemp(path.join(os.tmpdir(), "effata-catalogo-"));
+    process.env.CARTELLA_FILE = cartella;
     process.env.LIMITE_TENTATIVI_IP = "1000";
     process.env.LIMITE_TENTATIVI_EMAIL = "1000";
     const modulo = await Test.createTestingModule({ imports: [AppModule] })
@@ -49,6 +55,7 @@ describe("catalogo: categorie e checklist (PRD FR-CAT-01, FR-INT-03, FR-INT-04, 
 
   afterAll(async () => {
     await app.close();
+    await rm(cartella, { recursive: true, force: true });
   });
 
   async function creaUtente(nome: string, ruoli: Array<"amministratore" | "volontario" | "sostenitore" | "ospite">): Promise<void> {
@@ -234,6 +241,36 @@ describe("catalogo: categorie e checklist (PRD FR-CAT-01, FR-INT-03, FR-INT-04, 
     });
     await request(http).delete(`/api/v1/categorie/${usata.id}`).set("Authorization", admin()).expect(409);
     expect(await prisma.categoria.findUnique({ where: { id: usata.id } })).not.toBeNull();
+  });
+
+  it("foto, frase e in evidenza (FR-CAT-02): servono permesso e liberatoria, e la foto la vede anche l'ospite", async () => {
+    const jpg = (coda: string) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.from(coda)]);
+    const domani = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+    const cat = await nuovaCategoria("Caprette", { frase: "  Latte ogni giorno.  ", inEvidenzaFinoAl: domani });
+    expect(cat).toMatchObject({ frase: "Latte ogni giorno.", inEvidenzaFinoAl: domani, inEvidenza: true, fotoId: null });
+    const rotta = `/api/v1/categorie/${cat.id}/foto`;
+    const carica = (chi: string, contenuto: Buffer, liberatoria = "true") =>
+      request(http).post(rotta).set("Authorization", bearers.get(chi)!).field("conLiberatoria", liberatoria).attach("file", contenuto, "capretta.jpg");
+    await carica("volontario", jpg("x")).expect(403);
+    await carica("admin", jpg("x"), "false").expect(400);
+    await carica("admin", Buffer.from("%PDF-1.4")).expect(400);
+    await carica("volontario-abilitato", jpg("prima")).expect(204);
+
+    const leggi = async () => (await request(http).get("/api/v1/categorie").set("Authorization", bearers.get("ospite")!).expect(200)).body.find((c: { id: string }) => c.id === cat.id);
+    const prima = (await leggi()).fotoId;
+    const link = await request(http).get(`/api/v1/media/${prima}`).set("Authorization", bearers.get("ospite")!).expect(200);
+    const file = await request(http).get(link.body.url).expect(200);
+    expect(file.body.equals(jpg("prima"))).toBe(true);
+
+    await carica("admin", jpg("seconda")).expect(204);
+    expect((await leggi()).fotoId).not.toBe(prima);
+    await request(http).get(`/api/v1/media/${prima}`).set("Authorization", bearers.get("ospite")!).expect(404);
+    await request(http).delete(rotta).set("Authorization", admin()).expect(204);
+    expect((await leggi()).fotoId).toBeNull();
+
+    const { body } = await request(http).patch(`/api/v1/categorie/${cat.id}`).set("Authorization", admin()).send({ frase: null, inEvidenzaFinoAl: "2026-01-01" }).expect(200);
+    expect(body).toMatchObject({ frase: null, inEvidenza: false });
+    await request(http).patch(`/api/v1/categorie/${cat.id}`).set("Authorization", admin()).send({ inEvidenzaFinoAl: "domani" }).expect(400);
   });
 
   it("la checklist: si aggiunge una voce e si cambia l'ordine, con il registro e la lettura per tutti", async () => {

@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { PrismaService } from "../../../comune/database/prisma.service";
-import { registra } from "../../../comune/database/registro-modifiche";
+import { registra, registraCambi } from "../../../comune/database/registro-modifiche";
 
 // Accesso ai dati del catalogo (cap. 12): query e registro delle modifiche (FR-IMP-01), nessuna regola.
 const CON_VOCI = { voci_checklist: { orderBy: [{ ordine: "asc" as const }, { nome: "asc" as const }] } };
@@ -16,6 +16,8 @@ export interface DatiCategoria {
   capitoloId?: string;
   inVetrina?: boolean;
   adozione?: boolean;
+  frase?: string | null;
+  inEvidenzaFinoAl?: Date | null;
 }
 
 export function eCollisione(errore: unknown): boolean {
@@ -66,6 +68,8 @@ export class RepositoryCategorie {
           capitolo_id: dati.capitoloId,
           in_vetrina: dati.inVetrina ?? true,
           adozione: dati.adozione ?? false,
+          frase: dati.frase ?? null,
+          in_evidenza_fino_al: dati.inEvidenzaFinoAl ?? null,
         },
         include: CON_VOCI,
       });
@@ -87,11 +91,25 @@ export class RepositoryCategorie {
           capitolo_id: dati.capitoloId,
           in_vetrina: dati.inVetrina,
           adozione: dati.adozione,
+          frase: dati.frase,
+          in_evidenza_fino_al: dati.inEvidenzaFinoAl,
         },
         include: CON_VOCI,
       });
       for (const c of cambiamenti) await registra(tx, autoreId, "categoria", id, c.campo, c.precedente, c.nuovo);
       return riga;
+    });
+  }
+
+  // Il percorso della foto di prima, da eliminare dall'archivio. undefined se la categoria non esiste.
+  cambiaFoto(id: string, percorso: string | null, autoreId: string): Promise<string | null | undefined> {
+    return this.prisma.$transaction(async (tx) => {
+      // La riga resta bloccata fino alla fine: due caricamenti insieme non lasciano file orfani.
+      const [prima] = await tx.$queryRaw<{ percorso_foto: string | null }[]>`SELECT percorso_foto FROM categoria WHERE id = ${id}::uuid FOR UPDATE`;
+      if (!prima) return undefined;
+      await tx.categoria.update({ where: { id }, data: { percorso_foto: percorso } });
+      await registraCambi(tx, autoreId, "categoria", { id, ...prima }, { percorso_foto: percorso });
+      return prima.percorso_foto;
     });
   }
 

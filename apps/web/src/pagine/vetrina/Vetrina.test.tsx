@@ -132,6 +132,20 @@ describe("vetrina (SOS-03)", () => {
     await vi.waitFor(() => expect(api.POST).toHaveBeenCalledWith("/api/v1/me/carrello", { body: { voce: "c4", importoCentesimi: 2550 } }));
   });
 
+  it("un aiuto in evidenza sta in cima, una volta sola, con foto e frase (FR-CAT-02)", async () => {
+    categorie.push({ id: "c5", nome: "Caprette", tipo: "voce_fissa", gruppo: null, costoListinoCentesimi: 5000, inVetrina: true, inEvidenza: true, frase: "Latte ogni giorno.", fotoId: "f9" } as never);
+    try {
+      mostra("/vetrina");
+      const evidenza = await screen.findByRole("region", { name: "In evidenza" });
+      expect(evidenza).toHaveTextContent(/Caprette.*Latte ogni giorno/);
+      await vi.waitFor(() => expect(evidenza.querySelector("img")).toHaveAttribute("src", "https://file.invalid/foto.jpg"));
+      expect(screen.getAllByRole("form", { name: "Caprette" })).toHaveLength(1);
+      expect(evidenza.compareDocumentPosition(screen.getByLabelText("Costo")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    } finally {
+      categorie.pop();
+    }
+  });
+
   it("mette la richiesta nel carrello e lo dice", async () => {
     mostra("/vetrina/RIC-0042");
     const metti = await screen.findByRole("button", { name: "Metti nel carrello" });

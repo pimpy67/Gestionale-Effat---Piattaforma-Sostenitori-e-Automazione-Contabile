@@ -1118,6 +1118,24 @@ ion-content > .copertina + .pagina-gestione {
   font-family: var(--effata-titoli);
   font-size: 1.125rem;
 }
+/* Le cartoline sono orizzontali e hanno una scritta: si vedono intere. */
+.schede-voci .foto-vetrina,
+.foto-categoria .foto-vetrina {
+  aspect-ratio: 7 / 5;
+  object-fit: contain;
+}
+.in-evidenza li {
+  border: 2px solid var(--effata-terracotta);
+}
+.cartolina canvas {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  height: auto;
+  margin: 1rem 0;
+  border: 1px solid var(--effata-bordo);
+  border-radius: var(--effata-raggio-campo);
+}
 .schede-voci p,
 .schede-voci .campo-file {
   margin: 0.375rem 0 0.75rem;

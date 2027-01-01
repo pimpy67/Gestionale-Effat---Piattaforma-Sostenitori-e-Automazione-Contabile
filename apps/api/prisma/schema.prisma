@@ -569,6 +569,9 @@ model Categoria {
   costo_listino_centesimi Int?          // vuoto = importo libero
   in_vetrina              Boolean       @default(true)
   adozione                Boolean       @default(false) // il pagamento apre un'adozione annuale (FR-ADO-04)
+  frase                   String? // una riga sotto il nome, in vetrina (FR-CAT-02)
+  percorso_foto           String? // una foto generale, mai di una richiesta precisa (FR-CAT-02)
+  in_evidenza_fino_al     DateTime?     @db.Date // l'ultimo giorno in cima alla vetrina (FR-CAT-02)
   creato_il               DateTime      @default(now()) @db.Timestamptz(6)
   aggiornato_il           DateTime      @updatedAt @db.Timestamptz(6)
 

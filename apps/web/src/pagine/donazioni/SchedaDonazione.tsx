@@ -11,6 +11,7 @@ import { inEuro } from "../../servizi/importi";
 import { useLettura } from "../../servizi/useLettura";
 import { useSessione } from "../../sessione/ContestoSessione";
 import { AnnullaDonazione } from "./AnnullaDonazione";
+import { Cartolina } from "./Cartolina";
 import { FormQuietanza } from "./FormQuietanza";
 import { Segnala } from "./Segnala";
 
@@ -102,6 +103,7 @@ export default function SchedaDonazione() {
           )}
           {dati.stato !== "impegno" && (
             <>
+              <Cartolina regali={dati.quote.flatMap((q) => q.cartolina ?? [])} />
               <p className="nota">{t("donazioni.nonFiscale")}</p>
               <Segnala donazioneId={dati.id} />
             </>

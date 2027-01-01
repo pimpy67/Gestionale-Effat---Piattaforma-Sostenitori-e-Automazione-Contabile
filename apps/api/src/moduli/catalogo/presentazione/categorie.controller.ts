@@ -1,10 +1,15 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, HttpCode, HttpStatus } from "@nestjs/common";
-import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { BadRequestException, Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, HttpCode, HttpStatus, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiCreatedResponse, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { IdentitaCorrente, Permesso, Ruoli } from "../../../comune/sicurezza/decoratori";
 import { FontePermessi, type Identita } from "../../../comune/sicurezza/identita";
 import { CategoriaConVoci } from "../dati/repository-categorie";
+import { DIMENSIONE_MASSIMA_SCANSIONE } from "../../famiglie/dominio/scansione";
+import { oggiInItalia } from "../../famiglie/dominio/uscita";
 import { ServizioCategorie } from "../applicazione/servizio-categorie";
-import { AggiornaCategoriaDto, AggiornaVoceChecklistDto, CategoriaRisposta, CreaCategoriaDto, ElencoCategorieDto, VoceChecklistDto } from "./dto";
+import { ServizioFotoCategorie } from "../applicazione/servizio-foto-categorie";
+import { idFoto, inEvidenza } from "../dominio/vetrina-categoria";
+import { AggiornaCategoriaDto, AggiornaVoceChecklistDto, CaricaFotoCategoriaDto, CategoriaRisposta, CreaCategoriaDto, ElencoCategorieDto, VoceChecklistDto } from "./dto";
 
 // Categorie e checklist del catalogo (PRD FR-CAT-01, FR-INT-03, FR-INT-04, v3.5).
 // Lettura per tutti (ospiti compresi); scrittura per l'amministratore e il volontario abilitato a preparare richieste.
@@ -15,6 +20,7 @@ export class CategorieController {
   constructor(
     private readonly servizio: ServizioCategorie,
     private readonly permessi: FontePermessi,
+    private readonly foto: ServizioFotoCategorie,
   ) {}
 
   @Get()
@@ -47,6 +53,8 @@ export class CategorieController {
         capitoloId: dati.capitoloId,
         inVetrina: dati.inVetrina,
         adozione: dati.adozione,
+        frase: testo(dati.frase),
+        inEvidenzaFinoAl: comeData(dati.inEvidenzaFinoAl),
       },
       identita.id,
     );
@@ -69,6 +77,8 @@ export class CategorieController {
         capitoloId: dati.capitoloId,
         inVetrina: dati.inVetrina,
         adozione: dati.adozione,
+        frase: testo(dati.frase),
+        inEvidenzaFinoAl: comeData(dati.inEvidenzaFinoAl),
       },
       identita.id,
     );
@@ -83,6 +93,46 @@ export class CategorieController {
   @ApiOperation({ summary: "Cancella una categoria, solo se non è mai stata usata." })
   async elimina(@Param("id") id: string, @IdentitaCorrente() identita: Identita): Promise<void> {
     await this.servizio.elimina(id, identita.id);
+  }
+
+  @Post(":id/foto")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Ruoli("amministratore", "volontario")
+  @Permesso("prepara_richieste")
+  @ApiOperation({ summary: "Mette o sostituisce la foto della categoria (JPG o PNG, fino a 10 MB) (FR-CAT-02)." })
+  @ApiConsumes("multipart/form-data")
+  @ApiBody({
+    schema: {
+      type: "object",
+      required: ["file", "conLiberatoria"],
+      properties: {
+        file: { type: "string", format: "binary", description: "Foto: JPG o PNG, fino a 10 MB" },
+        conLiberatoria: { type: "string", enum: ["true"], description: "Conferma che c'è la liberatoria di tutte le persone riconoscibili" },
+      },
+    },
+  })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse()
+  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: DIMENSIONE_MASSIMA_SCANSIONE, files: 1 } }))
+  async caricaFoto(
+    @Param("id", ParseUUIDPipe) id: string,
+    @UploadedFile() file: { buffer: Buffer } | undefined,
+    @Body() _conferma: CaricaFotoCategoriaDto,
+    @IdentitaCorrente() identita: Identita,
+  ): Promise<void> {
+    if (!file) throw new BadRequestException("Manca la foto.");
+    await this.foto.carica(id, file.buffer, identita.id);
+  }
+
+  @Delete(":id/foto")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Ruoli("amministratore", "volontario")
+  @Permesso("prepara_richieste")
+  @ApiOperation({ summary: "Toglie la foto dalla categoria (FR-CAT-02)." })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse()
+  async togliFoto(@Param("id", ParseUUIDPipe) id: string, @IdentitaCorrente() identita: Identita): Promise<void> {
+    await this.foto.togli(id, identita.id);
   }
 
   @Post(":id/voci-checklist")
@@ -116,6 +166,10 @@ export class CategorieController {
   }
 }
 
+// undefined = campo non inviato, null = da togliere.
+const testo = (valore: string | null | undefined) => (valore === undefined ? undefined : valore?.trim() || null);
+const comeData = (valore: string | null | undefined) => (valore ? new Date(valore) : valore) as Date | null | undefined;
+
 function categoriaRisposta(riga: CategoriaConVoci): CategoriaRisposta {
   return {
     id: riga.id,
@@ -126,6 +180,10 @@ function categoriaRisposta(riga: CategoriaConVoci): CategoriaRisposta {
     capitoloId: riga.capitolo_id,
     inVetrina: riga.in_vetrina,
     adozione: riga.adozione,
+    frase: riga.frase,
+    fotoId: idFoto(riga.percorso_foto),
+    inEvidenzaFinoAl: riga.in_evidenza_fino_al?.toISOString().slice(0, 10) ?? null,
+    inEvidenza: inEvidenza(riga.in_evidenza_fino_al, oggiInItalia(new Date())),
     vociChecklist: riga.voci_checklist.map((v) => ({ id: v.id, nome: v.nome, ordine: v.ordine })),
   };
 }

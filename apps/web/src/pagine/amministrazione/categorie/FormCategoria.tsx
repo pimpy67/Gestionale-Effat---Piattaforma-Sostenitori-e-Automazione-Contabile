@@ -10,7 +10,7 @@ import { useInvio } from "../../../servizi/useInvio";
 type Categoria = Schemi["CategoriaRisposta"];
 type Capitolo = Schemi["CapitoloRisposta"];
 type Tipo = Categoria["tipo"];
-export type DatiCategoria = Omit<Categoria, "id" | "vociChecklist">;
+export type DatiCategoria = Omit<Categoria, "id" | "vociChecklist" | "fotoId" | "inEvidenza">;
 
 const TIPI: readonly Tipo[] = ["richiesta_personale", "voce_fissa", "solo_social"];
 
@@ -33,11 +33,14 @@ export function FormCategoria({ titolo, iniziale, invio, testoSalva, salva, chil
   const [capitoloId, setCapitoloId] = useState(iniziale?.capitoloId ?? "");
   const [inVetrina, setInVetrina] = useState(iniziale?.inVetrina ?? true);
   const [adozione, setAdozione] = useState(iniziale?.adozione ?? false);
+  const [frase, setFrase] = useState(iniziale?.frase ?? "");
+  const [finoAl, setFinoAl] = useState(iniziale?.inEvidenzaFinoAl ?? "");
   const [capitoli, setCapitoli] = useState<Capitolo[]>([]);
   const [errori, setErrori] = useState<{ nome?: string; costo?: string; capitolo?: string }>({});
   const { invia: leggi, errore: erroreCapitoli } = useInvio();
   const idTipo = useId();
   const idCapitolo = useId();
+  const idFinoAl = useId();
 
   useEffect(() => {
     let attuale = true;
@@ -59,7 +62,18 @@ export function FormCategoria({ titolo, iniziale, invio, testoSalva, salva, chil
     };
     setErrori(trovati);
     if (costoListinoCentesimi === undefined || trovati.costo || trovati.nome || trovati.capitolo) return;
-    salva({ nome: nome.trim(), gruppo: gruppo.trim() || null, tipo, costoListinoCentesimi, capitoloId, inVetrina, adozione: adozione && tipo === "richiesta_personale" });
+    const fissa = tipo === "voce_fissa"; // frase ed evidenza si vedono solo sugli aiuti sempre disponibili
+    salva({
+      nome: nome.trim(),
+      gruppo: gruppo.trim() || null,
+      tipo,
+      costoListinoCentesimi,
+      capitoloId,
+      inVetrina,
+      adozione: adozione && tipo === "richiesta_personale",
+      frase: (fissa && frase.trim()) || null,
+      inEvidenzaFinoAl: (fissa && finoAl) || null,
+    });
   }
 
   return (
@@ -112,6 +126,18 @@ export function FormCategoria({ titolo, iniziale, invio, testoSalva, salva, chil
         {t("categorie.inVetrina")}
       </IonCheckbox>
       <p className="nota">{t("categorie.notaVetrina")}</p>
+      {tipo === "voce_fissa" && (
+        <>
+          <CampoTesto etichetta={t("categorie.frase")} valore={frase} cambia={setFrase} name="frase" maxlength={160} aiuto={t("categorie.aiutoFrase")} errore={invio.campi.frase} />
+          <div className="campo-file">
+            <label htmlFor={idFinoAl}>{t("categorie.inEvidenza")}</label>
+            <input id={idFinoAl} type="date" value={finoAl} onChange={(e) => setFinoAl(e.target.value)} aria-describedby={`${idFinoAl}-nota`} />
+          </div>
+          <p id={`${idFinoAl}-nota`} className="nota">
+            {t("categorie.notaEvidenza")}
+          </p>
+        </>
+      )}
       {tipo === "richiesta_personale" && (
         <>
           <IonCheckbox className="casella-modulo" labelPlacement="end" justify="start" checked={adozione} onIonChange={(e) => setAdozione(e.detail.checked)}>

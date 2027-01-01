@@ -97,6 +97,7 @@
   },
   "vociFisse": {
     "titolo": "Aiuti sempre disponibili",
+    "inEvidenza": "In evidenza",
     "spiegazione": "Servono tutto l'anno: li consegniamo alla famiglia che ne ha più bisogno.",
     "prezzo": "{{importo}}",
     "libero": "Importo a tua scelta",
@@ -104,6 +105,24 @@
     "importo": "Importo in euro",
     "metti": "Metti nel carrello: {{importo}}",
     "nelCarrello": "Nel carrello: {{importo}}."
+  },
+  "cartolina": {
+    "titolo": "Regala questo aiuto",
+    "spiegazione": "Hai donato pensando a qualcuno? Prepara una cartolina da stampare o da mandare.",
+    "prepara": "Prepara la cartolina",
+    "aiuto": "Aiuto",
+    "nome": "Per chi è (facoltativo)",
+    "dedica": "Dedica (facoltativa)",
+    "da": "Da parte di (facoltativo)",
+    "nonSalvati": "Nomi e dedica restano su questo dispositivo: non li salviamo.",
+    "anteprima": "Anteprima della cartolina: {{aiuto}}",
+    "errore": "La cartolina non si è caricata. Riprova fra poco.",
+    "scarica": "Scarica la cartolina",
+    "per": "Per {{nome}}",
+    "perTe": "Un regalo per te",
+    "testo": "Ho scelto un regalo solidale: a tuo nome ho sostenuto «{{aiuto}}» con Effatà, in Uganda.",
+    "firma": "Da {{nome}}",
+    "associazione": "Effatà Italia ODV · effataitalia.it"
   },
   "carrello": {
     "titolo": "Il tuo carrello",
@@ -379,6 +398,20 @@
     "visibile": "Visibile",
     "nascosta": "Nascosta",
     "scheda": "Scheda categoria",
+    "frase": "Frase per la vetrina",
+    "aiutoFrase": "Facoltativa, fino a 160 caratteri: che cosa cambia con questo aiuto.",
+    "inEvidenza": "In evidenza fino al",
+    "notaEvidenza": "Fino a questo giorno compreso l'aiuto sta in cima alla vetrina. Lascia vuoto per non metterlo in evidenza.",
+    "foto": {
+      "titolo": "Foto",
+      "nota": "Si vede negli aiuti sempre disponibili e nella cartolina di chi regala l'aiuto.",
+      "alt": "Foto: {{nome}}",
+      "scegli": "Scegli una foto (JPG o PNG)",
+      "sostituisci": "Sostituisci la foto (JPG o PNG)",
+      "conferma": "Confermo che c'è la liberatoria di tutte le persone riconoscibili nella foto.",
+      "carica": "Carica la foto",
+      "togli": "Togli la foto"
+    },
     "checklist": {
       "titolo": "Prove richieste",
       "nota": "Un intervento è rendicontato solo con tutte queste prove. Le modifiche valgono per gli interventi nuovi. Le adozioni non hanno prove richieste.",

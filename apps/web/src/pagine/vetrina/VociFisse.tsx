@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import type { Schemi } from "../../servizi/api";
 import { inCentesimi, inEuro } from "../../servizi/importi";
+import { useLinkFoto } from "../../servizi/useLinkFoto";
+import { FotoVetrina } from "./FotoVetrina";
 import type { UsoSelezione } from "./useSelezione";
 
 type Categoria = Schemi["CategoriaRisposta"];
@@ -13,6 +15,7 @@ const QUANTI_MASSIMO = 100;
 // Le categorie dello stesso gruppo, come le specie degli animali, stanno insieme.
 export function VociFisse({ categorie, uso }: { categorie: Categoria[]; uso: UsoSelezione }) {
   const { t } = useTranslation();
+  const link = useLinkFoto(idFoto(categorie));
   const gruppi = new Map<string | null, Categoria[]>();
   for (const c of categorie) gruppi.set(c.gruppo, [...(gruppi.get(c.gruppo) ?? []), c]);
   if (categorie.length === 0) return null;
@@ -27,7 +30,7 @@ export function VociFisse({ categorie, uso }: { categorie: Categoria[]; uso: Uso
           <ul className="schede-vetrina schede-voci">
             {voci.map((c) => (
               <li key={c.id}>
-                <VoceFissa categoria={c} uso={uso} />
+                <VoceFissa categoria={c} uso={uso} url={link[c.fotoId ?? ""]} />
               </li>
             ))}
           </ul>
@@ -37,7 +40,29 @@ export function VociFisse({ categorie, uso }: { categorie: Categoria[]; uso: Uso
   );
 }
 
-function VoceFissa({ categoria, uso }: { categoria: Categoria; uso: UsoSelezione }) {
+// Gli aiuti che l'amministratore mette in cima alla vetrina fino a una data (FR-CAT-02).
+export function InEvidenza({ categorie, uso }: { categorie: Categoria[]; uso: UsoSelezione }) {
+  const { t } = useTranslation();
+  const id = useId();
+  const link = useLinkFoto(idFoto(categorie));
+  if (categorie.length === 0) return null;
+  return (
+    <section aria-labelledby={id}>
+      <h2 id={id}>{t("vociFisse.inEvidenza")}</h2>
+      <ul className="schede-vetrina schede-voci in-evidenza">
+        {categorie.map((c) => (
+          <li key={c.id}>
+            <VoceFissa categoria={c} uso={uso} url={link[c.fotoId ?? ""]} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const idFoto = (categorie: Categoria[]) => categorie.flatMap((c) => c.fotoId ?? []);
+
+function VoceFissa({ categoria, uso, url }: { categoria: Categoria; uso: UsoSelezione; url: string | undefined }) {
   const { t } = useTranslation();
   const id = useId();
   const listino = categoria.costoListinoCentesimi;
@@ -55,7 +80,9 @@ function VoceFissa({ categoria, uso }: { categoria: Categoria; uso: UsoSelezione
 
   return (
     <form onSubmit={invia} noValidate aria-label={categoria.nome}>
+      {categoria.fotoId && <FotoVetrina url={url} descrizione="" />}
       <strong>{categoria.nome}</strong>
+      {categoria.frase && <p>{categoria.frase}</p>}
       <p>{listino === null ? t("vociFisse.libero") : t("vociFisse.prezzo", { importo: inEuro(listino) })}</p>
       {uso.attiva && (
         <>

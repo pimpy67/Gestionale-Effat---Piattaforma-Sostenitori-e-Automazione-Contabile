@@ -45,7 +45,7 @@ const ok = (data: unknown) => ({ data, response: new Response(null, { status: 20
 const richiesta = { codice: "RIC-0042", sostenuta: false, nome: "Grace", eta: 7, titolo: "La scuola di Grace" };
 const impegno = {
   id: "d1", stato: "impegno", metodo: "bonifico", importoCentesimi: 18000, data: "2027-01-10T10:00:00.000Z", decadeIl: "2027-02-09T10:00:00.000Z", causale: "Erogazione liberale - ADOZIONE BAM-0123",
-  quote: [{ nome: "Adozione di Grace", importoCentesimi: 18000, statoAiuto: null }], crediti: [], motivoAnnullamento: null, conQuietanza: false, conto: { iban: "IT00X", intestatario: "Effatà Italia ODV" },
+  quote: [{ nome: "Adozione di Grace", importoCentesimi: 18000, statoAiuto: null, cartolina: null }], crediti: [], motivoAnnullamento: null, conQuietanza: false, conto: { iban: "IT00X", intestatario: "Effatà Italia ODV" },
 };
 const registrata = { ...impegno, stato: "dichiarata", decadeIl: null, causale: null, crediti: [{ id: "c1", categoria: "Adozione", importoCentesimi: 18000, scadeIl: "2027-02-10T10:00:00.000Z", stato: "attivo" }, { id: "c2", categoria: "Carrozzina", importoCentesimi: 12000, scadeIl: "2027-02-10T10:00:00.000Z", stato: "attivo" }] };
 const adozione = {

@@ -4,6 +4,7 @@ import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsIn, IsInt, IsISO8601,
 import { ElencoPeriodoDto } from "../../../comune/elenchi/periodo-dto";
 import type { DonazioneCompleta, DonazioneConSostenitore } from "../dati/repository-donazioni";
 import { decadeIl } from "../dominio/impegni";
+import { idFoto } from "../../catalogo/dominio/vetrina-categoria";
 import { nomeQuota } from "../applicazione/voci";
 
 const IMPORTO = { message: "Scrivi un importo in euro maggiore di zero." };
@@ -127,10 +128,17 @@ export class ContoRisposta {
   @ApiProperty() intestatario!: string;
 }
 
+// Il tipo di aiuto e la sua foto, mai il beneficiario: la cartolina va a una terza persona (FR-CAT-03).
+export class CartolinaRisposta {
+  @ApiProperty() categoria!: string;
+  @ApiProperty() fotoId!: string;
+}
+
 export class QuotaRisposta {
   @ApiProperty() nome!: string;
   @ApiProperty() importoCentesimi!: number;
   @ApiProperty({ type: String, nullable: true, description: "pagato, in_corso, realizzato, rendicontato; in_attesa_di_consegna per una voce fissa; null per le altre" }) statoAiuto!: string | null;
+  @ApiProperty({ type: CartolinaRisposta, nullable: true, description: "Per regalare l'aiuto (FR-CAT-03); null prima del pagamento o senza foto" }) cartolina!: CartolinaRisposta | null;
 }
 
 export class CreditoBreveRisposta {
@@ -201,9 +209,15 @@ export function donazioneRisposta(d: DonazioneCompleta, giorniDecadenza: number)
       nome: nomeQuota(q),
       importoCentesimi: q.importo_centesimi,
       statoAiuto: d.stato === "impegno" || d.stato === "annullata" ? null : (q.intervento?.stato ?? (q.categoria ? "in_attesa_di_consegna" : null)),
+      cartolina: d.stato === "impegno" || d.stato === "annullata" ? null : cartolina(q.categoria ?? q.richiesta?.categoria ?? q.annualita_adozione?.adozione.richiesta?.categoria),
     })),
     crediti: d.crediti_solidali.map((c) => ({ id: c.id, categoria: c.categoria.nome, importoCentesimi: c.importo_centesimi, stato: c.stato, scadeIl: c.scade_il.toISOString() })),
   };
+}
+
+function cartolina(categoria: { nome: string; percorso_foto: string | null } | null | undefined): CartolinaRisposta | null {
+  const fotoId = idFoto(categoria?.percorso_foto ?? null);
+  return categoria && fotoId ? { categoria: categoria.nome, fotoId } : null;
 }
 
 export function donazioneAmministratore(d: DonazioneConSostenitore, giorniDecadenza: number): DonazioneAmministratoreRisposta {

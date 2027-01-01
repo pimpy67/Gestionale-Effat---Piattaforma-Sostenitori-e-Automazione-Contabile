@@ -2476,6 +2476,96 @@
         ]
       }
     },
+    "/api/v1/categorie/{id}/foto": {
+      "post": {
+        "operationId": "CategorieController_caricaFoto",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file",
+                  "conLiberatoria"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Foto: JPG o PNG, fino a 10 MB"
+                  },
+                  "conLiberatoria": {
+                    "type": "string",
+                    "enum": [
+                      "true"
+                    ],
+                    "description": "Conferma che c'è la liberatoria di tutte le persone riconoscibili"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mette o sostituisce la foto della categoria (JPG o PNG, fino a 10 MB) (FR-CAT-02).",
+        "tags": [
+          "categorie"
+        ]
+      },
+      "delete": {
+        "operationId": "CategorieController_togliFoto",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Toglie la foto dalla categoria (FR-CAT-02).",
+        "tags": [
+          "categorie"
+        ]
+      }
+    },
     "/api/v1/categorie/{id}/voci-checklist": {
       "post": {
         "operationId": "CategorieController_creaVoce",
@@ -8874,6 +8964,23 @@
           "adozione": {
             "type": "boolean"
           },
+          "frase": {
+            "type": "string",
+            "nullable": true
+          },
+          "fotoId": {
+            "type": "string",
+            "nullable": true,
+            "description": "L'immagine si apre con /media/{id}; null = senza foto"
+          },
+          "inEvidenzaFinoAl": {
+            "type": "string",
+            "nullable": true
+          },
+          "inEvidenza": {
+            "type": "boolean",
+            "description": "Oggi è in cima alla vetrina"
+          },
           "vociChecklist": {
             "type": "array",
             "items": {
@@ -8890,6 +8997,10 @@
           "capitoloId",
           "inVetrina",
           "adozione",
+          "frase",
+          "fotoId",
+          "inEvidenzaFinoAl",
+          "inEvidenza",
           "vociChecklist"
         ]
       },
@@ -8929,6 +9040,18 @@
           "adozione": {
             "type": "boolean",
             "description": "Il pagamento apre un'adozione annuale (FR-ADO-04); solo per le richieste personali."
+          },
+          "frase": {
+            "type": "string",
+            "nullable": true,
+            "example": "Dormire all'asciutto, non più per terra.",
+            "description": "Una riga sotto il nome, in vetrina (FR-CAT-02)"
+          },
+          "inEvidenzaFinoAl": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-01-31",
+            "description": "L'ultimo giorno in cima alla vetrina; null = non in evidenza (FR-CAT-02)"
           }
         },
         "required": [
@@ -8969,6 +9092,18 @@
           "adozione": {
             "type": "boolean",
             "description": "Il pagamento apre un'adozione annuale (FR-ADO-04); solo per le richieste personali."
+          },
+          "frase": {
+            "type": "string",
+            "nullable": true,
+            "example": "Dormire all'asciutto, non più per terra.",
+            "description": "Una riga sotto il nome, in vetrina (FR-CAT-02)"
+          },
+          "inEvidenzaFinoAl": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-01-31",
+            "description": "L'ultimo giorno in cima alla vetrina; null = non in evidenza (FR-CAT-02)"
           }
         }
       },
@@ -9621,6 +9756,21 @@
           "bonifico"
         ]
       },
+      "CartolinaRisposta": {
+        "type": "object",
+        "properties": {
+          "categoria": {
+            "type": "string"
+          },
+          "fotoId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "categoria",
+          "fotoId"
+        ]
+      },
       "QuotaRisposta": {
         "type": "object",
         "properties": {
@@ -9634,12 +9784,23 @@
             "type": "string",
             "nullable": true,
             "description": "pagato, in_corso, realizzato, rendicontato; in_attesa_di_consegna per una voce fissa; null per le altre"
+          },
+          "cartolina": {
+            "nullable": true,
+            "description": "Per regalare l'aiuto (FR-CAT-03); null prima del pagamento o senza foto",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CartolinaRisposta"
+              }
+            ]
           }
         },
         "required": [
           "nome",
           "importoCentesimi",
-          "statoAiuto"
+          "statoAiuto",
+          "cartolina"
         ]
       },
       "CreditoBreveRisposta": {

@@ -3342,6 +3342,82 @@
           ]
         },
         {
+          "name": "POST /categorie/{id}/foto · senza accesso",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{indirizzo}}/api/v1/categorie/00000000-0000-4000-8000-000000000000/foto",
+              "host": [
+                "{{indirizzo}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categorie",
+                "00000000-0000-4000-8000-000000000000",
+                "foto"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"risponde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"errore nel formato RFC 9457\", () => {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "  pm.expect(pm.response.json()).to.include({ status: 401 });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /categorie/{id}/foto · senza accesso",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{indirizzo}}/api/v1/categorie/00000000-0000-4000-8000-000000000000/foto",
+              "host": [
+                "{{indirizzo}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categorie",
+                "00000000-0000-4000-8000-000000000000",
+                "foto"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"risponde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"errore nel formato RFC 9457\", () => {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "  pm.expect(pm.response.json()).to.include({ status: 401 });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "POST /categorie/{id}/voci-checklist · senza accesso",
           "request": {
             "method": "POST",
@@ -11649,7 +11725,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"nome\": \"Materassi\",\n  \"tipo\": \"richiesta_personale\",\n  \"gruppo\": \"Animali\",\n  \"costoListinoCentesimi\": 1,\n  \"capitoloId\": \"testo\",\n  \"inVetrina\": true,\n  \"adozione\": true\n}",
+                  "raw": "{\n  \"nome\": \"Materassi\",\n  \"tipo\": \"richiesta_personale\",\n  \"gruppo\": \"Animali\",\n  \"costoListinoCentesimi\": 1,\n  \"capitoloId\": \"testo\",\n  \"inVetrina\": true,\n  \"adozione\": true,\n  \"frase\": \"Dormire all'asciutto, non più per terra.\",\n  \"inEvidenzaFinoAl\": \"2027-01-31\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -11692,7 +11768,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"nome\": \"testo\",\n  \"tipo\": \"richiesta_personale\",\n  \"gruppo\": \"testo\",\n  \"costoListinoCentesimi\": 1,\n  \"capitoloId\": \"testo\",\n  \"inVetrina\": true,\n  \"adozione\": true\n}",
+                  "raw": "{\n  \"nome\": \"testo\",\n  \"tipo\": \"richiesta_personale\",\n  \"gruppo\": \"testo\",\n  \"costoListinoCentesimi\": 1,\n  \"capitoloId\": \"testo\",\n  \"inVetrina\": true,\n  \"adozione\": true,\n  \"frase\": \"Dormire all'asciutto, non più per terra.\",\n  \"inEvidenzaFinoAl\": \"2027-01-31\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -11745,6 +11821,95 @@
                     "v1",
                     "categorie",
                     ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": ""
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAmministratore}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "POST /categorie/{id}/foto · Mette o sostituisce la foto della categoria (JPG o PNG, fino a 10 MB) (FR-CAT-02).",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": []
+                    },
+                    {
+                      "key": "conLiberatoria",
+                      "type": "text",
+                      "value": "true"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{indirizzo}}/api/v1/categorie/:id/foto",
+                  "host": [
+                    "{{indirizzo}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "categorie",
+                    ":id",
+                    "foto"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": ""
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAmministratore}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "DELETE /categorie/{id}/foto · Toglie la foto dalla categoria (FR-CAT-02).",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{indirizzo}}/api/v1/categorie/:id/foto",
+                  "host": [
+                    "{{indirizzo}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "categorie",
+                    ":id",
+                    "foto"
                   ],
                   "variable": [
                     {

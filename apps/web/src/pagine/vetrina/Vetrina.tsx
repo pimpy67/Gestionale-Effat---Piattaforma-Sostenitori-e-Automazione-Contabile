@@ -15,7 +15,7 @@ import { FotoVetrina } from "./FotoVetrina";
 import { InvitoOspite } from "./InvitoOspite";
 import { perChi, titoloRichiesta } from "./testi";
 import { useSelezione } from "./useSelezione";
-import { VociFisse } from "./VociFisse";
+import { InEvidenza, VociFisse } from "./VociFisse";
 
 const COSTI = [50, 100, 200, 500];
 const CALENDARIO = "https://calendario.effataitalia.it";
@@ -40,6 +40,7 @@ export default function Vetrina() {
     if (simili) setFiltri({ categoriaId: simili, costoMax: "", page: 1 });
   }, [simili]);
 
+  const fisse = categorie.filter((c) => c.tipo === "voce_fissa" && c.inVetrina);
   const annuali = new Set(categorie.filter((c) => c.adozione).map((c) => c.id)); // l'adozione è un impegno annuale (FR-ADO-04)
 
   // Cambiando filtro in fretta, vale solo l'ultima risposta.
@@ -79,6 +80,7 @@ export default function Vetrina() {
         </p>
       )}
       {uso.errore && <Avviso tipo="errore">{uso.errore}</Avviso>}
+      <InEvidenza categorie={fisse.filter((c) => c.inEvidenza)} uso={uso} />
       <div className="filtri-vetrina">
         <div className="campo-file">
           <label htmlFor={`${id}-tipo`}>{t("vetrina.tipo")}</label>
@@ -137,7 +139,7 @@ export default function Vetrina() {
           {elenco.totalItems > elenco.pageSize && <Paginazione pagina={elenco.page} dimensione={elenco.pageSize} totale={elenco.totalItems} vai={(page) => setFiltri({ ...filtri, page })} />}
         </>
       )}
-      <VociFisse categorie={categorie.filter((c) => c.tipo === "voce_fissa" && c.inVetrina)} uso={uso} />
+      <VociFisse categorie={fisse.filter((c) => !c.inEvidenza)} uso={uso} />
       <ElencoNotizie />
       <section className="gruppo giorno" aria-labelledby={`${id}-giorno`}>
         <h2 id={`${id}-giorno`}>{t("vetrina.giorno.titolo")}</h2>

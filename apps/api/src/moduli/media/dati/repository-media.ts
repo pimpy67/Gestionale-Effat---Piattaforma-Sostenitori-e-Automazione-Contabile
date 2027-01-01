@@ -4,6 +4,7 @@ import { GIORNO } from "../../../comune/orologio/orologio";
 import { comeModulo } from "../../famiglie/dati/repository-famiglie";
 import { consensiEffettivi, moduloCorrente } from "../../famiglie/dominio/consensi";
 import { togliProva } from "../../interventi/dati/repository-interventi";
+import { percorsiPossibili as percorsiFotoCategoria } from "../../catalogo/dominio/vetrina-categoria";
 import { percorsiPossibili } from "../../notizie/dominio/foto-notizia";
 import { ChiGuarda, ConsensiFamiglia, FotoDaVedere, LivelloVisibile } from "../dominio/visibilita";
 import { type AzioneContenuto, togliContenuto } from "./togli-contenuto";
@@ -59,6 +60,12 @@ export class RepositoryMedia {
     if (!notizia) return null;
     const visibile = !notizia.fine_il || notizia.fine_il >= oggi || (await this.prisma.ruoloUtente.count({ where: { utente_id: chiId, ruolo: "amministratore" } })) > 0;
     return visibile ? notizia.percorso_foto : null;
+  }
+
+  // La foto di una categoria è generale: la vede chiunque sia entrato, anche nella cartolina di un aiuto già donato (FR-CAT-02).
+  async trovaFotoCategoria(id: string): Promise<string | null> {
+    const categoria = await this.prisma.categoria.findFirst({ where: { percorso_foto: { in: percorsiFotoCategoria(id) } }, select: { percorso_foto: true } });
+    return categoria?.percorso_foto ?? null;
   }
 
   // Ruoli e permessi si leggono dal database a ogni richiesta, così una revoca vale subito.

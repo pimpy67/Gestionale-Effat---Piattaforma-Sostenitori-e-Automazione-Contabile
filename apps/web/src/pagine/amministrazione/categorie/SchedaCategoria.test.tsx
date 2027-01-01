@@ -23,7 +23,7 @@ vi.mock("@ionic/react", async (originale) => ({
   IonAlert: ({ isOpen, buttons }: { isOpen: boolean; buttons: { text: string; handler?: () => void }[] }) =>
     isOpen ? <button onClick={buttons[1].handler}>conferma cancellazione</button> : null,
 }));
-vi.mock("../../../servizi/api", () => ({ api: { GET: vi.fn(), PATCH: vi.fn(), DELETE: vi.fn() } }));
+vi.mock("../../../servizi/api", () => ({ api: { GET: vi.fn(), PATCH: vi.fn(), POST: vi.fn(), DELETE: vi.fn() } }));
 
 const materassi = { id: "c1", nome: "Materassi", tipo: "voce_fissa", gruppo: null, costoListinoCentesimi: 3000, capitoloId: "cap1", inVetrina: true, vociChecklist: [] };
 const esito = (status: number, corpo: object) => ({ ...corpo, response: new Response(null, { status }) }) as never;
@@ -57,7 +57,7 @@ describe("scheda della categoria (FR-CAT-01, FR-INT-04)", () => {
     expect(await screen.findByText("Modifiche salvate.")).toBeInTheDocument();
     expect(api.PATCH).toHaveBeenCalledWith("/api/v1/categorie/{id}", {
       ...percorso,
-      body: { nome: "Materassi", gruppo: null, tipo: "voce_fissa", costoListinoCentesimi: 3550, capitoloId: "cap1", inVetrina: true, adozione: false },
+      body: { nome: "Materassi", gruppo: null, tipo: "voce_fissa", costoListinoCentesimi: 3550, capitoloId: "cap1", inVetrina: true, adozione: false, frase: null, inEvidenzaFinoAl: null },
     });
   });
 
@@ -94,6 +94,29 @@ describe("scheda della categoria (FR-CAT-01, FR-INT-04)", () => {
     fireEvent.click(await screen.findByText("conferma cancellazione"));
     expect(await screen.findByRole("alert")).toHaveTextContent("si può solo nasconderla");
     expect(screen.getByRole("form", { name: "Scheda categoria" })).toBeInTheDocument();
+  });
+
+  it("carica la foto solo con la conferma della liberatoria (FR-CAT-02)", async () => {
+    vi.mocked(api.POST).mockResolvedValue(esito(204, {}));
+    mostra();
+    fireEvent.change(await screen.findByLabelText(/Scegli una foto/), { target: { files: [new File(["x"], "materasso.jpg", { type: "image/jpeg" })] } });
+    fireEvent.click(screen.getByText("Carica la foto"));
+    expect(api.POST).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("checkbox", { name: /liberatoria/ }));
+    await waitFor(() => expect(screen.getByText("Carica la foto")).not.toHaveAttribute("disabled", "true"));
+    fireEvent.click(screen.getByText("Carica la foto"));
+    await waitFor(() => expect(api.POST).toHaveBeenCalledWith("/api/v1/categorie/{id}/foto", expect.objectContaining(percorso)));
+  });
+
+  it("mette in evidenza fino a una data, con una frase (FR-CAT-02)", async () => {
+    vi.mocked(api.PATCH).mockResolvedValue(esito(200, { data: materassi }));
+    mostra();
+    fireEvent.change(await screen.findByLabelText("Frase per la vetrina"), { target: { value: " Dormire all'asciutto. " } });
+    fireEvent.change(screen.getByLabelText("In evidenza fino al"), { target: { value: "2027-01-31" } });
+    salva();
+    await waitFor(() =>
+      expect(api.PATCH).toHaveBeenCalledWith("/api/v1/categorie/{id}", expect.objectContaining({ body: expect.objectContaining({ frase: "Dormire all'asciutto.", inEvidenzaFinoAl: "2027-01-31" }) })),
+    );
   });
 
   it("avvisa se la categoria non esiste più", async () => {

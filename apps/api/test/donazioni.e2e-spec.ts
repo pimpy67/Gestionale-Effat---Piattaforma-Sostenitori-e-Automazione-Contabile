@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { mkdtemp, readdir, rm } from "node:fs/promises";
 import type { Server } from "node:http";
 import os from "node:os";
@@ -160,6 +160,19 @@ describe("donare con bonifico (SOS-05)", () => {
     expect(testo).not.toContain("ti contatterà");
     expect((await annulla(suo, admin)).status).toBe(200);
     expect(await prisma.creditoSolidale.count({ where: { donazione_id: suo } })).toBe(0);
+  });
+
+  it("dopo il pagamento l'aiuto ha la cartolina da regalare, con il tipo di aiuto e mai il beneficiario (FR-CAT-03)", async () => {
+    const foto = Object.fromEntries((["galline", "adozione"] as const).map((c) => [c, randomUUID()]));
+    for (const [c, f] of Object.entries(foto)) await prisma.categoria.update({ where: { id: id[c] }, data: { percorso_foto: `categorie/${f}.jpg` } });
+    const { bearer } = await persona("Regalo");
+    const { body } = await checkout(bearer, [{ voce: id.galline, importoCentesimi: 1000 }, { voce: (await richiesta("adozione")).codice }]).expect(201);
+    expect(body.quote.map((q: { cartolina: unknown }) => q.cartolina)).toEqual([null, null]); // è solo un impegno
+    const pagata = await quietanza(bearer, body.id, 19000).expect(201);
+    const cartoline = pagata.body.quote.map((q: { cartolina: unknown }) => q.cartolina);
+    expect(cartoline).toHaveLength(2);
+    expect(cartoline).toEqual(expect.arrayContaining([{ categoria: `Galline ${corsa}`, fotoId: foto.galline }, { categoria: `Adozione ${corsa}`, fotoId: foto.adozione }]));
+    await prisma.categoria.updateMany({ where: { id: { in: [id.galline!, id.adozione!] } }, data: { percorso_foto: null } });
   });
 
   it("importo diverso: il di più va in cassa, il di meno è una segnalazione (AC-05)", async () => {

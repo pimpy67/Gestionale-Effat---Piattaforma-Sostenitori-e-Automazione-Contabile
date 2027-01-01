@@ -8,6 +8,7 @@ import { PaginaGestione } from "../../../componenti/PaginaGestione";
 import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
 import { ChecklistCategoria } from "./ChecklistCategoria";
+import { FotoCategoria } from "./FotoCategoria";
 import { FormCategoria, type DatiCategoria } from "./FormCategoria";
 
 type Categoria = Schemi["CategoriaRisposta"];
@@ -66,6 +67,7 @@ export default function SchedaCategoria() {
           <FormCategoria key={categoria.id} titolo={t("categorie.scheda")} iniziale={categoria} invio={modifica} testoSalva={t("categorie.salva")} salva={(dati) => void salva(dati)}>
             {salvata && <Avviso tipo="successo">{t("categorie.salvata")}</Avviso>}
           </FormCategoria>
+          {categoria.tipo !== "solo_social" && <FotoCategoria categoria={categoria} aggiorna={carica} />}
           <ChecklistCategoria categoriaId={categoria.id} voci={categoria.vociChecklist} ricarica={carica} />
           <div className="pagina-modulo">
             <IonButton color="danger" fill="outline" disabled={modifica.inCorso} onClick={() => setChiediCancella(true)}>

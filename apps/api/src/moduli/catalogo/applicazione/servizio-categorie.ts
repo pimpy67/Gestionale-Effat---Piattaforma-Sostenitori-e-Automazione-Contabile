@@ -1,4 +1,5 @@
 import { ConflictException, Injectable, NotFoundException, BadRequestException } from "@nestjs/common";
+import { ArchivioFile } from "../../../comune/archivio/archivio-file";
 import { CategoriaConVoci, DatiCategoria, eCollisione, RepositoryCategorie } from "../dati/repository-categorie";
 import { costoValido, puoCancellare, TipoCategoria } from "../dominio/categorie";
 
@@ -13,7 +14,10 @@ type Cambiamento = { campo: string; precedente: string | null; nuovo: string | n
 // Il catalogo: categorie e checklist (PRD FR-CAT-01, FR-INT-03, FR-INT-04). Scrive l'amministratore e il volontario abilitato.
 @Injectable()
 export class ServizioCategorie {
-  constructor(private readonly repository: RepositoryCategorie) {}
+  constructor(
+    private readonly repository: RepositoryCategorie,
+    private readonly archivio: ArchivioFile,
+  ) {}
 
   // Le nascoste le chiede solo chi gestisce le categorie: lo controlla il controller.
   elenca(nascoste: boolean): Promise<CategoriaConVoci[]> {
@@ -24,7 +28,7 @@ export class ServizioCategorie {
     return this.repository.elencaCapitoli();
   }
 
-  async crea(dati: { nome: string; tipo: TipoCategoria; gruppo?: string | null; costoListinoCentesimi?: number | null; capitoloId: string; inVetrina?: boolean; adozione?: boolean }, autoreId: string) {
+  async crea(dati: { nome: string; tipo: TipoCategoria; gruppo?: string | null; costoListinoCentesimi?: number | null; capitoloId: string; inVetrina?: boolean; adozione?: boolean; frase?: string | null; inEvidenzaFinoAl?: Date | null }, autoreId: string) {
     if (!costoValido(dati.costoListinoCentesimi)) throw new BadRequestException(COSTO_NON_VALIDO);
     await this.verificaCapitolo(dati.capitoloId);
     try {
@@ -57,6 +61,7 @@ export class ServizioCategorie {
       throw new ConflictException("La categoria è già stata usata: si può solo nasconderla dalla vetrina.");
     }
     await this.repository.elimina(id, categoria.nome, autoreId);
+    if (categoria.percorso_foto) await this.archivio.elimina(categoria.percorso_foto);
   }
 
   async creaVoce(categoriaId: string, dati: { nome: string; ordine?: number }, autoreId: string) {
@@ -115,5 +120,8 @@ function confrontaCategoria(prima: CategoriaConVoci, dati: DatiCategoriaCompleti
   dif("capitolo_id", prima.capitolo_id, dati.capitoloId);
   dif("in_vetrina", prima.in_vetrina, dati.inVetrina);
   dif("adozione", prima.adozione, dati.adozione);
+  dif("frase", prima.frase, dati.frase);
+  const giorno = (data: Date | null | undefined) => data && data.toISOString().slice(0, 10);
+  dif("in_evidenza_fino_al", giorno(prima.in_evidenza_fino_al), giorno(dati.inEvidenzaFinoAl));
   return cambi;
 }

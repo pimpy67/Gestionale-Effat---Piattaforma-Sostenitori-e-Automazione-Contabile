@@ -833,6 +833,24 @@ export interface paths {
         patch: operations["CategorieController_aggiorna"];
         trace?: never;
     };
+    "/api/v1/categorie/{id}/foto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mette o sostituisce la foto della categoria (JPG o PNG, fino a 10 MB) (FR-CAT-02). */
+        post: operations["CategorieController_caricaFoto"];
+        /** Toglie la foto dalla categoria (FR-CAT-02). */
+        delete: operations["CategorieController_togliFoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/categorie/{id}/voci-checklist": {
         parameters: {
             query?: never;
@@ -2712,6 +2730,12 @@ export interface components {
             capitoloId: string;
             inVetrina: boolean;
             adozione: boolean;
+            frase: string | null;
+            /** @description L'immagine si apre con /media/{id}; null = senza foto */
+            fotoId: string | null;
+            inEvidenzaFinoAl: string | null;
+            /** @description Oggi è in cima alla vetrina */
+            inEvidenza: boolean;
             vociChecklist: components["schemas"]["VoceChecklistRisposta"][];
         };
         CreaCategoriaDto: {
@@ -2729,6 +2753,16 @@ export interface components {
             inVetrina: boolean;
             /** @description Il pagamento apre un'adozione annuale (FR-ADO-04); solo per le richieste personali. */
             adozione?: boolean;
+            /**
+             * @description Una riga sotto il nome, in vetrina (FR-CAT-02)
+             * @example Dormire all'asciutto, non più per terra.
+             */
+            frase?: string | null;
+            /**
+             * @description L'ultimo giorno in cima alla vetrina; null = non in evidenza (FR-CAT-02)
+             * @example 2027-01-31
+             */
+            inEvidenzaFinoAl?: string | null;
         };
         AggiornaCategoriaDto: {
             nome?: string;
@@ -2741,6 +2775,16 @@ export interface components {
             inVetrina?: boolean;
             /** @description Il pagamento apre un'adozione annuale (FR-ADO-04); solo per le richieste personali. */
             adozione?: boolean;
+            /**
+             * @description Una riga sotto il nome, in vetrina (FR-CAT-02)
+             * @example Dormire all'asciutto, non più per terra.
+             */
+            frase?: string | null;
+            /**
+             * @description L'ultimo giorno in cima alla vetrina; null = non in evidenza (FR-CAT-02)
+             * @example 2027-01-31
+             */
+            inEvidenzaFinoAl?: string | null;
         };
         VoceChecklistDto: {
             /** @example Foto della consegna */
@@ -2963,11 +3007,17 @@ export interface components {
             carta: boolean;
             bonifico: boolean;
         };
+        CartolinaRisposta: {
+            categoria: string;
+            fotoId: string;
+        };
         QuotaRisposta: {
             nome: string;
             importoCentesimi: number;
             /** @description pagato, in_corso, realizzato, rendicontato; in_attesa_di_consegna per una voce fissa; null per le altre */
             statoAiuto: string | null;
+            /** @description Per regalare l'aiuto (FR-CAT-03); null prima del pagamento o senza foto */
+            cartolina: components["schemas"]["CartolinaRisposta"] | null;
         };
         CreditoBreveRisposta: {
             id: string;
@@ -5381,6 +5431,71 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CategoriaRisposta"];
                 };
+            };
+        };
+    };
+    CategorieController_caricaFoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Foto: JPG o PNG, fino a 10 MB
+                     */
+                    file: string;
+                    /**
+                     * @description Conferma che c'è la liberatoria di tutte le persone riconoscibili
+                     * @enum {string}
+                     */
+                    conLiberatoria: "true";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CategorieController_togliFoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

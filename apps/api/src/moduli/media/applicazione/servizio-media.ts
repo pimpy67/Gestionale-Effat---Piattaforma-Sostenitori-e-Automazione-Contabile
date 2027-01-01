@@ -146,12 +146,14 @@ export class ServizioMedia {
   }
 
   // Chi non può vedere la foto riceve "non trovato": così non si scopre che esiste.
-  private async verificaVisibilita(fotoId: string, chiId: string): Promise<{ percorso: string; tabella: "contenuto" | "notizia" }> {
+  private async verificaVisibilita(fotoId: string, chiId: string): Promise<{ percorso: string; tabella: "contenuto" | "notizia" | "categoria" }> {
     const foto = await this.repository.trovaFoto(fotoId);
     if (!foto) {
       const percorso = await this.repository.trovaFotoNotizia(fotoId, chiId, new Date(oggiInItalia(new Date())));
-      if (!percorso) throw new NotFoundException("Contenuto non trovato.");
-      return { percorso, tabella: "notizia" };
+      if (percorso) return { percorso, tabella: "notizia" };
+      const diCategoria = await this.repository.trovaFotoCategoria(fotoId);
+      if (!diCategoria) throw new NotFoundException("Contenuto non trovato.");
+      return { percorso: diCategoria, tabella: "categoria" };
     }
     const chi = await this.repository.caricaChi(chiId, foto.bambinoId);
     if (foto.interventoId) chi.padrinoDelBambino = await this.repository.haFinanziato(chiId, foto.interventoId);
