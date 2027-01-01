@@ -5,16 +5,16 @@ import { useTranslation } from "react-i18next";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { menuPer } from "../pagine/amministrazione/menu";
 import { useSessione, type Profilo } from "../sessione/ContestoSessione";
-import { puoDonare } from "../sessione/PaginaAmministratore";
+import { areaDiGestione, puoDonare } from "../sessione/PaginaAmministratore";
 import { Marchio } from "./Marchio";
 
 // Ciò che sta intorno a ogni pagina: la barra dei sostenitori in alto oppure, per chi gestisce, il menu a sinistra (cap. 10.1).
 export function Cornice({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const { stato } = useSessione();
   const profilo = stato.fase === "autenticato" ? stato.profilo : null;
   const gestisce = profilo !== null && menuPer(profilo).length > 0;
-  const gestione = gestisce && (pathname.startsWith("/amministrazione") || pathname === "/area-riservata");
+  const gestione = gestisce && (pathname.startsWith("/amministrazione") || (pathname === "/area-riservata" && areaDiGestione(profilo, search)));
 
   return (
     <div className={`cornice ${gestione ? "cornice-gestione" : "cornice-sostenitori"}`}>
@@ -81,6 +81,11 @@ function MenuGestione({ profilo }: { profilo: Profilo }) {
         ))}
       </nav>
       <p className="menu-persona">
+        {puoDonare(profilo) && (
+          <Link to="/area-riservata">
+            <IonIcon icon={personOutline} aria-hidden="true" /> {t("cornice.areaSostenitore")}
+          </Link>
+        )}
         <Link to="/vetrina">
           <IonIcon icon={eyeOutline} aria-hidden="true" /> {t("cornice.guardaVetrina")}
         </Link>

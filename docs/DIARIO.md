@@ -1963,3 +1963,5 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Cambiano solo le pagine: nessuna modifica all'API, al database o al PRD.
 - Prove: web 223, axe su computer e telefono senza segnalazioni. Nelle prove web l'attesa passa da 1 a 5 secondi: a macchina carica la prima pagina non faceva in tempo.
 - Notizie e pagelle hanno il pulsante Elimina, con la conferma, come le foto: prima lo permetteva solo l'API.
+- Chi gestisce e sostiene insieme vede La tua area come un sostenitore qualsiasi, senza il menu di gestione: la gestione si apre con il pulsante in fondo. Cambia solo la vista, non i permessi.
+- La pubblicazione della 0.8.1 si è fermata prima di toccare il server: collegamento scaduto, come il 31/12/2026.

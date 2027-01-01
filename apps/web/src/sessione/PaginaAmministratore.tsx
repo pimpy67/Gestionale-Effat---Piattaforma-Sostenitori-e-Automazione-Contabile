@@ -16,6 +16,13 @@ export function puoDonare(profilo: Profilo): boolean {
   return profilo.ruoli.some((r) => r === "simpatizzante" || r === "sostenitore");
 }
 
+// Chi gestisce e sostiene insieme trova nella sua area ciò che vede un sostenitore; la gestione si apre con questo indirizzo.
+// Chi gestisce soltanto la trova subito. Cambia solo che cosa si vede: i permessi restano quelli, e li controlla l'API.
+export const AREA_GESTIONE = "/area-riservata?gestione=1";
+export function areaDiGestione(profilo: Profilo, search: string): boolean {
+  return !puoDonare(profilo) || new URLSearchParams(search).has("gestione");
+}
+
 // Pagine dell'amministratore (cap. 13.2, AMM-08 AC-06): chi ha un altro ruolo vede un avviso.
 // Con "permesso" la pagina si apre anche al volontario che ha quell'azione abilitata.
 // È solo una comodità: il controllo vero lo fa l'API, che risponde 403 (NFR-07).

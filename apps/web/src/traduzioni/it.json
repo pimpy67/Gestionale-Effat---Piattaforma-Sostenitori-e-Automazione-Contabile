@@ -247,6 +247,7 @@
     "crescono_one": "{{nomi}} cresce anche grazie a te.",
     "crescono_other": "{{nomi}} crescono anche grazie a te.",
     "crescono_many": "{{nomi}} crescono anche grazie a te.",
+    "vaiGestione": "Vai alla gestione",
     "grazie": "Qui segui ciò che sostieni, passo dopo passo.",
     "entratoCome": "Sei entrato come {{email}}.",
     "ruoli": "Il tuo profilo: {{ruoli}}."
@@ -1403,6 +1404,7 @@
     "carrello": "Carrello",
     "menuGestione": "Menu di gestione",
     "guardaVetrina": "Guarda la vetrina",
+    "areaSostenitore": "La tua area di sostenitore",
     "gruppi": {
       "panoramica": "Panoramica",
       "beneficiari": "Bambini e aiuti",

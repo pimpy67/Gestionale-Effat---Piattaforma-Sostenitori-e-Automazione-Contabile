@@ -44,6 +44,22 @@ describe("cornice delle pagine (AMM-08)", () => {
     expect(screen.getByRole("link", { name: "Carrello" })).toBeInTheDocument();
   });
 
+  it("chi gestisce e sostiene vede la sua area come un sostenitore, e la gestione solo se la apre", () => {
+    entra(["amministratore", "sostenitore"]);
+    const { unmount } = mostra("/area-riservata");
+    expect(screen.queryByRole("navigation", { name: "Menu di gestione" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Carrello" })).toBeInTheDocument();
+    unmount();
+    const gestione = mostra("/area-riservata?gestione=1");
+    expect(voci()).toHaveLength(16);
+    expect(screen.getByRole("link", { name: "La tua area di sostenitore" })).toHaveAttribute("href", "/area-riservata");
+    gestione.unmount();
+    entra(["amministratore"]);
+    mostra("/area-riservata");
+    expect(voci()).toHaveLength(16);
+    expect(screen.queryByRole("link", { name: "La tua area di sostenitore" })).not.toBeInTheDocument();
+  });
+
   it("chi non è entrato vede solo Accedi", () => {
     mostra("/");
     expect(within(screen.getByRole("navigation", { name: "Menu" })).getAllByRole("link").map((v) => v.textContent)).toEqual(["Accedi"]);

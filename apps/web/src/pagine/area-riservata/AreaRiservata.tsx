@@ -1,13 +1,13 @@
 import { IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonPage, IonTitle, IonToolbar } from "@ionic/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import villaggio from "../../componenti/immagini/villaggio.svg";
 import { useSessione } from "../../sessione/ContestoSessione";
 import { RichiamoCarrello } from "../vetrina/RichiamoCarrello";
 import { ElencoNotizie } from "../vetrina/ElencoNotizie";
 import { Sostegni } from "../donazioni/Sostegni";
-import { puoDonare } from "../../sessione/PaginaAmministratore";
+import { AREA_GESTIONE, areaDiGestione, puoDonare } from "../../sessione/PaginaAmministratore";
 import { menuPer } from "../amministrazione/menu";
 
 // L'area riservata: le sezioni dipendono dai ruoli. Chi dona trova i suoi sostegni (SOS-07); chi ha un account trova il suo profilo (SOS-09).
@@ -15,10 +15,13 @@ export default function AreaRiservata() {
   const { t } = useTranslation();
   const { stato, esci } = useSessione();
   const naviga = useNavigate();
+  const { search } = useLocation();
   const [nomi, setNomi] = useState<string[]>([]);
   if (stato.fase !== "autenticato") return null; // la pagina è dentro <PaginaProtetta>
   const { profilo } = stato;
   const menu = menuPer(profilo);
+  const gestione = menu.length > 0 && areaDiGestione(profilo, search);
+  const sostiene = puoDonare(profilo) && !gestione;
 
   async function esciDallApp() {
     await esci();
@@ -39,14 +42,11 @@ export default function AreaRiservata() {
         <section className="copertina-area" style={{ backgroundImage: `url("${villaggio}")` }}>
           <div>
             <h1>{profilo.nome ? t("areaRiservata.saluto", { nome: profilo.nome }) : t("areaRiservata.salutoOspite")}</h1>
-            {puoDonare(profilo) && <p>{nomi.length > 0 ? t("areaRiservata.crescono", { count: nomi.length, nomi: new Intl.ListFormat("it").format(nomi) }) : t("areaRiservata.grazie")}</p>}
+            {sostiene && <p>{nomi.length > 0 ? t("areaRiservata.crescono", { count: nomi.length, nomi: new Intl.ListFormat("it").format(nomi) }) : t("areaRiservata.grazie")}</p>}
           </div>
         </section>
         <div className="pagina-gestione pagina-area">
-          {puoDonare(profilo) && <RichiamoCarrello />}
-          {puoDonare(profilo) && <Sostegni conNomi={setNomi} />}
-          <ElencoNotizie />
-          {menu.length > 0 && (
+          {gestione && (
             <nav className="menu-area" aria-label={t("cornice.menuGestione")}>
               {menu.map((gruppo) => (
                 <section key={gruppo.nome} aria-labelledby={`area-${gruppo.nome}`}>
@@ -64,6 +64,12 @@ export default function AreaRiservata() {
                 </section>
               ))}
             </nav>
+          )}
+          {sostiene && <RichiamoCarrello />}
+          {sostiene && <Sostegni conNomi={setNomi} />}
+          <ElencoNotizie />
+          {menu.length > 0 && puoDonare(profilo) && (
+            <IonButton routerLink={gestione ? "/area-riservata" : AREA_GESTIONE}>{t(gestione ? "cornice.areaSostenitore" : "areaRiservata.vaiGestione")}</IonButton>
           )}
           <IonButton routerLink="/vetrina" fill="outline">
             {t("vetrina.apri")}
