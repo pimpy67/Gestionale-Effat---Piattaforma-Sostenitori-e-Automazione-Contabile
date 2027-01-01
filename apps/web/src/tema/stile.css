@@ -649,7 +649,7 @@ summary {
 .marchio {
   display: block;
   width: auto;
-  height: 3rem;
+  height: 3.25rem;
 }
 .barra-sostenitori {
   padding-top: env(safe-area-inset-top);

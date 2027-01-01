@@ -1928,5 +1928,5 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Cambia solo lo stile, nessuna modifica al database. Prove: web 214 su 214.
 
 **Logo dell'associazione (cap. 10.1)**
-- Il logo ufficiale, mani e farfalla con la scritta, sostituisce il cuore e la scritta provvisoria nella barra, nel menu di gestione e nelle icone dell'app. Il file è `componenti/immagini/logo.svg`: stesso disegno e stesse lettere, con la scritta più grande per leggersi nella barra.
+- Il logo scelto da Andrea, mani e farfalla con le lettere rosse di Effatà, sostituisce il cuore e la scritta provvisoria nella barra, nel menu di gestione e nelle icone dell'app. Il file è `componenti/immagini/logo.png`, con lo sfondo trasparente. La 0.6.2 aveva la versione con la scritta “Charity Organization”.
 - Prove: tipi, build, web 214 su 214, pagina iniziale vista a 1280, 390 e 320 pixel.
