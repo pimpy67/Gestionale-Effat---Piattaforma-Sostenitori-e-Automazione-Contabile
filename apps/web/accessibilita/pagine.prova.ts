@@ -39,11 +39,14 @@ async function controlla(page: Page, percorso: string) {
     await page.waitForLoadState("networkidle");
     // Senza questo controllo una pagina riservata che rimanda all'accesso passerebbe per buona.
     expect(new URL(page.url()).pathname, "resta sulla pagina chiesta").toBe(percorso);
-
-    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze();
-    expect.soft(violations.map((v) => `${v.id}: ${v.help} → ${v.nodes.map((n) => n.html.slice(0, 160)).join(" | ")}`), `${percorso}: WCAG 2.1 AA`).toEqual([]);
-    expect.soft(await page.evaluate(misure), `${percorso}: testi e larghezza`).toEqual({ piccoli: [], scorreDiLato: false });
+    await verifica(page, percorso);
   });
+}
+
+async function verifica(page: Page, nome: string) {
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze();
+  expect.soft(violations.map((v) => `${v.id}: ${v.help} → ${v.nodes.map((n) => n.html.slice(0, 160)).join(" | ")}`), `${nome}: WCAG 2.1 AA`).toEqual([]);
+  expect.soft(await page.evaluate(misure), `${nome}: testi e larghezza`).toEqual({ piccoli: [], scorreDiLato: false });
 }
 
 test("pagine pubbliche", async ({ page }) => {
@@ -55,4 +58,11 @@ test("pagine del sostenitore", async ({ page, context, baseURL }, info) => {
   const value = info.project.name === "telefono" ? dati.rinnovoTelefono! : dati.rinnovoComputer!;
   await context.addCookies([{ name: "effata_rinnovo", value, domain: new URL(baseURL!).hostname, path: "/api/v1/auth", httpOnly: true, secure: true, sameSite: "Strict" }]);
   for (const percorso of RISERVATE) await controlla(page, percorso);
+
+  // La cartolina da regalare si apre con un tocco: la pagina da sola non la mostra (FR-CAT-03).
+  await controlla(page, `/donazioni/${dati.donazioneConCartolina}`);
+  await page.getByText("Prepara la cartolina", { exact: true }).click();
+  await expect(page.locator(".cartolina ion-button"), "la cartolina è pronta da scaricare").not.toHaveAttribute("aria-disabled", "true");
+  await expect(page.locator(".cartolina canvas")).toBeVisible();
+  await verifica(page, "cartolina aperta");
 });

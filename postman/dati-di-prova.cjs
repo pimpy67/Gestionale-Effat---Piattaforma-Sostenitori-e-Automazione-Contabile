@@ -15,6 +15,7 @@ async function main() {
   const { PrismaService } = richiedi("./dist/comune/database/prisma.service.js");
   const { ServizioSessioni } = richiedi("./dist/moduli/accessi/applicazione/servizio-sessioni.js");
   const { RepositoryUtenti } = richiedi("./dist/moduli/accessi/dati/repository-utenti.js");
+  const { ServizioFotoCategorie } = richiedi("./dist/moduli/catalogo/applicazione/servizio-foto-categorie.js");
   const { impronta } = richiedi("./dist/moduli/accessi/applicazione/segreti.js");
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ["error"] });
   const db = app.get(PrismaService);
@@ -56,6 +57,12 @@ async function main() {
     const inCarico = await intervento({ bambino_id: joseph.id, presa_in_carico_da: vito.id, presa_in_carico_il: oggi });
     await donazione(sMarco, "confermata", { richiesta_id: pagata.id, intervento_id: altrui.id });
     const impegno = await donazione(sMarco, "impegno");
+    // Un aiuto in evidenza con foto e frase, già pagato da Marco: la sua donazione ha la cartolina da regalare (FR-CAT-02, FR-CAT-03).
+    const domani = new Date(oggi.getTime() + 24 * 3600 * 1000);
+    const gallina = await db.categoria.create({ data: { nome: "Gallina di prova", gruppo: "Animali", tipo: "voce_fissa", capitolo_id: capitolo.id, costo_listino_centesimi: 800, frase: "Uova fresche per tutta la famiglia.", in_evidenza_fino_al: domani } });
+    const puntino = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+    await app.get(ServizioFotoCategorie).carica(gallina.id, Buffer.from(puntino, "base64"), anna.id);
+    const regalo = await donazione(sMarco, "confermata", { categoria_id: gallina.id });
     const credito = async (chi) => {
       const d = await donazione(chi, "confermata");
       return db.creditoSolidale.create({ data: { donazione_id: d.id, quota_donazione_id: d.quote[0].id, categoria_id: categoria.id, importo_centesimi: 25000, scade_il: new Date(oggi.getTime() + 20 * 24 * 3600 * 1000) } });
@@ -77,7 +84,7 @@ async function main() {
       rinnovoTelefono: await rinnovo(marco), rinnovoComputer: await rinnovo(marco),
       amministratore: anna.id, emailRegistrata: laura.email, padrino: padrino.id, famiglia: famiglia.id, bambinoAdottato: grace.codice, bambinoAdottatoId: adozione.bambino_id,
       richiestaPagata: pagata.id, richiestaAperta: aperta.codice, bozzaSenzaConsenso: bozzaSenzaConsenso.id, bozzaBambinoUscito: bozzaBambinoUscito.id,
-      interventoAltrui: altrui.id, prova: altrui.prove[0].id, interventoInCarico: inCarico.id, impegnoAltrui: impegno.id, creditoMio: creditoMio.id, creditoAltrui: creditoAltrui.id, linkScaduto,
+      interventoAltrui: altrui.id, prova: altrui.prove[0].id, interventoInCarico: inCarico.id, impegnoAltrui: impegno.id, donazioneConCartolina: regalo.id, creditoMio: creditoMio.id, creditoAltrui: creditoAltrui.id, linkScaduto,
     };
     writeFileSync(destinazione, JSON.stringify({ name: "Prova automatica", values: Object.entries(valori).map(([key, value]) => ({ key, value, enabled: true })) }, null, 2));
     console.log("Dati di prova creati.");
