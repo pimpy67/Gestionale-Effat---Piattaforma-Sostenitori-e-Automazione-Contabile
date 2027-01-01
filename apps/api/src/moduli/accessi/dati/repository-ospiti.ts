@@ -33,6 +33,7 @@ export class RepositoryOspiti {
     return this.prisma.ospite.findMany({
       where: {
         utente_id: null,
+        email: { not: null },
         scade_il: { gt: adesso, lte: entro },
         sessioni: { some: {} },
         email_ricevute: { none: { modello, creato_il: { gte: giaAvvisatiDal } } },

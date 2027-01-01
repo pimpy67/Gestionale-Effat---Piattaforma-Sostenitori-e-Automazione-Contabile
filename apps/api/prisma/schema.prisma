@@ -207,6 +207,7 @@ model Utente {
   modifiche           RegistroModifiche[]
   interventi_in_carico Intervento[]
   sessioni            Sessione[]
+  link_vetrina_creati LinkVetrina[]
   token_monouso       TokenMonouso[]
   email_ricevute      EmailInviata[]
 
@@ -239,17 +240,20 @@ model PermessoVolontario {
   @@map("permesso_volontario")
 }
 
+// Chi entra con il link diretto (FR-REG-08) non lascia email né presa visione (CHECK in SQL).
 model Ospite {
   id                   String   @id @default(uuid(7)) @db.Uuid
-  email                String
-  informativa_versione String
-  informativa_letta_il DateTime @db.Timestamptz(6)
+  email                String?
+  informativa_versione String?
+  informativa_letta_il DateTime? @db.Timestamptz(6)
+  link_vetrina_id      String?  @db.Uuid
   scade_il             DateTime @db.Timestamptz(6)
   utente_id            String?  @unique @db.Uuid // alla registrazione (FR-REG-05)
   creato_il            DateTime @default(now()) @db.Timestamptz(6)
   aggiornato_il        DateTime @updatedAt @db.Timestamptz(6)
 
   utente   Utente?        @relation(fields: [utente_id], references: [id])
+  link_vetrina LinkVetrina? @relation(fields: [link_vetrina_id], references: [id])
   consensi Consenso[]
   carrello Carrello[]
   preferiti Preferito[]
@@ -259,7 +263,23 @@ model Ospite {
   accessi_registrati RegistroModifiche[]
 
   @@index([email])
+  @@index([link_vetrina_id])
   @@map("ospite")
+}
+
+// Link diretto alla vetrina, senza email (FR-REG-08): si salva solo l'impronta. Spento, scade subito.
+model LinkVetrina {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  hash_token    String   @unique
+  scade_il      DateTime @db.Timestamptz(6)
+  creato_da_id  String   @db.Uuid
+  creato_il     DateTime @default(now()) @db.Timestamptz(6)
+  aggiornato_il DateTime @updatedAt @db.Timestamptz(6)
+
+  creato_da Utente   @relation(fields: [creato_da_id], references: [id])
+  ospiti    Ospite[]
+
+  @@map("link_vetrina")
 }
 
 // Sessione aperta da un utente oppure da un ospite (CHECK in SQL). Del token di rinnovo

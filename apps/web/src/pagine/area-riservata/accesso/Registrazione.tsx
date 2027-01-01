@@ -29,8 +29,9 @@ export default function Registrazione() {
 
   // L'ospite si registra con la stessa email, così ritrova il carrello e non rilegge
   // l'informativa (SOS-01 AC-08). La casella ricompare solo se l'API la chiede ancora
-  // (per esempio per una nuova versione dell'informativa).
-  const ospite = stato.fase === "autenticato" && stato.profilo.tipo === "ospite" ? stato.profilo : null;
+  // (per esempio per una nuova versione dell'informativa). Chi è entrato con il link diretto non ha
+  // lasciato l'email e non l'ha letta (FR-REG-08): si registra come tutti gli altri.
+  const ospite = stato.fase === "autenticato" && stato.profilo.tipo === "ospite" && stato.profilo.email ? stato.profilo : null;
   const emailOspite = ospite?.email;
   useEffect(() => {
     if (emailOspite) setEmail((attuale) => attuale || emailOspite);

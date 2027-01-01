@@ -89,7 +89,7 @@ export class PaginaUtentiRisposta {
 export class ProfiloRisposta {
   @ApiProperty({ enum: ["utente", "ospite"] }) tipo: "utente" | "ospite";
   @ApiProperty() id: string;
-  @ApiProperty() email: string;
+  @ApiProperty({ type: String, nullable: true, description: "null per chi è entrato con il link diretto (FR-REG-08)" }) email: string | null;
   @ApiPropertyOptional() nome?: string;
   @ApiPropertyOptional() cognome?: string;
   @ApiProperty({ type: [String] }) ruoli: string[];

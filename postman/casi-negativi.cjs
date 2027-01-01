@@ -34,6 +34,7 @@ exports.casi = [
   { ac: "SOS-01 AC-04", nome: "password troppo corta", metodo: "POST", rotta: "/auth/registrazione", corpo: registrazione({ password: "corta" }), stato: 400, campi: ["password"] },
   { ac: "SOS-01 AC-05", nome: "un'email già registrata non si riconosce: stessa risposta di una nuova", metodo: "POST", rotta: "/auth/registrazione", corpo: registrazione({ email: "{{emailRegistrata}}" }), stato: 202, comeQuella: registrazione() },
   { ac: "SOS-01 AC-06", nome: "link di conferma scaduto", metodo: "POST", rotta: "/auth/conferma-email", corpo: { token: "{{linkScaduto}}" }, stato: 400, testo: "scadut" },
+  { ac: "SOS-01 AC-12", nome: "link diretto spento o inventato", metodo: "POST", rotta: "/auth/ospite/link", corpo: { token: "inventato" }, stato: 400, testo: "non è più valido" },
   { ac: "SOS-02 AC-03", nome: "codice fiscale sbagliato", chi: "sostenitore", metodo: "PATCH", rotta: "/me/dati-fiscali", corpo: { codiceFiscale: "AAAAAA00A00A000A" }, stato: 400, campi: ["codiceFiscale"] },
   { ac: "SOS-02 AC-05", nome: "i dati fiscali non sono del volontario", chi: "volontario", metodo: "GET", rotta: "/me/dati-fiscali", stato: 403 },
   { ac: "SOS-05 AC-06", nome: "la quietanza sull'impegno di un'altra persona", chi: "sostenitore", metodo: "POST", rotta: "/donazioni/{{impegnoAltrui}}/quietanza", file: { quietanza: "postman/non-e-una-foto.txt" }, campiFile: { importoCentesimi: "18000", data: "2026-12-01" }, stato: 404, testo: "non trovata" },

@@ -43,6 +43,7 @@ const SchedaIntervento = pigra(() => import("./pagine/amministrazione/interventi
 const SchedaAiuto = pigra(() => import("./pagine/donazioni/SchedaAiuto"));
 const Padrini = pigra(() => import("./pagine/amministrazione/padrini/Padrini"));
 const Profilo = pigra(() => import("./pagine/area-riservata/profilo/Profilo"));
+const EntraConLink = pigra(() => import("./pagine/vetrina/EntraConLink"));
 const EntraOspite = pigra(() => import("./pagine/area-riservata/accesso/EntraOspite"));
 const NuovaPassword = pigra(() => import("./pagine/area-riservata/accesso/NuovaPassword"));
 const PasswordDimenticata = pigra(() => import("./pagine/area-riservata/accesso/PasswordDimenticata"));
@@ -61,7 +62,7 @@ const InformativaPrivacy = pigra(() => import("./pagine/vetrina/InformativaPriva
 // una per area d'uso (vetrina, area riservata, cose da fare, amministrazione).
 // Le pagine riservate vanno avvolte in <PaginaProtetta>, quelle dell'amministratore in <PaginaAmministratore>.
 // /benvenuto è il link promozionale (FR-REG-05); /accesso, /conferma-email, /conferma-nuova-email, /nuova-password
-// e /ospite sono i percorsi dei link nelle email dell'API.
+// e /ospite sono i percorsi dei link nelle email dell'API. /entra è il link diretto alla vetrina (FR-REG-08).
 export default function App() {
   return (
     <IonApp>
@@ -96,6 +97,7 @@ export default function App() {
                 }
               />
               <Route path="/informativa-privacy" element={<InformativaPrivacy />} />
+              <Route path="/entra" element={<EntraConLink />} />
               <Route path="/ospite" element={<EntraOspite />} />
               <Route path="/accesso" element={<Accesso />} />
               <Route path="/registrazione" element={<Registrazione />} />

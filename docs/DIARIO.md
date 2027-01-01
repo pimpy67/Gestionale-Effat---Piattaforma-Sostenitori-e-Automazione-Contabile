@@ -1945,3 +1945,4 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Andrea ha chiesto un link che apra la vetrina a pochi volontari di fiducia, senza email né password: il link promozionale chiede ancora l'email. Chi entra è un ospite, con la sua area, il carrello e i preferiti; la gestione resta chiusa.
 - L'amministratore lo crea, lo copia e lo spegne dalle impostazioni. Scade dopo 7 giorni e ne vale uno alla volta. Limite accettato: un link inoltrato apre anche a chi lo riceve.
 - Nuova tabella `link_vetrina`; l'email dell'ospite è facoltativa solo per chi entra così.
+- Prove: API 1.272 unitarie e 239 end-to-end su 240, web 218, percorso intero in un browser con dati finti, axe senza segnalazioni. L'ultima (notizie) fallisce solo sul PC, per una notizia dei dati di prova: su un database vuoto passa. Con il sì di Andrea esce la versione 0.7.0, sempre a porta chiusa.

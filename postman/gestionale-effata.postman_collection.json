@@ -170,6 +170,47 @@
           ]
         },
         {
+          "name": "GET /impostazioni/link-vetrina · Dice se c'è un link attivo e quando scade",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAmministratore}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{indirizzo}}/api/v1/impostazioni/link-vetrina",
+              "host": [
+                "{{indirizzo}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "impostazioni",
+                "link-vetrina"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"risponde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"è JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "GET /famiglie · Elenco delle famiglie con il consenso effettivo",
           "request": {
             "method": "GET",
@@ -2197,6 +2238,117 @@
                 "utenti",
                 "00000000-0000-4000-8000-000000000000",
                 "riattivazione"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"risponde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"errore nel formato RFC 9457\", () => {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "  pm.expect(pm.response.json()).to.include({ status: 401 });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /impostazioni/link-vetrina · senza accesso",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{indirizzo}}/api/v1/impostazioni/link-vetrina",
+              "host": [
+                "{{indirizzo}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "impostazioni",
+                "link-vetrina"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"risponde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"errore nel formato RFC 9457\", () => {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "  pm.expect(pm.response.json()).to.include({ status: 401 });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /impostazioni/link-vetrina · senza accesso",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{indirizzo}}/api/v1/impostazioni/link-vetrina",
+              "host": [
+                "{{indirizzo}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "impostazioni",
+                "link-vetrina"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"risponde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"errore nel formato RFC 9457\", () => {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "  pm.expect(pm.response.json()).to.include({ status: 401 });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /impostazioni/link-vetrina · senza accesso",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{indirizzo}}/api/v1/impostazioni/link-vetrina",
+              "host": [
+                "{{indirizzo}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "impostazioni",
+                "link-vetrina"
               ]
             }
           },
@@ -8734,6 +8886,59 @@
           ]
         },
         {
+          "name": "SOS-01 AC-12 · link diretto spento o inventato",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"inventato\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{indirizzo}}/api/v1/auth/ospite/link",
+              "host": [
+                "{{indirizzo}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "ospite",
+                "link"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"risponde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errore nel formato RFC 9457\", () => {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "  pm.expect(pm.response.json()).to.include({ status: 400 });",
+                  "});",
+                  "pm.test(\"spiega il motivo\", () => pm.expect(pm.response.json().detail.toLowerCase()).to.include(\"non è più valido\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "SOS-02 AC-03 · codice fiscale sbagliato",
           "request": {
             "method": "PATCH",
@@ -9748,6 +9953,44 @@
                 },
                 "description": ""
               }
+            },
+            {
+              "name": "POST /auth/ospite/link · Entra nella vetrina con il link diretto, senza email (FR-REG-08)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"token\": \"testo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{indirizzo}}/api/v1/auth/ospite/link",
+                  "host": [
+                    "{{indirizzo}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "ospite",
+                    "link"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "description": ""
+              }
             }
           ]
         },
@@ -10349,6 +10592,291 @@
                   "variable": [
                     {
                       "key": "id",
+                      "value": ""
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAmministratore}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            }
+          ]
+        },
+        {
+          "name": "impostazioni",
+          "item": [
+            {
+              "name": "GET /impostazioni/link-vetrina · Dice se c'è un link attivo e quando scade",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{indirizzo}}/api/v1/impostazioni/link-vetrina",
+                  "host": [
+                    "{{indirizzo}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "impostazioni",
+                    "link-vetrina"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAmministratore}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "POST /impostazioni/link-vetrina · Crea il link e spegne quello di prima",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{indirizzo}}/api/v1/impostazioni/link-vetrina",
+                  "host": [
+                    "{{indirizzo}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "impostazioni",
+                    "link-vetrina"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAmministratore}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "DELETE /impostazioni/link-vetrina · Spegne il link: chi è dentro esce entro 15 minuti",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{indirizzo}}/api/v1/impostazioni/link-vetrina",
+                  "host": [
+                    "{{indirizzo}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "impostazioni",
+                    "link-vetrina"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAmministratore}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "GET /impostazioni · Giorni, scadenze, visibilità e avvisi, con i valori predefiniti",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{indirizzo}}/api/v1/impostazioni",
+                  "host": [
+                    "{{indirizzo}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "impostazioni"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAmministratore}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "PATCH /impostazioni · Cambia una o più impostazioni; o si salvano tutte, o nessuna. Ogni cambio resta nel registro",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"valori\": [\n    {\n      \"chiave\": \"bonifico.decadenza\",\n      \"valore\": \"45\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{indirizzo}}/api/v1/impostazioni",
+                  "host": [
+                    "{{indirizzo}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "impostazioni"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAmministratore}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "GET /impostazioni/email · I testi delle email",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{indirizzo}}/api/v1/impostazioni/email",
+                  "host": [
+                    "{{indirizzo}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "impostazioni",
+                    "email"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAmministratore}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "PATCH /impostazioni/email/{modello} · Cambia oggetto e testo di un'email: vale dalle prossime",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"oggetto\": \"testo\",\n  \"testo\": \"testo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{indirizzo}}/api/v1/impostazioni/email/:modello",
+                  "host": [
+                    "{{indirizzo}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "impostazioni",
+                    "email",
+                    ":modello"
+                  ],
+                  "variable": [
+                    {
+                      "key": "modello",
+                      "value": ""
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAmministratore}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "DELETE /impostazioni/email/{modello} · Rimette il testo iniziale",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{indirizzo}}/api/v1/impostazioni/email/:modello",
+                  "host": [
+                    "{{indirizzo}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "impostazioni",
+                    "email",
+                    ":modello"
+                  ],
+                  "variable": [
+                    {
+                      "key": "modello",
                       "value": ""
                     }
                   ]
@@ -16423,201 +16951,6 @@
                   "variable": [
                     {
                       "key": "id",
-                      "value": ""
-                    }
-                  ]
-                },
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{tokenAmministratore}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "description": ""
-              }
-            }
-          ]
-        },
-        {
-          "name": "impostazioni",
-          "item": [
-            {
-              "name": "GET /impostazioni · Giorni, scadenze, visibilità e avvisi, con i valori predefiniti",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{indirizzo}}/api/v1/impostazioni",
-                  "host": [
-                    "{{indirizzo}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "impostazioni"
-                  ]
-                },
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{tokenAmministratore}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "description": ""
-              }
-            },
-            {
-              "name": "PATCH /impostazioni · Cambia una o più impostazioni; o si salvano tutte, o nessuna. Ogni cambio resta nel registro",
-              "request": {
-                "method": "PATCH",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"valori\": [\n    {\n      \"chiave\": \"bonifico.decadenza\",\n      \"valore\": \"45\"\n    }\n  ]\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{indirizzo}}/api/v1/impostazioni",
-                  "host": [
-                    "{{indirizzo}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "impostazioni"
-                  ]
-                },
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{tokenAmministratore}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "description": ""
-              }
-            },
-            {
-              "name": "GET /impostazioni/email · I testi delle email",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{indirizzo}}/api/v1/impostazioni/email",
-                  "host": [
-                    "{{indirizzo}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "impostazioni",
-                    "email"
-                  ]
-                },
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{tokenAmministratore}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "description": ""
-              }
-            },
-            {
-              "name": "PATCH /impostazioni/email/{modello} · Cambia oggetto e testo di un'email: vale dalle prossime",
-              "request": {
-                "method": "PATCH",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"oggetto\": \"testo\",\n  \"testo\": \"testo\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{indirizzo}}/api/v1/impostazioni/email/:modello",
-                  "host": [
-                    "{{indirizzo}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "impostazioni",
-                    "email",
-                    ":modello"
-                  ],
-                  "variable": [
-                    {
-                      "key": "modello",
-                      "value": ""
-                    }
-                  ]
-                },
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{tokenAmministratore}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "description": ""
-              }
-            },
-            {
-              "name": "DELETE /impostazioni/email/{modello} · Rimette il testo iniziale",
-              "request": {
-                "method": "DELETE",
-                "header": [],
-                "url": {
-                  "raw": "{{indirizzo}}/api/v1/impostazioni/email/:modello",
-                  "host": [
-                    "{{indirizzo}}"
-                  ],
-                  "path": [
-                    "api",
-                    "v1",
-                    "impostazioni",
-                    "email",
-                    ":modello"
-                  ],
-                  "variable": [
-                    {
-                      "key": "modello",
                       "value": ""
                     }
                   ]

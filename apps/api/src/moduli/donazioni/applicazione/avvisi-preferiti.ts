@@ -28,7 +28,7 @@ export class AvvisiPreferiti {
       const persone = new Map<string, { nome: string; indirizzo: string; destinatario: DestinatarioEmail; titoli: string[] }>();
       for (const { utente, ospite, richiesta } of await this.carrello.chiHaSalvato(ids, sostenitoreId, this.orologio.adesso())) {
         const chi = utente ?? ospite!;
-        const persona = persone.get(chi.id) ?? { nome: utente?.nome ?? "", indirizzo: chi.email, destinatario: utente ? { utenteId: chi.id } : { ospiteId: chi.id }, titoli: [] };
+        const persona = persone.get(chi.id) ?? { nome: utente?.nome ?? "", indirizzo: chi.email!, destinatario: utente ? { utenteId: chi.id } : { ospiteId: chi.id }, titoli: [] };
         persona.titoli.push(richiesta!.titolo);
         persone.set(chi.id, persona);
       }

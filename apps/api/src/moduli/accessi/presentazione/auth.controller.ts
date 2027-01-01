@@ -7,6 +7,7 @@ import type { Identita } from "../../../comune/sicurezza/identita";
 import { PortaAccessi } from "../applicazione/porta-accessi";
 import { ServizioAccessi } from "../applicazione/servizio-accessi";
 import { ServizioCambioEmail } from "../applicazione/servizio-cambio-email";
+import { ServizioLinkVetrina } from "../applicazione/servizio-link-vetrina";
 import { ServizioPassword } from "../applicazione/servizio-password";
 import { ServizioRegistrazione } from "../applicazione/servizio-registrazione";
 import { ServizioSessioni, SessioneAperta } from "../applicazione/servizio-sessioni";
@@ -50,6 +51,7 @@ export class AuthController {
     private readonly sessioni: ServizioSessioni,
     private readonly cambioEmail: ServizioCambioEmail,
     private readonly porta: PortaAccessi,
+    private readonly linkVetrina: ServizioLinkVetrina,
   ) {}
 
   // La leggono le pagine d'ingresso: non deve consumare i tentativi di chi sta per accedere.
@@ -185,6 +187,15 @@ export class AuthController {
   @ApiOkResponse({ type: SessioneRisposta })
   async entraOspite(@Body() { token }: TokenDto, @Res({ passthrough: true }) risposta: Response): Promise<SessioneRisposta> {
     return this.consegna(risposta, await this.registrazione.entraComeOspite(token));
+  }
+
+  @Post("ospite/link")
+  @SkipThrottle({ email: true })
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: "Entra nella vetrina con il link diretto, senza email (FR-REG-08)" })
+  @ApiOkResponse({ type: SessioneRisposta })
+  async entraConLink(@Body() { token }: TokenDto, @Res({ passthrough: true }) risposta: Response): Promise<SessioneRisposta> {
+    return this.consegna(risposta, await this.linkVetrina.entra(token));
   }
 
   private consegna(risposta: Response, sessione: SessioneAperta): SessioneRisposta {

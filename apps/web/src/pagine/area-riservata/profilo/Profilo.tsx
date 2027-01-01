@@ -30,7 +30,7 @@ export default function Profilo() {
           <NomeCognome profilo={profilo} />
           {puoDonare(profilo) && <Detrazione />}
           <Comunicazioni />
-          <CambiaEmail attuale={profilo.email} />
+          <CambiaEmail attuale={profilo.email!} />
           <CambiaPassword />
           <DuePassaggi profilo={profilo} />
           {profilo.ruoli.some((r) => r === "volontario" || r === "amministratore") && <CollegaTelegram profilo={profilo} />}

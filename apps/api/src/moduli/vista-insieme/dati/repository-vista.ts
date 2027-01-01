@@ -94,7 +94,7 @@ export class RepositoryVista {
   private async fonti({ periodo, adesso, categoriaId }: Filtri): Promise<Record<Voce, Fonte>> {
     const nelPeriodo = limiti(periodo);
     const { giorniSenzaSostenitori, bonificoDecadenza, rinnovo } = await leggiImpostazioni(this.prisma);
-    const registrati = (await this.prisma.ospite.findMany({ where: { utente_id: { not: null } }, select: { email: true } })).map((o) => o.email);
+    const registrati = (await this.prisma.ospite.findMany({ where: { utente_id: { not: null } }, select: { email: true } })).flatMap((o) => o.email ?? []);
     const pagate = { donazioni: { some: { stato: PAGATE } } };
     const conAdozione = { adozioni: { some: { stato: "attiva" as const } } };
     const senzaAdozione = { adozioni: { none: { stato: "attiva" as const } } };
@@ -275,12 +275,14 @@ export class RepositoryVista {
   }
 
   // Chi chiede il link più volte ha più righe con la stessa email: si conta una volta sola.
-  private ospiti(where: Prisma.OspiteWhereInput) {
+  // Chi entra con il link diretto non lascia l'email e non si conta (FR-REG-08).
+  private ospiti(filtro: Prisma.OspiteWhereInput) {
+    const where: Prisma.OspiteWhereInput = { AND: [filtro, { email: { not: null } }] };
     const tutti = () => this.prisma.ospite.findMany({ where, distinct: ["email"], include: { utente: true }, orderBy: [{ email: "asc" }, { creato_il: "desc" }] });
     return {
       conta: async () => (await this.prisma.ospite.groupBy({ by: ["email"], where })).length,
       righe: async (salta: number, quante: number) =>
-        (await tutti()).slice(salta, salta + quante).map((o) => ({ ...vuota, ...(o.utente && { tipo: "persona" as const, id: o.utente_id }), titolo: o.utente ? nome(o.utente) : o.email, dettaglio: o.utente ? o.email : null, data: o.creato_il })),
+        (await tutti()).slice(salta, salta + quante).map((o) => ({ ...vuota, ...(o.utente && { tipo: "persona" as const, id: o.utente_id }), titolo: o.utente ? nome(o.utente) : o.email!, dettaglio: o.utente ? o.email : null, data: o.creato_il })),
     };
   }
 

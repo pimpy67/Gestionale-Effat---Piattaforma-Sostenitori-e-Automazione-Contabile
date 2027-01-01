@@ -36,7 +36,7 @@ export class PromemoriaOspiti {
     const inScadenza = await this.ospiti.daAvvisare(adesso, dopo(adesso, anticipo), dopo(adesso, -anticipo), modelli.MODELLO_PROMEMORIA_OSPITE);
     for (const ospite of inScadenza) {
       const testo = modelli.promemoriaOspite(ospite.scade_il, this.impostazioni.urlApp);
-      await this.email.invia({ indirizzo: ospite.email, destinatario: { ospiteId: ospite.id }, ...testo });
+      await this.email.invia({ indirizzo: ospite.email!, destinatario: { ospiteId: ospite.id }, ...testo });
     }
     if (inScadenza.length > 0) this.logger.log(`Promemoria agli ospiti: ${inScadenza.length}.`);
     return inScadenza.length;

@@ -55,7 +55,7 @@ export class RepositoryCarrello {
     return this.prisma.preferito.findMany({
       where: {
         richiesta_id: { in: richiesteId },
-        OR: [{ utente: { stato: "attivo", email_confermata_il: { not: null }, NOT: { sostenitore: { id: sostenitoreId } } } }, { ospite: { utente_id: null, scade_il: { gt: adesso } } }],
+        OR: [{ utente: { stato: "attivo", email_confermata_il: { not: null }, NOT: { sostenitore: { id: sostenitoreId } } } }, { ospite: { utente_id: null, email: { not: null }, scade_il: { gt: adesso } } }],
       },
       select: { utente: { select: { id: true, nome: true, email: true } }, ospite: { select: { id: true, email: true } }, richiesta: { select: { titolo: true } } },
       orderBy: { creato_il: "asc" },

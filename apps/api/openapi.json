@@ -475,6 +475,41 @@
         ]
       }
     },
+    "/api/v1/auth/ospite/link": {
+      "post": {
+        "operationId": "AuthController_entraConLink",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessioneRisposta"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Troppi tentativi: riprovare più tardi"
+          }
+        },
+        "summary": "Entra nella vetrina con il link diretto, senza email (FR-REG-08)",
+        "tags": [
+          "accessi"
+        ]
+      }
+    },
     "/api/v1/me": {
       "get": {
         "operationId": "MeController_leggi",
@@ -1025,6 +1060,76 @@
         "summary": "Riattiva un account disattivato",
         "tags": [
           "utenti"
+        ]
+      }
+    },
+    "/api/v1/impostazioni/link-vetrina": {
+      "get": {
+        "operationId": "LinkVetrinaController_leggi",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkVetrinaRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dice se c'è un link attivo e quando scade",
+        "tags": [
+          "impostazioni"
+        ]
+      },
+      "post": {
+        "operationId": "LinkVetrinaController_crea",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkVetrinaCreatoRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Crea il link e spegne quello di prima",
+        "tags": [
+          "impostazioni"
+        ]
+      },
+      "delete": {
+        "operationId": "LinkVetrinaController_spegni",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Spegne il link: chi è dentro esce entro 15 minuti",
+        "tags": [
+          "impostazioni"
         ]
       }
     },
@@ -8035,7 +8140,9 @@
             "type": "string"
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "nullable": true,
+            "description": "null per chi è entrato con il link diretto (FR-REG-08)"
           },
           "nome": {
             "type": "string"
@@ -8283,6 +8390,35 @@
             }
           }
         }
+      },
+      "LinkVetrinaRisposta": {
+        "type": "object",
+        "properties": {
+          "scadeIl": {
+            "type": "string",
+            "nullable": true,
+            "description": "null se nessun link è attivo"
+          }
+        },
+        "required": [
+          "scadeIl"
+        ]
+      },
+      "LinkVetrinaCreatoRisposta": {
+        "type": "object",
+        "properties": {
+          "indirizzo": {
+            "type": "string",
+            "description": "Si vede solo adesso: nel database resta l'impronta"
+          },
+          "scadeIl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "indirizzo",
+          "scadeIl"
+        ]
       },
       "ConsensiRisposta": {
         "type": "object",

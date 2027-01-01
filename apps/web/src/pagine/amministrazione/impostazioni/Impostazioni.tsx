@@ -7,6 +7,7 @@ import { Caricamento } from "../../../componenti/Caricamento";
 import { PaginaGestione } from "../../../componenti/PaginaGestione";
 import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
+import { LinkVetrina } from "./LinkVetrina";
 import { useLettura } from "../../../servizi/useLettura";
 
 type Impostazione = Schemi["ImpostazioneRisposta"];
@@ -58,6 +59,7 @@ export default function Impostazioni() {
       </IonButton>
       {errore && <Avviso tipo="errore">{errore}</Avviso>}
       {!dati && !errore && <Caricamento testo={t("comune.caricamento")} />}
+      {dati && <LinkVetrina />}
       {dati && (
         <form className="pagina-modulo" onSubmit={(e) => void salva(e)} noValidate aria-label={t("impostazioni.titolo")}>
           {gruppi.map((gruppo) => (

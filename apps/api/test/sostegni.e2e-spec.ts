@@ -175,7 +175,7 @@ describe("credito solidale, adozioni e area del sostenitore", () => {
     const [dentro, scaduto] = [await ospite("dentro", 3), await ospite("scaduto", -1)];
     await chiama("patch", "me/preferenze", spento.bearer, { novita: false }).expect(200);
     await prisma.preferito.createMany({ data: [...[chi, salva, spento].map((p) => ({ utente_id: p.id, richiesta_id: richiestaId })), ...[dentro, scaduto].map((o) => ({ ospite_id: o.id, richiesta_id: richiestaId }))] });
-    const avvisi = () => [chi, salva, spento, dentro, scaduto].map((p) => postino.di(p.email, "preferito-sostenuto").length);
+    const avvisi = () => [chi, salva, spento, dentro, scaduto].map((p) => postino.di(p.email!, "preferito-sostenuto").length);
     const donazione = await impegna(chi.bearer, r.codice);
     expect(avvisi()).toEqual([0, 0, 0, 0, 0]); // l'impegno non prenota: conta il pagamento
     await paga(chi.bearer, donazione);

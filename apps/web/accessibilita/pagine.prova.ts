@@ -9,7 +9,7 @@ const file = process.env.DATI_DI_PROVA;
 if (!file) throw new Error("Manca DATI_DI_PROVA: il file scritto da postman/dati-di-prova.cjs.");
 const dati = Object.fromEntries((JSON.parse(readFileSync(file, "utf8")) as { values: { key: string; value: string }[] }).values.map((v) => [v.key, v.value]));
 
-const PUBBLICHE = ["/", "/benvenuto", "/accesso", "/registrazione", "/password-dimenticata", "/informativa-privacy", "/ospite", "/conferma-email", "/conferma-nuova-email", "/nuova-password"];
+const PUBBLICHE = ["/", "/benvenuto", "/accesso", "/registrazione", "/password-dimenticata", "/informativa-privacy", "/entra", "/ospite", "/conferma-email", "/conferma-nuova-email", "/nuova-password"];
 const RISERVATE = [
   "/vetrina", `/vetrina/${dati.richiestaAperta}`, "/carrello", "/dona", "/pagamento", "/area-riservata", "/profilo", "/crediti",
   "/donazioni", `/donazioni/${dati.impegnoAltrui}`, `/sostegni/${dati.bambinoAdottato}`, `/sostegni/aiuti/${dati.interventoAltrui}`,

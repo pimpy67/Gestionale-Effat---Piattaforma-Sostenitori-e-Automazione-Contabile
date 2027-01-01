@@ -164,6 +164,9 @@
     "linkMancante": "Il link non è completo. Aprilo di nuovo dall'email.",
     "chiediNuovo": "Chiedi un nuovo link"
   },
+  "entra": {
+    "linkMancante": "Il link non è completo. Chiedilo di nuovo a chi te l'ha mandato."
+  },
   "comune": {
     "caricamento": "Caricamento in corso…",
     "erroreGenerico": "Si è verificato un problema. Riprova più tardi.",
@@ -1240,6 +1243,21 @@
   },
   "impostazioni": {
     "titolo": "Impostazioni",
+    "link": {
+      "titolo": "Link diretto alla vetrina",
+      "spiega": "Chi ha questo link entra nella vetrina e nella sua area da ospite, senza email né password. Non vede la gestione. Attenzione: se viene inoltrato, entra anche chi lo riceve.",
+      "nessuno": "Adesso nessun link è attivo.",
+      "attivo": "C'è un link attivo fino al {{data}}.",
+      "crea": "Crea il link",
+      "nuovo": "Crea un link nuovo",
+      "sostituisce": "Il link nuovo spegne quello di prima.",
+      "spegni": "Spegni il link",
+      "indirizzo": "Il link da mandare",
+      "soloAdesso": "Copialo adesso: quando esci da questa pagina non si può più rivedere.",
+      "copia": "Copia il link",
+      "copiato": "Link copiato",
+      "spento": "Link spento: chi è dentro esce entro 15 minuti."
+    },
     "spiega": "Qui cambi giorni, scadenze e visibilità senza interventi tecnici. Ogni modifica vale subito e resta registrata con chi l'ha fatta.",
     "gruppi": {
       "apertura": "Chi può entrare",

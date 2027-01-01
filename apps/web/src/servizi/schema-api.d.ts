@@ -259,6 +259,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/ospite/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Entra nella vetrina con il link diretto, senza email (FR-REG-08) */
+        post: operations["AuthController_entraConLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -461,6 +478,25 @@ export interface paths {
         /** Riattiva un account disattivato */
         post: operations["UtentiController_riattiva"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/impostazioni/link-vetrina": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dice se c'è un link attivo e quando scade */
+        get: operations["LinkVetrinaController_leggi"];
+        put?: never;
+        /** Crea il link e spegne quello di prima */
+        post: operations["LinkVetrinaController_crea"];
+        /** Spegne il link: chi è dentro esce entro 15 minuti */
+        delete: operations["LinkVetrinaController_spegni"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2439,7 +2475,8 @@ export interface components {
             /** @enum {string} */
             tipo: "utente" | "ospite";
             id: string;
-            email: string;
+            /** @description null per chi è entrato con il link diretto (FR-REG-08) */
+            email: string | null;
             nome?: string;
             cognome?: string;
             ruoli: string[];
@@ -2505,6 +2542,15 @@ export interface components {
             ruoli?: ("volontario" | "amministratore" | "socio")[];
             /** @description Le azioni abilitate al volontario: sostituiscono quelle attuali */
             permessi?: ("prepara_richieste" | "carica_prove" | "aggiorna_schede" | "pubblica_social")[];
+        };
+        LinkVetrinaRisposta: {
+            /** @description null se nessun link è attivo */
+            scadeIl: string | null;
+        };
+        LinkVetrinaCreatoRisposta: {
+            /** @description Si vede solo adesso: nel database resta l'impronta */
+            indirizzo: string;
+            scadeIl: string;
         };
         ConsensiRisposta: {
             padrino: boolean;
@@ -4293,6 +4339,36 @@ export interface operations {
             };
         };
     };
+    AuthController_entraConLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TokenDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessioneRisposta"];
+                };
+            };
+            /** @description Troppi tentativi: riprovare più tardi */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     MeController_leggi: {
         parameters: {
             query?: never;
@@ -4614,6 +4690,61 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UtenteRisposta"];
                 };
+            };
+        };
+    };
+    LinkVetrinaController_leggi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkVetrinaRisposta"];
+                };
+            };
+        };
+    };
+    LinkVetrinaController_crea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkVetrinaCreatoRisposta"];
+                };
+            };
+        };
+    };
+    LinkVetrinaController_spegni: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

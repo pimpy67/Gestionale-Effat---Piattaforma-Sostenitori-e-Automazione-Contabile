@@ -49,7 +49,7 @@ export class PuliziaDati {
   // Ospiti mai registrati: i 6 mesi partono dall'ultima volta che hanno chiesto di entrare.
   private ospiti(prima: Date): Promise<number> {
     return this.prisma.$transaction(async (tx) => {
-      const trovati = await tx.ospite.findMany({ where: { utente_id: null, informativa_letta_il: { lt: prima }, scade_il: { lt: prima } }, select: { id: true } });
+      const trovati = await tx.ospite.findMany({ where: { utente_id: null, OR: [{ informativa_letta_il: { lt: prima } }, { informativa_letta_il: null }], scade_il: { lt: prima } }, select: { id: true } });
       const dove = { ospite_id: { in: trovati.map((o) => o.id) } };
       if (trovati.length === 0) return 0;
       await tx.consenso.deleteMany({ where: dove });

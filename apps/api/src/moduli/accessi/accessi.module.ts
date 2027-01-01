@@ -20,12 +20,15 @@ import { ServizioProfilo } from "./applicazione/servizio-profilo";
 import { ServizioRegistrazione } from "./applicazione/servizio-registrazione";
 import { ServizioSessioni } from "./applicazione/servizio-sessioni";
 import { ServizioUtenti } from "./applicazione/servizio-utenti";
+import { ServizioLinkVetrina } from "./applicazione/servizio-link-vetrina";
+import { RepositoryLinkVetrina } from "./dati/repository-link-vetrina";
 import { RepositoryOspiti } from "./dati/repository-ospiti";
 import { RepositorySessioni, RepositoryTokenMonouso } from "./dati/repository-sessioni";
 import { FontePermessiPrisma, RepositoryUtenti } from "./dati/repository-utenti";
 import { CifraturaArgon2 } from "./infrastruttura/cifratura-argon2";
 import { PasswordViolateHibp } from "./infrastruttura/password-violate-hibp";
 import { AuthController } from "./presentazione/auth.controller";
+import { LinkVetrinaController } from "./presentazione/link-vetrina.controller";
 import { MeController } from "./presentazione/me.controller";
 import { UtentiController } from "./presentazione/utenti.controller";
 
@@ -57,13 +60,15 @@ function perEmail(richiesta: Record<string, unknown>): string {
       }),
     }),
   ],
-  controllers: [AuthController, MeController, UtentiController],
+  controllers: [AuthController, MeController, UtentiController, LinkVetrinaController],
   providers: [
     ImpostazioniAccessi,
     RepositoryUtenti,
     RepositorySessioni,
     RepositoryTokenMonouso,
     RepositoryOspiti,
+    RepositoryLinkVetrina,
+    ServizioLinkVetrina,
     PortaAccessi,
     ServizioSessioni,
     ServizioPassword,

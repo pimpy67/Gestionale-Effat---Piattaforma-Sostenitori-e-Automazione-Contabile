@@ -36,7 +36,7 @@ export default function AreaRiservata() {
         <div className="pagina-gestione">
           <h1>{profilo.nome ? t("areaRiservata.saluto", { nome: profilo.nome }) : t("areaRiservata.salutoOspite")}</h1>
           {puoDonare(profilo) && <RichiamoCarrello />}
-          <p>{t("areaRiservata.entratoCome", { email: profilo.email })}</p>
+          {profilo.email && <p>{t("areaRiservata.entratoCome", { email: profilo.email })}</p>}
           <p>{t("areaRiservata.ruoli", { ruoli: profilo.ruoli.map((ruolo) => t(`ruoli.${ruolo}`, { defaultValue: ruolo })).join(", ") })}</p>
           {menu.length > 0 && (
             <nav className="menu-area" aria-label={t("cornice.menuGestione")}>

@@ -45,7 +45,7 @@ export class ServizioSessioni {
 
   // La sessione dell'ospite non va oltre i 7 giorni del suo accesso (cap. 13.1).
   async apriPerOspite(ospite: Ospite): Promise<SessioneAperta> {
-    await this.porta.controlla(ospite.email);
+    if (!ospite.link_vetrina_id) await this.porta.controlla(ospite.email!); // il link diretto lo crea l'amministratore (FR-REG-08)
     const massimo = dopo(this.orologio.adesso(), DURATA_SESSIONE_LUNGA);
     const scadenza = ospite.scade_il < massimo ? ospite.scade_il : massimo;
     await this.sessioni.riponiCarrello({ ospiteId: ospite.id }, this.orologio.adesso());
@@ -100,7 +100,8 @@ export class ServizioSessioni {
       return (await this.porta.puoEntrare(utente.email, ruoli)) ? { id: utente.id, tipo: "utente", ruoli } : null;
     }
     const ospite = await this.ospiti.trovaPerId(titolare.ospiteId);
-    if (!ospite || ospite.utente_id || ospite.scade_il <= adesso || !(await this.porta.puoEntrare(ospite.email))) return null;
+    if (!ospite || ospite.utente_id || ospite.scade_il <= adesso) return null;
+    if (!ospite.link_vetrina_id && !(await this.porta.puoEntrare(ospite.email!))) return null;
     return { id: ospite.id, tipo: "ospite", ruoli: ["ospite"] };
   }
 
