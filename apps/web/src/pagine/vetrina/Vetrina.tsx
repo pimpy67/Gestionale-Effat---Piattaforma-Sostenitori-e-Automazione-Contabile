@@ -113,26 +113,28 @@ export default function Vetrina() {
           <ul className="schede-vetrina schede-richieste" aria-label={t("vetrina.titolo")}>
             {elenco.items.map((r) => (
               <li key={r.codice}>
-                <Link to={`/vetrina/${r.codice}`}>
-                  <FotoVetrina url={link[r.fotoIds[0] ?? ""]} descrizione="" senzaFoto={r.fotoIds.length === 0} />
-                  <strong>{titoloRichiesta(t, r)}</strong>
-                </Link>
-                <span className="nota">{perChi(t, r)}</span>
-                <span className="tipo-aiuto">{r.categoria.nome}</span>
-                {r.sostenuta ? (
-                  <span className="sostenuto">{t("vetrina.sostenuto")}</span>
-                ) : (
-                  <>
-                    <span className="costo">
-                      <strong>{inEuro(r.costoCentesimi)}</strong>
-                      {annuali.has(r.categoria.id) && ` ${t("vetrina.allAnno")}`}
-                    </span>
-                    {/* Tutta la scheda è già un link: questo è solo il suo aspetto di pulsante. */}
-                    <span className="invito" aria-hidden="true">
-                      {t("vetrina.scopri")}
-                    </span>
-                  </>
-                )}
+                <FotoVetrina url={link[r.fotoIds[0] ?? ""]} descrizione="" senzaFoto={r.fotoIds.length === 0} />
+                <div className="etichetta">
+                  <Link to={`/vetrina/${r.codice}`}>
+                    <strong>{titoloRichiesta(t, r)}</strong>
+                  </Link>
+                  <span className="nota">{perChi(t, r)}</span>
+                  <span className="tipo-aiuto">{r.categoria.nome}</span>
+                  {r.sostenuta ? (
+                    <span className="sostenuto">{t("vetrina.sostenuto")}</span>
+                  ) : (
+                    <>
+                      <span className="costo">
+                        <strong>{inEuro(r.costoCentesimi)}</strong>
+                        {annuali.has(r.categoria.id) && ` ${t("vetrina.allAnno")}`}
+                      </span>
+                      {/* Tutta la scheda è già un link: questo è solo un invito a toccarla. */}
+                      <span className="invito" aria-hidden="true">
+                        {t("vetrina.scopri")} →
+                      </span>
+                    </>
+                  )}
+                </div>
               </li>
             ))}
           </ul>

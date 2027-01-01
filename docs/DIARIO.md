@@ -1930,3 +1930,8 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 **Logo dell'associazione (cap. 10.1)**
 - Il logo scelto da Andrea, mani e farfalla con le lettere rosse di Effatà, sostituisce il cuore e la scritta provvisoria nella barra, nel menu di gestione e nelle icone dell'app. Il file è `componenti/immagini/logo.png`, con lo sfondo trasparente. La 0.6.2 aveva la versione con la scritta “Charity Organization”.
 - Prove: tipi, build, web 214 su 214, pagina iniziale vista a 1280, 390 e 320 pixel.
+
+**Schede della vetrina come quelle del sito (FR-SOS-02, NFR-10)**
+- Andrea ha scelto lo stile della pagina "Come aiutarci" di effataitalia.it: foto con gli angoli arrotondati ed etichetta bianca con il bordo obliquo che sale sulla foto. Il rosso del logo resta solo per gli aiuti "In evidenza".
+- "Quanti" e "Metti nel carrello" stanno sulla stessa riga; il totale compare accanto al prezzo quando se ne scelgono più di uno. Dove manca la foto c'è il logo al posto del cuore.
+- Prove: tipi, build, web 214 su 214, vetrina con dati finti a 1280, 390 e 320 pixel, axe senza segnalazioni.

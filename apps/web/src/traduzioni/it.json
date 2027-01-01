@@ -99,11 +99,11 @@
     "titolo": "Aiuti sempre disponibili",
     "inEvidenza": "In evidenza",
     "spiegazione": "Servono tutto l'anno: li consegniamo alla famiglia che ne ha più bisogno.",
-    "prezzo": "{{importo}}",
+    "totale": "(totale {{importo}})",
     "libero": "Importo a tua scelta",
     "quanti": "Quanti",
     "importo": "Importo in euro",
-    "metti": "Metti nel carrello: {{importo}}",
+    "metti": "Metti nel carrello: {{nome}}",
     "nelCarrello": "Nel carrello: {{importo}}."
   },
   "cartolina": {

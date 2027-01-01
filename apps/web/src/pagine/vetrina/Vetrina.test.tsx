@@ -122,7 +122,7 @@ describe("vetrina (SOS-03)", () => {
     expect(screen.getByRole("heading", { name: "Animali" })).toBeInTheDocument();
     fireEvent.change(galline.getByLabelText("Quanti"), { target: { value: "3" } });
     fireEvent.submit(screen.getByRole("form", { name: "Galline" }));
-    expect(galline.getByRole("button")).toHaveTextContent(/45,00/);
+    expect(screen.getByRole("form", { name: "Galline" })).toHaveTextContent(/totale 45,00/);
     await vi.waitFor(() => expect(api.POST).toHaveBeenCalledWith("/api/v1/me/carrello", { body: { voce: "c3", importoCentesimi: 4500 } }));
 
     const opere = within(screen.getByRole("form", { name: "Opere della casa famiglia" }));

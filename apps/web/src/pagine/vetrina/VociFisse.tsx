@@ -80,28 +80,33 @@ function VoceFissa({ categoria, uso, url }: { categoria: Categoria; uso: UsoSele
 
   return (
     <form onSubmit={invia} noValidate aria-label={categoria.nome}>
-      {categoria.fotoId && <FotoVetrina url={url} descrizione="" />}
-      <strong>{categoria.nome}</strong>
-      {categoria.frase && <p>{categoria.frase}</p>}
-      <p>{listino === null ? t("vociFisse.libero") : t("vociFisse.prezzo", { importo: inEuro(listino) })}</p>
-      {uso.attiva && (
-        <>
-          <div className="campo-file">
-            <label htmlFor={id}>{t(listino === null ? "vociFisse.importo" : "vociFisse.quanti")}</label>
-            <input id={id} type="text" inputMode={listino === null ? "decimal" : "numeric"} autoComplete="off" value={testo} onChange={(e) => setTesto(e.target.value)} />
-          </div>
-          <IonButton type="submit" size="small" color="secondary" fill="outline" disabled={uso.inCorso || importo === null}>
-            {importo === null ? t("carrello.metti") : t("vociFisse.metti", { importo: inEuro(importo) })}
-          </IonButton>
-          <p role="status">
-            {nelCarrello && (
-              <>
-                {t("vociFisse.nelCarrello", { importo: inEuro(nelCarrello) })} <Link to="/carrello">{t("carrello.vai")}</Link>
-              </>
-            )}
-          </p>
-        </>
-      )}
+      <FotoVetrina url={url} descrizione="" senzaFoto={!categoria.fotoId} />
+      <div className="etichetta">
+        <strong>{categoria.nome}</strong>
+        {categoria.frase && <p>{categoria.frase}</p>}
+        <p className="costo">
+          {listino === null ? t("vociFisse.libero") : <strong>{inEuro(listino)}</strong>}
+          {listino !== null && importo !== null && quanti > 1 && ` ${t("vociFisse.totale", { importo: inEuro(importo) })}`}
+        </p>
+        {uso.attiva && (
+          <>
+            <div className="quanti">
+              <label htmlFor={id}>{t(listino === null ? "vociFisse.importo" : "vociFisse.quanti")}</label>
+              <input id={id} type="text" inputMode={listino === null ? "decimal" : "numeric"} autoComplete="off" value={testo} onChange={(e) => setTesto(e.target.value)} />
+              <IonButton type="submit" size="small" color="secondary" disabled={uso.inCorso || importo === null} aria-label={t("vociFisse.metti", { nome: categoria.nome })}>
+                {t("carrello.metti")}
+              </IonButton>
+            </div>
+            <p role="status">
+              {nelCarrello && (
+                <>
+                  {t("vociFisse.nelCarrello", { importo: inEuro(nelCarrello) })} <Link to="/carrello">{t("carrello.vai")}</Link>
+                </>
+              )}
+            </p>
+          </>
+        )}
+      </div>
     </form>
   );
 }
