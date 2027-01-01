@@ -143,6 +143,19 @@ describe("Accessi (end-to-end, PRD cap. 13.1)", () => {
       await request(http).post("/api/v1/auth/conferma-email").send({ token: postino.token(email, "conferma-email") }).expect(400);
     });
 
+    it("partito da una richiesta, il link di conferma lo riporta lì, anche quello nuovo (AC-02)", async () => {
+      const email = indirizzo("ritorno");
+      const registra = (richiesta: string) => request(http).post("/api/v1/auth/registrazione").send({ nome: "Ada", cognome: "Prova", email, password: PASSWORD, presaVisioneInformativa: true, richiesta });
+      await registra("../amministrazione").expect(400); // solo un codice, mai un indirizzo
+      await registra("RIC-0042").expect(202);
+      expect(postino.ultima(email, "conferma-email")!.testo).toMatch(/\/conferma-email\?token=[^\s&]+&richiesta=RIC-0042\s/);
+      await request(http).post("/api/v1/auth/conferma-email/nuovo-invio").send({ email, richiesta: "RIC-0043" }).expect(202);
+      expect(postino.ultima(email, "conferma-email")!.testo).toMatch(/&richiesta=RIC-0043\s/);
+      await request(http).post("/api/v1/auth/conferma-email").send({ token: postino.token(email, "conferma-email") }).expect(200);
+      await registra("RIC-0042").expect(202); // già registrata: il link per accedere riporta alla stessa richiesta
+      expect(postino.ultima(email, "registrazione-gia-presente")!.testo).toContain("/accesso?ritorno=/vetrina/RIC-0042");
+    });
+
     it("senza la presa visione dell'informativa non registra (AC-03)", async () => {
       const risposta = await request(http)
         .post("/api/v1/auth/registrazione")

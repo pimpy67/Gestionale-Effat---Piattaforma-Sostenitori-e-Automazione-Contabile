@@ -49,6 +49,11 @@ export class RegistrazioneDto extends ConPassword {
   @IsOptional()
   @IsBoolean()
   consensoPostSocial?: boolean;
+
+  @ApiPropertyOptional({ example: "RIC-0042", description: "La richiesta da aprire dopo la conferma dell'email (SOS-01 AC-02)" })
+  @IsOptional()
+  @Matches(/^RIC-\d{4,10}$/, { message: "Il codice della richiesta non è valido." })
+  richiesta?: string;
 }
 
 export class EmailDto {
@@ -56,6 +61,13 @@ export class EmailDto {
   @IsEmail({}, EMAIL_NON_VALIDA)
   @MaxLength(254, EMAIL_NON_VALIDA)
   email: string;
+}
+
+export class NuovoInvioDto extends EmailDto {
+  @ApiPropertyOptional({ example: "RIC-0042", description: "La richiesta da aprire dopo la conferma dell'email (SOS-01 AC-02)" })
+  @IsOptional()
+  @Matches(/^RIC-\d{4,10}$/, { message: "Il codice della richiesta non è valido." })
+  richiesta?: string;
 }
 
 export class AccessoDto extends EmailDto {

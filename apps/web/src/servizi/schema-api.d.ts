@@ -1138,7 +1138,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** I modi di pagare attivi: chi dona vede solo quelli che funzionano (FR-PAG-01) */
+        get: operations["DonazioniController_metodi"];
         put?: never;
         /** Con carta: la pagina di Stripe dove pagare. Con bonifico: l'impegno, con IBAN e causale. Non prenota le richieste (FR-CAR-01) */
         post: operations["DonazioniController_checkout"];
@@ -2337,6 +2338,11 @@ export interface components {
             consensoNewsletter?: boolean;
             /** @description Consenso facoltativo a comparire nei post social (FR-COM-02) */
             consensoPostSocial?: boolean;
+            /**
+             * @description La richiesta da aprire dopo la conferma dell'email (SOS-01 AC-02)
+             * @example RIC-0042
+             */
+            richiesta?: string;
         };
         MessaggioRisposta: {
             /** @example Controlla la tua email: ti abbiamo mandato un link. */
@@ -2353,9 +2359,14 @@ export interface components {
             /** @description Fino a quando si può rinnovare senza rifare l'accesso */
             scadenzaSessione: string;
         };
-        EmailDto: {
+        NuovoInvioDto: {
             /** @example laura@example.org */
             email: string;
+            /**
+             * @description La richiesta da aprire dopo la conferma dell'email (SOS-01 AC-02)
+             * @example RIC-0042
+             */
+            richiesta?: string;
         };
         AccessoDto: {
             /** @example laura@example.org */
@@ -2386,6 +2397,10 @@ export interface components {
             segreto: string;
             /** @description Lo stesso segreto come indirizzo otpauth://, da mostrare come QR code */
             indirizzoOtpauth: string;
+        };
+        EmailDto: {
+            /** @example laura@example.org */
+            email: string;
         };
         ReimpostazionePasswordDto: {
             password: string;
@@ -2943,6 +2958,10 @@ export interface components {
             /** @description null = la detrazione spetta a chi dona */
             aventeDiritto?: components["schemas"]["AventeDirittoDto"] | null;
             opposizioneAgenziaEntrate?: boolean;
+        };
+        MetodiRisposta: {
+            carta: boolean;
+            bonifico: boolean;
         };
         QuotaRisposta: {
             nome: string;
@@ -3887,7 +3906,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EmailDto"];
+                "application/json": components["schemas"]["NuovoInvioDto"];
             };
         };
         responses: {
@@ -6043,6 +6062,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DatiFiscaliRisposta"];
+                };
+            };
+        };
+    };
+    DonazioniController_metodi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetodiRisposta"];
                 };
             };
         };

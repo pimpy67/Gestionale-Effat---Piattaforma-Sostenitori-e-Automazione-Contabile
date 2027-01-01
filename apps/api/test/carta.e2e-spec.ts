@@ -31,6 +31,9 @@ class StripeFinto extends Pagamenti {
   spento = false;
   private numero = 0;
 
+  get attivi() {
+    return !this.spento;
+  }
   async crea(sessione: NuovaSessione): Promise<string> {
     if (this.spento) throw new PagamentiNonDisponibili();
     this.aperte.push(sessione);
@@ -219,7 +222,11 @@ describe("donare con carta (SOS-04)", () => {
     const voci = [{ voce: r.codice }];
     await checkout(chi.bearer, voci, { regolaAccettata: false }).expect(400);
     await checkout(chi.bearer, voci, { metodo: "contanti" }).expect(400);
+    const metodi = () => request(http).get("/api/v1/checkout").set("Authorization", chi.bearer).expect(200);
+    expect((await metodi()).body).toEqual({ carta: true, bonifico: true });
+    await request(http).get("/api/v1/checkout").expect(401);
     stripe.spento = true;
+    expect((await metodi()).body).toEqual({ carta: false, bonifico: true });
     await post("me/carrello", chi.bearer, { voce: r.codice }).expect(204);
     expect((await checkout(chi.bearer, voci).expect(503)).body.detail).toContain("riprova tra poco");
     expect(await prisma.carrello.count({ where: { utente_id: chi.id } })).toBe(1); // il carrello resta intatto (cap. 13.3)

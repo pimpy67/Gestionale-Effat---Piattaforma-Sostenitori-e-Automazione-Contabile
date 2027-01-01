@@ -661,6 +661,8 @@
     "comePaghi": "Come vuoi pagare",
     "spiegaCarta": "Con carta o Satispay la donazione è confermata subito. Paghi sulla pagina sicura di Stripe: i dati della carta non passano da noi.",
     "paga": "Paga con carta o Satispay",
+    "spiegaSoloBonifico": "Per ora si dona con il bonifico. Dopo la conferma vedi l'IBAN e la causale già pronta, e te li mandiamo anche per email. Poi carichi la quietanza della tua banca.",
+    "nonAttivi": "Le donazioni online non sono ancora attive. Quello che hai scelto resta nel carrello.",
     "spiegaBonifico": "Preferisci il bonifico? Dopo la conferma vedi l'IBAN e la causale già pronta, e te li mandiamo anche per email. Poi carichi la quietanza della tua banca.",
     "accetto": "Ho letto come funziona la mia donazione e accetto.",
     "conferma": "Conferma e vedi i dati del bonifico",

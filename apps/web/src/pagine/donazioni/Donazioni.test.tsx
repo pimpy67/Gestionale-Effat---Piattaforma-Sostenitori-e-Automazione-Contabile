@@ -80,6 +80,7 @@ describe("donazioni e area del sostenitore", () => {
     risposte = {
       "/api/v1/me/carrello": { voci: [{ voce: "RIC-0042", disponibile: true, categoria: { id: "c", nome: "Adozione" }, richiesta, importoCentesimi: 18000 }, { voce: "RIC-0043", disponibile: false, categoria: { id: "c", nome: "Adozione" }, richiesta, importoCentesimi: 18000 }], totaleCentesimi: 18000 },
       "/api/v1/me/preferiti": [],
+      "/api/v1/checkout": { carta: true, bonifico: true },
       "/api/v1/me/dati-fiscali": { codiceFiscale: null, telefono: null, aventeDiritto: null, opposizioneAgenziaEntrate: false },
       "/api/v1/me/donazioni/{id}": impegno,
       "/api/v1/me/donazioni": pagina([registrata]),
@@ -107,7 +108,7 @@ describe("donazioni e area del sostenitore", () => {
     expect(screen.getByText(/non riceverai la certificazione/)).toBeInTheDocument();
     expect(screen.getByText("Come funziona la tua donazione").closest("details")).toHaveAttribute("open");
     expect(conferma).toBeDisabled();
-    fireEvent.click(screen.getByLabelText(/Ho letto come funziona/));
+    fireEvent.click(await screen.findByLabelText(/Ho letto come funziona/));
     fireEvent.click(conferma);
     expect(await screen.findByText("IT00X")).toBeInTheDocument();
     const [rotta, corpo] = vi.mocked(api.POST).mock.calls[0]! as unknown as [string, { body: object; params: { header: Record<string, string> } }];
@@ -121,7 +122,7 @@ describe("donazioni e area del sostenitore", () => {
     expect(await screen.findByText(/non è stato addebitato nulla/)).toBeInTheDocument();
     const paga = await screen.findByRole("button", { name: "Paga con carta o Satispay" });
     expect(paga).toBeDisabled();
-    fireEvent.click(screen.getByLabelText(/Ho letto come funziona/));
+    fireEvent.click(await screen.findByLabelText(/Ho letto come funziona/));
     vi.mocked(api.POST).mockResolvedValueOnce({ error: { detail: "Il pagamento con carta non è disponibile, riprova tra poco." }, response: new Response(null, { status: 503 }) } as never);
     fireEvent.click(paga);
     expect(await screen.findByText(/riprova tra poco/)).toBeInTheDocument();
@@ -130,6 +131,18 @@ describe("donazioni e area del sostenitore", () => {
     fireEvent.click(paga);
     await waitFor(() => expect(vaiA).toHaveBeenCalledWith("https://stripe.invalid/cs_1"));
     expect(vi.mocked(api.POST).mock.calls[1]![1]).toMatchObject({ body: { metodo: "carta", regolaAccettata: true } });
+  });
+
+  it("si vedono solo i modi di pagare attivi; se non ce ne sono lo dice", async () => {
+    risposte["/api/v1/checkout"] = { carta: false, bonifico: true };
+    mostra("/dona");
+    expect(await screen.findByRole("button", { name: /Conferma e vedi/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Paga con carta/ })).not.toBeInTheDocument();
+    cleanup();
+    risposte["/api/v1/checkout"] = { carta: false, bonifico: false };
+    mostra("/dona");
+    expect(await screen.findByText(/non sono ancora attive/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Ho letto come funziona/)).not.toBeInTheDocument();
   });
 
   it("ritorno da Stripe: se non è pagato lo dice, poi ringrazia e mostra la donazione", async () => {
@@ -157,7 +170,7 @@ describe("donazioni e area del sostenitore", () => {
     mostra("/dona");
     const campo = await screen.findByLabelText(/^Codice fiscale/);
     fireEvent.change(campo, { target: { value: "SBAGLIATO" } });
-    fireEvent.click(screen.getByLabelText(/Ho letto come funziona/));
+    fireEvent.click(await screen.findByLabelText(/Ho letto come funziona/));
     vi.mocked(api.PATCH).mockResolvedValueOnce({ error: { detail: "Alcuni campi non sono corretti." }, response: new Response(null, { status: 400 }) } as never);
     fireEvent.click(screen.getByRole("button", { name: /Conferma e vedi/ }));
     expect(await screen.findByText(/Il pagamento non è partito/)).toBeInTheDocument();
@@ -265,7 +278,7 @@ describe("donazioni e area del sostenitore", () => {
     expect(aiuti[0]).toHaveTextContent(/Materassi.*20,00.*In attesa di consegna/);
     expect(aiuti[1]).toHaveTextContent(/Carrozzina.*Joseph.*In corso/);
     fireEvent.click(lista.getByRole("button", { name: "Rinnova per il 2027" }));
-    const conferma = lista.getByRole("button", { name: /Conferma e vedi/ });
+    const conferma = await lista.findByRole("button", { name: /Conferma e vedi/ });
     expect(conferma).toBeDisabled();
     fireEvent.click(lista.getByLabelText(/Ho letto/));
     fireEvent.click(conferma);

@@ -25,6 +25,10 @@ export class PagamentiStripe extends Pagamenti {
     this.segreto = config.get<string>("STRIPE_SEGRETO_WEBHOOK")?.trim() || null;
   }
 
+  get attivi(): boolean {
+    return this.stripe !== null;
+  }
+
   async crea({ email, righe, metadati, scade, urlRitorno, urlAnnulla }: NuovaSessione): Promise<string> {
     const { url } = await this.chiama((stripe) =>
       stripe.checkout.sessions.create({

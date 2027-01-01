@@ -117,6 +117,11 @@ export class DatiFiscaliRisposta {
   @ApiProperty() opposizioneAgenziaEntrate!: boolean;
 }
 
+export class MetodiRisposta {
+  @ApiProperty() carta!: boolean;
+  @ApiProperty() bonifico!: boolean;
+}
+
 export class ContoRisposta {
   @ApiProperty() iban!: string;
   @ApiProperty() intestatario!: string;

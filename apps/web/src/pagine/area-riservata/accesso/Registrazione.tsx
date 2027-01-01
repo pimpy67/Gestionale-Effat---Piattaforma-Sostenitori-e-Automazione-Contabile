@@ -1,13 +1,14 @@
 import { IonButton, IonCheckbox } from "@ionic/react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { Avviso } from "../../../componenti/Avviso";
 import { CampoTesto } from "../../../componenti/CampoTesto";
 import { PaginaModulo } from "../../../componenti/PaginaModulo";
 import { api } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
 import { useSessione } from "../../../sessione/ContestoSessione";
+import { conRitorno, richiestaDa } from "../../../sessione/ritorno";
 import { AvvisoChiuso } from "../../vetrina/AvvisoChiuso";
 
 // Registrazione libera (SOS-01, FR-REG-01): solo identità, email e password; la presa visione
@@ -16,6 +17,7 @@ export default function Registrazione() {
   const { t } = useTranslation();
   const { stato } = useSessione();
   const { inCorso, errore, campi, invia } = useInvio();
+  const richiesta = richiestaDa(useSearchParams()[0].get("richiesta"));
 
   const [nome, setNome] = useState("");
   const [cognome, setCognome] = useState("");
@@ -43,7 +45,7 @@ export default function Registrazione() {
     const esito = await invia(() =>
       api.POST("/api/v1/auth/registrazione", {
         // L'ospite ha già preso visione dell'informativa in /benvenuto: se la casella è nascosta, il flag è vero.
-        body: { nome, cognome, email, password, presaVisioneInformativa: chiediInformativa ? informativa : true, consensoNewsletter: newsletter },
+        body: { nome, cognome, email, password, presaVisioneInformativa: chiediInformativa ? informativa : true, consensoNewsletter: newsletter, richiesta: richiesta ?? undefined },
       }),
     );
     // Stessa risposta per le email già registrate (SOS-01 AC-05): non rivela chi è iscritto.
@@ -118,7 +120,7 @@ export default function Registrazione() {
         </IonButton>
       </form>
       <p className="collegamenti-modulo">
-        {t("registrazione.haiAccount")} <Link to="/accesso">{t("registrazione.accedi")}</Link>
+        {t("registrazione.haiAccount")} <Link to={richiesta ? conRitorno("/accesso", `/vetrina/${richiesta}`) : "/accesso"}>{t("registrazione.accedi")}</Link>
       </p>
     </PaginaModulo>
   );

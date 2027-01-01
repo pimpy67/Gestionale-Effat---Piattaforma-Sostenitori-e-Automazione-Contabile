@@ -105,7 +105,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/EmailDto"
+                "$ref": "#/components/schemas/NuovoInvioDto"
               }
             }
           }
@@ -3617,6 +3617,31 @@
       }
     },
     "/api/v1/checkout": {
+      "get": {
+        "operationId": "DonazioniController_metodi",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetodiRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "I modi di pagare attivi: chi dona vede solo quelli che funzionano (FR-PAG-01)",
+        "tags": [
+          "donazioni"
+        ]
+      },
       "post": {
         "operationId": "DonazioniController_checkout",
         "parameters": [
@@ -7688,6 +7713,11 @@
           "consensoPostSocial": {
             "type": "boolean",
             "description": "Consenso facoltativo a comparire nei post social (FR-COM-02)"
+          },
+          "richiesta": {
+            "type": "string",
+            "example": "RIC-0042",
+            "description": "La richiesta da aprire dopo la conferma dell'email (SOS-01 AC-02)"
           }
         },
         "required": [
@@ -7742,12 +7772,17 @@
           "scadenzaSessione"
         ]
       },
-      "EmailDto": {
+      "NuovoInvioDto": {
         "type": "object",
         "properties": {
           "email": {
             "type": "string",
             "example": "laura@example.org"
+          },
+          "richiesta": {
+            "type": "string",
+            "example": "RIC-0042",
+            "description": "La richiesta da aprire dopo la conferma dell'email (SOS-01 AC-02)"
           }
         },
         "required": [
@@ -7843,6 +7878,18 @@
         "required": [
           "segreto",
           "indirizzoOtpauth"
+        ]
+      },
+      "EmailDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "laura@example.org"
+          }
+        },
+        "required": [
+          "email"
         ]
       },
       "ReimpostazionePasswordDto": {
@@ -9558,6 +9605,21 @@
             "type": "boolean"
           }
         }
+      },
+      "MetodiRisposta": {
+        "type": "object",
+        "properties": {
+          "carta": {
+            "type": "boolean"
+          },
+          "bonifico": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "carta",
+          "bonifico"
+        ]
       },
       "QuotaRisposta": {
         "type": "object",

@@ -5,6 +5,7 @@ import { Avviso } from "../../../componenti/Avviso";
 import { Caricamento } from "../../../componenti/Caricamento";
 import { PaginaModulo } from "../../../componenti/PaginaModulo";
 import { api } from "../../../servizi/api";
+import { richiestaDa } from "../../../sessione/ritorno";
 import { useEntraConLink } from "../../../sessione/useEntraConLink";
 
 const entraComeOspite = (token: string) => api.POST("/api/v1/auth/ospite/accesso", { body: { token } });
@@ -22,8 +23,8 @@ export default function EntraOspite() {
   if (pronto && pathname !== "/ospite") return null;
 
   // L'ospite vede la vetrina, o la richiesta da cui era partito (SOS-03 AC-02).
-  const richiesta = parametri.get("richiesta");
-  if (pronto) return <Navigate to={richiesta && /^RIC-\d+$/.test(richiesta) ? `/vetrina/${richiesta}` : "/vetrina"} replace />;
+  const richiesta = richiestaDa(parametri.get("richiesta"));
+  if (pronto) return <Navigate to={richiesta ? `/vetrina/${richiesta}` : "/vetrina"} replace />;
 
   if (token && !errore) {
     return (

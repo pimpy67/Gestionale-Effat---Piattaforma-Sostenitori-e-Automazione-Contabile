@@ -108,7 +108,7 @@ describe("vetrina (SOS-03)", () => {
 
   it("invita a registrarsi solo l'ospite (AC-09)", async () => {
     mostra("/vetrina/RIC-0042");
-    expect(await screen.findByRole("link", { name: "Registrati per donare" })).toHaveAttribute("href", "/registrazione");
+    expect(await screen.findByRole("link", { name: "Registrati per donare" })).toHaveAttribute("href", "/registrazione?richiesta=RIC-0042");
     cleanup();
     chi.tipo = "utente";
     mostra("/vetrina/RIC-0042");

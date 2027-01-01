@@ -575,6 +575,46 @@
           ]
         },
         {
+          "name": "GET /checkout · I modi di pagare attivi: chi dona vede solo quelli che funzionano (FR-PAG-01)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAmministratore}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{indirizzo}}/api/v1/checkout",
+              "host": [
+                "{{indirizzo}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "checkout"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"risponde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"è JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "GET /me/donazioni · Le mie donazioni, le più recenti per prime (SOS-08)",
           "request": {
             "method": "GET",
@@ -4254,6 +4294,42 @@
                 "v1",
                 "me",
                 "dati-fiscali"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"risponde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"errore nel formato RFC 9457\", () => {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "  pm.expect(pm.response.json()).to.include({ status: 401 });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /checkout · senza accesso",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{indirizzo}}/api/v1/checkout",
+              "host": [
+                "{{indirizzo}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "checkout"
               ]
             }
           },
@@ -9111,7 +9187,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"password\": \"testo\",\n  \"nome\": \"Laura\",\n  \"cognome\": \"Rossi\",\n  \"email\": \"laura@example.org\",\n  \"presaVisioneInformativa\": true,\n  \"consensoNewsletter\": true,\n  \"consensoPostSocial\": true\n}",
+                  "raw": "{\n  \"password\": \"testo\",\n  \"nome\": \"Laura\",\n  \"cognome\": \"Rossi\",\n  \"email\": \"laura@example.org\",\n  \"presaVisioneInformativa\": true,\n  \"consensoNewsletter\": true,\n  \"consensoPostSocial\": true,\n  \"richiesta\": \"RIC-0042\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -9185,7 +9261,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"email\": \"laura@example.org\"\n}",
+                  "raw": "{\n  \"email\": \"laura@example.org\",\n  \"richiesta\": \"RIC-0042\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -12836,6 +12912,35 @@
                     "v1",
                     "me",
                     "dati-fiscali"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAmministratore}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "GET /checkout · I modi di pagare attivi: chi dona vede solo quelli che funzionano (FR-PAG-01)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{indirizzo}}/api/v1/checkout",
+                  "host": [
+                    "{{indirizzo}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "checkout"
                   ]
                 },
                 "auth": {

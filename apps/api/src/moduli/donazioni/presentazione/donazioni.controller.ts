@@ -6,12 +6,14 @@ import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { DIMENSIONE_MASSIMA_SCANSIONE } from "../../famiglie/dominio/scansione";
 import { RepositoryImpostazioni } from "../../impostazioni/dati/repository-impostazioni";
+import { ImpostazioniDonazioni } from "../applicazione/impostazioni-donazioni";
+import { Pagamenti } from "../applicazione/pagamenti";
 import { ServizioCarta } from "../applicazione/servizio-carta";
 import { ServizioDatiFiscali } from "../applicazione/servizio-dati-fiscali";
 import { ServizioDonazioni } from "../applicazione/servizio-donazioni";
 import {
   AnnullamentoDto, CheckoutDto, DatiFiscaliDto, DatiFiscaliRisposta, DonazioneAmministratoreRisposta, donazioneAmministratore, DonazioneRisposta, donazioneRisposta,
-  ElencoDonazioniAmministratoreDto, ElencoDonazioniDto, ImpegnoRisposta, PaginaDonazioniAmministratoreRisposta, PaginaDonazioniRisposta, PagamentoDto, PaginaPagamentoRisposta, VerificaPagamentoRisposta,
+  ElencoDonazioniAmministratoreDto, ElencoDonazioniDto, ImpegnoRisposta, MetodiRisposta, PaginaDonazioniAmministratoreRisposta, PaginaDonazioniRisposta, PagamentoDto, PaginaPagamentoRisposta, VerificaPagamentoRisposta,
 } from "./dto";
 
 export const ID = new ParseUUIDPipe({ exceptionFactory: () => new NotFoundException("Non trovato.") });
@@ -38,6 +40,8 @@ export class DonazioniController {
     private readonly fiscali: ServizioDatiFiscali,
     private readonly carta: ServizioCarta,
     private readonly impostazioni: RepositoryImpostazioni,
+    private readonly pagamenti: Pagamenti,
+    private readonly conto: ImpostazioniDonazioni,
   ) {}
 
   // Dopo quanti giorni un bonifico senza quietanza si annulla.
@@ -57,6 +61,14 @@ export class DonazioniController {
   @ApiOkResponse({ type: DatiFiscaliRisposta })
   async salvaDatiFiscali(@IdentitaCorrente() chi: Identita, @Body() dati: DatiFiscaliDto): Promise<DatiFiscaliRisposta> {
     return datiFiscaliRisposta(await this.fiscali.salva(chi.id, dati));
+  }
+
+  @Get("checkout")
+  @Ruoli("simpatizzante", "sostenitore")
+  @ApiOperation({ summary: "I modi di pagare attivi: chi dona vede solo quelli che funzionano (FR-PAG-01)" })
+  @ApiOkResponse({ type: MetodiRisposta })
+  metodi(): MetodiRisposta {
+    return { carta: this.pagamenti.attivi, bonifico: this.conto.iban !== null };
   }
 
   @Post("checkout")

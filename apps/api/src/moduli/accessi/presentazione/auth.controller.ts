@@ -13,6 +13,7 @@ import { ServizioSessioni, SessioneAperta } from "../applicazione/servizio-sessi
 import {
   AccessoDto,
   EmailDto,
+  NuovoInvioDto,
   OspiteDto,
   RegistrazioneDto,
   ReimpostazionePasswordDto,
@@ -81,8 +82,8 @@ export class AuthController {
   @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({ summary: "Chiede un nuovo link di conferma (SOS-01 AC-06)" })
   @ApiAcceptedResponse({ type: MessaggioRisposta })
-  async nuovoInvio(@Body() { email }: EmailDto): Promise<MessaggioRisposta> {
-    await this.registrazione.nuovoInvioConferma(email);
+  async nuovoInvio(@Body() { email, richiesta }: NuovoInvioDto): Promise<MessaggioRisposta> {
+    await this.registrazione.nuovoInvioConferma(email, richiesta);
     return { messaggio: CONTROLLA_EMAIL };
   }
 

@@ -28,6 +28,7 @@ describe("Stripe (cap. 13.3)", () => {
   it("senza chiave, o con una chiave vera fuori dal server, la carta è spenta", async () => {
     for (const chiave of ["", ["sk", "live", "inventata"].join("_")]) {
       const spento = crea({ STRIPE_CHIAVE_SEGRETA: chiave, STRIPE_SEGRETO_WEBHOOK: SEGRETO, NODE_ENV: "development" });
+      expect(spento.attivi).toBe(false);
       await expect(spento.leggi("cs_test_1")).rejects.toThrow(PagamentiNonDisponibili);
       expect(() => spento.daNotifica(Buffer.from("{}"), "x")).toThrow(PagamentiNonDisponibili);
       expect(await spento.concluseDal(new Date())).toEqual([]);

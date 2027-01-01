@@ -22,6 +22,7 @@ export interface DatiNuovaRegistrazione {
   presaVisioneInformativa?: boolean;
   consensoNewsletter?: boolean;
   consensoPostSocial?: boolean;
+  richiesta?: string; // quella da cui era partito: ci torna dopo la conferma (SOS-01 AC-02)
 }
 
 // Registrazione libera (FR-REG-01, SOS-01), conferma dell'email e accesso ospite (FR-REG-05).
@@ -59,7 +60,7 @@ export class ServizioRegistrazione {
     const hashPassword = await this.password.preparaHash(dati.password);
 
     const esistente = await this.utenti.trovaPerEmail(email);
-    if (esistente) return this.avvisaTitolare(esistente);
+    if (esistente) return this.avvisaTitolare(esistente, dati.richiesta);
     // A porta chiusa la risposta è la stessa, ma non nasce nulla e non parte nessuna email (FR-REG-07).
     if (!(await this.porta.puoEntrare(email))) return;
 
@@ -76,10 +77,10 @@ export class ServizioRegistrazione {
     if (!utente) {
       // Registrata nel frattempo da un'altra richiesta: stesso comportamento dell'email esistente.
       const vincitore = await this.utenti.trovaPerEmail(email);
-      if (vincitore) await this.avvisaTitolare(vincitore);
+      if (vincitore) await this.avvisaTitolare(vincitore, dati.richiesta);
       return;
     }
-    await this.inviaConferma(utente);
+    await this.inviaConferma(utente, dati.richiesta);
   }
 
   // Il link di conferma attiva l'account ed entra subito nell'area riservata (SOS-01 AC-02).
@@ -96,10 +97,10 @@ export class ServizioRegistrazione {
   }
 
   // Link scaduto: se ne chiede un altro (SOS-01 AC-06).
-  async nuovoInvioConferma(emailInserita: string): Promise<void> {
+  async nuovoInvioConferma(emailInserita: string, richiesta?: string): Promise<void> {
     const utente = await this.utenti.trovaPerEmail(normalizzaEmail(emailInserita));
     if (!utente || utente.email_confermata_il || utente.stato !== "attivo") return;
-    await this.inviaConferma(utente);
+    await this.inviaConferma(utente, richiesta);
   }
 
   // L'ospite lascia solo l'email e prende visione dell'informativa; riceve un link senza password.
@@ -115,7 +116,7 @@ export class ServizioRegistrazione {
 
     const utente = await this.utenti.trovaPerEmail(email);
     if (utente) {
-      const testo = modelli.ospiteGiaRegistrato(utente.nome, `${this.impostazioni.urlApp}/accesso${richiesta ? `?ritorno=/vetrina/${richiesta}` : ""}`);
+      const testo = modelli.ospiteGiaRegistrato(utente.nome, this.linkAccesso(richiesta));
       await this.email.invia({ indirizzo: email, destinatario: { utenteId: utente.id }, ...testo });
       return;
     }
@@ -148,18 +149,22 @@ export class ServizioRegistrazione {
     return this.sessioni.apriPerOspite(ospite);
   }
 
-  private async inviaConferma(utente: UtenteCompleto): Promise<void> {
+  private async inviaConferma(utente: UtenteCompleto, richiesta?: string): Promise<void> {
     const adesso = this.orologio.adesso();
     const token = generaToken();
     await this.token.crea({ utenteId: utente.id }, "conferma_email", impronta(token), dopo(adesso, DURATA_CONFERMA_EMAIL), adesso);
-    const testo = modelli.confermaEmail(utente.nome, this.impostazioni.link("conferma-email", token));
+    const testo = modelli.confermaEmail(utente.nome, this.impostazioni.link("conferma-email", token) + (richiesta ? `&richiesta=${richiesta}` : ""));
     await this.email.invia({ indirizzo: utente.email, destinatario: { utenteId: utente.id }, ...testo });
   }
 
-  private async avvisaTitolare(utente: UtenteCompleto): Promise<void> {
+  private linkAccesso(richiesta?: string): string {
+    return `${this.impostazioni.urlApp}/accesso${richiesta ? `?ritorno=/vetrina/${richiesta}` : ""}`;
+  }
+
+  private async avvisaTitolare(utente: UtenteCompleto, richiesta?: string): Promise<void> {
     const testo = modelli.registrazioneGiaPresente(
       utente.nome,
-      `${this.impostazioni.urlApp}/accesso`,
+      this.linkAccesso(richiesta),
       `${this.impostazioni.urlApp}/password-dimenticata`,
     );
     await this.email.invia({ indirizzo: utente.email, destinatario: { utenteId: utente.id }, ...testo });

@@ -24,6 +24,7 @@ export class FirmaNonValida extends Error {}
 
 // Il fornitore dei pagamenti con carta (FR-PAG-01). Nei test se ne usa uno finto.
 export abstract class Pagamenti {
+  abstract get attivi(): boolean; // falso finché manca la chiave del fornitore
   // Restituisce l'indirizzo della pagina sicura: i dati della carta non passano mai da qui (SOS-04 AC-05).
   abstract crea(sessione: NuovaSessione): Promise<string>;
   abstract leggi(id: string): Promise<SessionePagamento | null>;

@@ -8,7 +8,7 @@ Progetto personale di Andrea Pavan per l'ITS (2° anno), sviluppato con la metod
 
 ## Stato del progetto
 
-**Fase attuale: PRD validato (v3.0, oggi alla v3.13), sviluppo della fase 1 in corso.** Le milestone sono nel capitolo 17 del PRD. Il gestionale è online (versione 0.5.0) **a porta chiusa**: entrano solo gli amministratori e le persone invitate.
+**Fase attuale: PRD validato (v3.0, oggi alla v3.13), sviluppo della fase 1 in corso.** Le milestone sono nel capitolo 17 del PRD. Il gestionale è online (versione 0.5.1) **a porta chiusa**: entrano solo gli amministratori e le persone invitate.
 
 - **M1, accessi:** registrazione, accesso, verifica in due passaggi, ruoli e permessi, app web, pubblicazione sul server.
 - **M2, beneficiari e richieste:** famiglie, bambini, consensi, categorie, richieste con approvazione, notizie, vetrina, carrello e preferiti.

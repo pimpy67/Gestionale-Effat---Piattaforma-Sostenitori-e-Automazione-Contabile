@@ -1,7 +1,7 @@
 import { IonButton } from "@ionic/react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Avviso } from "../../../componenti/Avviso";
 import { CampoTesto } from "../../../componenti/CampoTesto";
 import { CodiceQr } from "../../../componenti/CodiceQr";
@@ -9,6 +9,7 @@ import { PaginaModulo } from "../../../componenti/PaginaModulo";
 import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
 import { useSessione } from "../../../sessione/ContestoSessione";
+import { versoRegistrazione } from "../../../sessione/ritorno";
 import { TornaDopoAccesso } from "../../../sessione/TornaDopoAccesso";
 
 type Attivazione = Schemi["AttivazioneRisposta"];
@@ -23,6 +24,7 @@ export default function Accesso() {
   const { t } = useTranslation();
   const { stato, entra } = useSessione();
   const { inCorso, errore, campi, invia } = useInvio();
+  const ritorno = useSearchParams()[0].get("ritorno");
 
   const [fase, setFase] = useState<Fase>({ passo: "credenziali" });
   const [email, setEmail] = useState("");
@@ -142,7 +144,7 @@ export default function Accesso() {
         <Link to="/password-dimenticata">{t("accesso.passwordDimenticata")}</Link>
       </p>
       <p className="collegamenti-modulo">
-        {t("accesso.nonHaiAccount")} <Link to="/registrazione">{t("accesso.registrati")}</Link>
+        {t("accesso.nonHaiAccount")} <Link to={versoRegistrazione(ritorno)}>{t("accesso.registrati")}</Link>
       </p>
     </PaginaModulo>
   );

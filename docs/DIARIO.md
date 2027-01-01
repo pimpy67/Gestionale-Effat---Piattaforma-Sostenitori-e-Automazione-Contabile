@@ -1907,5 +1907,6 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Simulato con un browser vero e dati finti: dal link condiviso all'ingresso come ospite, carrello, registrazione, bonifico, quietanza, conferma dell'amministratore e adozione attiva. Provato anche chi arriva secondo: riceve il credito solidale.
 - Corretto: chi pagava senza premere "Salva i dati" perdeva il codice fiscale appena scritto. Ora si salva da solo; se è sbagliato il pagamento non parte e la pagina lo dice.
 - Corretto: dopo la registrazione l'area riservata ricorda quello che è nel carrello. Il prezzo di un'adozione dice "all'anno" anche nella pagina della richiesta. Dati del bonifico più ordinati. Dopo il caricamento di una foto il campo si svuota.
-- Da fare: se si parte da una richiesta e ci si registra, la conferma deve riportare a quella richiesta (SOS-01 AC-02); oggi si arriva nell'area riservata. Senza IBAN e senza Stripe i due pulsanti di pagamento si vedono lo stesso e danno un errore.
-- Prove: web 202 su 202, tipi, build, accessibilità automatica su ogni pagina del percorso. Il pagamento con carta non è provato qui: serve la chiave di Stripe.
+- Corretto: chi si registra partendo da una richiesta ci torna dopo la conferma dell'email (SOS-01 AC-02), anche con un link chiesto di nuovo. Si passa solo il codice RIC, mai un indirizzo.
+- Corretto: si vedono solo i modi di pagare attivi (nuova lettura `GET /checkout`); senza IBAN e senza Stripe la pagina dice che le donazioni online non sono ancora attive. La riga della tabella API nel PRD è da proporre ad Andrea.
+- Prove: API 1.267 unitarie e 233 end-to-end, web 205, tipi, build, accessibilità automatica. Il pagamento con carta non è provato qui: serve la chiave di Stripe.
