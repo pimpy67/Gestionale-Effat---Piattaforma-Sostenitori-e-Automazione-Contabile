@@ -2,7 +2,7 @@
 
 Piattaforma Sostenitori e Automazione Contabile
 
-*Versione 3.14 – file di accompagnamento a `docs/PRD.md`*
+*Versione 3.15 – file di accompagnamento a `docs/PRD.md`*
 
 Questo file raccoglie le sezioni aggiunte da noi al template del docente e il materiale di lavoro. I riferimenti “cap.” rimandano ai capitoli del PRD.
 
@@ -203,6 +203,7 @@ Le domande che un cliente o un valutatore potrebbe porre sul PRD, con la rispost
 | 3.12 | 30/12/2026 | Andrea Pavan | **Porta chiusa** prima dell’apertura: finché l’amministratore non apre l’area riservata entrano solo gli amministratori e le email invitate (FR-REG-07, SOS-01 AC-09 e AC-10, FR-IMP-01, cap. 11.1). **Prova con dati reali** a porta chiusa, prima dell’apertura: foto senza persone, poi 2 o 3 famiglie con il sì della presidente e il modulo firmato (DIP-07, DIP-14, cap. 16) |
 | 3.13 | 31/12/2026 | Andrea Pavan | **Prova interna con foto e dati reali** a porta chiusa: con il sì della presidente (DIP-07) basta un modulo segnato “DI PROVA”, che non vale come consenso della famiglia; niente social, persone esterne o informazioni sulla salute; prima dell’apertura si cancella tutto, copie di sicurezza comprese, e i codici ripartono da 1. Il modulo firmato (DIP-14) serve quando le famiglie rientrano (FR-REG-07, FR-CON-01, cap. 7.3 e 16) |
 | 3.14 | 01/01/2027 | Andrea Pavan | **Aiuti sempre disponibili più chiari e da regalare.** Andrea ha proposto di riusare le gift card di Natale 2024, rifatte senza i riferimenti al Natale così valgono tutto l’anno. Ogni categoria può avere una foto generale e una frase; una voce fissa può stare “In evidenza” in cima alla vetrina fino a una data (FR-CAT-02, SOS-03 AC-10). Chi ha donato può preparare la cartolina “Regala questo aiuto”, creata nel browser: nome e dedica di chi la riceve non si salvano (FR-CAT-03, SOS-07 AC-10). Le persone riconoscibili nelle foto delle categorie richiedono la liberatoria, confermata da chi carica. Tabella `categoria` aggiornata (cap. 12). Nella tabella delle API tre voci già sviluppate che mancavano: `GET /checkout`, `/famiglie/{id}/contenuti` e il filtro per beneficiario di `/richieste` (cap. 11.1) |
+| 3.15 | 01/01/2027 | Andrea Pavan | Guardando la vetrina Andrea ha chiesto foto degli aiuti grandi come quelle delle adozioni, con il titolo sotto, e di vedere anche mucca, terreno, casa e sedia a rotelle. Sedia a rotelle, terreno da coltivare e casetta diventano anche voci fisse, con una categoria distinta da quella delle richieste personali: il beneficiario si decide alla consegna (FR-CAT-01, FR-CAT-02, FR-INT-08). La mucca è una nuova specie del gruppo “Animali” |
 
 
 # Allegato F – Domande da fare all’associazione

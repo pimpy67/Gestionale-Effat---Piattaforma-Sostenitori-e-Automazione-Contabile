@@ -1920,3 +1920,9 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Con il sì di Andrea, online la versione 0.6.0, sempre a porta chiusa. Le immagini sono ancora da caricare, dalla scheda di ogni categoria. Da decidere: prezzi e categorie di scarpe, terreno e sedia a rotelle; "Due galline" nella cartolina, una sola nel listino.
 - Prove: API 1.272 unitarie e 235 end-to-end, web 214, Postman 476 verifiche. L'accessibilità ora controlla anche la foto, l'aiuto in evidenza e la cartolina aperta.
 - Sul PC di sviluppo la prova di accessibilità a volte fallisce per lentezza: il rinnovo della sessione arriva a 4-5 secondi mentre gira il browser di prova. Da solo ne impiega al massimo 0,2; su GitHub la prova passa.
+
+**PRD v3.15: foto grandi e aiuti che mancavano (FR-CAT-01, FR-CAT-02)**
+- Andrea ha guardato la vetrina: le foto degli aiuti ora sono da bordo a bordo, come quelle delle richieste, con il titolo sotto. Al posto delle cartoline con la scritta si carica la foto semplice.
+- Sedia a rotelle, terreno da coltivare e casetta stanno anche fra gli aiuti sempre disponibili, con una categoria distinta da quella delle richieste per una famiglia precisa. Si aggiunge la mucca.
+- Ogni aiuto ha le sue prove: la foto della consegna; per la casetta anche contratto e fattura, per il terreno il contratto di affitto.
+- Cambia solo lo stile, nessuna modifica al database. Prove: web 214 su 214.
