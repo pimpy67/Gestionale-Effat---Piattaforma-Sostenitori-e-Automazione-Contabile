@@ -1063,7 +1063,9 @@ ion-content > .copertina + .pagina-gestione {
 .schede-richieste li:hover {
   border-color: var(--effata-verde);
 }
-.schede-richieste .foto-vetrina {
+/* Richieste e aiuti sempre disponibili: la stessa foto grande, da bordo a bordo. */
+.schede-richieste .foto-vetrina,
+.schede-voci .foto-vetrina {
   width: calc(100% + 2.25rem);
   max-width: none;
   margin: -1rem -1.125rem 1rem;
@@ -1118,11 +1120,10 @@ ion-content > .copertina + .pagina-gestione {
   font-family: var(--effata-titoli);
   font-size: 1.125rem;
 }
-/* Le cartoline sono orizzontali e hanno una scritta: si vedono intere. */
-.schede-voci .foto-vetrina,
+/* Nella scheda di gestione, lo stesso ritaglio che si vedrà in vetrina. */
 .foto-categoria .foto-vetrina {
-  aspect-ratio: 7 / 5;
-  object-fit: contain;
+  aspect-ratio: 4 / 3;
+  object-position: center 25%;
 }
 .in-evidenza li {
   border: 2px solid var(--effata-terracotta);
