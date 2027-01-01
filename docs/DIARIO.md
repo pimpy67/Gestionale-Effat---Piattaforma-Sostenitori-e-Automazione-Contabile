@@ -1954,3 +1954,11 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - L'ex padrino continua a vedere solo ciò che è stato caricato prima della chiusura: conta il giorno del caricamento, non la data scritta.
 - Nuove tabelle `pagella` e `voto_pagella`; i contenuti già presenti prendono come data il giorno del caricamento.
 - Prove: API 1.275 unitarie e 247 end-to-end su database vuoti, web 221, axe su computer e telefono senza segnalazioni. Con il sì di Andrea esce la versione 0.8.0, sempre a porta chiusa.
+
+## 02/01/2027 – La tua area come un album (SOS-07, NFR-10)
+
+- Fra tre proposte (come la vetrina, album, diario) Andrea ha scelto l'**album**: copertina con il saluto e i nomi dei bambini, poi una fascia per ogni bambino con l'ultima foto, l'ultima pagella, l'ultima notizia e le tre foto precedenti.
+- La pagina del bambino diventa "L'album di…", con le foto in griglia: due per riga sul telefono.
+- Le voci di gestione scendono sotto i bambini. Chi gestisce soltanto vede il saluto e le voci, senza la frase sui sostegni.
+- Cambiano solo le pagine: nessuna modifica all'API, al database o al PRD.
+- Prove: web 223, axe su computer e telefono senza segnalazioni. Nelle prove web l'attesa passa da 1 a 5 secondi: a macchina carica la prima pagina non faceva in tempo.

@@ -56,7 +56,7 @@ const pagina = (items: object[]) => ({ items, page: 1, pageSize: 20, totalItems:
 let risposte: Record<string, unknown>;
 
 function mostra(percorso: string) {
-  vi.mocked(api.GET).mockImplementation(((rotta: string, opzioni?: { params?: { query?: { tipo?: string } } }) => Promise.resolve(ok(risposte[`${rotta}?${opzioni?.params?.query?.tipo}`] ?? risposte[rotta]))) as never);
+  vi.mocked(api.GET).mockImplementation(((rotta: string, opzioni?: { params?: { query?: { tipo?: string; page?: number } } }) => Promise.resolve(ok(risposte[`${rotta}?${opzioni?.params?.query?.tipo}&${opzioni?.params?.query?.page}`] ?? risposte[`${rotta}?${opzioni?.params?.query?.tipo}`] ?? risposte[rotta]))) as never);
   render(
     <MemoryRouter initialEntries={[percorso]}>
       <Routes>
@@ -286,6 +286,25 @@ describe("donazioni e area del sostenitore", () => {
     fireEvent.click(lista.getByLabelText(/Ho letto/));
     fireEvent.click(conferma);
     await waitFor(() => expect(api.POST).toHaveBeenCalledWith("/api/v1/me/adozioni/{id}/rinnovo", { params: { path: { id: "a1" } }, body: { regolaAccettata: true, metodo: "bonifico" } }));
+  });
+
+  it("la fascia del bambino mostra l'ultima foto, l'ultima pagella con i dati e l'ultima notizia (SOS-07)", async () => {
+    mostra("/area");
+    const fascia = within(await screen.findByRole("list", { name: "Le tue adozioni" }));
+    expect(await fascia.findByRole("img", { name: "L'ultima foto di Grace" })).toHaveAttribute("src", "https://file.invalid/f1");
+    expect(fascia.getByText("1° trimestre 2025").nextSibling).toHaveTextContent("65 su 100"); // la pagella dopo non ha i dati
+    expect(fascia.getByText("Grace ha imparato a leggere.")).toBeInTheDocument();
+    expect(fascia.getByText("Insieme dal").nextSibling).toHaveTextContent("2026");
+    expect(fascia.getByRole("link", { name: "Apri l'album di Grace" })).toHaveAttribute("href", "/sostegni/BAM-0123");
+    expect(vi.mocked(api.GET).mock.calls.filter((c) => (c as unknown[])[0] === "/api/v1/bambini/{codice}/contenuti")).toHaveLength(3);
+  });
+
+  it("con più di cento foto prende le ultime, non le prime", async () => {
+    const foto = (id: string) => ({ id, tipo: "foto", testo: null, data: "2025-06-06", pagella: null, creatoIl: "2027-01-10T10:00:00.000Z" });
+    risposte["/api/v1/bambini/{codice}/contenuti?foto"] = { items: [foto("vecchia")], page: 1, pageSize: 100, totalItems: 101 };
+    risposte["/api/v1/bambini/{codice}/contenuti?foto&2"] = { items: [foto("ultima")], page: 2, pageSize: 100, totalItems: 101 };
+    mostra("/area");
+    expect(await screen.findByRole("img", { name: "L'ultima foto di Grace" })).toHaveAttribute("src", "https://file.invalid/ultima");
   });
 
   it("foto e notizie del bambino, con l'avviso che la foto ritrae un minore", async () => {

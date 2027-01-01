@@ -17,9 +17,11 @@ const TIPI = ["foto", "notizia", "pagella"] as const;
 export default function SchedaSostegno() {
   const { t } = useTranslation();
   const { codice = "" } = useParams();
+  const { dati } = useLettura(() => api.GET("/api/v1/me/sostegni"), "sostegni");
+  const nome = dati?.adozioni.find((a) => a.codiceBambino === codice)?.nomeBambino;
   return (
     <PaginaGestione titolo={t("sostegni.scheda")} indietro="/area-riservata">
-      <h1>{t("sostegni.scheda")}</h1>
+      <h1>{nome ? t("sostegni.album", { nome }) : t("sostegni.scheda")}</h1>
       <p className="nota">{t("sostegni.avvisoMinore")}</p>
       {TIPI.map((tipo) => (
         <Contenuti key={tipo} codice={codice} tipo={tipo} />
@@ -42,11 +44,11 @@ function Contenuti({ codice, tipo }: { codice: string; tipo: (typeof TIPI)[numbe
       {dati?.items.length === 0 && <p className="nota">{t("sostegni.contenuti.vuoto")}</p>}
       {dati && dati.items.length > 0 && tipo === "pagella" && <TabellaPagelle pagelle={dati.items} link={link} />}
       {dati && dati.items.length > 0 && tipo !== "pagella" && (
-        <ul className={tipo === "foto" ? "foto-richiesta" : "righe-carrello"} aria-label={titolo}>
+        <ul className={tipo === "foto" ? "foto-album" : "notizie-album"} aria-label={titolo}>
           {dati.items.map((c) => (
             <li key={c.id}>
               {tipo === "foto" && link[c.id] && <img src={link[c.id]} alt={t("sostegni.contenuti.altFoto", { data: dataLeggibile(c.data) })} />}
-              {c.testo && <p style={{ whiteSpace: "pre-line" }}>{c.testo}</p>}
+              {c.testo && <p className="a-capo">{c.testo}</p>}
               <span className="nota">{dataLeggibile(c.data)}</span>{" "}
               {tipo === "foto" && link[c.id] && (
                 <a href={link[c.id]} target="_blank" rel="noopener noreferrer">

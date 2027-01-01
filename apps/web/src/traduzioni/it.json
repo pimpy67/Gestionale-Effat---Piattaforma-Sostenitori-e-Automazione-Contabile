@@ -244,6 +244,10 @@
     "esci": "Esci",
     "saluto": "Ciao, {{nome}}!",
     "salutoOspite": "Benvenuto!",
+    "crescono_one": "{{nomi}} cresce anche grazie a te.",
+    "crescono_other": "{{nomi}} crescono anche grazie a te.",
+    "crescono_many": "{{nomi}} crescono anche grazie a te.",
+    "grazie": "Qui segui ciò che sostieni, passo dopo passo.",
     "entratoCome": "Sei entrato come {{email}}.",
     "ruoli": "Il tuo profilo: {{ruoli}}."
   },
@@ -852,6 +856,10 @@
   "sostegni": {
     "titolo": "Ciò che sostieni",
     "scheda": "Foto e notizie",
+    "album": "L'album di {{nome}}",
+    "apriAlbum": "Apri l'album di {{nome}}",
+    "ultimaFoto": "L'ultima foto di {{nome}}",
+    "insieme": "Insieme dal",
     "nessuno": "Qui troverai ciò che sostieni, dopo la tua prima donazione.",
     "bambinoDaTrovare": "Stiamo ritrovando il tuo bambino: presto vedrai le sue foto.",
     "adozioni": "Le tue adozioni",

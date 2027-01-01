@@ -1359,3 +1359,204 @@ ion-content > .copertina + .pagina-gestione {
     grid-column: 1 / -1;
   }
 }
+
+/* ===== La tua area: l'album dei bambini che sostengo (stile B, scelto da Andrea il 02/01/2027) ===== */
+.copertina-area {
+  position: relative;
+  padding: 3rem 1rem;
+  color: #ffffff;
+  background: var(--effata-verde-scuro) center 70% / cover no-repeat;
+}
+.copertina-area::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(20, 58, 47, 0.94), rgba(20, 58, 47, 0.82) 45%, rgba(20, 58, 47, 0.3));
+}
+.copertina-area > div {
+  position: relative;
+  max-width: 70rem;
+  margin: 0 auto;
+}
+.copertina-area h1 {
+  margin: 0 0 0.25rem;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  line-height: 1.15;
+  color: #ffffff;
+}
+.copertina-area p {
+  max-width: 32rem;
+  margin: 0;
+  font-size: 1.25rem;
+}
+.pagina-gestione.pagina-area {
+  box-sizing: border-box;
+  max-width: 72rem;
+  padding: 1rem;
+}
+.cornice-gestione .copertina-area {
+  overflow: hidden;
+  border-radius: 0 0 var(--effata-raggio) var(--effata-raggio);
+}
+.a-capo {
+  white-space: pre-line;
+}
+.fasce {
+  display: grid;
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fascia {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--effata-bordo);
+  border-radius: var(--effata-raggio);
+}
+.fascia:nth-child(even) {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+.fascia > .foto-vetrina {
+  width: 100%;
+  height: 100%;
+  min-height: 20rem;
+  max-height: none;
+  margin: 0;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: center 25%;
+  border-radius: 0;
+  contain: size; /* l'altezza la decide il testo, non la foto */
+}
+.fascia:nth-child(even) > .foto-vetrina {
+  order: 2;
+}
+.fascia-testo {
+  padding: 1.5rem;
+}
+.fascia h3 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+.fascia-testo > .nota {
+  margin: 0.25rem 0;
+}
+.cifre {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+  margin: 1rem 0;
+}
+.cifre dt {
+  color: var(--effata-testo-secondario);
+}
+.cifre dd {
+  margin: 0;
+  font-family: var(--effata-titoli);
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--effata-verde-scuro);
+}
+.fascia blockquote {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  background: var(--effata-sabbia);
+  border-radius: var(--effata-raggio-campo);
+}
+/* Una notizia lunga si legge intera nell'album. */
+.fascia blockquote p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+.foto-piccole {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.foto-piccole .foto-vetrina {
+  width: 100%;
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center 25%;
+  border-radius: var(--effata-raggio-campo);
+}
+.totale-anno {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin: 2rem 0;
+  padding: 1.25rem 1.5rem;
+  font-weight: 600;
+  background: var(--effata-sabbia);
+  border-radius: var(--effata-raggio);
+}
+.foto-album {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1.5rem 1rem;
+  padding: 0;
+  list-style: none;
+}
+.foto-album img {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 25%;
+  border-radius: var(--effata-raggio);
+}
+.foto-album a {
+  display: block;
+}
+.notizie-album {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.notizie-album li {
+  padding: 1rem 1.25rem;
+  background: var(--effata-sabbia);
+  border-radius: var(--effata-raggio);
+}
+.notizie-album p {
+  max-width: 44rem;
+  margin: 0 0 0.25rem;
+}
+@media (max-width: 48rem) {
+  .copertina-area {
+    padding: 2rem 1rem;
+  }
+  .copertina-area::before {
+    background: rgba(20, 58, 47, 0.82);
+  }
+  .foto-album {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 0.75rem;
+  }
+  .fascia,
+  .fascia:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fascia > .foto-vetrina,
+  .fascia:nth-child(even) > .foto-vetrina {
+    order: 0;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 6 / 5;
+    contain: none;
+  }
+  .fascia-testo {
+    padding: 1.25rem;
+  }
+}
