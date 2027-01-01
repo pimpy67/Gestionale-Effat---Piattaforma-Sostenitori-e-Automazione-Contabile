@@ -742,8 +742,8 @@ export interface paths {
         delete: operations["MediaController_elimina"];
         options?: never;
         head?: never;
-        /** Nasconde una foto, o la mostra di nuovo (FR-FOTO-01). */
-        patch: operations["MediaController_nascondi"];
+        /** Nasconde o mostra un contenuto, ne corregge la data o scrive i dati della pagella (FR-FOTO-01, FR-FOTO-02). */
+        patch: operations["MediaController_modifica"];
         trace?: never;
     };
     "/api/v1/media/{id}/file": {
@@ -2729,9 +2729,48 @@ export interface components {
             /** Format: date-time */
             scadeAlle: string;
         };
-        NascondiContenutoDto: {
+        VotoPagellaDto: {
+            materia: string;
+            voto: number;
+            massimo: number;
+        };
+        PagellaDto: {
+            anno: number;
+            /** @enum {number} */
+            trimestre: 1 | 2 | 3;
+            classe?: string | null;
+            posizione?: number | null;
+            alunni?: number | null;
+            /** @description Il commento della scuola, mai informazioni sulla salute. */
+            commento?: string | null;
+            voti: components["schemas"]["VotoPagellaDto"][];
+        };
+        ModificaContenutoDto: {
+            /**
+             * Format: date
+             * @description A quando si riferisce (FR-FOTO-02). Senza, vale il giorno del caricamento.
+             * @example 2026-08-06
+             */
+            data?: string;
             /** @description true nasconde il contenuto a tutti tranne che all'amministratore, false lo mostra di nuovo. */
-            nascosto: boolean;
+            nascosto?: boolean;
+            /** @description I dati della pagella; null li toglie. */
+            pagella?: components["schemas"]["PagellaDto"] | null;
+        };
+        TotalePagella: {
+            punti: number;
+            massimo: number;
+        };
+        PagellaRisposta: {
+            anno: number;
+            trimestre: number;
+            classe: string | null;
+            posizione: number | null;
+            alunni: number | null;
+            commento: string | null;
+            voti: components["schemas"]["VotoPagellaDto"][];
+            /** @description La somma dei voti; vuoto se non ce ne sono. */
+            totale: components["schemas"]["TotalePagella"] | null;
         };
         ContenutoRisposta: {
             /** Format: uuid */
@@ -2748,6 +2787,13 @@ export interface components {
             /** @description Il testo della notizia, o quello scritto dalla referente per la foto (VOL-02 AC-06). */
             testo: string | null;
             ordine: number;
+            /**
+             * Format: date
+             * @description A quando si riferisce: gli elenchi seguono questa data (FR-FOTO-02).
+             */
+            data: string;
+            /** @description I dati della pagella, se qualcuno li ha scritti. */
+            pagella: components["schemas"]["PagellaRisposta"] | null;
             /** Format: date-time */
             creatoIl: string;
         };
@@ -2758,6 +2804,12 @@ export interface components {
             totalItems: number;
         };
         ScriviNotiziaDto: {
+            /**
+             * Format: date
+             * @description A quando si riferisce (FR-FOTO-02). Senza, vale il giorno del caricamento.
+             * @example 2026-08-06
+             */
+            data?: string;
             /** @description Il testo della referente. Le informazioni sanitarie vanno nel campo riservato, non qui. */
             testo: string;
         };
@@ -5244,7 +5296,7 @@ export interface operations {
             };
         };
     };
-    MediaController_nascondi: {
+    MediaController_modifica: {
         parameters: {
             query?: never;
             header?: never;
@@ -5255,7 +5307,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["NascondiContenutoDto"];
+                "application/json": components["schemas"]["ModificaContenutoDto"];
             };
         };
         responses: {
@@ -5347,6 +5399,11 @@ export interface operations {
                     file: string;
                     /** @enum {string} */
                     visibilita: "pubblica" | "riservata";
+                    /**
+                     * Format: date
+                     * @description A quando si riferisce; senza, il giorno del caricamento (FR-FOTO-02)
+                     */
+                    data?: string;
                 };
             };
         };
@@ -5403,6 +5460,11 @@ export interface operations {
                      * @description Pagella: PDF, JPG o PNG, fino a 10 MB
                      */
                     file: string;
+                    /**
+                     * Format: date
+                     * @description A quando si riferisce; senza, il giorno del caricamento (FR-FOTO-02)
+                     */
+                    data?: string;
                 };
             };
         };
@@ -5462,6 +5524,11 @@ export interface operations {
                     file: string;
                     /** @enum {string} */
                     visibilita: "pubblica" | "riservata";
+                    /**
+                     * Format: date
+                     * @description A quando si riferisce; senza, il giorno del caricamento (FR-FOTO-02)
+                     */
+                    data?: string;
                 };
             };
         };

@@ -18,7 +18,10 @@ import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { ServizioMedia } from "../applicazione/servizio-media";
 import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
-import { CaricaFotoDto, ContenutoRisposta, ElencoContenutiDto, ElencoContenutiRisposta, ScriviNotiziaDto } from "./dto";
+import { type DatiPagella, totale } from "../dominio/pagella";
+import { CaricaFotoDto, ContenutoRisposta, DataContenutoDto, ElencoContenutiDto, ElencoContenutiRisposta, ScriviNotiziaDto } from "./dto";
+
+const CAMPO_DATA = { type: "string", format: "date", description: "A quando si riferisce; senza, il giorno del caricamento (FR-FOTO-02)" };
 
 const CORPO_FOTO = {
   schema: {
@@ -27,6 +30,7 @@ const CORPO_FOTO = {
     properties: {
       file: { type: "string", format: "binary", description: "Foto: JPG o PNG, fino a 10 MB" },
       visibilita: { type: "string", enum: ["pubblica", "riservata"] },
+      data: CAMPO_DATA,
     },
   },
 };
@@ -62,7 +66,7 @@ export class ContenutiController {
     @Body() dati: ScriviNotiziaDto,
     @IdentitaCorrente() identita: Identita,
   ): Promise<ContenutoRisposta> {
-    return contenutoRisposta(await this.servizio.scriviNotizia(codice, dati.testo, identita.id));
+    return contenutoRisposta(await this.servizio.scriviNotizia(codice, dati.testo, identita.id, dati.data));
   }
 
   @Post(":codice/contenuti")
@@ -79,7 +83,7 @@ export class ContenutiController {
     @IdentitaCorrente() identita: Identita,
   ): Promise<ContenutoRisposta> {
     if (!file) throw new BadRequestException("Manca la foto.");
-    return contenutoRisposta(await this.servizio.caricaFile(codice, file.buffer, "foto", dati.visibilita, identita.id));
+    return contenutoRisposta(await this.servizio.caricaFile(codice, file.buffer, "foto", dati.visibilita, identita.id, dati.data));
   }
 
   @Post(":codice/pagelle")
@@ -90,7 +94,7 @@ export class ContenutiController {
     schema: {
       type: "object",
       required: ["file"],
-      properties: { file: { type: "string", format: "binary", description: "Pagella: PDF, JPG o PNG, fino a 10 MB" } },
+      properties: { file: { type: "string", format: "binary", description: "Pagella: PDF, JPG o PNG, fino a 10 MB" }, data: CAMPO_DATA },
     },
   })
   @ApiCreatedResponse({ type: ContenutoRisposta })
@@ -98,10 +102,11 @@ export class ContenutiController {
   async caricaPagella(
     @Param("codice") codice: string,
     @UploadedFile() file: { buffer: Buffer } | undefined,
+    @Body() dati: DataContenutoDto,
     @IdentitaCorrente() identita: Identita,
   ): Promise<ContenutoRisposta> {
     if (!file) throw new BadRequestException("Manca la pagella.");
-    return contenutoRisposta(await this.servizio.caricaFile(codice, file.buffer, "pagella", "riservata", identita.id));
+    return contenutoRisposta(await this.servizio.caricaFile(codice, file.buffer, "pagella", "riservata", identita.id, dati.data));
   }
 }
 
@@ -130,7 +135,7 @@ export class FotoFamigliaController {
   @UseInterceptors(FileInterceptor("file", { limits: { fileSize: DIMENSIONE_MASSIMA_SCANSIONE, files: 1 } }))
   async carica(@Param("id", ID_FAMIGLIA) id: string, @UploadedFile() file: { buffer: Buffer } | undefined, @Body() dati: CaricaFotoDto, @IdentitaCorrente() identita: Identita): Promise<ContenutoRisposta> {
     if (!file) throw new BadRequestException("Manca la foto.");
-    return contenutoRisposta(await this.servizio.caricaFotoFamiglia(id, file.buffer, dati.visibilita, identita.id));
+    return contenutoRisposta(await this.servizio.caricaFotoFamiglia(id, file.buffer, dati.visibilita, identita.id, dati.data));
   }
 }
 
@@ -143,6 +148,8 @@ function contenutoRisposta(riga: {
   nascosto: boolean;
   ordine: number;
   creato_il: Date;
+  data: Date;
+  pagella: (DatiPagella & { id: string }) | null;
   testo_referente: string | null;
 }): ContenutoRisposta {
   return {
@@ -154,6 +161,12 @@ function contenutoRisposta(riga: {
     prova: riga.prova_id !== null,
     ordine: riga.ordine,
     testo: riga.testo_referente,
+    data: riga.data.toISOString().slice(0, 10),
+    pagella: riga.pagella && pagellaRisposta(riga.pagella),
     creatoIl: riga.creato_il.toISOString(),
   };
+}
+
+function pagellaRisposta({ anno, trimestre, classe, posizione, alunni, commento, voti }: DatiPagella) {
+  return { anno, trimestre, classe, posizione, alunni, commento, voti: voti.map(({ materia, voto, massimo }) => ({ materia, voto, massimo })), totale: totale(voti) };
 }

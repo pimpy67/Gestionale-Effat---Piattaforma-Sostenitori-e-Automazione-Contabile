@@ -1315,3 +1315,47 @@ ion-content > .copertina + .pagina-gestione {
 .copertina ion-button.button-clear::part(native) {
   line-height: 1.35;
 }
+
+/* Pagelle: dati scritti dall'amministratore e tabella del padrino (FR-FOTO-02) */
+.campi-pagella {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0 0.75rem;
+}
+.voti-pagella {
+  list-style: none;
+  padding: 0;
+}
+.voti-pagella li {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 0 0.75rem;
+  align-items: end;
+}
+.tabella-pagelle caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.tabella-pagelle tbody th .nota {
+  display: block;
+  font-weight: 400;
+}
+.tabella-pagelle summary {
+  cursor: pointer;
+}
+@media (max-width: 48rem) {
+  .tabella-pagelle td[data-voce]::before {
+    content: attr(data-voce) ": ";
+    color: var(--effata-testo-secondario);
+  }
+  .voti-pagella li {
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 0.75rem;
+  }
+  .voti-pagella li > :first-child {
+    grid-column: 1 / -1;
+  }
+}

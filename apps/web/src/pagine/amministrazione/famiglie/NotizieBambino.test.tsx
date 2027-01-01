@@ -17,7 +17,7 @@ describe("notizie di un bambino (PRD cap. 13, AC-04)", () => {
   it("mostra le notizie che riceve, chiedendo solo quelle di tipo notizia", async () => {
     vi.mocked(api.GET).mockResolvedValue(
       ok({
-        items: [{ id: "n1", tipo: "notizia", visibilita: "riservata", nascosto: false, ordine: 0, testo: "Grace ha imparato a leggere.", creatoIl: "2026-12-20T10:00:00.000Z" }],
+        items: [{ id: "n1", tipo: "notizia", visibilita: "riservata", nascosto: false, ordine: 0, testo: "Grace ha imparato a leggere.", data: "2026-12-20", pagella: null, creatoIl: "2026-12-20T10:00:00.000Z" }],
         page: 1,
         pageSize: 20,
         totalItems: 1,

@@ -6,6 +6,7 @@ import { oggiInItalia } from "../../famiglie/dominio/uscita";
 import { riconosciTipoScansione, tipoDaPercorso, TipoScansione } from "../../famiglie/dominio/scansione";
 import { type Beneficiario, RepositoryMedia, TipoContenuto } from "../dati/repository-media";
 import type { AzioneContenuto } from "../dati/togli-contenuto";
+import { type DatiPagella, erroreData, errorePagella } from "../dominio/pagella";
 import { DURATA_LINK_MS, firma, verificaFirma } from "../dominio/firma";
 import { type ConsensiFamiglia, livelliVisibili, puoVedere, TUTTI_I_LIVELLI } from "../dominio/visibilita";
 
@@ -81,9 +82,9 @@ export class ServizioMedia {
     return { items: righe.map((r) => conConsenso(r, famiglia.consensi)), page: pagina, pageSize: dimensione, totalItems: totale };
   }
 
-  async caricaFotoFamiglia(famigliaId: string, contenuto: Buffer, visibilita: VisibilitaFoto, autoreId: string) {
+  async caricaFotoFamiglia(famigliaId: string, contenuto: Buffer, visibilita: VisibilitaFoto, autoreId: string, data?: string) {
     const famiglia = await this.trovaFamigliaOFallisci(famigliaId);
-    return this.salvaFile(famiglia, contenuto, "foto", visibilita, autoreId);
+    return this.salvaFile(famiglia, contenuto, "foto", visibilita, autoreId, data);
   }
 
   // L'amministratore nasconde, mostra di nuovo o elimina qualsiasi foto (FR-FOTO-01). Vale subito, anche per i link già dati.
@@ -93,18 +94,29 @@ export class ServizioMedia {
     if (azione === "elimina" && esito.percorso) await this.archivio.elimina(esito.percorso);
   }
 
+  // L'amministratore corregge la data di un contenuto e scrive i dati di una pagella (FR-FOTO-02).
+  async modifica(id: string, cambi: { data?: string; pagella?: DatiPagella | null }, autoreId: string): Promise<void> {
+    const oggi = oggiInItalia(new Date());
+    const errore = (cambi.data !== undefined && erroreData(cambi.data, oggi)) || (cambi.pagella && errorePagella(cambi.pagella, oggi));
+    if (errore) throw new BadRequestException(errore);
+    const esito = await this.repository.modifica(id, cambi, autoreId);
+    if (esito === "non_trovato") throw new NotFoundException("Contenuto non trovato.");
+    if (esito === "non_pagella") throw new BadRequestException("Solo una pagella ha voti e trimestre.");
+  }
+
   // Caricamento di una foto: l'amministratore, o il volontario con il permesso di aggiornare le schede.
   // Come per le scansioni: il tipo si riconosce dal contenuto, non dal nome; qui solo JPG e PNG.
   // Foto (JPG o PNG) o pagella (PDF, JPG o PNG): stessi controlli per il tipo, il permesso e l'archivio.
-  async caricaFile(codice: string, contenuto: Buffer, tipoContenuto: "foto" | "pagella", visibilita: VisibilitaFoto, autoreId: string) {
+  async caricaFile(codice: string, contenuto: Buffer, tipoContenuto: "foto" | "pagella", visibilita: VisibilitaFoto, autoreId: string, data?: string) {
     const bambino = await this.trovaBambinoOFallisci(codice);
     const chi = await this.repository.caricaChi(autoreId, bambino.id);
     const puoCaricare = chi.ruoli.includes("amministratore") || (chi.ruoli.includes("volontario") && chi.aggiornaSchede);
     if (!puoCaricare) throw new ForbiddenException("Non hai il permesso di caricare contenuti.");
-    return this.salvaFile({ chi: { bambino_id: bambino.id }, consensi: bambino.consensi }, contenuto, tipoContenuto, visibilita, autoreId);
+    return this.salvaFile({ chi: { bambino_id: bambino.id }, consensi: bambino.consensi }, contenuto, tipoContenuto, visibilita, autoreId, data);
   }
 
-  private async salvaFile(beneficiario: Beneficiario, contenuto: Buffer, tipoContenuto: "foto" | "pagella", visibilita: VisibilitaFoto, autoreId: string) {
+  private async salvaFile(beneficiario: Beneficiario, contenuto: Buffer, tipoContenuto: "foto" | "pagella", visibilita: VisibilitaFoto, autoreId: string, data?: string) {
+    controllaData(data);
     const tipo = riconosciTipoScansione(contenuto);
     const ammessi = tipoContenuto === "foto" ? tipo?.estensione !== "pdf" : true;
     if (!tipo || !ammessi) {
@@ -113,7 +125,7 @@ export class ServizioMedia {
     const cartella = tipoContenuto === "foto" ? "foto" : "pagelle";
     const percorso = await this.archivio.salva(`${cartella}/${randomUUID()}.${tipo.estensione}`, contenuto);
     try {
-      const riga = await this.repository.creaFile({ tipo: tipoContenuto, beneficiario: beneficiario.chi, visibilita, percorso, autoreId });
+      const riga = await this.repository.creaFile({ tipo: tipoContenuto, beneficiario: beneficiario.chi, visibilita, percorso, autoreId, data });
       await this.repository.registra(autoreId, riga.id, "creazione", `${tipoContenuto} caricata`);
       return conConsenso(riga, beneficiario.consensi);
     } catch (errore) {
@@ -123,12 +135,13 @@ export class ServizioMedia {
   }
 
   // Una notizia della referente, scritta da chi può aggiornare le schede (VOL-02).
-  async scriviNotizia(codice: string, testo: string, autoreId: string) {
+  async scriviNotizia(codice: string, testo: string, autoreId: string, data?: string) {
     const bambino = await this.trovaBambinoOFallisci(codice);
     const chi = await this.repository.caricaChi(autoreId, bambino.id);
     const puoScrivere = chi.ruoli.includes("amministratore") || (chi.ruoli.includes("volontario") && chi.aggiornaSchede);
     if (!puoScrivere) throw new ForbiddenException("Non hai il permesso di aggiornare le schede.");
-    const riga = await this.repository.creaNotizia({ bambinoId: bambino.id, testo, autoreId });
+    controllaData(data);
+    const riga = await this.repository.creaNotizia({ bambinoId: bambino.id, testo, autoreId, data });
     await this.repository.registra(autoreId, riga.id, "creazione", "notizia scritta");
     return conConsenso(riga, bambino.consensi);
   }
@@ -162,6 +175,12 @@ export class ServizioMedia {
     if (!puoVedere(chi, { ...foto.foto, sua }, foto.consensi)) throw new NotFoundException("Contenuto non trovato.");
     return { percorso: foto.percorso, tabella: "contenuto" };
   }
+}
+
+// Senza data vale il giorno del caricamento, che mette il database.
+function controllaData(data: string | undefined): void {
+  const errore = data !== undefined && erroreData(data, oggiInItalia(new Date()));
+  if (errore) throw new BadRequestException(errore);
 }
 
 // Dice se il consenso della famiglia copre il livello del contenuto: senza, l'immagine non si apre (FR-CON-01).

@@ -19,7 +19,7 @@ describe("foto di un bambino (FR-FOTO-01, NFR-08)", () => {
   it("mostra ogni foto con il link firmato che riceve dall'API", async () => {
     vi.mocked(api.GET).mockImplementation(async (percorso: string) => {
       if (percorso === "/api/v1/bambini/{codice}/contenuti") {
-        return ok({ items: [{ id: "c1", tipo: "foto", visibilita: "pubblica", nascosto: false, ordine: 0, creatoIl: scadeTraUnOra }], page: 1, pageSize: 20, totalItems: 1 }) as never;
+        return ok({ items: [{ id: "c1", tipo: "foto", visibilita: "pubblica", nascosto: false, ordine: 0, data: "2026-12-20", pagella: null, creatoIl: scadeTraUnOra }], page: 1, pageSize: 20, totalItems: 1 }) as never;
       }
       return ok({ url: "/api/v1/media/c1/file?chi=x&scadenza=1&firma=abc", scadeAlle: scadeTraUnOra }) as never;
     });
@@ -29,7 +29,7 @@ describe("foto di un bambino (FR-FOTO-01, NFR-08)", () => {
   });
 
   describe("gestione dell'amministratore", () => {
-    const foto = (id: string, altro = {}) => ({ id, tipo: "foto", visibilita: "pubblica", nascosto: false, conConsenso: true, prova: false, testo: null, ordine: 0, creatoIl: scadeTraUnOra, ...altro });
+    const foto = (id: string, altro = {}) => ({ id, tipo: "foto", visibilita: "pubblica", nascosto: false, conConsenso: true, prova: false, testo: null, ordine: 0, data: "2026-12-20", pagella: null, creatoIl: scadeTraUnOra, ...altro });
     const conFoto = (items: object[]) =>
       vi.mocked(api.GET).mockImplementation((async (percorso: string) => ok(percorso.endsWith("/contenuti") ? { items, page: 1, pageSize: 100, totalItems: items.length } : { url: "/link", scadeAlle: scadeTraUnOra })) as never);
     const fatto = { response: new Response(null, { status: 204 }) } as never;

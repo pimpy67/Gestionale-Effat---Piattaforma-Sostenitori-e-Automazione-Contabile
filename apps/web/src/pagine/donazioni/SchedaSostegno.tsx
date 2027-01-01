@@ -9,6 +9,7 @@ import { api } from "../../servizi/api";
 import { dataLeggibile } from "../../servizi/date";
 import { useLettura } from "../../servizi/useLettura";
 import { useLinkFoto } from "../../servizi/useLinkFoto";
+import { TabellaPagelle } from "./TabellaPagelle";
 
 const TIPI = ["foto", "notizia", "pagella"] as const;
 
@@ -39,16 +40,17 @@ function Contenuti({ codice, tipo }: { codice: string; tipo: (typeof TIPI)[numbe
       {errore && <Avviso tipo="errore">{errore}</Avviso>}
       {!dati && !errore && <Caricamento testo={t("comune.caricamento")} />}
       {dati?.items.length === 0 && <p className="nota">{t("sostegni.contenuti.vuoto")}</p>}
-      {dati && dati.items.length > 0 && (
+      {dati && dati.items.length > 0 && tipo === "pagella" && <TabellaPagelle pagelle={dati.items} link={link} />}
+      {dati && dati.items.length > 0 && tipo !== "pagella" && (
         <ul className={tipo === "foto" ? "foto-richiesta" : "righe-carrello"} aria-label={titolo}>
           {dati.items.map((c) => (
             <li key={c.id}>
-              {tipo === "foto" && link[c.id] && <img src={link[c.id]} alt={t("sostegni.contenuti.altFoto", { data: dataLeggibile(c.creatoIl) })} />}
+              {tipo === "foto" && link[c.id] && <img src={link[c.id]} alt={t("sostegni.contenuti.altFoto", { data: dataLeggibile(c.data) })} />}
               {c.testo && <p style={{ whiteSpace: "pre-line" }}>{c.testo}</p>}
-              <span className="nota">{dataLeggibile(c.creatoIl)}</span>{" "}
-              {tipo !== "notizia" && link[c.id] && (
+              <span className="nota">{dataLeggibile(c.data)}</span>{" "}
+              {tipo === "foto" && link[c.id] && (
                 <a href={link[c.id]} target="_blank" rel="noopener noreferrer">
-                  {t(tipo === "foto" ? "sostegni.contenuti.apriFoto" : "sostegni.contenuti.apriPagella")}
+                  {t("sostegni.contenuti.apriFoto")}
                 </a>
               )}
             </li>

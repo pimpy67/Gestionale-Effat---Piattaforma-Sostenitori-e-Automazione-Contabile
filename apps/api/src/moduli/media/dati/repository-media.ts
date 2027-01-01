@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../../comune/database/prisma.service";
+import { registra } from "../../../comune/database/registro-modifiche";
 import { GIORNO } from "../../../comune/orologio/orologio";
 import { comeModulo } from "../../famiglie/dati/repository-famiglie";
 import { consensiEffettivi, moduloCorrente } from "../../famiglie/dominio/consensi";
@@ -7,6 +8,7 @@ import { togliProva } from "../../interventi/dati/repository-interventi";
 import { percorsiPossibili as percorsiFotoCategoria } from "../../catalogo/dominio/vetrina-categoria";
 import { percorsiPossibili } from "../../notizie/dominio/foto-notizia";
 import { ChiGuarda, ConsensiFamiglia, FotoDaVedere, LivelloVisibile } from "../dominio/visibilita";
+import type { DatiPagella } from "../dominio/pagella";
 import { type AzioneContenuto, togliContenuto } from "./togli-contenuto";
 
 // Di chi è un contenuto: di un bambino oppure di una famiglia (cap. 12), con i consensi della famiglia.
@@ -27,6 +29,11 @@ export interface FotoLetta {
   foto: Omit<FotoDaVedere, "sua">;
   consensi: ConsensiFamiglia;
 }
+
+const VOTI = { voti: { orderBy: { ordine: "asc" } } } as const;
+const giorno = (data: Date) => data.toISOString().slice(0, 10);
+// Nel registro basta sapere quale pagella era, non i voti di un minore.
+const riassunto = (p: { anno: number; trimestre: number } | null) => (p ? `${p.anno}, trimestre ${p.trimestre}` : null);
 
 // Accesso ai dati delle foto (cap. 12.4 e 13): solo query e registro, nessuna regola di visibilità.
 @Injectable()
@@ -121,6 +128,29 @@ export class RepositoryMedia {
     });
   }
 
+  // Data e dati della pagella insieme, con il registro. I voti si riscrivono tutti: sono pochi, e così l'ordine è quello scritto.
+  modifica(id: string, { data, pagella }: { data?: string; pagella?: DatiPagella | null }, autoreId: string): Promise<"fatto" | "non_trovato" | "non_pagella"> {
+    return this.prisma.$transaction(async (tx) => {
+      const contenuto = await tx.contenuto.findUnique({ where: { id }, include: { pagella: { include: VOTI } } });
+      if (!contenuto) return "non_trovato";
+      if (pagella !== undefined && contenuto.tipo !== "pagella") return "non_pagella";
+      const prima = giorno(contenuto.data);
+      if (data !== undefined && data !== prima) {
+        await tx.contenuto.update({ where: { id }, data: { data: new Date(data) } });
+        await registra(tx, autoreId, "contenuto", id, "data", prima, data);
+      }
+      if (pagella !== undefined) {
+        await tx.pagella.deleteMany({ where: { contenuto_id: id } });
+        if (pagella) {
+          const { voti, ...campi } = pagella;
+          await tx.pagella.create({ data: { ...campi, contenuto_id: id, voti: { create: voti.map((v, ordine) => ({ ...v, ordine })) } } });
+        }
+        await registra(tx, autoreId, "contenuto", id, "pagella", riassunto(contenuto.pagella), riassunto(pagella));
+      }
+      return "fatto";
+    });
+  }
+
   // Il filtro di visibilità va nel database, così la paginazione conta solo le foto che si vedono.
   async elencaContenuti(beneficiario: Beneficiario["chi"], chiId: string, tipo: TipoContenuto, livelli: LivelloVisibile[], pagina: number, dimensione: number, finoA: Date | null = null, conProve = true) {
     const where = {
@@ -133,7 +163,8 @@ export class RepositoryMedia {
     const [righe, totale] = await Promise.all([
       this.prisma.contenuto.findMany({
         where,
-        orderBy: [{ ordine: "asc" }, { creato_il: "asc" }],
+        include: { pagella: { include: VOTI } },
+        orderBy: [{ data: "asc" }, { ordine: "asc" }, { creato_il: "asc" }], // dal più vecchio al più recente (FR-FOTO-02)
         skip: (pagina - 1) * dimensione,
         take: dimensione,
       }),
@@ -143,7 +174,7 @@ export class RepositoryMedia {
   }
 
   // Una notizia non ha file: il testo della referente va nel campo riservato, e la notizia è sempre riservata al padrino.
-  async creaNotizia(dati: { bambinoId: string; testo: string; autoreId: string }) {
+  async creaNotizia(dati: { bambinoId: string; testo: string; autoreId: string; data?: string }) {
     return this.prisma.contenuto.create({
       data: {
         bambino_id: dati.bambinoId,
@@ -151,12 +182,14 @@ export class RepositoryMedia {
         visibilita: "riservata",
         testo_referente: dati.testo,
         autore_id: dati.autoreId,
+        ...(dati.data && { data: new Date(dati.data) }),
       },
+      include: { pagella: { include: VOTI } },
     });
   }
 
   // Foto o pagella: un file sul volume, con il suo livello di visibilità.
-  async creaFile(dati: { tipo: "foto" | "pagella"; beneficiario: Beneficiario["chi"]; visibilita: "pubblica" | "riservata"; percorso: string; autoreId: string }) {
+  async creaFile(dati: { tipo: "foto" | "pagella"; beneficiario: Beneficiario["chi"]; visibilita: "pubblica" | "riservata"; percorso: string; autoreId: string; data?: string }) {
     return this.prisma.contenuto.create({
       data: {
         ...dati.beneficiario,
@@ -164,7 +197,9 @@ export class RepositoryMedia {
         visibilita: dati.visibilita,
         percorso_file: dati.percorso,
         autore_id: dati.autoreId,
+        ...(dati.data && { data: new Date(dati.data) }),
       },
+      include: { pagella: { include: VOTI } },
     });
   }
 

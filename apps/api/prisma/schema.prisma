@@ -490,6 +490,7 @@ model Contenuto {
   percorso_file   String?
   ordine          Int                 @default(0)
   nascosto        Boolean             @default(false)
+  data            DateTime            @default(dbgenerated("((now() AT TIME ZONE 'Europe/Rome'::text))::date")) @db.Date // a quando si riferisce (FR-FOTO-02)
   creato_il       DateTime            @default(now()) @db.Timestamptz(6)
   aggiornato_il   DateTime            @updatedAt @db.Timestamptz(6)
 
@@ -499,10 +500,46 @@ model Contenuto {
   invio_bot  InvioBot?      @relation(fields: [invio_bot_id], references: [id])
   autore     Utente         @relation(fields: [autore_id], references: [id])
   in_vetrina FotoRichiesta[]
+  pagella    Pagella?
 
   @@index([bambino_id])
   @@index([famiglia_id])
   @@map("contenuto")
+}
+
+// I dati letti da una pagella (FR-FOTO-02). Il totale è la somma dei voti: non si salva.
+model Pagella {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  contenuto_id  String   @unique @db.Uuid
+  anno          Int
+  trimestre     Int
+  classe        String?
+  posizione     Int?
+  alunni        Int?
+  commento      String?
+  creato_il     DateTime @default(now()) @db.Timestamptz(6)
+  aggiornato_il DateTime @updatedAt @db.Timestamptz(6)
+
+  contenuto Contenuto     @relation(fields: [contenuto_id], references: [id], onDelete: Cascade)
+  voti      VotoPagella[]
+
+  @@map("pagella")
+}
+
+model VotoPagella {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  pagella_id    String   @db.Uuid
+  materia       String
+  voto          Int
+  massimo       Int
+  ordine        Int
+  creato_il     DateTime @default(now()) @db.Timestamptz(6)
+  aggiornato_il DateTime @updatedAt @db.Timestamptz(6)
+
+  pagella Pagella @relation(fields: [pagella_id], references: [id], onDelete: Cascade)
+
+  @@unique([pagella_id, ordine])
+  @@map("voto_pagella")
 }
 
 // Al massimo un'adozione attiva per bambino: indice unico parziale in SQL (FR-ADO-01).

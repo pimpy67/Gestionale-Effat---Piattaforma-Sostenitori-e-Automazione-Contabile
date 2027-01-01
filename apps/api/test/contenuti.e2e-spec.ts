@@ -397,6 +397,103 @@ describe("contenuti: foto di un bambino, caricamento ed elenco (FR-FOTO-01)", ()
     });
   });
 
+  describe("data vera dei contenuti e dati della pagella (FR-FOTO-02)", () => {
+    const chiama = (metodo: "get" | "post" | "patch" | "delete", rotta: string, chi = "admin") => request(http)[metodo](`/api/v1${rotta}`).set("Authorization", bearers.get(chi)!);
+    const elenco = async (tipo: string, chi = "admin") => (await chiama("get", `/bambini/${codice}/contenuti?tipo=${tipo}&pageSize=100`, chi).expect(200)).body.items as { id: string; data: string; creatoIl: string; pagella: unknown }[];
+    const caricaPagella = async (data?: string) => {
+      const invio = chiama("post", `/bambini/${codice}/pagelle`, "volontario-abilitato");
+      if (data) void invio.field("data", data);
+      return (await invio.attach("file", PDF, { filename: "pagella.pdf", contentType: "application/pdf" }).expect(201)).body as { id: string; data: string; pagella: unknown };
+    };
+    const DATI = {
+      anno: 2025,
+      trimestre: 1,
+      classe: " Middle ",
+      posizione: 4,
+      alunni: 37,
+      commento: "Good start",
+      voti: [
+        { materia: "Matematica", voto: 65, massimo: 100 },
+        { materia: "Lettura", voto: 40, massimo: 50 },
+      ],
+    };
+
+    it("senza data vale il giorno del caricamento; con la data l'elenco va dal più vecchio al più recente", async () => {
+      const oggi = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(new Date());
+      expect((await elenco("pagella")).map((c) => c.data)).toEqual([oggi]);
+      const recente = await caricaPagella("2025-08-15");
+      const vecchia = await caricaPagella("2025-04-25");
+      expect(vecchia).toMatchObject({ data: "2025-04-25", pagella: null });
+      expect((await elenco("pagella", "padrino")).map((c) => c.id)).toEqual([vecchia.id, recente.id, id.pagella]);
+      id.vecchia = vecchia.id;
+      const notizia = await chiama("post", `/bambini/${codice}/notizie`).send({ testo: "Una notizia di prima.", data: "2024-12-25" }).expect(201);
+      expect((await elenco("notizia", "padrino"))[0]!.id).toBe(notizia.body.id);
+      const foto = await chiama("post", `/bambini/${codice}/contenuti`).field("visibilita", "riservata").field("data", "2024-12-25").attach("file", JPG, { filename: "f.jpg", contentType: "image/jpeg" }).expect(201);
+      expect((await elenco("foto", "padrino"))[0]!.id).toBe(foto.body.id);
+      await chiama("delete", `/media/${foto.body.id}`).expect(204);
+    });
+
+    it("una data futura, che non esiste o scritta male è rifiutata, anche al caricamento", async () => {
+      for (const data of ["2999-01-01", "2025-02-30", "25/04/2025", "", null]) {
+        await chiama("patch", `/media/${id.vecchia}`).send({ data }).expect(400);
+        if (data !== null) await chiama("post", `/bambini/${codice}/notizie`).send({ testo: "Ciao", data }).expect(400);
+      }
+      await chiama("post", `/bambini/${codice}/pagelle`).field("data", "2999-01-01").attach("file", PDF, { filename: "p.pdf", contentType: "application/pdf" }).expect(400);
+      await chiama("patch", `/media/${id.vecchia}`).send({}).expect(400);
+    });
+
+    it("l'amministratore corregge la data: l'ordine cambia e resta nel registro", async () => {
+      await chiama("patch", `/media/${id.pagella}`).send({ data: "2025-01-10" }).expect(204);
+      expect((await elenco("pagella"))[0]!.id).toBe(id.pagella);
+      const righe = await prisma.registroModifiche.findMany({ where: { record_id: id.pagella!, campo: "data" } });
+      expect(righe).toEqual([expect.objectContaining({ valore_nuovo: "2025-01-10", utente_id: id.admin })]);
+      await chiama("patch", "/media/00000000-0000-7000-8000-000000000000").send({ data: "2025-01-10" }).expect(404);
+    });
+
+    it("i dati della pagella li scrive l'amministratore e li vede il padrino, con il totale calcolato", async () => {
+      await chiama("patch", `/media/${id.vecchia}`).send({ pagella: DATI }).expect(204);
+      const mia = (await elenco("pagella", "padrino")).find((c) => c.id === id.vecchia)!;
+      expect(mia.pagella).toEqual({ ...DATI, classe: "Middle", totale: { punti: 105, massimo: 150 } });
+      await chiama("patch", `/media/${id.vecchia}`).send({ pagella: { anno: 2025, trimestre: 2, voti: [] } }).expect(204); // riscrive tutto
+      expect((await elenco("pagella")).find((c) => c.id === id.vecchia)!.pagella).toEqual({ anno: 2025, trimestre: 2, classe: null, posizione: null, alunni: null, commento: null, voti: [], totale: null });
+      const registro = await prisma.registroModifiche.findMany({ where: { record_id: id.vecchia!, campo: "pagella" }, orderBy: { creato_il: "asc" } });
+      expect(registro.map((r) => r.valore_nuovo)).toEqual(["2025, trimestre 1", "2025, trimestre 2"]); // mai i voti
+    });
+
+    it("dati sbagliati, contenuti che non sono pagelle e ruoli diversi sono rifiutati", async () => {
+      const voto = (v: object) => ({ ...DATI, voti: [v] });
+      for (const pagella of [
+        { ...DATI, trimestre: 4 },
+        { ...DATI, anno: 2099 },
+        { ...DATI, posizione: 38 },
+        { ...DATI, voti: undefined },
+        voto({ materia: "Lettura", voto: 51, massimo: 50 }),
+        voto({ materia: " ", voto: 5, massimo: 50 }),
+        voto({ materia: "Lettura", voto: 5.5, massimo: 50 }),
+      ])
+        await chiama("patch", `/media/${id.vecchia}`).send({ pagella }).expect(400);
+      await chiama("patch", `/media/${id.notizia}`).send({ pagella: DATI }).expect(400);
+      for (const chi of ["volontario-abilitato", "padrino", "ospite"]) {
+        await chiama("patch", `/media/${id.vecchia}`, chi).send({ data: "2025-01-10" }).expect(403);
+        await chiama("patch", `/media/${id.vecchia}`, chi).send({ pagella: DATI }).expect(403);
+      }
+    });
+
+    it("una data vecchia non mostra all'ex padrino ciò che è arrivato dopo la chiusura (FR-ADO-03)", async () => {
+      const adozione = await prisma.adozione.findFirstOrThrow({ where: { bambino_id: id.bambino! } });
+      await prisma.adozione.update({ where: { id: adozione.id }, data: { stato: "chiusa", motivo_chiusura: "Prova", inizio: new Date("2025-01-01"), fine: new Date("2025-12-31") } });
+      expect(await elenco("pagella", "padrino")).toEqual([]);
+      await prisma.adozione.update({ where: { id: adozione.id }, data: { stato: "attiva", motivo_chiusura: null, inizio: adozione.inizio, fine: null } });
+      expect(await elenco("pagella", "padrino")).toHaveLength(3);
+    });
+
+    it("eliminata la pagella, spariscono anche i suoi dati", async () => {
+      await chiama("patch", `/media/${id.vecchia}`).send({ pagella: DATI }).expect(204);
+      await chiama("delete", `/media/${id.vecchia}`).expect(204);
+      expect(await prisma.pagella.count({ where: { contenuto_id: id.vecchia! } })).toBe(0);
+    });
+  });
+
   describe("schede dei bambini per i volontari (VOL-02)", () => {
     const chiama = (metodo: "get" | "patch", rotta: string, chi: string) => request(http)[metodo](`/api/v1/bambini${rotta}`).set("Authorization", bearers.get(chi)!);
 

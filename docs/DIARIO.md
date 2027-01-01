@@ -1946,3 +1946,11 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - L'amministratore lo crea, lo copia e lo spegne dalle impostazioni. Scade dopo 7 giorni e ne vale uno alla volta. Limite accettato: un link inoltrato apre anche a chi lo riceve.
 - Nuova tabella `link_vetrina`; l'email dell'ospite è facoltativa solo per chi entra così.
 - Prove: API 1.272 unitarie e 239 end-to-end su 240, web 218, percorso intero in un browser con dati finti, axe senza segnalazioni. L'ultima (notizie) fallisce solo sul PC, per una notizia dei dati di prova: su un database vuoto passa. Con il sì di Andrea esce la versione 0.7.0, sempre a porta chiusa.
+
+**PRD v3.18: data vera dei contenuti e dati delle pagelle (FR-FOTO-02)**
+- Andrea ha chiesto di dividere foto e pagelle per cronologia e di recuperare i dati delle pagelle. Prima tutto portava la data del caricamento.
+- Foto, notizie e pagelle hanno la data a cui si riferiscono e si vedono dalla più vecchia alla più recente. Chi carica la può indicare, l'amministratore la corregge; una data futura è rifiutata.
+- Ogni pagella può avere anno, trimestre, classe, voti, posizione e commento della scuola, scritti solo dall'amministratore. Il padrino li vede in una tabella; il totale si calcola dai voti. Nel registro delle modifiche non finiscono mai i voti.
+- L'ex padrino continua a vedere solo ciò che è stato caricato prima della chiusura: conta il giorno del caricamento, non la data scritta.
+- Nuove tabelle `pagella` e `voto_pagella`; i contenuti già presenti prendono come data il giorno del caricamento.
+- Prove: API 1.275 unitarie e 247 end-to-end su database vuoti, web 221, axe su computer e telefono senza segnalazioni. Con il sì di Andrea esce la versione 0.8.0, sempre a porta chiusa.

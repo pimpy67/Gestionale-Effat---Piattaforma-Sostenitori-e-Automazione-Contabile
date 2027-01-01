@@ -90,9 +90,12 @@ describe("donazioni e area del sostenitore", () => {
       "/api/v1/donazioni": pagina([{ ...registrata, conQuietanza: true, sostenitore: "Anna Rossi", email: "anna@esempio.invalid" }]),
       "/api/v1/segnalazioni": pagina([{ id: "s1", tipo: "errore_segnalato", descrizione: "Importo sbagliato", creataIl: "2027-01-10T10:00:00.000Z", persona: "Anna Rossi", email: "anna@esempio.invalid" }]),
       "/api/v1/adozioni": pagina([adozione]),
-      "/api/v1/bambini/{codice}/contenuti?foto": pagina([{ id: "f1", tipo: "foto", testo: null, creatoIl: "2027-01-10T10:00:00.000Z" }]),
-      "/api/v1/bambini/{codice}/contenuti?notizia": pagina([{ id: "n1", tipo: "notizia", testo: "Grace ha imparato a leggere.", creatoIl: "2027-01-10T10:00:00.000Z" }]),
-      "/api/v1/bambini/{codice}/contenuti?pagella": pagina([]),
+      "/api/v1/bambini/{codice}/contenuti?foto": pagina([{ id: "f1", tipo: "foto", testo: null, data: "2025-06-06", pagella: null, creatoIl: "2027-01-10T10:00:00.000Z" }]),
+      "/api/v1/bambini/{codice}/contenuti?notizia": pagina([{ id: "n1", tipo: "notizia", testo: "Grace ha imparato a leggere.", data: "2024-12-25", pagella: null, creatoIl: "2027-01-10T10:00:00.000Z" }]),
+      "/api/v1/bambini/{codice}/contenuti?pagella": pagina([
+        { id: "p1", tipo: "pagella", testo: null, data: "2025-04-25", creatoIl: "2027-01-10T10:00:00.000Z", pagella: { anno: 2025, trimestre: 1, classe: "Middle", posizione: 4, alunni: 37, commento: "Good start", voti: [{ materia: "Matematica", voto: 65, massimo: 100 }], totale: { punti: 65, massimo: 100 } } },
+        { id: "p2", tipo: "pagella", testo: null, data: "2025-08-15", creatoIl: "2027-01-10T10:00:00.000Z", pagella: null },
+      ]),
     };
     vi.mocked(api.POST).mockResolvedValue(ok(impegno));
     vi.mocked(api.PATCH).mockResolvedValue(ok(risposte["/api/v1/me/dati-fiscali"]));
@@ -290,6 +293,16 @@ describe("donazioni e area del sostenitore", () => {
     expect(await screen.findByText("Grace ha imparato a leggere.")).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: "Apri e scarica la foto" })).toHaveAttribute("href", "https://file.invalid/f1");
     expect(screen.getByText(/ritraggono un minore/)).toBeInTheDocument();
+    expect(screen.getByText("6 giugno 2025")).toBeInTheDocument(); // la data vera, non quella del caricamento
+    expect(screen.getByText("25 dicembre 2024")).toBeInTheDocument();
+  });
+
+  it("le pagelle in una tabella, con totale, posizione e voti; senza dati resta la data (SOS-07 AC-11)", async () => {
+    mostra("/sostegni/BAM-0123");
+    const righe = within(await screen.findByRole("table", { name: /dalla più vecchia/ })).getAllByRole("row");
+    expect(righe[1]).toHaveTextContent(/1° trimestre 2025.*25 aprile 2025.*Middle.*65 su 100.*4 su 37.*Matematica: 65 su 100.*Good start/);
+    expect(righe[2]).toHaveTextContent(/15 agosto 2025/);
+    await waitFor(() => expect(within(righe[2]!).getByRole("link", { name: "Apri la pagella" })).toHaveAttribute("href", "https://file.invalid/p2"));
   });
 
   it("amministratore: annulla solo con un motivo e chiude le segnalazioni", async () => {

@@ -74,6 +74,13 @@ async function main() {
     const linkScaduto = "link-di-prova-scaduto";
     await db.tokenMonouso.create({ data: { utente_id: laura.id, scopo: "conferma_email", hash_token: impronta(linkScaduto), scade_il: new Date(oggi.getTime() - 1000) } });
 
+    // Una pagella con i dati e una senza: la tabella di chi sostiene Grace (FR-FOTO-02).
+    const voti = [["Matematica", 65, 100], ["Lettura", 40, 50]].map(([materia, voto, massimo], ordine) => ({ materia, voto, massimo, ordine }));
+    const dati = { anno: 2026, trimestre: 1, classe: "Middle", posizione: 4, alunni: 37, commento: "Good start", voti: { create: voti } };
+    for (const [data, pagella] of [["2026-04-25", { create: dati }], ["2026-08-14", undefined]]) {
+      await db.contenuto.create({ data: { bambino_id: adozione.bambino_id, autore_id: anna.id, tipo: "pagella", percorso_file: `pagelle/di-prova-${data}.pdf`, data: new Date(data), pagella } });
+    }
+
     await db.carrello.create({ data: { utente_id: marco.id, richiesta_id: aperta.id, importo_centesimi: 18000 } });
 
     const rinnovo = async (u) => (await app.get(ServizioSessioni).apriPerUtente(await app.get(RepositoryUtenti).trovaPerId(u.id))).tokenRinnovo;

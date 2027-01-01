@@ -666,7 +666,8 @@
       "testo": "Scrivi una notizia per il padrino",
       "avviso": "Non scrivere informazioni sanitarie: vanno nel campo riservato.",
       "salva": "Salva la notizia",
-      "salvata": "Notizia salvata."
+      "salvata": "Notizia salvata.",
+      "nome": "Notizia {{numero}}"
     },
     "salute": {
       "titolo": "Informazioni sulla salute",
@@ -688,7 +689,35 @@
       "apri": "Apri la pagella",
       "file": "Pagella (PDF, JPG o PNG, fino a 10 MB)",
       "carica": "Carica la pagella",
-      "caricata": "Pagella caricata."
+      "caricata": "Pagella caricata.",
+      "nome": "Pagella {{numero}}",
+      "dati": {
+        "titolo": "Dati della pagella",
+        "scrivi": "Scrivi i dati",
+        "correggi": "Correggi i dati",
+        "apriDi": "Dati della pagella {{numero}}",
+        "anno": "Anno",
+        "trimestre": "Trimestre",
+        "classe": "Classe",
+        "posizione": "Posizione in classe",
+        "alunni": "Numero di alunni",
+        "materia": "Materia {{numero}}",
+        "voto": "Voto {{numero}}",
+        "massimo": "Massimo {{numero}}",
+        "aggiungi": "Aggiungi una materia",
+        "togli": "Togli",
+        "togliDi": "Togli la materia {{numero}}",
+        "commento": "Commento della scuola",
+        "nota": "Li vede chi sostiene il bambino. Il totale si calcola dai voti; le materie senza voto non si salvano. Niente informazioni sulla salute.",
+        "salva": "Salva i dati"
+      }
+    },
+    "data": {
+      "campo": "Data (se è di un altro giorno)",
+      "correggi": "Correggi la data",
+      "correggiDi": "Correggi la data: {{di}}",
+      "di": "Data: {{di}}",
+      "salva": "Salva la data"
     }
   },
   "dona": {
@@ -856,6 +885,19 @@
       "altFoto": "Foto del {{data}}",
       "apriFoto": "Apri e scarica la foto",
       "apriPagella": "Apri la pagella"
+    },
+    "pagelle": {
+      "titolo": "Pagelle, dalla più vecchia alla più recente",
+      "periodo": "Trimestre",
+      "classe": "Classe",
+      "totale": "Totale",
+      "posizione": "Posizione",
+      "dettagli": "Voti e pagella",
+      "trimestre": "{{numero}}° trimestre {{anno}}",
+      "su": "{{valore}} su {{massimo}}",
+      "voti": "Vedi i voti",
+      "voto": "{{materia}}: {{voto}} su {{massimo}}",
+      "commento": "La scuola scrive: «{{testo}}»"
     }
   },
   "gestioneDonazioni": {

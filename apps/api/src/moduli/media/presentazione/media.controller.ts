@@ -1,10 +1,10 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Query, Res, StreamableFile } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Query, Res, StreamableFile } from "@nestjs/common";
 import { ApiBearerAuth, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiProduces, ApiTags } from "@nestjs/swagger";
 import type { Response } from "express";
 import { IdentitaCorrente, Pubblica, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { ServizioMedia } from "../applicazione/servizio-media";
-import { FileMediaDto, LinkMediaRisposta, NascondiContenutoDto } from "./dto";
+import { FileMediaDto, LinkMediaRisposta, ModificaContenutoDto, type PagellaDto } from "./dto";
 
 // Le foto dei minori non sono mai pubbliche: si vedono solo con un link firmato (NFR-08).
 @ApiTags("media")
@@ -24,11 +24,14 @@ export class MediaController {
   @Ruoli("amministratore")
   @HttpCode(204)
   @ApiBearerAuth()
-  @ApiOperation({ summary: "Nasconde una foto, o la mostra di nuovo (FR-FOTO-01)." })
+  @ApiOperation({ summary: "Nasconde o mostra un contenuto, ne corregge la data o scrive i dati della pagella (FR-FOTO-01, FR-FOTO-02)." })
   @ApiNoContentResponse()
   @ApiNotFoundResponse()
-  nascondi(@Param("id", ParseUUIDPipe) id: string, @Body() { nascosto }: NascondiContenutoDto, @IdentitaCorrente() identita: Identita): Promise<void> {
-    return this.servizio.togli(id, { nascosto }, identita.id);
+  async modifica(@Param("id", ParseUUIDPipe) id: string, @Body() { nascosto, data, pagella }: ModificaContenutoDto, @IdentitaCorrente() identita: Identita): Promise<void> {
+    const cambiaDati = data !== undefined || pagella !== undefined;
+    if (nascosto === undefined && !cambiaDati) throw new BadRequestException("Indica che cosa cambiare.");
+    if (cambiaDati) await this.servizio.modifica(id, { data, pagella: pagella && completa(pagella) }, identita.id);
+    if (nascosto !== undefined) await this.servizio.togli(id, { nascosto }, identita.id);
   }
 
   @Delete(":id")
@@ -57,3 +60,15 @@ export class MediaController {
     return new StreamableFile(contenuto, { type: tipo.mime, disposition: "inline" });
   }
 }
+
+const pulito = (testo: string | null | undefined) => testo?.trim() || null;
+
+const completa = (p: PagellaDto) => ({
+  anno: p.anno,
+  trimestre: p.trimestre,
+  classe: pulito(p.classe),
+  posizione: p.posizione ?? null,
+  alunni: p.alunni ?? null,
+  commento: pulito(p.commento),
+  voti: p.voti.map(({ materia, voto, massimo }) => ({ materia: materia.trim(), voto, massimo })),
+});

@@ -5,6 +5,7 @@ import { Avviso } from "../../../componenti/Avviso";
 import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
 import { useLinkFoto } from "../../../servizi/useLinkFoto";
+import { CampoData, DataCorreggibile } from "./DataContenuto";
 
 type Visibilita = "pubblica" | "riservata";
 type Foto = Schemi["ContenutoRisposta"];
@@ -43,6 +44,7 @@ function FotoScheda({ bambino, famiglia, gestisci }: { bambino?: string; famigli
   const foto = gestisci ? contenuti : contenuti.filter((c) => link[c.id]);
   const [visibilita, setVisibilita] = useState<Visibilita>("riservata");
   const [file, setFile] = useState<File | null>(null);
+  const [data, setData] = useState("");
   const [inviate, setInviate] = useState(0); // dopo ogni invio il campo riparte vuoto, senza il nome del file di prima
   const [daEliminare, setDaEliminare] = useState<string | null>(null);
   const [messaggio, setMessaggio] = useState<string | null>(null);
@@ -70,10 +72,11 @@ function FotoScheda({ bambino, famiglia, gestisci }: { bambino?: string; famigli
     const corpo = new FormData();
     corpo.append("file", file);
     corpo.append("visibilita", visibilita);
+    if (data) corpo.append("data", data);
     const esito = await caricamento.invia(() => invia(bambino === undefined ? { famiglia: famiglia! } : { bambino }, corpo));
     if (esito.ok) {
       setFile(null);
-      setInviate((n) => n + 1);
+      setInviate((n) => n + 1); // la data resta: le foto di un gruppo sono quasi sempre dello stesso giorno
       setVisibilita("riservata"); // ogni foto pubblica va scelta: la scelta non vale per la foto dopo
       setMessaggio(t("famiglie.foto.caricata"));
       await carica();
@@ -116,6 +119,7 @@ function FotoScheda({ bambino, famiglia, gestisci }: { bambino?: string; famigli
                 {gestisci && (
                   <>
                     <p className="nota">{[nome, t(`famiglie.foto.livelli.${f.visibilita}`), f.prova && t("famiglie.foto.prova"), f.nascosto && t("famiglie.foto.nascosta")].filter(Boolean).join(" · ")}</p>
+                    <DataCorreggibile contenuto={f} di={nome} fatto={carica} />
                     {daEliminare === f.id ? (
                       <div>
                         <p>{t(f.prova ? "famiglie.foto.eliminaProva" : "famiglie.foto.eliminaSpiega")}</p>
@@ -150,6 +154,7 @@ function FotoScheda({ bambino, famiglia, gestisci }: { bambino?: string; famigli
             <option value="pubblica">{t("famiglie.foto.pubblica")}</option>
           </select>
         </div>
+        <CampoData valore={data} cambia={setData} />
         <IonButton size="small" onClick={() => void caricaFoto()} disabled={!file || caricamento.inCorso}>
           {t("famiglie.foto.carica")}
         </IonButton>

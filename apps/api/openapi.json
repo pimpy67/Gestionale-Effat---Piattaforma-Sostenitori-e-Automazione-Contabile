@@ -1929,7 +1929,7 @@
         ]
       },
       "patch": {
-        "operationId": "MediaController_nascondi",
+        "operationId": "MediaController_modifica",
         "parameters": [
           {
             "name": "id",
@@ -1945,7 +1945,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NascondiContenutoDto"
+                "$ref": "#/components/schemas/ModificaContenutoDto"
               }
             }
           }
@@ -1963,7 +1963,7 @@
             "bearer": []
           }
         ],
-        "summary": "Nasconde una foto, o la mostra di nuovo (FR-FOTO-01).",
+        "summary": "Nasconde o mostra un contenuto, ne corregge la data o scrive i dati della pagella (FR-FOTO-01, FR-FOTO-02).",
         "tags": [
           "media"
         ]
@@ -2174,6 +2174,11 @@
                       "pubblica",
                       "riservata"
                     ]
+                  },
+                  "data": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "A quando si riferisce; senza, il giorno del caricamento (FR-FOTO-02)"
                   }
                 }
               }
@@ -2276,6 +2281,11 @@
                     "type": "string",
                     "format": "binary",
                     "description": "Pagella: PDF, JPG o PNG, fino a 10 MB"
+                  },
+                  "data": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "A quando si riferisce; senza, il giorno del caricamento (FR-FOTO-02)"
                   }
                 }
               }
@@ -2404,6 +2414,11 @@
                       "pubblica",
                       "riservata"
                     ]
+                  },
+                  "data": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "A quando si riferisce; senza, il giorno del caricamento (FR-FOTO-02)"
                   }
                 }
               }
@@ -8938,16 +8953,171 @@
           "scadeAlle"
         ]
       },
-      "NascondiContenutoDto": {
+      "VotoPagellaDto": {
         "type": "object",
         "properties": {
-          "nascosto": {
-            "type": "boolean",
-            "description": "true nasconde il contenuto a tutti tranne che all'amministratore, false lo mostra di nuovo."
+          "materia": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "voto": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "massimo": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1000
           }
         },
         "required": [
-          "nascosto"
+          "materia",
+          "voto",
+          "massimo"
+        ]
+      },
+      "PagellaDto": {
+        "type": "object",
+        "properties": {
+          "anno": {
+            "type": "number",
+            "minimum": 2000
+          },
+          "trimestre": {
+            "type": "number",
+            "enum": [
+              1,
+              2,
+              3
+            ]
+          },
+          "classe": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 40
+          },
+          "posizione": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1
+          },
+          "alunni": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1
+          },
+          "commento": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "description": "Il commento della scuola, mai informazioni sulla salute."
+          },
+          "voti": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VotoPagellaDto"
+            }
+          }
+        },
+        "required": [
+          "anno",
+          "trimestre",
+          "voti"
+        ]
+      },
+      "ModificaContenutoDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-08-06",
+            "description": "A quando si riferisce (FR-FOTO-02). Senza, vale il giorno del caricamento."
+          },
+          "nascosto": {
+            "type": "boolean",
+            "description": "true nasconde il contenuto a tutti tranne che all'amministratore, false lo mostra di nuovo."
+          },
+          "pagella": {
+            "nullable": true,
+            "description": "I dati della pagella; null li toglie.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PagellaDto"
+              }
+            ]
+          }
+        }
+      },
+      "TotalePagella": {
+        "type": "object",
+        "properties": {
+          "punti": {
+            "type": "number"
+          },
+          "massimo": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "punti",
+          "massimo"
+        ]
+      },
+      "PagellaRisposta": {
+        "type": "object",
+        "properties": {
+          "anno": {
+            "type": "number"
+          },
+          "trimestre": {
+            "type": "number"
+          },
+          "classe": {
+            "type": "string",
+            "nullable": true
+          },
+          "posizione": {
+            "type": "number",
+            "nullable": true
+          },
+          "alunni": {
+            "type": "number",
+            "nullable": true
+          },
+          "commento": {
+            "type": "string",
+            "nullable": true
+          },
+          "voti": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VotoPagellaDto"
+            }
+          },
+          "totale": {
+            "nullable": true,
+            "description": "La somma dei voti; vuoto se non ce ne sono.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TotalePagella"
+              }
+            ]
+          }
+        },
+        "required": [
+          "anno",
+          "trimestre",
+          "classe",
+          "posizione",
+          "alunni",
+          "commento",
+          "voti",
+          "totale"
         ]
       },
       "ContenutoRisposta": {
@@ -8991,6 +9161,21 @@
           "ordine": {
             "type": "number"
           },
+          "data": {
+            "type": "string",
+            "format": "date",
+            "description": "A quando si riferisce: gli elenchi seguono questa data (FR-FOTO-02)."
+          },
+          "pagella": {
+            "nullable": true,
+            "description": "I dati della pagella, se qualcuno li ha scritti.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PagellaRisposta"
+              }
+            ]
+          },
           "creatoIl": {
             "type": "string",
             "format": "date-time"
@@ -9005,6 +9190,8 @@
           "prova",
           "testo",
           "ordine",
+          "data",
+          "pagella",
           "creatoIl"
         ]
       },
@@ -9037,6 +9224,12 @@
       "ScriviNotiziaDto": {
         "type": "object",
         "properties": {
+          "data": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-08-06",
+            "description": "A quando si riferisce (FR-FOTO-02). Senza, vale il giorno del caricamento."
+          },
           "testo": {
             "type": "string",
             "maxLength": 2000,

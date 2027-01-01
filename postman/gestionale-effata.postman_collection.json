@@ -11736,7 +11736,7 @@
               }
             },
             {
-              "name": "PATCH /media/{id} · Nasconde una foto, o la mostra di nuovo (FR-FOTO-01).",
+              "name": "PATCH /media/{id} · Nasconde o mostra un contenuto, ne corregge la data o scrive i dati della pagella (FR-FOTO-01, FR-FOTO-02).",
               "request": {
                 "method": "PATCH",
                 "header": [
@@ -11747,7 +11747,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"nascosto\": true\n}",
+                  "raw": "{\n  \"data\": \"2026-08-06\",\n  \"nascosto\": true,\n  \"pagella\": {\n    \"anno\": 2000,\n    \"trimestre\": 1,\n    \"classe\": \"testo\",\n    \"posizione\": 1,\n    \"alunni\": 1,\n    \"commento\": \"testo\",\n    \"voti\": [\n      {\n        \"materia\": \"testo\",\n        \"voto\": 0,\n        \"massimo\": 1\n      }\n    ]\n  }\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -11959,6 +11959,11 @@
                       "key": "visibilita",
                       "type": "text",
                       "value": "pubblica"
+                    },
+                    {
+                      "key": "data",
+                      "type": "text",
+                      "value": "testo"
                     }
                   ]
                 },
@@ -12006,7 +12011,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"testo\": \"testo\"\n}",
+                  "raw": "{\n  \"data\": \"2026-08-06\",\n  \"testo\": \"testo\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -12057,6 +12062,11 @@
                       "key": "file",
                       "type": "file",
                       "src": []
+                    },
+                    {
+                      "key": "data",
+                      "type": "text",
+                      "value": "testo"
                     }
                   ]
                 },
@@ -12164,6 +12174,11 @@
                       "key": "visibilita",
                       "type": "text",
                       "value": "pubblica"
+                    },
+                    {
+                      "key": "data",
+                      "type": "text",
+                      "value": "testo"
                     }
                   ]
                 },

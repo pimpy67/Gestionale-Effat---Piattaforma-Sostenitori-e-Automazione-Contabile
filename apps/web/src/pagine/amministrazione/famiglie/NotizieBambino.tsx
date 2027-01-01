@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Avviso } from "../../../componenti/Avviso";
 import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
+import { CampoData, DataCorreggibile } from "./DataContenuto";
 
 type Notizia = Schemi["ContenutoRisposta"];
 
@@ -16,6 +17,7 @@ export function NotizieBambino({ codice, soloScrittura = false }: { codice: stri
   const scrittura = useInvio();
   const [notizie, setNotizie] = useState<Notizia[]>([]);
   const [testo, setTesto] = useState("");
+  const [data, setData] = useState("");
   const [messaggio, setMessaggio] = useState<string | null>(null);
   const idTesto = useId();
   const { invia: leggi } = lettura;
@@ -37,10 +39,11 @@ export function NotizieBambino({ codice, soloScrittura = false }: { codice: stri
     if (!pulito) return;
     setMessaggio(null);
     const esito = await scrittura.invia(() =>
-      api.POST("/api/v1/bambini/{codice}/notizie", { params: { path: { codice } }, body: { testo: pulito } }),
+      api.POST("/api/v1/bambini/{codice}/notizie", { params: { path: { codice } }, body: { testo: pulito, ...(data && { data }) } }),
     );
     if (esito.ok) {
       setTesto("");
+      setData("");
       setMessaggio(t("famiglie.notizie.salvata"));
       await carica();
     }
@@ -57,10 +60,10 @@ export function NotizieBambino({ codice, soloScrittura = false }: { codice: stri
         <p>{t("famiglie.notizie.nessuna")}</p>
       ) : (
         <ul className="notizie-bambino">
-          {notizie.map((n) => (
+          {notizie.map((n, i) => (
             <li key={n.id}>
               <p>{n.testo}</p>
-              <small>{new Date(n.creatoIl).toLocaleDateString("it-IT", { dateStyle: "long" })}</small>
+              <DataCorreggibile contenuto={n} di={t("famiglie.notizie.nome", { numero: i + 1 })} fatto={carica} />
             </li>
           ))}
         </ul>
@@ -71,6 +74,7 @@ export function NotizieBambino({ codice, soloScrittura = false }: { codice: stri
         <textarea id={idTesto} rows={4} maxLength={2000} value={testo} onChange={(e) => setTesto(e.target.value)} />
       </div>
       <p className="nota">{t("famiglie.notizie.avviso")}</p>
+      <CampoData valore={data} cambia={setData} />
       <IonButton size="small" onClick={() => void scrivi()} disabled={!testo.trim() || scrittura.inCorso}>
         {t("famiglie.notizie.salva")}
       </IonButton>
