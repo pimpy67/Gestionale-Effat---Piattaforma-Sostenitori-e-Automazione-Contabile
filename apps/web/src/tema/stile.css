@@ -383,8 +383,7 @@ h3,
 h4,
 .numeri strong,
 .fatti strong,
-.costo strong,
-.marchio {
+.costo strong {
   font-family: var(--effata-titoli);
 }
 ion-content h1,
@@ -648,17 +647,9 @@ summary {
   min-height: 0;
 }
 .marchio {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 1.375rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--effata-verde-scuro);
-}
-.marchio svg {
-  width: 1.625rem;
-  color: var(--effata-terracotta);
+  display: block;
+  width: auto;
+  height: 3rem;
 }
 .barra-sostenitori {
   padding-top: env(safe-area-inset-top);

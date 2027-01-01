@@ -1926,3 +1926,7 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Sedia a rotelle, terreno da coltivare e casetta stanno anche fra gli aiuti sempre disponibili, con una categoria distinta da quella delle richieste per una famiglia precisa. Si aggiunge la mucca.
 - Ogni aiuto ha le sue prove: la foto della consegna; per la casetta anche contratto e fattura, per il terreno il contratto di affitto.
 - Cambia solo lo stile, nessuna modifica al database. Prove: web 214 su 214.
+
+**Logo dell'associazione (cap. 10.1)**
+- Il logo ufficiale, mani e farfalla con la scritta, sostituisce il cuore e la scritta provvisoria nella barra, nel menu di gestione e nelle icone dell'app. Il file è `componenti/immagini/logo.svg`: stesso disegno e stesse lettere, con la scritta più grande per leggersi nella barra.
+- Prove: tipi, build, web 214 su 214, pagina iniziale vista a 1280, 390 e 320 pixel.
