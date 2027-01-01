@@ -1900,5 +1900,5 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 
 **1 gennaio 2027: online la versione 0.5.0, sempre a porta chiusa**
 - Pubblicati il nuovo stile, le foto della famiglia, nascondi ed elimina, e le richieste nelle schede. Nessuna modifica alla struttura del database; controlli e aggiornamento del server riusciti al primo tentativo.
-- Caricate le foto delle tre case di prova e aggiunte alle loro richieste, che restano in bozza.
+- Caricate le foto delle tre case di prova e aggiunte alle loro richieste, poi approvate insieme alle altre. In vetrina, a porta chiusa, ci sono 8 richieste di prova; una casa resta in bozza, da decidere.
 - Da migliorare: dopo il caricamento il nome del file resta scritto nel riquadro, anche se la foto è già stata inviata.
