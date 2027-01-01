@@ -101,7 +101,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | Autori | Andrea Pavan |
 | Cliente reale | Effatà Italia ODV |
 | Contesto | Progetto ITS – 2° anno. Progetto personale che segue la metodologia della traccia “ScuolaChill”. |
-| Versione | 3.17 |
+| Versione | 3.18 |
 | Data | 01/01/2027 |
 | Stato | Validato dal docente (v3.0); in sviluppo (M1) |
 
@@ -148,6 +148,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | 3.15 | 01/01/2027 | Andrea Pavan | Anche **sedia a rotelle, terreno da coltivare e casetta** fra gli aiuti sempre disponibili, accanto alle richieste per una famiglia precisa (FR-CAT-01); le foto degli aiuti sono grandi come quelle delle richieste, con il titolo sotto (FR-CAT-02) |
 | 3.16 | 01/01/2027 | Andrea Pavan | **Adozione in casa famiglia a 500 € all’anno**, distinta da quella scolastica che resta a 180 € (cap. 3.1, FR-ADO-04). Alla **prova interna** possono entrare, oltre agli amministratori, pochi volontari di fiducia invitati per nome, dopo il sì della presidente (FR-REG-07, DIP-07, cap. 16) |
 | 3.17 | 01/01/2027 | Andrea Pavan | **Link diretto alla vetrina**, senza email né password: lo crea e lo spegne l’amministratore, scade dopo 7 giorni e apre anche a porta chiusa la vetrina e l’area da ospite (FR-REG-08, SOS-01 AC-11 e AC-12, cap. 11.1, 12 e 16) |
+| 3.18 | 01/01/2027 | Andrea Pavan | **Data vera di foto, notizie e pagelle**, che si vedono in ordine di data, e **dati della pagella** (anno, trimestre, classe, voti, posizione, commento) con una tabella nell’area del padrino (FR-FOTO-02, VOL-02 AC-09 e AC-10, SOS-07 AC-11, cap. 12 e 13) |
 
 Lo storico completo, con il dettaglio di ogni versione, è nell’Allegato E; la regola di gestione delle modifiche nell’Allegato A.
 
@@ -596,6 +597,8 @@ Con la v3.9 AMM-04 e AMM-06 sono un **extra finale**: si sviluppano per ultime (
 - **AC-06** · **Dato che** la referente ha scritto un testo per una foto, **Quando** lo carico come didascalia o con “Rispondi” sulla foto, **Allora** il testo resta legato a quella foto anche nella scheda del bambino. (FR-BOT-04)
 - **AC-07** · **Dato che** carico dal bot un testo per la scheda, **Quando** il bot mi chiede “Contiene informazioni sulla salute?” e rispondo “Sì”, **Allora** il testo va nel campo sanitario, visibile solo all’amministratore, e non viene pubblicato sui social; se la famiglia non ha dato il consenso alle informazioni sulla salute, il bot avvisa che il testo non può essere registrato. (FR-BOT-04, FR-CON-01)
 - **AC-08** · **Dato che** carico un aggiornamento, **Quando** nel foglio provini non scelgo nessuna foto per i social, **Allora** il bot non pubblica nulla e tutte le foto arrivano nella scheda come riservate al padrino. (FR-FOTO-01)
+- **AC-09** · **Dato che** la foto, la notizia o la pagella è di un altro giorno, **Quando** la aggiungo dal gestionale, **Allora** ne indico la data; se non la indico vale il giorno del caricamento, e una data futura è rifiutata. (FR-FOTO-02)
+- **AC-10** · **Dato che** sono l’amministratore, **Quando** apro la scheda di un bambino, **Allora** posso correggere la data di ogni contenuto e scrivere i dati di una pagella; gli altri ruoli ricevono un rifiuto. (FR-FOTO-02)
 
 **Regole collegate.** Il volontario aggiorna foto, pagelle, notizie e storia, non l’anagrafica; il campo notizie è separato dal campo sanitario. Ricerca del bambino, foto e testi: FR-BOT-04, FR-BOT-05, FR-FOTO-01. In fase 2 il sostenitore riceve un avviso per ogni novità.
 
@@ -730,6 +733,7 @@ Con la v3.9 AMM-04 e AMM-06 sono un **extra finale**: si sviluppano per ultime (
 - **AC-08** · **Dato che** ho donato per una voce fissa, **Quando** apro la mia area, **Allora** vedo “In attesa di consegna” e, dopo la consegna, le foto con “Consegnato”. (FR-INT-08)
 - **AC-09** · **Dato che** la mia adozione è attiva e l’anno sta finendo, **Quando** si avvicina il rinnovo, **Allora** ricevo il promemoria per pagare l’anno successivo e, dopo il pagamento, vedo il nuovo anno fra quelli pagati. (FR-ADO-04)
 - **AC-10** · **Dato che** ho pagato un aiuto che ha una foto di categoria, **Quando** tocco “Prepara la cartolina”, **Allora** posso scrivere per chi è, una dedica e chi la manda, e scaricare la cartolina; prima del pagamento non è disponibile, e non mostra mai il beneficiario. (FR-CAT-03)
+- **AC-11** · **Dato che** il bambino che sostengo ha più pagelle, **Quando** apro la sua scheda, **Allora** vedo foto, notizie e pagelle dalla più vecchia alla più recente, con la loro data vera, e una tabella con trimestre, classe, totale e posizione di ogni pagella, da cui apro i voti e il file. (FR-FOTO-02)
 
 **Regole collegate.** Le foto sono scaricabili per uso personale. In fase 2 il pulsante “Scrivi un messaggio” permette di scrivere all’associazione, che inoltra alla referente (anche per gli auguri di compleanno, FR-ADO-05); la chat resta fra gli sviluppi futuri.
 
@@ -986,6 +990,8 @@ Il tracciato di importazione di VERIF!CO non ha un campo per il conto di bilanci
 **FR-COD-01 · Codici identificativi** (AMM-01, AMM-02, AMM-09). I codici li genera sempre il gestionale, progressivi e mai riutilizzati: **BAM-0215** per un bambino (alla conferma della scheda), **FAM-0045** per una famiglia, **RIC-0042** per una richiesta personale (all’approvazione). Le voci fisse non hanno codice. I codici compaiono nella causale standard, nella scheda vista dal sostenitore e nelle schermate di amministratori e volontari; non contengono dati personali. La referente non deve usarli: continua a scrivere i nomi. **Motivazione:** oggi non esiste un codice dei bambini, e il nome da solo non distingue i molti bambini con lo stesso nome.
 
 **FR-FOTO-01 · Visibilità delle foto** (VOL-02, VOL-04, SOS-07). Ogni foto ha uno di due livelli: **pubblica** (social e vetrina) oppure **riservata al padrino** (solo nella scheda, visibile al padrino dopo l’adozione, all’amministratore e al volontario che l’ha caricata). Le foto scelte per i social sono pubbliche, le altre dello stesso invio riservate. L’amministratore può nascondere o eliminare qualsiasi foto. Il consenso della famiglia vale per entrambi i livelli (FR-CON-01).
+
+**FR-FOTO-02 · Data dei contenuti e dati della pagella** (VOL-02, SOS-07). Ogni foto, notizia e pagella ha la **data a cui si riferisce**, distinta dal giorno in cui è stata caricata: all’inizio è il giorno del caricamento, chi carica dal gestionale può indicarne un’altra e l’amministratore la corregge in ogni momento. Gli elenchi seguono questa data, dalla più vecchia alla più recente. Per ogni pagella l’amministratore può scrivere **anno, trimestre (1-3), classe, voti per materia con il massimo, posizione e numero di alunni, commento della scuola**; il totale è la somma dei voti, non si scrive a mano. I dati della pagella sono riservati come il file: li vedono solo l’amministratore e il padrino, con il consenso della famiglia (FR-CON-01), e non contengono informazioni sulla salute. Il limite dell’adozione chiusa (FR-ADO-03) resta legato al giorno del caricamento: una data vecchia non mostra all’ex padrino contenuti arrivati dopo. **Motivazione:** foto e pagelle arrivano spesso a gruppi e in ritardo; senza la loro data il padrino non può seguire i progressi del bambino.
 
 **FR-COM-02 · Comparire nei post social** (fase 2, cap. 17.2; SOS-01, SOS-09). In fase 1 i post non nominano i sostenitori e la casella non viene mostrata. Il sostenitore sceglie se il suo nome può comparire nei post dell’associazione: casella facoltativa e non preselezionata alla registrazione, modificabile nel profilo. Se ha acconsentito, il gestionale dà al bot nome, iniziale del cognome e provincia (“Maria R. di Treviso”) per i post di un aiuto consegnato; altrimenti il post non lo nomina.
 
@@ -1298,7 +1304,7 @@ Le API seguono lo stile REST, rispondono in JSON su HTTPS e hanno un prefisso co
 | `/bambini/{codice}/contenuti` | GET, POST | Amministratore; Volontario abilitato; Sostenitore abbinato in lettura | Foto, pagelle e notizie, paginate |
 | `/famiglie/{id}/contenuti` | GET, POST | Solo Amministratore | Foto della famiglia, per esempio la casa da costruire, paginate (FR-FOTO-01) |
 | `/bambini/{codice}/dati-sanitari` | GET, POST, DELETE | Solo Amministratore | Serve il consenso alle informazioni sulla salute; ogni lettura è registrata (FR-RUO-02, NFR-08) |
-| `/media/{id}` | GET, PATCH, DELETE | Chi può vedere il contenuto; PATCH (nascondi) e DELETE solo Amministratore | Restituisce un link firmato che scade dopo 10 minuti (NFR-08) |
+| `/media/{id}` | GET, PATCH, DELETE | Chi può vedere il contenuto; PATCH (nascondi, data, dati della pagella) e DELETE solo Amministratore | Restituisce un link firmato che scade dopo 10 minuti (NFR-08) |
 | `/famiglie/{codice}/consenso` | GET, POST | Amministratore | Caricamento del modulo di consenso (FR-CON-01) |
 | `/notizie` | GET, POST, PATCH, DELETE | Tutti in lettura, ospiti compresi; Amministratore in scrittura | Avvisi e collegamenti alle newsletter (FR-INF-01) |
 | `/categorie` | GET, POST, PATCH | Tutti in lettura, ospiti compresi; Amministratore e Volontario abilitato in scrittura | Tipo, gruppo, costo di listino, capitolo e visibilità in vetrina (FR-CAT-01, FR-INT-04). Una categoria si nasconde (`in_vetrina`); si cancella solo se non è mai stata usata. Foto, frase e “In evidenza” (FR-CAT-02); la foto con `POST` e `DELETE /categorie/{id}/foto` |
@@ -1431,7 +1437,9 @@ Il modello è relazionale, su PostgreSQL 16, e nasce dalle schede dell’Allegat
 | | `modulo_consenso` | Il modulo della famiglia, con data, chi l’ha raccolto, file, le quattro caselle (padrino, pubblicazione, compleanno, salute) ed eventuali revoche per scopo (FR-CON-01) |
 | | `bambino` | Codice BAM, famiglia, nome, cognome, data di nascita, villaggio, scuola e classe, stato (attivo o uscito dal programma) |
 | | `dato_sanitario` | Informazioni sanitarie, in una tabella separata leggibile solo dall’amministratore (FR-RUO-02) |
-| | `contenuto` | Foto, pagelle e notizie di un bambino oppure di una famiglia (sempre uno solo dei due), con testo della referente, visibilità (pubblica o riservata al padrino), autore, invio del bot di provenienza e file |
+| | `contenuto` | Foto, pagelle e notizie di un bambino oppure di una famiglia (sempre uno solo dei due), con testo della referente, visibilità (pubblica o riservata al padrino), autore, invio del bot di provenienza, file e data a cui si riferisce (FR-FOTO-02) |
+| | `pagella` | I dati di una pagella: anno, trimestre, classe, posizione, numero di alunni, commento della scuola (FR-FOTO-02) |
+| | `voto_pagella` | I voti di una pagella, uno per materia: voto, massimo e ordine (FR-FOTO-02) |
 | Vetrina e soldi | `capitolo` | I capitoli di imputazione con il loro progetto VERIF!CO (ID_PROGETTO) e l’obiettivo annuale (FR-INT-02, FR-DASH-02) |
 | | `raccolta_fondi` | Campagne e iniziative esterne con il loro ID_RACCOLTAFONDI (FR-CAN-01) |
 | | `categoria` | Tipo (richiesta personale, voce fissa, solo social), gruppo (es. “Animali” per le specie), costo di listino, capitolo (FR-INT-02, FR-CAT-01); frase, foto e ultimo giorno in evidenza (FR-CAT-02) |
@@ -1488,6 +1496,7 @@ Le relazioni, divise per gruppo. Dove c’è “o” (per esempio “bambino o f
 | richiesta – foto_richiesta – contenuto | 1 – 0..N – 1 | Quali foto del beneficiario mostrare in vetrina e in che ordine |
 | intervento – prova | 1 – 0..N | Una prova per ogni voce della checklist |
 | voce_checklist – prova | 1 – 0..N | Una sola prova per coppia intervento–voce (indice unico) |
+| contenuto – pagella – voto_pagella | 1 – 0..1 – 0..N | I dati di una pagella e i suoi voti; si eliminano con il contenuto (FR-FOTO-02) |
 | prova – contenuto | 1 – 1..N | Una voce si completa con una o più foto; così un intervento vede le sue foto senza un collegamento diretto (FR-INT-03) |
 | utente o ospite – carrello, preferito | 0..1 – 0..N | Il proprietario è un utente oppure un ospite |
 | richiesta o categoria – carrello, preferito | 0..1 – 0..N | Una richiesta personale oppure una voce fissa con l’importo |
@@ -1515,7 +1524,7 @@ Le relazioni, divise per gruppo. Dove c’è “o” (per esempio “bambino o f
 
 **Diagramma completo**
 
-Tutte le 40 tabelle e le loro relazioni, senza attributi; i diagrammi per gruppo che seguono mostrano i campi principali. `impostazione` e `segnalazione` non hanno chiavi esterne.
+Tutte le 42 tabelle e le loro relazioni, senza attributi; i diagrammi per gruppo che seguono mostrano i campi principali. `impostazione` e `segnalazione` non hanno chiavi esterne.
 
 ```mermaid
 erDiagram
@@ -1556,6 +1565,8 @@ erDiagram
   richiesta |o--o| intervento : diventa
   richiesta ||--o{ foto_richiesta : mostra
   contenuto ||--o{ foto_richiesta : "è mostrato in"
+  contenuto ||--o| pagella : "porta i dati"
+  pagella ||--o{ voto_pagella : contiene
   intervento ||--o{ prova : documenta
   voce_checklist ||--o{ prova : "è completata da"
   prova |o--|{ contenuto : "si compone di"
@@ -1715,6 +1726,8 @@ erDiagram
   capitolo ||--o{ raccolta_fondi : raggruppa
   richiesta ||--o{ foto_richiesta : mostra
   contenuto ||--o{ foto_richiesta : "è mostrato in"
+  contenuto ||--o| pagella : "porta i dati"
+  pagella ||--o{ voto_pagella : contiene
   intervento ||--o{ prova : documenta
   voce_checklist ||--o{ prova : "è completata da"
   prova ||--|{ contenuto : "si compone di"
@@ -1774,6 +1787,7 @@ erDiagram
     uuid prova_id FK
     uuid invio_bot_id FK
     string visibilita
+    date data
   }
   registro_modifiche {
     uuid id PK
