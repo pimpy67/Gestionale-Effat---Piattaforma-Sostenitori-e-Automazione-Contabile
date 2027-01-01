@@ -716,6 +716,10 @@
         "salva": "Salva i dati"
       }
     },
+    "elimina": {
+      "apri": "Elimina: {{di}}",
+      "spiega": "{{di}} sparisce anche dall'album di chi sostiene il bambino. Non si può recuperare dal gestionale."
+    },
     "data": {
       "campo": "Data (se è di un altro giorno)",
       "correggi": "Correggi la data",

@@ -1962,3 +1962,4 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Le voci di gestione scendono sotto i bambini. Chi gestisce soltanto vede il saluto e le voci, senza la frase sui sostegni.
 - Cambiano solo le pagine: nessuna modifica all'API, al database o al PRD.
 - Prove: web 223, axe su computer e telefono senza segnalazioni. Nelle prove web l'attesa passa da 1 a 5 secondi: a macchina carica la prima pagina non faceva in tempo.
+- Notizie e pagelle hanno il pulsante Elimina, con la conferma, come le foto: prima lo permetteva solo l'API.

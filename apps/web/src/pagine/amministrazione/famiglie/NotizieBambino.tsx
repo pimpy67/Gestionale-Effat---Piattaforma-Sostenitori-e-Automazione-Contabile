@@ -5,6 +5,7 @@ import { Avviso } from "../../../componenti/Avviso";
 import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
 import { CampoData, DataCorreggibile } from "./DataContenuto";
+import { EliminaContenuto } from "./EliminaContenuto";
 
 type Notizia = Schemi["ContenutoRisposta"];
 
@@ -64,6 +65,7 @@ export function NotizieBambino({ codice, soloScrittura = false }: { codice: stri
             <li key={n.id}>
               <p>{n.testo}</p>
               <DataCorreggibile contenuto={n} di={t("famiglie.notizie.nome", { numero: i + 1 })} fatto={carica} />
+              <EliminaContenuto id={n.id} di={t("famiglie.notizie.nome", { numero: i + 1 })} fatto={carica} />
             </li>
           ))}
         </ul>

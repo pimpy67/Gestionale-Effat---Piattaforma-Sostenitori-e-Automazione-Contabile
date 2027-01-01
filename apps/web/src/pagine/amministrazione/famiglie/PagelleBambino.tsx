@@ -6,6 +6,7 @@ import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
 import { CampoData, DataCorreggibile } from "./DataContenuto";
 import { DatiPagella } from "./DatiPagella";
+import { EliminaContenuto } from "./EliminaContenuto";
 
 type Pagella = Schemi["ContenutoRisposta"];
 
@@ -86,6 +87,7 @@ export function PagelleBambino({ codice, soloScrittura = false }: { codice: stri
                   {t(p.pagella ? "famiglie.pagelle.dati.correggi" : "famiglie.pagelle.dati.scrivi")}
                 </IonButton>
               )}
+              <EliminaContenuto id={p.id} di={t("famiglie.pagelle.nome", { numero: i + 1 })} fatto={carica} />
             </li>
           ))}
         </ul>

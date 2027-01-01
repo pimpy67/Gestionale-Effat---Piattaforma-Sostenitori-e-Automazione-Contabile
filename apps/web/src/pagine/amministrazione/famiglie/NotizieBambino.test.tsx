@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../../../servizi/api";
 import { NotizieBambino } from "./NotizieBambino";
 
-vi.mock("../../../servizi/api", () => ({ api: { GET: vi.fn(), POST: vi.fn() } }));
+vi.mock("../../../servizi/api", () => ({ api: { GET: vi.fn(), POST: vi.fn(), DELETE: vi.fn() } }));
 
 const ok = (data: unknown, status = 200) => ({ data, response: new Response(null, { status }) });
 
@@ -27,6 +27,24 @@ describe("notizie di un bambino (PRD cap. 13, AC-04)", () => {
     expect(await screen.findByText("Grace ha imparato a leggere.")).toBeTruthy();
     const [, opzioni] = vi.mocked(api.GET).mock.calls[0] as unknown as [string, { params: { query: { tipo: string } } }];
     expect(opzioni.params.query.tipo).toBe("notizia");
+  });
+
+  it("elimina una notizia solo dopo la conferma, e poi rilegge l'elenco", async () => {
+    const notizia = (id: string, testo: string) => ({ id, tipo: "notizia", testo, data: "2026-12-07", pagella: null, creatoIl: "2026-12-20T10:00:00.000Z" });
+    vi.mocked(api.DELETE).mockReset().mockResolvedValue(ok(undefined, 204) as never);
+    vi.mocked(api.GET).mockResolvedValueOnce(ok({ items: [notizia("n1", "Promossa."), notizia("n2", "Doppione.")] }) as never).mockResolvedValue(ok({ items: [notizia("n1", "Promossa.")] }) as never);
+    render(<NotizieBambino codice="BAM-0215" />);
+    await screen.findByText("Doppione.");
+    const elimina = () => fireEvent.click(screen.getAllByText("Elimina").at(-1)!);
+    elimina();
+    expect(screen.getByText(/Notizia 2 sparisce/)).toBeTruthy();
+    fireEvent.click(screen.getByText("Annulla"));
+    expect(api.DELETE).not.toHaveBeenCalled();
+    elimina();
+    fireEvent.click(screen.getByText("Sì, elimina per sempre"));
+    await waitFor(() => expect(screen.queryByText("Doppione.")).toBeNull());
+    expect(api.DELETE).toHaveBeenCalledExactlyOnceWith("/api/v1/media/{id}", { params: { path: { id: "n2" } } });
+    expect(screen.getByText("Promossa.")).toBeTruthy();
   });
 
   it("senza notizie lo dice", async () => {
