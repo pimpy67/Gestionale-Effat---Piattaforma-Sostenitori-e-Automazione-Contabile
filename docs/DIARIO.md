@@ -1917,4 +1917,6 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Andrea ha proposto di riusare le gift card di Natale 2024. Otto cartoline rifatte senza il Natale: scarpe, materasso, galline, capretta, maialino, terreno, sedia a rotelle, adozione scolastica. Le persone ritratte hanno la liberatoria, confermata da Andrea. I file restano fuori dalla repository.
 - Una categoria ha foto e, se è una voce fissa, una frase e la data “In evidenza fino al”. Chi ha donato prepara una cartolina nel browser: nome e dedica non arrivano al gestionale.
 - La foto di una categoria usa lo stesso meccanismo delle notizie, con un link firmato.
-- Solo sul PC, in un ramo a parte: da pubblicare con un sì di Andrea. Poi le otto immagini si caricano dalla scheda di ogni categoria.
+- Con il sì di Andrea, online la versione 0.6.0, sempre a porta chiusa. Le immagini sono ancora da caricare, dalla scheda di ogni categoria. Da decidere: prezzi e categorie di scarpe, terreno e sedia a rotelle; "Due galline" nella cartolina, una sola nel listino.
+- Prove: API 1.272 unitarie e 235 end-to-end, web 214, Postman 476 verifiche. L'accessibilità ora controlla anche la foto, l'aiuto in evidenza e la cartolina aperta.
+- Sul PC di sviluppo la prova di accessibilità a volte fallisce per lentezza: il rinnovo della sessione arriva a 4-5 secondi mentre gira il browser di prova. Da solo ne impiega al massimo 0,2; su GitHub la prova passa.
