@@ -1897,3 +1897,8 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Gestione: menu a sinistra dal PC, a riquadri dal telefono; le voci sono in un elenco solo (`amministrazione/menu.ts`) e seguono gli stessi permessi di prima. Gli stati sono distintivi colorati.
 - Non copiati dalla proposta perché mancano i dati: numeri di impatto e barre di avanzamento. Nella striscia ci sono solo fatti certi.
 - Prove: tipi, web 200 su 200, accessibilità 4 su 4, axe anche su 19 pagine di gestione. Pagina iniziale con rete 3G simulata: titolo in 2,2 s, tutto caricato in meno di 3 s.
+
+**1 gennaio 2027: online la versione 0.5.0, sempre a porta chiusa**
+- Pubblicati il nuovo stile, le foto della famiglia, nascondi ed elimina, e le richieste nelle schede. Nessuna modifica alla struttura del database; controlli e aggiornamento del server riusciti al primo tentativo.
+- Caricate le foto delle tre case di prova e aggiunte alle loro richieste, che restano in bozza.
+- Da migliorare: dopo il caricamento il nome del file resta scritto nel riquadro, anche se la foto è già stata inviata.
