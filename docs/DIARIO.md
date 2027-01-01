@@ -1912,3 +1912,9 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Prove: API 1.267 unitarie e 233 end-to-end, web 205, tipi, build, accessibilità automatica. Il pagamento con carta non è provato qui: serve la chiave di Stripe.
 
 **Online la versione 0.5.1, sempre a porta chiusa.** Il primo tentativo si è fermato ai controlli, prima del server: la raccolta Postman leggeva `GET /checkout` da amministratore, che non può. Ora lo legge un sostenitore. Da decidere con Andrea: immagini e promozioni delle voci fisse (non previste dal PRD).
+
+**PRD v3.14: foto, frase, “In evidenza” e “Regala questo aiuto” (FR-CAT-02, FR-CAT-03)**
+- Andrea ha proposto di riusare le gift card di Natale 2024. Otto cartoline rifatte senza il Natale: scarpe, materasso, galline, capretta, maialino, terreno, sedia a rotelle, adozione scolastica. Le persone ritratte hanno la liberatoria, confermata da Andrea. I file restano fuori dalla repository.
+- Una categoria ha foto e, se è una voce fissa, una frase e la data “In evidenza fino al”. Chi ha donato prepara una cartolina nel browser: nome e dedica non arrivano al gestionale.
+- La foto di una categoria usa lo stesso meccanismo delle notizie, con un link firmato.
+- Solo sul PC, in un ramo a parte: da pubblicare con un sì di Andrea. Poi le otto immagini si caricano dalla scheda di ogni categoria.

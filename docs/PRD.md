@@ -101,8 +101,8 @@ Piattaforma Sostenitori e Automazione Contabile
 | Autori | Andrea Pavan |
 | Cliente reale | Effatà Italia ODV |
 | Contesto | Progetto ITS – 2° anno. Progetto personale che segue la metodologia della traccia “ScuolaChill”. |
-| Versione | 3.13 |
-| Data | 30/12/2026 |
+| Versione | 3.14 |
+| Data | 01/01/2027 |
 | Stato | Validato dal docente (v3.0); in sviluppo (M1) |
 
 ## Storico delle versioni
@@ -144,6 +144,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | 3.11 | 29/12/2026 | Andrea Pavan | I dati della famiglia si cancellano quando sono passati 10 anni sia dall’uscita dell’ultimo figlio sia dall’ultimo aiuto alla famiglia, e nessuna sua richiesta è in corso (NFR-09) |
 | 3.12 | 30/12/2026 | Andrea Pavan | **Porta chiusa** prima dell’apertura: finché l’amministratore non apre l’area riservata entrano solo gli amministratori e le email invitate (FR-REG-07, SOS-01 AC-09 e AC-10, FR-IMP-01, cap. 11.1). **Prova con dati reali** a porta chiusa, prima dell’apertura: foto senza persone, poi 2 o 3 famiglie con il sì della presidente e il modulo firmato (DIP-07, DIP-14, cap. 16) |
 | 3.13 | 31/12/2026 | Andrea Pavan | **Prova interna con foto e dati reali** a porta chiusa: con il sì della presidente (DIP-07) basta un modulo segnato “DI PROVA”, che non vale come consenso della famiglia; niente social, persone esterne o informazioni sulla salute; prima dell’apertura si cancella tutto, copie di sicurezza comprese, e i codici ripartono da 1. Il modulo firmato (DIP-14) serve quando le famiglie rientrano (FR-REG-07, FR-CON-01, cap. 7.3 e 16) |
+| 3.14 | 01/01/2027 | Andrea Pavan | **Foto, frase e “In evidenza”** per gli aiuti sempre disponibili (FR-CAT-02, SOS-03 AC-10) e **“Regala questo aiuto”**, la cartolina da stampare o mandare (FR-CAT-03, SOS-07 AC-10), nate dalle gift card di Natale 2024 rifatte senza il Natale. Nella tabella delle API tre voci che mancavano (cap. 11.1) |
 
 Lo storico completo, con il dettaglio di ogni versione, è nell’Allegato E; la regola di gestione delle modifiche nell’Allegato A.
 
@@ -421,11 +422,11 @@ Il materiale che la referente manda dall’Uganda entra nel gestionale soprattut
 | VOL-04 | Volontario | Usare il bot collegato al gestionale | 1 | 6 |
 | SOS-01 | Ospite e simpatizzante | Entrare e registrarsi | 1 | 8 |
 | SOS-02 | Sostenitore | Completare i miei dati | 1 | 5 |
-| SOS-03 ★ | Ospite, simpatizzante e sostenitore | Scegliere una richiesta di sostegno | 1 | 9 |
+| SOS-03 ★ | Ospite, simpatizzante e sostenitore | Scegliere una richiesta di sostegno | 1 | 10 |
 | SOS-04 ★ | Sostenitore | Donare con carta | 1 | 5 |
 | SOS-05 | Sostenitore | Donare con bonifico | 1 | 7 |
 | SOS-06 | Sostenitore | Usare il credito solidale | 1 | 6 |
-| SOS-07 ★ | Sostenitore | Seguire ciò che ho sostenuto | 1 | 9 |
+| SOS-07 ★ | Sostenitore | Seguire ciò che ho sostenuto | 1 | 10 |
 | SOS-08 | Sostenitore | Storico e riepilogo annuale | 1 | 7 |
 | SOS-09 | Sostenitore | Preferenze e dati sensibili | 1 | 6 |
 | SOC-01 | Socio | Aderire e gestire la mia quota | 2 | 7 |
@@ -665,8 +666,9 @@ Con la v3.9 AMM-04 e AMM-06 sono un **extra finale**: si sviluppano per ultime (
 - **AC-07** · **Dato che** una richiesta mi colpisce, **Quando** tocco “Condividi”, **Allora** posso inviarne il collegamento su WhatsApp; chi lo riceve entra come ospite o accede per vederla.
 - **AC-08** · **Dato che** scelgo una voce fissa (es. materassi, animali), **Quando** la metto nel carrello, **Allora** posso indicare “quanti” (e, per gli animali, la specie, ognuna con il suo prezzo) solo per calcolare l’importo; il gestionale registra importo e categoria, e la voce resta sempre disponibile per altri sostenitori. (FR-CAT-01)
 - **AC-09** · **Dato che** sono ospite, **Quando** provo a donare o a scaricare una foto, **Allora** mi viene chiesto di registrarmi; le foto della vetrina non si scaricano. (FR-REG-05)
+- **AC-10** · **Dato che** l’amministratore ha messo un aiuto sempre disponibile “In evidenza fino al” 31 gennaio, **Quando** apro la vetrina entro quel giorno compreso, **Allora** lo vedo in cima con foto e frase, una volta sola; dal giorno dopo torna fra gli altri. (FR-CAT-02)
 
-**Regole collegate.** Le regole della vetrina sono in FR-SOS-02 e FR-REG-05.
+**Regole collegate.** Le regole della vetrina sono in FR-SOS-02, FR-CAT-02 e FR-REG-05.
 
 ### SOS-04 · Donare con carta ★
 
@@ -722,6 +724,7 @@ Con la v3.9 AMM-04 e AMM-06 sono un **extra finale**: si sviluppano per ultime (
 - **AC-07** · **Dato che** sono un padrino storico e il mio bambino non è ancora stato abbinato, **Quando** apro la mia area, **Allora** vedo le mie donazioni e il messaggio “Stiamo ritrovando il tuo bambino: presto vedrai le sue foto”. (AMM-09)
 - **AC-08** · **Dato che** ho donato per una voce fissa, **Quando** apro la mia area, **Allora** vedo “In attesa di consegna” e, dopo la consegna, le foto con “Consegnato”. (FR-INT-08)
 - **AC-09** · **Dato che** la mia adozione è attiva e l’anno sta finendo, **Quando** si avvicina il rinnovo, **Allora** ricevo il promemoria per pagare l’anno successivo e, dopo il pagamento, vedo il nuovo anno fra quelli pagati. (FR-ADO-04)
+- **AC-10** · **Dato che** ho pagato un aiuto che ha una foto di categoria, **Quando** tocco “Prepara la cartolina”, **Allora** posso scrivere per chi è, una dedica e chi la manda, e scaricare la cartolina; prima del pagamento non è disponibile, e non mostra mai il beneficiario. (FR-CAT-03)
 
 **Regole collegate.** Le foto sono scaricabili per uso personale. In fase 2 il pulsante “Scrivi un messaggio” permette di scrivere all’associazione, che inoltra alla referente (anche per gli auguri di compleanno, FR-ADO-05); la chat resta fra gli sviluppi futuri.
 
@@ -858,6 +861,10 @@ Ogni scelta che le storie lasciano aperta è decisa qui, in modo verificabile, c
 Una categoria di richieste personali può essere segnata come “adozione”: le sue richieste, quando vengono sostenute, aprono un’adozione con rinnovo annuale (FR-ADO-04) e non un intervento.
 
 L’amministratore aggiunge o toglie dalla vetrina, dalla dashboard, sia le richieste sia le voci fisse. Le categorie sono un’unica lista gestita nel gestionale e usata anche dal bot (FR-BOT-03). L’amministratore e il volontario abilitato le aggiungono e le modificano, con la loro checklist (FR-INT-03). Una categoria si nasconde dalla vetrina e dal bot per le nuove richieste (`in_vetrina`); si cancella solo se non è mai stata usata da richieste, interventi, donazioni, crediti o carrelli. Ogni modifica a una categoria o alla sua checklist è registrata con chi, quando, valore precedente e nuovo (FR-IMP-01). La checklist di un intervento si copia nell’intervento quando viene creato: una modifica alla checklist vale solo per gli interventi nuovi, come il costo (FR-INT-04).
+
+**FR-CAT-02 · Come si presenta una categoria** (SOS-03, AMM-01). Ogni categoria può avere una **foto** generale (JPG o PNG, fino a 10 MB). Una voce fissa può avere anche una **frase** (fino a 160 caratteri) e una data **“In evidenza fino al”**: fino a quel giorno compreso sta in cima alla vetrina invece che fra gli altri aiuti. Le impostano l’amministratore e il volontario abilitato, dalla scheda della categoria; ogni modifica è registrata. La foto non è legata a una richiesta né a un beneficiario, quindi non segue il modulo di consenso della famiglia: se ci sono persone riconoscibili, minori compresi, serve la loro liberatoria e chi carica la conferma (FR-CON-01). La vede solo chi è entrato, ospiti compresi, con un link firmato (NFR-08). **Motivazione:** un aiuto con la sua foto si capisce subito; l’evidenza permette una promozione a tempo senza dover ricordare di toglierla.
+
+**FR-CAT-03 · “Regala questo aiuto”** (SOS-07). Dalla pagina di una donazione pagata, per ogni aiuto la cui categoria ha una foto, il sostenitore prepara una **cartolina** con la foto, il tipo di aiuto, e a scelta il nome di chi la riceve, una dedica e chi la manda; la scarica come immagine, da stampare o mandare. La cartolina si crea nel browser: nomi e dedica sono dati di un’altra persona e il gestionale **non li riceve e non li salva**. Non riporta mai il beneficiario, il suo codice o l’importo. **Motivazione:** riprende le gift card di Natale 2024, ma vale per ogni occasione.
 
 **FR-SOS-01 · Causale standard** (SOS-05). Al momento del bonifico il sostenitore trova la causale già compilata da copiare (es. `EROGAZIONE LIBERALE - CF … - ADOZIONE BAM-0102`, `EROGAZIONE LIBERALE - CF … - MATERASSI`), secondo FR-FIS-01. Si usa il trattino semplice, perché quello lungo può essere rifiutato dalle banche.
 
@@ -1279,16 +1286,17 @@ Le API seguono lo stile REST, rispondono in JSON su HTTPS e hanno un prefisso co
 | `/famiglie` | GET, POST, PATCH | Solo Amministratore | Nessun DELETE. Il volontario trova i bambini di una famiglia cercando il codice FAM in `/bambini` |
 | `/bambini` | GET, POST, PATCH | Amministratore; Volontario in lettura e, se abilitato ad aggiornare le schede, su scuola, classe e storia | Nessun DELETE: il bambino esce dal programma con data e motivo (AMM-02) |
 | `/bambini/{codice}/contenuti` | GET, POST | Amministratore; Volontario abilitato; Sostenitore abbinato in lettura | Foto, pagelle e notizie, paginate |
+| `/famiglie/{id}/contenuti` | GET, POST | Solo Amministratore | Foto della famiglia, per esempio la casa da costruire, paginate (FR-FOTO-01) |
 | `/bambini/{codice}/dati-sanitari` | GET, POST, DELETE | Solo Amministratore | Serve il consenso alle informazioni sulla salute; ogni lettura è registrata (FR-RUO-02, NFR-08) |
 | `/media/{id}` | GET, PATCH, DELETE | Chi può vedere il contenuto; PATCH (nascondi) e DELETE solo Amministratore | Restituisce un link firmato che scade dopo 10 minuti (NFR-08) |
 | `/famiglie/{codice}/consenso` | GET, POST | Amministratore | Caricamento del modulo di consenso (FR-CON-01) |
 | `/notizie` | GET, POST, PATCH, DELETE | Tutti in lettura, ospiti compresi; Amministratore in scrittura | Avvisi e collegamenti alle newsletter (FR-INF-01) |
-| `/categorie` | GET, POST, PATCH | Tutti in lettura, ospiti compresi; Amministratore e Volontario abilitato in scrittura | Tipo, gruppo, costo di listino, capitolo e visibilità in vetrina (FR-CAT-01, FR-INT-04). Una categoria si nasconde (`in_vetrina`); si cancella solo se non è mai stata usata |
+| `/categorie` | GET, POST, PATCH | Tutti in lettura, ospiti compresi; Amministratore e Volontario abilitato in scrittura | Tipo, gruppo, costo di listino, capitolo e visibilità in vetrina (FR-CAT-01, FR-INT-04). Una categoria si nasconde (`in_vetrina`); si cancella solo se non è mai stata usata. Foto, frase e “In evidenza” (FR-CAT-02); la foto con `POST` e `DELETE /categorie/{id}/foto` |
 | `/categorie/{id}/voci-checklist` | POST, PATCH, DELETE | Amministratore e Volontario abilitato | Le prove richieste per ogni tipo di intervento (FR-INT-03); una modifica vale solo per gli interventi nuovi |
 | `/capitoli` | GET | Amministratore e Volontario abilitato | Elenco dei capitoli di imputazione (solo nome), per scegliere quello di una categoria (FR-INT-02, FR-CAT-01) |
-| `/richieste`, `/voci-fisse` | GET, POST, PATCH, DELETE | Ospite, Simpatizzante e Sostenitore in lettura; Amministratore e Volontario abilitato in scrittura | DELETE solo sulle bozze; `POST /richieste/{id}/approvazione` |
+| `/richieste`, `/voci-fisse` | GET, POST, PATCH, DELETE | Ospite, Simpatizzante e Sostenitore in lettura; Amministratore e Volontario abilitato in scrittura | DELETE solo sulle bozze; `POST /richieste/{id}/approvazione`. L’elenco di gestione si filtra anche per beneficiario (bambino o famiglia) |
 | `/adozioni` | GET, POST | Amministratore | `POST /adozioni/{id}/chiusura`; `GET /adozioni/{id}/annualita` (anni pagati, in attesa, non rinnovati) |
-| `/checkout` | POST | Simpatizzante e Sostenitore | Crea il pagamento su Stripe (carta o Satispay) o l’impegno con bonifico |
+| `/checkout` | GET, POST | Simpatizzante e Sostenitore | GET dice quali metodi di pagamento sono attivi; POST crea il pagamento su Stripe (carta o Satispay) o l’impegno con bonifico |
 | `/donazioni` | GET | Amministratore | `POST /donazioni/{id}/quietanza` e `POST /me/donazioni/{id}/annullamento` (Sostenitore titolare); `POST /donazioni/{id}/pagamento-ricevuto`, `POST /donazioni/{id}/conferma` e `POST /donazioni/{id}/annullamento` (Amministratore) |
 | `/crediti` | GET | Amministratore | Il sostenitore usa il proprio credito da `/me/crediti/{id}/utilizzo` |
 | `/interventi` | GET, PATCH | Amministratore; Volontario abilitato | `…/prove` per le prove di realizzazione, `…/presa-in-carico` |
@@ -1414,7 +1422,7 @@ Il modello è relazionale, su PostgreSQL 16, e nasce dalle schede dell’Allegat
 | | `contenuto` | Foto, pagelle e notizie di un bambino oppure di una famiglia (sempre uno solo dei due), con testo della referente, visibilità (pubblica o riservata al padrino), autore, invio del bot di provenienza e file |
 | Vetrina e soldi | `capitolo` | I capitoli di imputazione con il loro progetto VERIF!CO (ID_PROGETTO) e l’obiettivo annuale (FR-INT-02, FR-DASH-02) |
 | | `raccolta_fondi` | Campagne e iniziative esterne con il loro ID_RACCOLTAFONDI (FR-CAN-01) |
-| | `categoria` | Tipo (richiesta personale, voce fissa, solo social), gruppo (es. “Animali” per le specie), costo di listino, capitolo (FR-INT-02, FR-CAT-01) |
+| | `categoria` | Tipo (richiesta personale, voce fissa, solo social), gruppo (es. “Animali” per le specie), costo di listino, capitolo (FR-INT-02, FR-CAT-01); frase, foto e ultimo giorno in evidenza (FR-CAT-02) |
 | | `voce_checklist` | Le prove richieste per ogni categoria (FR-INT-03) |
 | | `richiesta` | Codice RIC, categoria, beneficiario (bambino o famiglia), storia, costo, stato (bozza, aperta, sostenuta, chiusa) |
 | | `foto_richiesta` | Le foto del beneficiario mostrate nella vetrina per una richiesta, con il loro ordine (FR-CAT-01) |
