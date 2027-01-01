@@ -1910,3 +1910,5 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Corretto: chi si registra partendo da una richiesta ci torna dopo la conferma dell'email (SOS-01 AC-02), anche con un link chiesto di nuovo. Si passa solo il codice RIC, mai un indirizzo.
 - Corretto: si vedono solo i modi di pagare attivi (nuova lettura `GET /checkout`); senza IBAN e senza Stripe la pagina dice che le donazioni online non sono ancora attive. La riga della tabella API nel PRD è da proporre ad Andrea.
 - Prove: API 1.267 unitarie e 233 end-to-end, web 205, tipi, build, accessibilità automatica. Il pagamento con carta non è provato qui: serve la chiave di Stripe.
+
+**Online la versione 0.5.1, sempre a porta chiusa.** Il primo tentativo si è fermato ai controlli, prima del server: la raccolta Postman leggeva `GET /checkout` da amministratore, che non può. Ora lo legge un sostenitore. Da decidere con Andrea: immagini e promozioni delle voci fisse (non previste dal PRD).
