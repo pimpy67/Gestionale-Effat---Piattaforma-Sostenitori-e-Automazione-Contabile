@@ -1935,3 +1935,8 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Andrea ha scelto lo stile della pagina "Come aiutarci" di effataitalia.it: foto con gli angoli arrotondati ed etichetta bianca con il bordo obliquo che sale sulla foto. Il rosso del logo resta solo per gli aiuti "In evidenza".
 - "Quanti" e "Metti nel carrello" stanno sulla stessa riga; il totale compare accanto al prezzo quando se ne scelgono più di uno. Dove manca la foto c'è il logo al posto del cuore.
 - Prove: tipi, build, web 214 su 214, vetrina con dati finti a 1280, 390 e 320 pixel, axe senza segnalazioni.
+
+**PRD v3.16: quota della casa famiglia e volontari nella prova (FR-ADO-04, FR-REG-07)**
+- L'adozione in casa famiglia costa 500 € all'anno, quella scolastica 180 €. Online sono aggiornati il listino e le tre richieste già in vetrina. Il codice non cambia: ogni adozione ha già il suo importo, usato anche per il rinnovo.
+- Alla prova a porta chiusa possono entrare pochi volontari di fiducia, invitati per nome con l'accesso ospite. Prima serve il sì della presidente.
+- In vetrina le foto riprese dallo schermo sono sostituite con gli originali.

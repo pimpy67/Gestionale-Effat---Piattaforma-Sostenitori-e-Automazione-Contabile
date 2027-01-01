@@ -101,7 +101,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | Autori | Andrea Pavan |
 | Cliente reale | Effatà Italia ODV |
 | Contesto | Progetto ITS – 2° anno. Progetto personale che segue la metodologia della traccia “ScuolaChill”. |
-| Versione | 3.15 |
+| Versione | 3.16 |
 | Data | 01/01/2027 |
 | Stato | Validato dal docente (v3.0); in sviluppo (M1) |
 
@@ -146,6 +146,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | 3.13 | 31/12/2026 | Andrea Pavan | **Prova interna con foto e dati reali** a porta chiusa: con il sì della presidente (DIP-07) basta un modulo segnato “DI PROVA”, che non vale come consenso della famiglia; niente social, persone esterne o informazioni sulla salute; prima dell’apertura si cancella tutto, copie di sicurezza comprese, e i codici ripartono da 1. Il modulo firmato (DIP-14) serve quando le famiglie rientrano (FR-REG-07, FR-CON-01, cap. 7.3 e 16) |
 | 3.14 | 01/01/2027 | Andrea Pavan | **Foto, frase e “In evidenza”** per gli aiuti sempre disponibili (FR-CAT-02, SOS-03 AC-10) e **“Regala questo aiuto”**, la cartolina da stampare o mandare (FR-CAT-03, SOS-07 AC-10), nate dalle gift card di Natale 2024 rifatte senza il Natale. Nella tabella delle API tre voci che mancavano (cap. 11.1) |
 | 3.15 | 01/01/2027 | Andrea Pavan | Anche **sedia a rotelle, terreno da coltivare e casetta** fra gli aiuti sempre disponibili, accanto alle richieste per una famiglia precisa (FR-CAT-01); le foto degli aiuti sono grandi come quelle delle richieste, con il titolo sotto (FR-CAT-02) |
+| 3.16 | 01/01/2027 | Andrea Pavan | **Adozione in casa famiglia a 500 € all’anno**, distinta da quella scolastica che resta a 180 € (cap. 3.1, FR-ADO-04). Alla **prova interna** possono entrare, oltre agli amministratori, pochi volontari di fiducia invitati per nome, dopo il sì della presidente (FR-REG-07, DIP-07, cap. 16) |
 
 Lo storico completo, con il dettaglio di ogni versione, è nell’Allegato E; la regola di gestione delle modifiche nell’Allegato A.
 
@@ -268,7 +269,7 @@ Effatà Italia Charity Organisation ODV è un'organizzazione di volontariato con
 | --- | --- | --- |
 | Sostenitori | Circa 700 padrini con un’adozione (690 nel 2025); 1.067 anagrafiche in VERIF!CO (1.021 persone, 46 enti) | VERIF!CO, ottobre 2026 |
 | Donazioni | 2025: circa 567.000 € di erogazioni liberali in circa 1.850 movimenti; 2026, fino a settembre: circa 208.000 € | VERIF!CO, ottobre 2026 |
-| Quota di adozione | 180 € per anno scolastico, senza rate | Associazione, ottobre 2026 |
+| Quota di adozione | Adozione scolastica: 180 € all’anno. Adozione in casa famiglia: 500 € all’anno, salvo un importo diverso per il singolo bambino. Senza rate | Associazione, ottobre 2026 e gennaio 2027 |
 | Dati delle anagrafiche | Codice fiscale 99,6%, email 71%, cellulare 31%, indirizzo 3%; nessun IBAN | VERIF!CO, ottobre 2026 |
 | Bambini adottati | circa 1.200 (1,5–1,7 per sostenitore; un solo sostenitore attivo per bambino) | Associazione, settembre 2026 |
 | Famiglie seguite | *da verificare* (domanda nell’Allegato F) | |
@@ -834,7 +835,7 @@ Ogni scelta che le storie lasciano aperta è decisa qui, in modo verificabile, c
 
 **FR-ADO-03 · Cosa vede il sostenitore dopo la chiusura** (AMM-03, SOS-07). Il sostenitore precedente vede le informazioni del bambino e le proprie fino alla data di chiusura, nulla di successivo.
 
-**FR-ADO-04 · Durata e rinnovo dell’adozione** (AMM-03, SOS-07). L’adozione è un impegno annuale ricorrente di 180 €. Il primo pagamento copre l’anno in corso (chi adotta a marzo 2026 paga il 2026); chi adotta a novembre o dicembre paga già l’anno dopo, e il primo rinnovo gli arriva a novembre dell’anno dopo. Poi il padrino rinnova a fine anno per l’anno successivo, con bonifico, anche ricorrente (codice 12 nel tracciato VERIF!CO), o con carta. Ogni anno è registrato come annualità dell’adozione (anno, importo, stato: in attesa, pagata, non rinnovata). Il padrino riceve un promemoria il 1° novembre e, se non ha ancora pagato, un secondo il 1° dicembre, con l’invito a pagare entro il 10 dicembre. Dal 1° febbraio l’annualità non pagata risulta “non rinnovata”: l’adozione compare fra le Scadenze e l’amministratore la chiude e riaffida il bambino a un altro sostenitore (AMM-03). L’adozione in casa famiglia funziona allo stesso modo, con un importo proprio fissato all’apertura (per esempio per un bambino con disabilità, FR-INT-04) e imputata alla gestione della casa famiglia (FR-INT-02). In fase 2: pagamento ricorrente con carta.
+**FR-ADO-04 · Durata e rinnovo dell’adozione** (AMM-03, SOS-07). L’adozione è un impegno annuale ricorrente: 180 € per l’adozione scolastica, 500 € per l’adozione in casa famiglia. Il primo pagamento copre l’anno in corso (chi adotta a marzo 2026 paga il 2026); chi adotta a novembre o dicembre paga già l’anno dopo, e il primo rinnovo gli arriva a novembre dell’anno dopo. Poi il padrino rinnova a fine anno per l’anno successivo, con bonifico, anche ricorrente (codice 12 nel tracciato VERIF!CO), o con carta. Ogni anno è registrato come annualità dell’adozione (anno, importo, stato: in attesa, pagata, non rinnovata). Il padrino riceve un promemoria il 1° novembre e, se non ha ancora pagato, un secondo il 1° dicembre, con l’invito a pagare entro il 10 dicembre. Dal 1° febbraio l’annualità non pagata risulta “non rinnovata”: l’adozione compare fra le Scadenze e l’amministratore la chiude e riaffida il bambino a un altro sostenitore (AMM-03). L’adozione in casa famiglia funziona allo stesso modo, con un importo di 500 € che si può cambiare all’apertura della richiesta (per esempio per un bambino con disabilità, FR-INT-04) e imputata alla gestione della casa famiglia (FR-INT-02). In fase 2: pagamento ricorrente con carta.
 
 **FR-ADO-05 · Compleanno** (AMM-02). Con il consenso al compleanno (FR-CON-01), il sostenitore vede giorno e mese del compleanno del bambino, mai l’anno di nascita. In fase 2 riceve un’email qualche giorno prima, con l’invito a mandare gli auguri tramite l’associazione.
 
@@ -1100,7 +1101,7 @@ Le **assunzioni** sono ciò che diamo per vero senza poterlo garantire; i **vinc
 | DIP-04 | Account Anthropic intestato all’associazione, con chiavi separate per Development e Production | Inizio dello sviluppo delle modifiche al bot | Presidente / Andrea Pavan |
 | DIP-05 | Account Brevo (probabilmente già usato come relay SMTP da VERIF!CO, da verificare, Allegato F): chiave dedicata per le email del gestionale; verificare i limiti del piano | Prima del collaudo | Andrea Pavan |
 | DIP-06 | Sottodominio di effataitalia.it per il gestionale (es. gestionale.effataitalia.it) sul server Hostinger | Primo deploy | Andrea Pavan |
-| DIP-07 | Consenso dell’associazione a usare dati e foto reali nel collaudo | Prima della prova interna a porta chiusa (FR-REG-07, cap. 16): dato il 31/12/2026. Il collaudo per la consegna usa dati di fantasia | Presidente |
+| DIP-07 | Consenso dell’associazione a usare dati e foto reali nel collaudo | Prima della prova interna a porta chiusa (FR-REG-07, cap. 16): dato il 31/12/2026 per i soli amministratori; per i volontari di fiducia serve il suo sì prima degli inviti. Il collaudo per la consegna usa dati di fantasia | Presidente |
 | DIP-08 | Modifiche al bot social per il collegamento con il gestionale (FR-BOT-01…06 entro M4; FR-BOT-07 prima dell’apertura; FR-BOT-08 in fase 2) | Prima del collaudo della fase 1 | Andrea Pavan |
 | DIP-09 | API di Meta (Facebook, Instagram) per la pubblicazione | Già in uso nel bot: nessuna azione per il gestionale | Andrea Pavan |
 | DIP-10 | API di Anthropic (Claude) per i testi social | Già in uso nel bot | Andrea Pavan |
@@ -2064,7 +2065,7 @@ Il gestionale arriva sulla VPS Hostinger dell’associazione come insieme di con
 **Fasi di avvio.**
 1. **Sviluppo** sul computer di Andrea, con dati di fantasia (cap. 14.4).
 2. **Collaudo in Production con accesso limitato** (M6, consegna ITS): gestionale pubblicato ma riservato ad amministratori, volontari e ai collaudatori, con Stripe in modalità test; prova di ripristino, test di carico (NFR-01) e prova con i tre sostenitori sopra i 60 anni (NFR-10).
-3. **Prova interna a porta chiusa** (FR-REG-07): con il sì della presidente (DIP-07) si possono usare foto e dati reali con un modulo segnato “DI PROVA”, che non vale come consenso della famiglia. Entrano solo gli amministratori, niente va sui social o a persone esterne e non si inseriscono informazioni sulla salute. Prima dell’apertura si cancella tutto: schede, foto, moduli e copie di sicurezza. I codici ripartono da 1. Le famiglie rientrano poi con il modulo firmato (DIP-14).
+3. **Prova interna a porta chiusa** (FR-REG-07): con il sì della presidente (DIP-07) si possono usare foto e dati reali con un modulo segnato “DI PROVA”, che non vale come consenso della famiglia. Entrano gli amministratori e, dopo il sì della presidente, pochi volontari di fiducia, invitati per nome dall’amministratore con l’accesso ospite (FR-REG-05); niente va sui social o ad altre persone esterne e non si inseriscono informazioni sulla salute. Prima dell’apertura si cancella tutto: schede, foto, moduli e copie di sicurezza. I codici ripartono da 1. Le famiglie rientrano poi con il modulo firmato (DIP-14).
 4. **Importazione iniziale** (M7) dei padrini da VERIF!CO e del primo villaggio (FR-STO-01, DIP-16, DIP-17).
 5. **Apertura graduale:** Stripe in modalità live, link promozionale e vetrina ai primi sostenitori; poi a tutti. Il gruppo WhatsApp resta attivo durante il passaggio.
 
