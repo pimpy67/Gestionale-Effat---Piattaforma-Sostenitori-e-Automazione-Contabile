@@ -584,7 +584,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenAmministratore}}",
+                  "value": "{{tokenSostenitore}}",
                   "type": "string"
                 }
               ]

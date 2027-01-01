@@ -83,7 +83,7 @@ function negativo(c) {
 }
 
 // I contratti: ogni lettura senza parametri obbligatori risponde bene a chi ne ha il diritto.
-const DEL_SOSTENITORE = /^\/me\/(dati-fiscali|donazioni|sostegni|crediti|riepiloghi)$/;
+const DEL_SOSTENITORE = /^\/(checkout|me\/(dati-fiscali|donazioni|sostegni|crediti|riepiloghi))$/;
 const letture = chiamate
   .filter((c) => c.metodo === "GET" && !c.rotta.includes("{") && !c.bot && !(c.dati.parameters ?? []).some((p) => p.required))
   .map((c) => ({
