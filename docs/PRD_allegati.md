@@ -2,7 +2,7 @@
 
 Piattaforma Sostenitori e Automazione Contabile
 
-*Versione 3.16 – file di accompagnamento a `docs/PRD.md`*
+*Versione 3.17 – file di accompagnamento a `docs/PRD.md`*
 
 Questo file raccoglie le sezioni aggiunte da noi al template del docente e il materiale di lavoro. I riferimenti “cap.” rimandano ai capitoli del PRD.
 
@@ -205,6 +205,7 @@ Le domande che un cliente o un valutatore potrebbe porre sul PRD, con la rispost
 | 3.14 | 01/01/2027 | Andrea Pavan | **Aiuti sempre disponibili più chiari e da regalare.** Andrea ha proposto di riusare le gift card di Natale 2024, rifatte senza i riferimenti al Natale così valgono tutto l’anno. Ogni categoria può avere una foto generale e una frase; una voce fissa può stare “In evidenza” in cima alla vetrina fino a una data (FR-CAT-02, SOS-03 AC-10). Chi ha donato può preparare la cartolina “Regala questo aiuto”, creata nel browser: nome e dedica di chi la riceve non si salvano (FR-CAT-03, SOS-07 AC-10). Le persone riconoscibili nelle foto delle categorie richiedono la liberatoria, confermata da chi carica. Tabella `categoria` aggiornata (cap. 12). Nella tabella delle API tre voci già sviluppate che mancavano: `GET /checkout`, `/famiglie/{id}/contenuti` e il filtro per beneficiario di `/richieste` (cap. 11.1) |
 | 3.15 | 01/01/2027 | Andrea Pavan | Guardando la vetrina Andrea ha chiesto foto degli aiuti grandi come quelle delle adozioni, con il titolo sotto, e di vedere anche mucca, terreno, casa e sedia a rotelle. Sedia a rotelle, terreno da coltivare e casetta diventano anche voci fisse, con una categoria distinta da quella delle richieste personali: il beneficiario si decide alla consegna (FR-CAT-01, FR-CAT-02, FR-INT-08). La mucca è una nuova specie del gruppo “Animali” |
 | 3.16 | 01/01/2027 | Andrea Pavan | Andrea ha corretto la quota dell’**adozione in casa famiglia: 500 € all’anno**; i 180 € valgono solo per l’adozione scolastica. Resta possibile un importo diverso per il singolo bambino (cap. 3.1, FR-ADO-04, FR-INT-04). **Volontari nella prova interna:** pochi, fidati e invitati per nome, per vedere la vetrina con l’accesso ospite. Il sì della presidente del 31/12/2026 riguardava i soli amministratori: va chiesto di nuovo prima degli inviti (FR-REG-07, DIP-07, cap. 16) |
+| 3.17 | 01/01/2027 | Andrea Pavan | Andrea ha chiesto un link che apra la vetrina a chi ce l’ha, senza email: in una finestra in incognito il link promozionale chiedeva ancora l’email. **Scelte di Andrea:** nessuna email, e accesso anche a “La tua area” (da ospite, con carrello e preferiti propri). **Limite accettato:** un link inoltrato apre anche a chi lo riceve; per questo scade dopo 7 giorni e l’amministratore lo può spegnere. Nuova tabella `link_vetrina`; nell’ospite l’email e la presa visione sono facoltative solo per chi entra dal link (FR-REG-08, SOS-01 AC-11 e AC-12) |
 
 
 # Allegato F – Domande da fare all’associazione

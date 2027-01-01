@@ -1940,3 +1940,8 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - L'adozione in casa famiglia costa 500 € all'anno, quella scolastica 180 €. Online sono aggiornati il listino e le tre richieste già in vetrina. Il codice non cambia: ogni adozione ha già il suo importo, usato anche per il rinnovo.
 - Alla prova a porta chiusa possono entrare pochi volontari di fiducia, invitati per nome con l'accesso ospite. Prima serve il sì della presidente.
 - In vetrina le foto riprese dallo schermo sono sostituite con gli originali.
+
+**PRD v3.17: link diretto alla vetrina (FR-REG-08)**
+- Andrea ha chiesto un link che apra la vetrina a pochi volontari di fiducia, senza email né password: il link promozionale chiede ancora l'email. Chi entra è un ospite, con la sua area, il carrello e i preferiti; la gestione resta chiusa.
+- L'amministratore lo crea, lo copia e lo spegne dalle impostazioni. Scade dopo 7 giorni e ne vale uno alla volta. Limite accettato: un link inoltrato apre anche a chi lo riceve.
+- Nuova tabella `link_vetrina`; l'email dell'ospite è facoltativa solo per chi entra così.

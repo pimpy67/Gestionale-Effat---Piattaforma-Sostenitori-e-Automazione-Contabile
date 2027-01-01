@@ -101,7 +101,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | Autori | Andrea Pavan |
 | Cliente reale | Effatà Italia ODV |
 | Contesto | Progetto ITS – 2° anno. Progetto personale che segue la metodologia della traccia “ScuolaChill”. |
-| Versione | 3.16 |
+| Versione | 3.17 |
 | Data | 01/01/2027 |
 | Stato | Validato dal docente (v3.0); in sviluppo (M1) |
 
@@ -147,6 +147,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | 3.14 | 01/01/2027 | Andrea Pavan | **Foto, frase e “In evidenza”** per gli aiuti sempre disponibili (FR-CAT-02, SOS-03 AC-10) e **“Regala questo aiuto”**, la cartolina da stampare o mandare (FR-CAT-03, SOS-07 AC-10), nate dalle gift card di Natale 2024 rifatte senza il Natale. Nella tabella delle API tre voci che mancavano (cap. 11.1) |
 | 3.15 | 01/01/2027 | Andrea Pavan | Anche **sedia a rotelle, terreno da coltivare e casetta** fra gli aiuti sempre disponibili, accanto alle richieste per una famiglia precisa (FR-CAT-01); le foto degli aiuti sono grandi come quelle delle richieste, con il titolo sotto (FR-CAT-02) |
 | 3.16 | 01/01/2027 | Andrea Pavan | **Adozione in casa famiglia a 500 € all’anno**, distinta da quella scolastica che resta a 180 € (cap. 3.1, FR-ADO-04). Alla **prova interna** possono entrare, oltre agli amministratori, pochi volontari di fiducia invitati per nome, dopo il sì della presidente (FR-REG-07, DIP-07, cap. 16) |
+| 3.17 | 01/01/2027 | Andrea Pavan | **Link diretto alla vetrina**, senza email né password: lo crea e lo spegne l’amministratore, scade dopo 7 giorni e apre anche a porta chiusa la vetrina e l’area da ospite (FR-REG-08, SOS-01 AC-11 e AC-12, cap. 11.1, 12 e 16) |
 
 Lo storico completo, con il dettaglio di ogni versione, è nell’Allegato E; la regola di gestione delle modifiche nell’Allegato A.
 
@@ -640,6 +641,8 @@ Con la v3.9 AMM-04 e AMM-06 sono un **extra finale**: si sviluppano per ultime (
 - **AC-08** · **Dato che** sono ospite, **Quando** mi registro, **Allora** non devo prendere di nuovo visione dell’informativa (salvo una nuova versione) e ritrovo il mio carrello.
 - **AC-09** · **Dato che** l’area riservata non è ancora aperta e la mia email non è fra gli invitati, **Quando** provo a registrarmi, a entrare come ospite o ad accedere, **Allora** non entro; le pagine d’ingresso spiegano che l’area è in preparazione. (FR-REG-07)
 - **AC-10** · **Dato che** l’area non è ancora aperta e la mia email è fra gli invitati, **Quando** mi registro, **Allora** entro come se fosse aperta. (FR-REG-07)
+- **AC-11** · **Dato che** ho il link diretto alla vetrina, **Quando** lo apro, **Allora** entro subito come ospite, senza email né password, anche se l’area non è ancora aperta: vedo la vetrina e la mia area, non la gestione. (FR-REG-08)
+- **AC-12** · **Dato che** il link diretto è scaduto o è stato spento, **Quando** lo apro, **Allora** non entro e leggo che devo chiederne uno nuovo; chi era già dentro esce entro 15 minuti. (FR-REG-08)
 
 **Regole collegate.** I dati si chiedono per fasi (FR-REG-01). La pagina di accesso offre “Non hai un account? Registrati” e “Password dimenticata?”; l’accesso con Google o Apple e quello senza password per tutti sono in fase 2.
 
@@ -876,6 +879,8 @@ L’amministratore aggiunge o toglie dalla vetrina, dalla dashboard, sia le rich
 
 **FR-REG-07 · Porta chiusa prima dell’apertura** (SOS-01, AMM-08). Il gestionale parte **chiuso**: entrano gli amministratori e le persone la cui email è nell’elenco degli invitati, qualunque sia il loro ruolo. Il controllo vale per registrazione, accesso, accesso ospite e rinnovo della sessione: chi viene tolto dall’elenco esce entro 15 minuti. A chi non è invitato la registrazione e l’ingresso come ospite danno la risposta di sempre, senza dire chi è nell’elenco, ma non creano nulla e non mandano email; le pagine d’ingresso avvisano che l’area è in preparazione. L’amministratore apre a tutti, o richiude, dalle impostazioni; ogni cambio resta nel registro. **Motivazione:** si prova il percorso vero dei contenuti sul server vero senza mostrarli a nessuno. La porta chiusa non sostituisce il consenso delle famiglie: anche a porta chiusa le foto restano sul server e nelle copie di sicurezza. Per questo la prova interna con dati reali ha regole proprie e finisce con la cancellazione di tutto (cap. 16, FR-CON-01, DIP-07, DIP-14).
 
+**FR-REG-08 · Link diretto alla vetrina** (SOS-01, AMM-08). Dalle impostazioni l’amministratore crea un link che apre la vetrina **senza email né password**, anche a porta chiusa. Ogni persona che lo apre è un ospite a sé: vede la vetrina con le sole foto pubbliche e ha la sua area, con carrello e preferiti; per donare si registra come tutti gli altri, con la presa visione dell’informativa. Non vede la gestione. Vale un link alla volta: dura quanto l’accesso ospite (7 giorni), crearne uno nuovo o spegnerlo chiude quello di prima, e chi è dentro esce entro 15 minuti. L’indirizzo si vede solo quando viene creato: nel database resta l’impronta, con chi l’ha creato e quando. Chi entra così non riceve email e non si conta fra gli ospiti della vista d’insieme. **Limite accettato:** se il link viene inoltrato entra anche chi lo riceve, e non si sa chi è; per questo scade e si può spegnere. **Motivazione:** far vedere la vetrina a pochi volontari di fiducia senza passaggi.
+
 **FR-SOS-02 · Vetrina e carrello solidale** (SOS-03). La vetrina è riservata agli utenti registrati e agli ospiti (FR-REG-05): richieste personali aperte e sostenute negli ultimi 30 giorni, voci fisse, card “Adotta un giorno” verso il calendario solidale. Mettere una richiesta nel carrello **non la prenota**; alla chiusura della sessione il contenuto passa nei **preferiti**, con un avviso se una richiesta salvata viene sostenuta da altri. La sessione si chiude con “Esci” oppure quando scade: in tutti e due i casi il carrello passa nei preferiti. Filtri, condivisione e comportamenti: SOS-03. **Motivazione:** il pubblico conosce già le storie dai social; la vetrina è il passo successivo per chi vuole seguire da vicino.
 
 **FR-PAG-01 · Metodi di pagamento** (SOS-04, SOS-05, SOC-01). Metodo principale: **carta**, tramite un fornitore di pagamenti esterno, con conferma immediata; i dati della carta non passano mai dal gestionale. Ultima scelta: **bonifico**, con IBAN e causale standard e caricamento della quietanza (FR-DON-01). Satispay è offerto dalla stessa pagina di Stripe, insieme alla carta, senza integrazioni in più; PayPal in fase 2.
@@ -970,6 +975,7 @@ Il tracciato di importazione di VERIF!CO non ha un campo per il conto di bilanci
 | Scadenza della chiusura annuale | 15 febbraio |
 | Durata dell’accesso ospite e promemoria (FR-REG-05) | 7 giorni, promemoria al 5° |
 | Area riservata aperta a tutti (FR-REG-07) | No: entrano gli amministratori e gli invitati |
+| Link diretto alla vetrina (FR-REG-08) | Nessuno: si crea, si copia e si spegne dalla stessa pagina |
 | Email degli invitati a porta chiusa (FR-REG-07) | Nessuna; al massimo 50 |
 | Promemoria dell’importazione dell’estratto conto (extra finale, cap. 17.2) | Entro il giorno 10 del mese |
 | Scadenza della presa in carico in “Cose da fare” | 30 giorni |
@@ -1284,7 +1290,7 @@ Le API seguono lo stile REST, rispondono in JSON su HTTPS e hanno un prefisso co
 
 | Risorsa / route | Verbi | Ruoli ammessi | Note |
 | --- | --- | --- | --- |
-| `/auth/…` (registrazione, accesso, rinnovo, uscita, password, ospite, verifica in due passaggi) | POST | Tutti | Nessuna risposta rivela se un’email è registrata (FR-SEC-01). `GET /auth/apertura` dice solo se l’area è aperta a tutti (FR-REG-07) |
+| `/auth/…` (registrazione, accesso, rinnovo, uscita, password, ospite, link diretto, verifica in due passaggi) | POST | Tutti | Nessuna risposta rivela se un’email è registrata (FR-SEC-01). `GET /auth/apertura` dice solo se l’area è aperta a tutti (FR-REG-07) |
 | `/me` e `/me/…` (profilo, preferenze, dati fiscali, donazioni, sostegni, crediti, carrello, preferiti) | GET, PATCH, POST, DELETE | Ogni utente, solo sui propri dati | DELETE su preferiti e righe del carrello; `POST /me/richiesta-cancellazione` per il diritto all’oblio (SOS-09) |
 | `/sostenitori` | GET, POST, PATCH | Amministratore | Nessun DELETE: si archivia (`POST /sostenitori/{id}/archiviazione`), per la conservazione decennale dei dati fiscali (NFR-09) |
 | `/famiglie` | GET, POST, PATCH | Solo Amministratore | Nessun DELETE. Il volontario trova i bambini di una famiglia cercando il codice FAM in `/bambini` |
@@ -1309,6 +1315,7 @@ Le API seguono lo stile REST, rispondono in JSON su HTTPS e hanno un prefisso co
 | `/esportazioni-verifico` | POST, GET | Amministratore | Genera e scarica i tre file; `POST /esportazioni-verifico/{mese}/caricato` |
 | `/vista-insieme`, `/report`, `/scadenze` | GET | Amministratore; Volontario solo numeri operativi | Elenchi esportabili in Excel |
 | `/impostazioni`, `/utenti` | GET, PATCH | Amministratore | Ogni modifica registrata (FR-IMP-01) |
+| `/impostazioni/link-vetrina` | GET, POST, DELETE | Amministratore | Stato, creazione e spegnimento del link diretto; l’indirizzo si vede solo alla creazione (FR-REG-08) |
 | `/storico/importazioni`, `/abbinamenti` | GET, POST | Amministratore | Importazione da VERIF!CO e degli elenchi per villaggio; abbinamento padrino–bambino (AMM-09) |
 | `/me/riepiloghi/{anno}`, `/me/segnalazioni`, `/me/richieste-certificazione` | GET, POST | Sostenitore, sui propri dati | Riepilogo annuale in PDF (fase 2), “Segnala un errore”, “Richiedi copia della certificazione” (SOS-08) |
 | `/me/telegram` | POST, DELETE | Volontario | Codice “Collega Telegram” e scollegamento (VOL-04, cap. 13.1) |
@@ -1415,7 +1422,8 @@ Il modello è relazionale, su PostgreSQL 16, e nasce dalle schede dell’Allegat
 | | `token_monouso` | I link inviati per email a un utente oppure a un ospite: scopo (conferma dell’email, recupero della password, accesso ospite, cambio dell’email), impronta del token, scadenza, data di uso; per il cambio dell’email anche il nuovo indirizzo (FR-SEC-01, FR-SEC-02, FR-REG-05) |
 | | `ruolo_utente` | I ruoli di ogni utente (ospite, simpatizzante, sostenitore, volontario, amministratore, socio): una persona può averne più di uno (FR-REG-04) |
 | | `permesso_volontario` | Le azioni abilitate per ogni volontario (FR-RUO-01) |
-| | `ospite` | Email, presa visione dell’informativa, scadenza dei 7 giorni (FR-REG-05) |
+| | `ospite` | Email, presa visione dell’informativa, scadenza dei 7 giorni (FR-REG-05). Per chi entra con il link diretto, al posto di email e presa visione c’è il link usato (FR-REG-08) |
+| | `link_vetrina` | Il link diretto alla vetrina: impronta del token, scadenza, chi l’ha creato e quando; spento, scade subito (FR-REG-08) |
 | | `sostenitore` | Anagrafica: tipo (persona o ente), nome, cognome o ragione sociale, codice fiscale, email di contatto (anche per i padrini storici senza account e per il tracciato Stripe; unica fra le anagrafiche), telefono, provincia, avente diritto se diverso, opposizione all’invio all’Agenzia delle Entrate, ID dell’anagrafica VERIF!CO, origine del dato, padrino storico, indizi dal recupero |
 | | `iban_sostenitore` | Gli IBAN da cui dona, imparati dagli abbinamenti (AMM-04) |
 | | `consenso` | Ogni presa visione e ogni consenso facoltativo, con tipo, versione dell’informativa, data e revoca: la prova richiesta dal GDPR |
@@ -1459,6 +1467,7 @@ Le relazioni, divise per gruppo. Dove c’è “o” (per esempio “bambino o f
 | utente o sostenitore o ospite – consenso | 0..1 – 0..N | Ogni consenso ha uno e un solo titolare |
 | sostenitore – iban_sostenitore | 1 – 0..N | Gli IBAN imparati dagli abbinamenti (AMM-04) |
 | ospite – utente | 0..1 – 0..1 | Alla registrazione carrello, preferiti e consensi dell’ospite passano all’utente (FR-REG-05) |
+| utente – link_vetrina – ospite | 1 – 0..N – 0..N | L’amministratore crea il link; ogni apertura è un ospite a sé (FR-REG-08) |
 | utente o ospite – sessione | 0..1 – 0..N | Una persona può essere collegata da più dispositivi; l’uscita, il cambio della password o la disattivazione revocano le sessioni (cap. 13.1) |
 | utente o ospite – token_monouso | 0..1 – 0..N | Ogni link monouso ha uno e un solo titolare: l’ospite riceve il link per entrare, l’utente quelli di conferma e di recupero |
 | **Beneficiari e adozioni** | | |
@@ -1506,7 +1515,7 @@ Le relazioni, divise per gruppo. Dove c’è “o” (per esempio “bambino o f
 
 **Diagramma completo**
 
-Tutte le 39 tabelle e le loro relazioni, senza attributi; i diagrammi per gruppo che seguono mostrano i campi principali. `impostazione` e `segnalazione` non hanno chiavi esterne.
+Tutte le 40 tabelle e le loro relazioni, senza attributi; i diagrammi per gruppo che seguono mostrano i campi principali. `impostazione` e `segnalazione` non hanno chiavi esterne.
 
 ```mermaid
 erDiagram
@@ -1514,6 +1523,8 @@ erDiagram
   utente ||--o{ permesso_volontario : riceve
   utente |o--o| sostenitore : "corrisponde a"
   ospite |o--o| utente : "si registra come"
+  utente ||--o{ link_vetrina : crea
+  link_vetrina |o--o{ ospite : "fa entrare"
   utente |o--o{ consenso : esprime
   sostenitore |o--o{ consenso : esprime
   ospite |o--o{ consenso : esprime
@@ -1604,6 +1615,8 @@ erDiagram
   sostenitore ||--o{ consenso : esprime
   ospite ||--o{ consenso : esprime
   ospite |o--o| utente : "si registra come"
+  utente ||--o{ link_vetrina : crea
+  link_vetrina |o--o{ ospite : "fa entrare"
   utente |o--o{ sessione : apre
   ospite |o--o{ sessione : apre
   utente |o--o{ token_monouso : riceve
@@ -2065,7 +2078,7 @@ Il gestionale arriva sulla VPS Hostinger dell’associazione come insieme di con
 **Fasi di avvio.**
 1. **Sviluppo** sul computer di Andrea, con dati di fantasia (cap. 14.4).
 2. **Collaudo in Production con accesso limitato** (M6, consegna ITS): gestionale pubblicato ma riservato ad amministratori, volontari e ai collaudatori, con Stripe in modalità test; prova di ripristino, test di carico (NFR-01) e prova con i tre sostenitori sopra i 60 anni (NFR-10).
-3. **Prova interna a porta chiusa** (FR-REG-07): con il sì della presidente (DIP-07) si possono usare foto e dati reali con un modulo segnato “DI PROVA”, che non vale come consenso della famiglia. Entrano gli amministratori e, dopo il sì della presidente, pochi volontari di fiducia, invitati per nome dall’amministratore con l’accesso ospite (FR-REG-05); niente va sui social o ad altre persone esterne e non si inseriscono informazioni sulla salute. Prima dell’apertura si cancella tutto: schede, foto, moduli e copie di sicurezza. I codici ripartono da 1. Le famiglie rientrano poi con il modulo firmato (DIP-14).
+3. **Prova interna a porta chiusa** (FR-REG-07): con il sì della presidente (DIP-07) si possono usare foto e dati reali con un modulo segnato “DI PROVA”, che non vale come consenso della famiglia. Entrano gli amministratori e, dopo il sì della presidente, pochi volontari di fiducia, scelti per nome dall’amministratore, con l’accesso ospite (FR-REG-05) o con il link diretto (FR-REG-08); niente va sui social o ad altre persone esterne e non si inseriscono informazioni sulla salute. Prima dell’apertura si cancella tutto: schede, foto, moduli e copie di sicurezza. I codici ripartono da 1. Le famiglie rientrano poi con il modulo firmato (DIP-14).
 4. **Importazione iniziale** (M7) dei padrini da VERIF!CO e del primo villaggio (FR-STO-01, DIP-16, DIP-17).
 5. **Apertura graduale:** Stripe in modalità live, link promozionale e vetrina ai primi sostenitori; poi a tutti. Il gruppo WhatsApp resta attivo durante il passaggio.
 
