@@ -101,7 +101,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | Autori | Andrea Pavan |
 | Cliente reale | Effatà Italia ODV |
 | Contesto | Progetto ITS – 2° anno. Progetto personale che segue la metodologia della traccia “ScuolaChill”. |
-| Versione | 3.19 |
+| Versione | 3.20 |
 | Data | 02/01/2027 |
 | Stato | Validato dal docente (v3.0); in sviluppo (M1) |
 
@@ -150,6 +150,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | 3.17 | 01/01/2027 | Andrea Pavan | **Link diretto alla vetrina**, senza email né password: lo crea e lo spegne l’amministratore, scade dopo 7 giorni e apre anche a porta chiusa la vetrina e l’area da ospite (FR-REG-08, SOS-01 AC-11 e AC-12, cap. 11.1, 12 e 16) |
 | 3.18 | 01/01/2027 | Andrea Pavan | **Data vera di foto, notizie e pagelle**, che si vedono in ordine di data, e **dati della pagella** (anno, trimestre, classe, voti, posizione, commento) con una tabella nell’area del padrino (FR-FOTO-02, VOL-02 AC-09 e AC-10, SOS-07 AC-11, cap. 12 e 13) |
 | 3.19 | 02/01/2027 | Andrea Pavan | **Pagina “Oggi”**: che cosa tocca all’amministratore, ai volontari e ai sostenitori, nei sette passi del lavoro (AMM-07 AC-07). **A che punto è** una richiesta, dalla bozza a ciò che vede chi ha donato (AMM-01 AC-07). Due indirizzi dell’API in sola lettura (cap. 11.1) |
+| 3.20 | 02/01/2027 | Andrea Pavan | **Letterine fra padrino e bambino**: dal bambino al padrino in fase 1, tramite il bot e con approvazione dell’amministratore; dal padrino al bambino e pacchi in fase 2, con regole di tutela (SOS-10, AMM-10, FR-LET-01…04) |
 
 Lo storico completo, con il dettaglio di ogni versione, è nell’Allegato E; la regola di gestione delle modifiche nell’Allegato A.
 
@@ -167,9 +168,9 @@ Ogni elemento del PRD ha un codice, così si può citare in un altro punto senza
 | ARC-001…004 | Archetipo di utente | Cap. 3.2 |
 | ASS-, VIN-, DIP- | Assunzione, vincolo, dipendenza | Cap. 7 |
 | M0…M7 | Milestone | Cap. 17 |
-| RIS-01…21 | Rischio | Allegato C |
+| RIS-01…22 | Rischio | Allegato C |
 
-Le aree delle decisioni: ACC accessi, ADO adozioni, BOT bot social, CAN canali di entrata, CAR carrello, CAT catalogo della vetrina, COD codici, COM comunicazioni, CON consenso della famiglia, DASH vista d’insieme, DON donazioni, FIS dati fiscali, FOTO foto, IMP impostazioni, INF spazio informativo, INT interventi, PAG pagamenti, REG registrazione, REP report e ricerca, RIC certificazioni, RING ringraziamenti, RUO ruoli, SEC sicurezza, SOC soci, SOS vetrina e causale, STO dati storici, VER VERIF!CO, VIS visibilità.
+Le aree delle decisioni: ACC accessi, ADO adozioni, BOT bot social, CAN canali di entrata, CAR carrello, CAT catalogo della vetrina, COD codici, COM comunicazioni, CON consenso della famiglia, DASH vista d’insieme, DON donazioni, FIS dati fiscali, FOTO foto, IMP impostazioni, INF spazio informativo, INT interventi, LET letterine, PAG pagamenti, REG registrazione, REP report e ricerca, RIC certificazioni, RING ringraziamenti, RUO ruoli, SEC sicurezza, SOC soci, SOS vetrina e causale, STO dati storici, VER VERIF!CO, VIS visibilità.
 
 BAM-0215, FAM-0045 e RIC-0042 non sono sigle del documento: sono i codici che il gestionale assegna a bambini, famiglie e richieste (FR-COD-01).
 
@@ -217,6 +218,7 @@ Questo è il contesto del gestionale: ogni progetto diventa una richiesta di sos
 - **Pagamenti e comunicazioni:** carta e Satispay, oppure bonifico con quietanza; conferma con ringraziamento, promemoria, email del credito solidale.
 - **Area riservata:** accesso ospite di 7 giorni con la sola email; registrazione; dati per la detrazione; preferenze e consensi; storico delle donazioni con la rendicontazione e il totale dell’anno.
 - **Rendicontazione e bot:** un solo caricamento nel bot pubblica sui social e porta foto e prove nel gestionale; checklist delle prove per ogni intervento.
+- **Letterine dal bambino al padrino:** letterine, disegni e foto dei regali consegnati arrivano dal bot e, dopo l’approvazione dell’amministratore, il padrino li vede nella scheda del bambino (FR-LET-01).
 - **Contabilità:** conferma a mano dei bonifici arrivati sul conto. Come extra finale (cap. 17.2): importazione dell’estratto conto e del file mensile del calendario solidale, quadrature, file mensili per VERIF!CO.
 - **Recupero dei dati esistenti:** padrini importati da VERIF!CO, bambini censiti poco alla volta, abbinamenti confermati dalla referente.
 
@@ -225,6 +227,7 @@ Questo è il contesto del gestionale: ogni progetto diventa una richiesta di sos
 - PayPal e pagamento ricorrente con carta per il rinnovo delle adozioni.
 - Area soci: adesione, quota associativa, convocazioni, verbali e bilanci.
 - Scadenza degli accessi inattivi; avvisi di novità e di compleanno al sostenitore; pulsante “Scrivi un messaggio”.
+- Letterine dal padrino al bambino, approvate dall’amministratore e consegnate dalla referente, e pacchi spediti (FR-LET-02, FR-LET-04).
 - Proposta di imputazione delle causali libere con l’AI, sempre confermata dall’amministratore.
 - Inviti ai padrini storici e ritorno delle anagrafiche complete verso VERIF!CO; inviti ai donatori delle campagne esterne.
 - Avanzamento degli obiettivi e contatori di impatto in vetrina (FR-DASH-03).
@@ -238,7 +241,7 @@ Questo è il contesto del gestionale: ogni progetto diventa una richiesta di sos
 - **Pubblicazione di contenuti informativi:** resta sul sito dell’associazione; il gestionale vi rimanda con collegamenti.
 - **Spese effettive dei progetti:** la spesa di un intervento coincide con il costo dichiarato nel listino; non si registrano fatture di spesa.
 - **Lettura automatica (OCR) degli estratti conto in PDF:** non prevista, perché la banca fornisce gli estratti conto in formato CSV/Excel, leggibili in modo esatto.
-- **Chat** fra sostenitori, famiglie e associazione, e integrazione del **gruppo WhatsApp**.
+- **Chat** fra sostenitori, famiglie e associazione, e integrazione del **gruppo WhatsApp**. Le letterine (FR-LET-01…04) non sono una chat: ognuna passa dall’approvazione dell’amministratore.
 - **App sugli store** (Apple, Google): il sistema è una web app installabile dal browser.
 - **Accesso diretto dall’Uganda** per Silvia e i volontari locali, e interfaccia in **inglese**.
 
@@ -414,26 +417,28 @@ Il materiale che la referente manda dall’Uganda entra nel gestionale soprattut
 | --- | --- | --- | --- | --- |
 | AMM-01 ★ | Amministratore | Pubblicare una richiesta di sostegno | 1 | 7 |
 | AMM-02 | Amministratore | Gestire famiglie e bambini | 1 | 7 |
-| AMM-03 | Amministratore | Chiudere e riaffidare un’adozione | 1 | 5 |
+| AMM-03 | Amministratore | Chiudere e riaffidare un’adozione | 1 | 6 |
 | AMM-04 ★ | Amministratore | Importare l’estratto conto e confermare le donazioni | 1 (extra finale) | 10 |
 | AMM-05 | Amministratore | Imputare le entrate | 1 | 5 |
 | AMM-06 ★ | Amministratore | Preparare il caricamento in VERIF!CO | 1 (extra finale) | 9 |
 | AMM-07 | Amministratore | Vedere tutto: numeri, andamento, anomalie | 1 | 7 |
 | AMM-08 | Amministratore | Configurare permessi e impostazioni | 1 | 6 |
 | AMM-09 | Amministratore | Recuperare padrini e bambini già seguiti | 1 | 6 |
-| VOL-01 ★ | Volontario | Caricare le prove di realizzazione | 1 | 8 |
-| VOL-02 ★ | Volontario | Aggiornare la scheda di un bambino | 1 | 8 |
+| AMM-10 | Amministratore | Approvare le letterine | 1 e 2 | 5 |
+| VOL-01 ★ | Volontario | Caricare le prove di realizzazione | 1 | 7 |
+| VOL-02 ★ | Volontario | Aggiornare la scheda di un bambino | 1 | 10 |
 | VOL-03 ★ | Volontario | Consultare le cose da fare | 1 | 6 |
 | VOL-04 | Volontario | Usare il bot collegato al gestionale | 1 | 6 |
-| SOS-01 | Ospite e simpatizzante | Entrare e registrarsi | 1 | 8 |
+| SOS-01 | Ospite e simpatizzante | Entrare e registrarsi | 1 | 12 |
 | SOS-02 | Sostenitore | Completare i miei dati | 1 | 5 |
 | SOS-03 ★ | Ospite, simpatizzante e sostenitore | Scegliere una richiesta di sostegno | 1 | 10 |
 | SOS-04 ★ | Sostenitore | Donare con carta | 1 | 5 |
-| SOS-05 | Sostenitore | Donare con bonifico | 1 | 7 |
+| SOS-05 | Sostenitore | Donare con bonifico | 1 | 9 |
 | SOS-06 | Sostenitore | Usare il credito solidale | 1 | 6 |
-| SOS-07 ★ | Sostenitore | Seguire ciò che ho sostenuto | 1 | 10 |
+| SOS-07 ★ | Sostenitore | Seguire ciò che ho sostenuto | 1 | 11 |
 | SOS-08 | Sostenitore | Storico e riepilogo annuale | 1 | 7 |
 | SOS-09 | Sostenitore | Preferenze e dati sensibili | 1 | 6 |
+| SOS-10 | Sostenitore | Letterine e regali | 1 e 2 | 9 |
 | SOC-01 | Socio | Aderire e gestire la mia quota | 2 | 7 |
 | SOC-02 | Socio | Consultare convocazioni e verbali | 2 | 4 |
 | SOC-03 | Socio | Consultare i bilanci | 2 | 2 |
@@ -441,6 +446,8 @@ Il materiale che la referente manda dall’Uganda entra nel gestionale soprattut
 Con la v3.2 alcuni acceptance criteria di storie della fase 1 passano in fase 2 (cap. 17.2): AMM-06 AC-08, AMM-07 AC-02 e AC-03, SOS-08 AC-02. Nella tabella il numero degli AC resta quello complessivo.
 
 Con la v3.9 AMM-04 e AMM-06 sono un **extra finale**: si sviluppano per ultime (cap. 17.2). Restano nel resto della fase 1 la conferma a mano dei bonifici (AMM-04 AC-10) e l’avviso sulla validità fiscale (AMM-06 AC-07). Di AMM-05 passano all’extra AC-02, AC-03 e AC-04, che lavorano sulle entrate importate.
+
+Con la v3.20 le storie delle letterine sono divise fra le due fasi: in fase 1 SOS-10 AC-01…04 e AMM-10 AC-01 e AC-02 (dal bambino al padrino); in fase 2 SOS-10 AC-05…09 e AMM-10 AC-03…05 (dal padrino al bambino, e pacchi).
 
 ## 5.2 Amministratore
 
@@ -572,6 +579,18 @@ Con la v3.9 AMM-04 e AMM-06 sono un **extra finale**: si sviluppano per ultime (
 
 **Regole collegate.** Le regole dell’importazione e del censimento sono in FR-STO-01. La referente compila gli elenchi dal telefono con un modello semplice (nome, età, famiglia, villaggio, nome del padrino). Gli inviti ai padrini storici sono in fase 2 (FR-STO-02).
 
+### AMM-10 · Approvare le letterine
+
+**Come** Amministratore **voglio** controllare le letterine prima che arrivino al padrino o al bambino **così da** proteggere i bambini e la riservatezza delle famiglie.
+
+- **AC-01** · **Dato che** un volontario ha caricato dal bot una letterina o la foto di un regalo consegnato, **Quando** apro le cose da fare, **Allora** la trovo fra i contenuti da approvare e posso approvarla o nasconderla. (FR-LET-01)
+- **AC-02** · **Dato che** sono un Volontario, **Quando** provo ad approvare una letterina, **Allora** l’operazione viene negata. (FR-RUO-01)
+- **AC-03** · *(fase 2, cap. 17.2)* **Dato che** un padrino ha mandato una letterina, **Quando** la apro, **Allora** vedo il testo, il promemoria delle regole di tutela e i pulsanti “Approva” e “Rimanda indietro” (con motivo obbligatorio). (FR-LET-02, FR-LET-03)
+- **AC-04** · *(fase 2, cap. 17.2)* **Dato che** approvo una letterina, **Quando** confermo, **Allora** entra fra le cose da fare della consegna, pronta da stampare, e al padrino risulta “Approvata”. (FR-LET-02)
+- **AC-05** · *(fase 2, cap. 17.2)* **Dato che** una letterina contiene un numero di telefono, un’email, un indirizzo o un profilo social, **Quando** provo ad approvarla, **Allora** il gestionale la segnala e chiede di rimandarla indietro. (FR-LET-03)
+
+**Regole collegate.** Le regole delle letterine sono in FR-LET-01…04.
+
 ## 5.3 Volontario
 
 ### VOL-01 · Caricare le prove di realizzazione ★
@@ -616,7 +635,7 @@ Con la v3.9 AMM-04 e AMM-06 sono un **extra finale**: si sviluppano per ultime (
 - **AC-05** · **Dato che** l’elenco supera la dimensione di una pagina, **Quando** lo consulto, **Allora** i risultati sono paginati e filtrabili per tipo e per villaggio.
 - **AC-06** · **Dato che** ho preso in carico una voce, **Quando** passano 30 giorni senza novità, **Allora** la voce torna libera e l’amministratore riceve una segnalazione. (FR-IMP-01)
 
-**Regole collegate.** “Cose da fare” si usa nel gestionale web, non nel bot. L’elenco comprende anche le richieste in bozza da completare. Una voce sparisce da sola quando arriva la prova mancante.
+**Regole collegate.** “Cose da fare” si usa nel gestionale web, non nel bot. L’elenco comprende anche le richieste in bozza da completare. Una voce sparisce da sola quando arriva la prova mancante. In fase 2 l’elenco comprende anche le letterine approvate da consegnare (FR-LET-02).
 
 ### VOL-04 · Usare il bot collegato al gestionale
 
@@ -738,7 +757,7 @@ Con la v3.9 AMM-04 e AMM-06 sono un **extra finale**: si sviluppano per ultime (
 - **AC-10** · **Dato che** ho pagato un aiuto che ha una foto di categoria, **Quando** tocco “Prepara la cartolina”, **Allora** posso scrivere per chi è, una dedica e chi la manda, e scaricare la cartolina; prima del pagamento non è disponibile, e non mostra mai il beneficiario. (FR-CAT-03)
 - **AC-11** · **Dato che** il bambino che sostengo ha più pagelle, **Quando** apro la sua scheda, **Allora** vedo foto, notizie e pagelle dalla più vecchia alla più recente, con la loro data vera, e una tabella con trimestre, classe, totale e posizione di ogni pagella, da cui apro i voti e il file. (FR-FOTO-02)
 
-**Regole collegate.** Le foto sono scaricabili per uso personale. In fase 2 il pulsante “Scrivi un messaggio” permette di scrivere all’associazione, che inoltra alla referente (anche per gli auguri di compleanno, FR-ADO-05); la chat resta fra gli sviluppi futuri.
+**Regole collegate.** Le foto sono scaricabili per uso personale. Le letterine e i regali del bambino compaiono nella sua scheda (FR-LET-01); in fase 2 il padrino gli scrive con una letterina (FR-LET-02). In fase 2 il pulsante “Scrivi un messaggio” resta per i messaggi all’associazione, che inoltra alla referente (anche per gli auguri di compleanno, FR-ADO-05); la chat resta fra gli sviluppi futuri.
 
 ### SOS-08 · Storico e riepilogo annuale
 
@@ -766,6 +785,22 @@ Con la v3.9 AMM-04 e AMM-06 sono un **extra finale**: si sviluppano per ultime (
 - **AC-06** · **Dato che** provo a modificare i dati di un altro sostenitore, **Quando** invio la richiesta, **Allora** l’operazione viene negata.
 
 **Regole collegate.** Il diritto alla cancellazione (GDPR) è limitato dalla conservazione dei dati fiscali per 10 anni (cap. 13.4).
+
+### SOS-10 · Letterine e regali
+
+**Come** Padrino (Sostenitore con un’adozione) **voglio** ricevere le letterine del bambino che sostengo e mandargli le mie **così da** mantenere un legame con lui.
+
+- **AC-01** · **Dato che** è stata approvata una letterina, un disegno o la foto di un regalo consegnato al bambino che sostengo, **Quando** apro la sua scheda, **Allora** la vedo fra foto, notizie e pagelle, con la sua data vera. (FR-LET-01, FR-FOTO-02)
+- **AC-02** · **Dato che** un contenuto del bambino è in attesa di approvazione, **Quando** apro la sua scheda, **Allora** non lo vedo. (FR-LET-01)
+- **AC-03** · **Dato che** la famiglia non ha dato il consenso alle foto per il padrino, **Quando** arriva la foto di un regalo consegnato, **Allora** vedo solo che è stato consegnato e la data, senza la foto. (FR-CON-01)
+- **AC-04** · **Dato che** la mia adozione è stata chiusa o riaffidata, **Quando** apro la mia area, **Allora** vedo le letterine fino alla data di chiusura, e il nuovo padrino non vede né le mie né quelle ricevute da me. (FR-ADO-02, FR-ADO-03)
+- **AC-05** · *(fase 2, cap. 17.2)* **Dato che** sostengo un bambino, **Quando** scrivo una letterina (testo, o foto di una lettera scritta a mano) e la mando, **Allora** la vedo “In attesa di approvazione”, con le regole di tutela mostrate prima dell’invio. (FR-LET-02, FR-LET-03)
+- **AC-06** · *(fase 2, cap. 17.2)* **Dato che** la mia letterina è stata approvata e poi consegnata, **Quando** apro la mia area, **Allora** la vedo “Consegnata”, con la data e la foto della consegna se la famiglia ha dato il consenso. (FR-LET-02)
+- **AC-07** · *(fase 2, cap. 17.2)* **Dato che** l’amministratore ha rimandato indietro la mia letterina, **Quando** la apro, **Allora** vedo il motivo e posso correggerla e rimandarla. (FR-LET-02)
+- **AC-08** · *(fase 2, cap. 17.2)* **Dato che** ho spedito un pacco a Silvia, **Quando** lo dichiaro nella mia area, **Allora** lo vedo “Spedito” e poi “Consegnato” con la foto della consegna. (FR-LET-04)
+- **AC-09** · *(fase 2, cap. 17.2)* **Dato che** non sostengo un bambino, **Quando** provo a scrivergli, **Allora** l’operazione viene negata. (FR-VIS-01)
+
+**Regole collegate.** Le regole delle letterine sono in FR-LET-01…04; chi le approva è in AMM-10.
 
 ## 5.5 Socio (fase 2)
 
@@ -841,7 +876,7 @@ Ogni scelta che le storie lasciano aperta è decisa qui, in modo verificabile, c
 
 **FR-ADO-01 · Un bambino, un solo sostenitore attivo** (AMM-03). Un bambino può avere nel tempo più adozioni, ma al massimo una attiva. Per riaffidarlo l’amministratore chiude l’adozione (data di fine e motivo) e ne apre una nuova (AMM-03 AC-02). **Motivazione:** quando un sostenitore interrompe, il bambino viene riaffidato; lo storico serve alla rendicontazione e alle certificazioni.
 
-**FR-ADO-02 · Cosa passa con il riaffido** (AMM-03, VOL-02). Il nuovo sostenitore vede tutto lo storico del bambino (foto, pagelle, notizie) e nessun dato del sostenitore precedente (identità, donazioni, lettere, messaggi). **Motivazione:** continuità per il bambino, riservatezza per il sostenitore.
+**FR-ADO-02 · Cosa passa con il riaffido** (AMM-03, VOL-02). Il nuovo sostenitore vede tutto lo storico del bambino (foto, pagelle, notizie) e nessun dato del sostenitore precedente (identità, donazioni, lettere, messaggi). Letterine, disegni e regali, mandati o ricevuti, restano del padrino precedente: il nuovo non li vede (FR-LET-03). **Motivazione:** continuità per il bambino, riservatezza per il sostenitore.
 
 **FR-ADO-03 · Cosa vede il sostenitore dopo la chiusura** (AMM-03, SOS-07). Il sostenitore precedente vede le informazioni del bambino e le proprie fino alla data di chiusura, nulla di successivo.
 
@@ -992,17 +1027,27 @@ Il tracciato di importazione di VERIF!CO non ha un campo per il conto di bilanci
 
 **FR-COD-01 · Codici identificativi** (AMM-01, AMM-02, AMM-09). I codici li genera sempre il gestionale, progressivi e mai riutilizzati: **BAM-0215** per un bambino (alla conferma della scheda), **FAM-0045** per una famiglia, **RIC-0042** per una richiesta personale (all’approvazione). Le voci fisse non hanno codice. I codici compaiono nella causale standard, nella scheda vista dal sostenitore e nelle schermate di amministratori e volontari; non contengono dati personali. La referente non deve usarli: continua a scrivere i nomi. **Motivazione:** oggi non esiste un codice dei bambini, e il nome da solo non distingue i molti bambini con lo stesso nome.
 
-**FR-FOTO-01 · Visibilità delle foto** (VOL-02, VOL-04, SOS-07). Ogni foto ha uno di due livelli: **pubblica** (social e vetrina) oppure **riservata al padrino** (solo nella scheda, visibile al padrino dopo l’adozione, all’amministratore e al volontario che l’ha caricata). Le foto scelte per i social sono pubbliche, le altre dello stesso invio riservate. L’amministratore può nascondere o eliminare qualsiasi foto. Il consenso della famiglia vale per entrambi i livelli (FR-CON-01).
+**FR-FOTO-01 · Visibilità delle foto** (VOL-02, VOL-04, SOS-07). Ogni foto ha uno di due livelli: **pubblica** (social e vetrina) oppure **riservata al padrino** (solo nella scheda, visibile al padrino dopo l’adozione, all’amministratore e al volontario che l’ha caricata). Le foto scelte per i social sono pubbliche, le altre dello stesso invio riservate. Letterine, disegni e foto dei regali sono sempre riservati al padrino, mai pubblici (FR-LET-01). L’amministratore può nascondere o eliminare qualsiasi foto. Il consenso della famiglia vale per entrambi i livelli (FR-CON-01).
 
 **FR-FOTO-02 · Data dei contenuti e dati della pagella** (VOL-02, SOS-07). Ogni foto, notizia e pagella ha la **data a cui si riferisce**, distinta dal giorno in cui è stata caricata: all’inizio è il giorno del caricamento, chi carica dal gestionale può indicarne un’altra e l’amministratore la corregge in ogni momento. Gli elenchi seguono questa data, dalla più vecchia alla più recente. Per ogni pagella l’amministratore può scrivere **anno, trimestre (1-3), classe, voti per materia con il massimo, posizione e numero di alunni, commento della scuola**; il totale è la somma dei voti, non si scrive a mano. I dati della pagella sono riservati come il file: li vedono solo l’amministratore e il padrino, con il consenso della famiglia (FR-CON-01), e non contengono informazioni sulla salute. Il limite dell’adozione chiusa (FR-ADO-03) resta legato al giorno del caricamento: una data vecchia non mostra all’ex padrino contenuti arrivati dopo. **Motivazione:** foto e pagelle arrivano spesso a gruppi e in ritardo; senza la loro data il padrino non può seguire i progressi del bambino.
 
 **FR-COM-02 · Comparire nei post social** (fase 2, cap. 17.2; SOS-01, SOS-09). In fase 1 i post non nominano i sostenitori e la casella non viene mostrata. Il sostenitore sceglie se il suo nome può comparire nei post dell’associazione: casella facoltativa e non preselezionata alla registrazione, modificabile nel profilo. Se ha acconsentito, il gestionale dà al bot nome, iniziale del cognome e provincia (“Maria R. di Treviso”) per i post di un aiuto consegnato; altrimenti il post non lo nomina.
 
+### Letterine
+
+**FR-LET-01 · Letterine e regali dal bambino** (fase 1; SOS-10, AMM-10, VOL-04). Dal bot, sotto ✅ Aiuto consegnato, c’è il tipo **Letterina o regalo** con tre categorie: letterina del bambino, disegno, regalo consegnato. Il contenuto si aggancia al bambino come gli altri (FR-BOT-05), è sempre riservato al padrino (mai pubblico, mai sui social), ha la data vera (FR-FOTO-02) e resta in attesa finché l’amministratore non lo approva. Il consenso alle foto della famiglia vale come per le altre foto (FR-CON-01). **Motivazione:** oggi letterine e foto dei regali arrivano su WhatsApp e si perdono; l’approvazione protegge i bambini e la riservatezza delle famiglie.
+
+**FR-LET-02 · Letterine del padrino** (fase 2; SOS-10, AMM-10, VOL-03). Il padrino di un’adozione attiva scrive dalla sua area un testo (al massimo 1.500 caratteri) o carica la foto di una lettera scritta a mano. Stati: in attesa → approvata o rimandata indietro (con motivo) → da consegnare → consegnata. La consegna la registra la referente o il volontario con la foto, anche dal bot. L’amministratore può scaricare tutte le letterine approvate in un PDF da stampare, una per pagina, con il nome del bambino e solo il nome del padrino.
+
+**FR-LET-03 · Regole di tutela** (SOS-10, AMM-10). Nelle letterine non possono esserci: telefono, email, indirizzo, profili social o altri contatti diretti; promesse di denaro, regali o viaggi; richieste di foto; contenuti religiosi o politici insistiti; cognome e villaggio del bambino. Le regole sono mostrate al padrino prima dell’invio. Il gestionale segnala numeri di telefono, email e link, ma decide sempre l’amministratore. Letterine e regali non passano mai al nuovo padrino (FR-ADO-02). **Motivazione:** il contatto fra un adulto e un minore passa sempre dall’associazione.
+
+**FR-LET-04 · Pacchi e regali spediti** (fase 2; SOS-10). Il padrino dichiara un pacco spedito a Silvia (data, contenuto in breve). Il gestionale non registra il valore economico dei regali e non lo considera una donazione. Alla consegna la referente o il volontario carica la foto; il pacco risulta “Consegnato”.
+
 ### Bot social
 
 Il bot social resta un sistema separato, proprietario dei contenuti social; il gestionale è proprietario dei dati e detta le regole. I due sistemi si parlano solo tramite API, con un token del bot (capitolo 11.5). Le modifiche richieste al codice del bot sono parte della fase 1.
 
-**FR-BOT-01 · Tipi di contenuto** (VOL-04). Dopo il caricamento il bot chiede prima il tipo e poi la categoria: 🆘 **Richiesta di aiuto** (richiesta personale in bozza, oppure rimando a una voce fissa), ✅ **Aiuto consegnato** (prove di rendicontazione o aggiornamento della scheda), 📣 **Solo social** (nessun effetto sul gestionale; solo le categorie generiche: vari, volontariato digitale, grazie ai volontari).
+**FR-BOT-01 · Tipi di contenuto** (VOL-04). Dopo il caricamento il bot chiede prima il tipo e poi la categoria: 🆘 **Richiesta di aiuto** (richiesta personale in bozza, oppure rimando a una voce fissa), ✅ **Aiuto consegnato** (prove di rendicontazione, aggiornamento della scheda, oppure **Letterina o regalo**: letterina del bambino, disegno, regalo consegnato; FR-LET-01), 📣 **Solo social** (nessun effetto sul gestionale; solo le categorie generiche: vari, volontariato digitale, grazie ai volontari).
 
 **FR-BOT-02 · Riconoscimento dei volontari** (VOL-04). Ogni volontario collega il proprio account Telegram al profilo nel gestionale con un codice usa e getta valido 10 minuti (“Collega Telegram” nel profilo, `/collega` nel bot). A ogni azione il bot invia al gestionale l’identificativo Telegram e riceve i permessi; mostra solo le opzioni consentite. Un account non collegato o disattivato non può fare nulla. Sostituisce la chat autorizzata unica di oggi.
 
@@ -1010,7 +1055,7 @@ Il bot social resta un sistema separato, proprietario dei contenuti social; il g
 
 **FR-BOT-04 · Foto, testi e ordine** (VOL-02, VOL-04). Le risposte date al bot valgono per tutto l’invio. Il volontario carica tutte le foto; un testo della referente resta legato a una foto se arriva come didascalia o con “Rispondi” sulla foto. Poi il bot mostra un foglio provini, cioè un’unica immagine con le anteprime numerate delle foto (segnate quelle con un testo agganciato), e il volontario tocca le foto per i social nell’ordine della storia, con “Annulla ultima” per correggere; se non ne sceglie nessuna, il bot non pubblica nulla e le foto vanno solo al gestionale. L’AI del bot scrive carosello, Storie e un testo per la vetrina seguendo quell’ordine e i testi agganciati. Se l’invio contiene un testo per la scheda, il bot chiede “Contiene informazioni sulla salute?”: con “Sì” il testo va nel campo sanitario, visibile solo all’amministratore, e non esce sui social; senza il consenso della famiglia alle informazioni sulla salute il testo non viene registrato (FR-CON-01). Al gestionale arrivano tutte le foto originali, con livello di visibilità, testi e ordine.
 
-**FR-BOT-05 · Aggancio al beneficiario** (AMM-01, VOL-01, VOL-02). Il bot propone il nome del bambino (o del genitore, per una famiglia) letto dal messaggio della referente e chiede al gestionale i candidati, filtrati secondo il tipo di invio: per ✅ Aiuto consegnato solo i bambini o le famiglie con un intervento pagato e prove mancanti; per 🆘 Richiesta di aiuto solo i bambini senza sostenitore e senza una richiesta aperta; per un aggiornamento solo i bambini con un’adozione attiva. Se resta un solo candidato il bot chiede solo la conferma; altrimenti li mostra con codice, età, villaggio e foto profilo e il volontario tocca quello giusto. “Cerca fra tutti” allarga la ricerca; “Nessuno: è nuovo” non crea la scheda: il bot spiega che la crea l’amministratore, perché servono famiglia, data di nascita, villaggio e modulo di consenso, e che poi le foto vanno rimandate. Se nel messaggio c’è un codice, il bot chiede solo la conferma. Nessun abbinamento avviene senza la conferma di una persona. Il gestionale dà al bot solo i dati che un volontario può già vedere. **Motivazione:** molti bambini hanno lo stesso nome; cercare solo fra quelli che hanno senso in quel momento riduce errori e tocchi.
+**FR-BOT-05 · Aggancio al beneficiario** (AMM-01, VOL-01, VOL-02). Il bot propone il nome del bambino (o del genitore, per una famiglia) letto dal messaggio della referente e chiede al gestionale i candidati, filtrati secondo il tipo di invio: per ✅ Aiuto consegnato solo i bambini o le famiglie con un intervento pagato e prove mancanti; per 🆘 Richiesta di aiuto solo i bambini senza sostenitore e senza una richiesta aperta; per un aggiornamento, una letterina o un regalo solo i bambini con un’adozione attiva. Se resta un solo candidato il bot chiede solo la conferma; altrimenti li mostra con codice, età, villaggio e foto profilo e il volontario tocca quello giusto. “Cerca fra tutti” allarga la ricerca; “Nessuno: è nuovo” non crea la scheda: il bot spiega che la crea l’amministratore, perché servono famiglia, data di nascita, villaggio e modulo di consenso, e che poi le foto vanno rimandate. Se nel messaggio c’è un codice, il bot chiede solo la conferma. Nessun abbinamento avviene senza la conferma di una persona. Il gestionale dà al bot solo i dati che un volontario può già vedere. **Motivazione:** molti bambini hanno lo stesso nome; cercare solo fra quelli che hanno senso in quel momento riduce errori e tocchi.
 
 **FR-BOT-06 · Consegna al gestionale ed errori** (VOL-04). Prima di pubblicare il bot chiede al gestionale il consenso (FR-CON-01). Dopo la pubblicazione consegna il pacchetto; se il gestionale non risponde lo mette in coda, ritenta ogni 10 minuti e avvisa il volontario quando è arrivato. Un invio rifiutato viene spiegato al volontario e segnalato all’amministratore; un invio ripetuto non crea doppioni.
 
@@ -1308,6 +1353,7 @@ Le API seguono lo stile REST, rispondono in JSON su HTTPS e hanno un prefisso co
 | `/famiglie/{id}/contenuti` | GET, POST | Solo Amministratore | Foto della famiglia, per esempio la casa da costruire, paginate (FR-FOTO-01) |
 | `/bambini/{codice}/dati-sanitari` | GET, POST, DELETE | Solo Amministratore | Serve il consenso alle informazioni sulla salute; ogni lettura è registrata (FR-RUO-02, NFR-08) |
 | `/media/{id}` | GET, PATCH, DELETE | Chi può vedere il contenuto; PATCH (nascondi, data, dati della pagella) e DELETE solo Amministratore | Restituisce un link firmato che scade dopo 10 minuti (NFR-08) |
+| `/media/{id}/approvazione` | POST | Solo Amministratore | Approva una letterina, un disegno o la foto di un regalo; fino ad allora il padrino non lo vede (FR-LET-01) |
 | `/famiglie/{codice}/consenso` | GET, POST | Amministratore | Caricamento del modulo di consenso (FR-CON-01) |
 | `/notizie` | GET, POST, PATCH, DELETE | Tutti in lettura, ospiti compresi; Amministratore in scrittura | Avvisi e collegamenti alle newsletter (FR-INF-01) |
 | `/categorie` | GET, POST, PATCH | Tutti in lettura, ospiti compresi; Amministratore e Volontario abilitato in scrittura | Tipo, gruppo, costo di listino, capitolo e visibilità in vetrina (FR-CAT-01, FR-INT-04). Una categoria si nasconde (`in_vetrina`); si cancella solo se non è mai stata usata. Foto, frase e “In evidenza” (FR-CAT-02); la foto con `POST` e `DELETE /categorie/{id}/foto` |
@@ -1315,6 +1361,8 @@ Le API seguono lo stile REST, rispondono in JSON su HTTPS e hanno un prefisso co
 | `/capitoli` | GET | Amministratore e Volontario abilitato | Elenco dei capitoli di imputazione (solo nome), per scegliere quello di una categoria (FR-INT-02, FR-CAT-01) |
 | `/richieste`, `/voci-fisse` | GET, POST, PATCH, DELETE | Ospite, Simpatizzante e Sostenitore in lettura; Amministratore e Volontario abilitato in scrittura | DELETE solo sulle bozze; `POST /richieste/{id}/approvazione`. L’elenco di gestione si filtra anche per beneficiario (bambino o famiglia). `GET /richieste/{id}/percorso`, solo Amministratore: a che punto è (AMM-01 AC-07) |
 | `/adozioni` | GET, POST | Amministratore | `POST /adozioni/{id}/chiusura`; `GET /adozioni/{id}/annualita` (anni pagati, in attesa, non rinnovati) |
+| `/adozioni/{id}/letterine`, `/adozioni/{id}/pacchi` (fase 2) | GET, POST | Sostenitore titolare di un’adozione attiva; Amministratore in lettura | Il padrino scrive una letterina o dichiara un pacco spedito (FR-LET-02, FR-LET-04) |
+| `/letterine/{id}`, `/pacchi/{id}` (fase 2) | PATCH, POST | PATCH il Sostenitore titolare, su una letterina rimandata indietro; il resto nelle note | `POST /letterine/{id}/approvazione` e `POST /letterine/{id}/rinvio`, con il motivo (solo Amministratore); `POST /letterine/{id}/consegna` e `POST /pacchi/{id}/consegna` (Amministratore, Volontario abilitato, anche dal bot) |
 | `/checkout` | GET, POST | Simpatizzante e Sostenitore | GET dice quali metodi di pagamento sono attivi; POST crea il pagamento su Stripe (carta o Satispay) o l’impegno con bonifico |
 | `/donazioni` | GET | Amministratore | `POST /donazioni/{id}/quietanza` e `POST /me/donazioni/{id}/annullamento` (Sostenitore titolare); `POST /donazioni/{id}/pagamento-ricevuto`, `POST /donazioni/{id}/conferma` e `POST /donazioni/{id}/annullamento` (Amministratore) |
 | `/crediti` | GET | Amministratore | Il sostenitore usa il proprio credito da `/me/crediti/{id}/utilizzo` |
@@ -1409,7 +1457,8 @@ IL BOT CHIEDE AL GESTIONALE (HTTPS, token del bot + identificativo Telegram del 
 
 IL BOT CONSEGNA AL GESTIONALE (dopo la pubblicazione)
   POST /api/v1/bot/invii                            → foto originali, visibilità, ordine, testi agganciati,
-                                                      tipo, categoria, codice, costo proposto, nota sanitaria,
+                                                      tipo (anche Letterina o regalo, FR-LET-01),
+                                                      categoria, codice, costo proposto, nota sanitaria,
                                                       voce della checklist, testo per la vetrina, autore,
                                                       identificativo dell'invio (per evitare doppioni)
 
@@ -1441,9 +1490,11 @@ Il modello è relazionale, su PostgreSQL 16, e nasce dalle schede dell’Allegat
 | | `modulo_consenso` | Il modulo della famiglia, con data, chi l’ha raccolto, file, le quattro caselle (padrino, pubblicazione, compleanno, salute) ed eventuali revoche per scopo (FR-CON-01) |
 | | `bambino` | Codice BAM, famiglia, nome, cognome, data di nascita, villaggio, scuola e classe, stato (attivo o uscito dal programma) |
 | | `dato_sanitario` | Informazioni sanitarie, in una tabella separata leggibile solo dall’amministratore (FR-RUO-02) |
-| | `contenuto` | Foto, pagelle e notizie di un bambino oppure di una famiglia (sempre uno solo dei due), con testo della referente, visibilità (pubblica o riservata al padrino), autore, invio del bot di provenienza, file e data a cui si riferisce (FR-FOTO-02) |
+| | `contenuto` | Foto, pagelle e notizie di un bambino oppure di una famiglia (sempre uno solo dei due); per un bambino anche letterine, disegni e regali consegnati, con lo stato “in attesa” finché l’amministratore non li approva (FR-LET-01); con testo della referente, visibilità (pubblica o riservata al padrino), autore, invio del bot di provenienza, file e data a cui si riferisce (FR-FOTO-02) |
 | | `pagella` | I dati di una pagella: anno, trimestre, classe, posizione, numero di alunni, commento della scuola (FR-FOTO-02) |
 | | `voto_pagella` | I voti di una pagella, uno per materia: voto, massimo e ordine (FR-FOTO-02) |
+| | `letterina` (fase 2) | Le letterine del padrino: adozione, autore, testo o file, stato (in attesa, approvata, rimandata indietro, da consegnare, consegnata), motivo, date, contenuto della consegna (FR-LET-02) |
+| | `pacco` (fase 2) | I pacchi spediti dal padrino: adozione, data di spedizione, descrizione, stato (spedito, consegnato), contenuto della consegna; nessun valore economico (FR-LET-04) |
 | Vetrina e soldi | `capitolo` | I capitoli di imputazione con il loro progetto VERIF!CO (ID_PROGETTO) e l’obiettivo annuale (FR-INT-02, FR-DASH-02) |
 | | `raccolta_fondi` | Campagne e iniziative esterne con il loro ID_RACCOLTAFONDI (FR-CAN-01) |
 | | `categoria` | Tipo (richiesta personale, voce fissa, solo social), gruppo (es. “Animali” per le specie), costo di listino, capitolo (FR-INT-02, FR-CAT-01); frase, foto e ultimo giorno in evidenza (FR-CAT-02) |
@@ -1489,6 +1540,8 @@ Le relazioni, divise per gruppo. Dove c’è “o” (per esempio “bambino o f
 | bambino o famiglia – contenuto | 0..1 – 0..N | Ogni contenuto appartiene a un bambino oppure a una famiglia, mai a entrambi; lo storico resta con il bambino anche dopo un riaffido (FR-ADO-02) |
 | sostenitore – adozione – bambino | 1 – 0..N – 1 | Un sostenitore adotta più bambini; un bambino ha nel tempo più adozioni ma **al massimo una attiva**, garantita da un indice unico parziale (FR-ADO-01) |
 | adozione – annualita_adozione | 1 – 1..N | Un’annualità per ogni anno coperto; la prima nasce all’apertura dell’adozione (FR-ADO-04). L’adozione non ha interventi (FR-ADO-06) |
+| adozione – letterina, pacco (fase 2) | 1 – 0..N | Letterine e pacchi appartengono all’adozione, non al bambino: con un riaffido restano del padrino precedente (FR-LET-03) |
+| letterina, pacco – contenuto (fase 2) | 0..1 – 0..1 | La foto della consegna (FR-LET-02, FR-LET-04) |
 | richiesta – adozione | 0..1 – 0..1 | Il pagamento di una richiesta di adozione apre l’adozione; i padrini storici importati non hanno una richiesta (AMM-09) |
 | **Vetrina e rendicontazione** | | |
 | capitolo – categoria | 1 – 0..N | La categoria porta il capitolo e il progetto VERIF!CO (FR-INT-02) |
@@ -1528,7 +1581,7 @@ Le relazioni, divise per gruppo. Dove c’è “o” (per esempio “bambino o f
 
 **Diagramma completo**
 
-Tutte le 42 tabelle e le loro relazioni, senza attributi; i diagrammi per gruppo che seguono mostrano i campi principali. `impostazione` e `segnalazione` non hanno chiavi esterne.
+Tutte le 44 tabelle (due, `letterina` e `pacco`, nascono in fase 2) e le loro relazioni, senza attributi; i diagrammi per gruppo che seguono mostrano i campi principali. `impostazione` e `segnalazione` non hanno chiavi esterne.
 
 ```mermaid
 erDiagram
@@ -1555,6 +1608,10 @@ erDiagram
   sostenitore ||--o{ adozione : sottoscrive
   bambino ||--o{ adozione : "è adottato con"
   adozione ||--|{ annualita_adozione : "si rinnova con"
+  adozione ||--o{ letterina : "scambia (fase 2)"
+  adozione ||--o{ pacco : "spedisce (fase 2)"
+  letterina |o--o| contenuto : "è consegnata con"
+  pacco |o--o| contenuto : "è consegnato con"
   richiesta |o--o| adozione : apre
 
   capitolo ||--o{ categoria : raggruppa
@@ -1684,6 +1741,26 @@ erDiagram
   bambino ||--o{ adozione : "è adottato con"
   sostenitore ||--o{ adozione : sottoscrive
   adozione ||--|{ annualita_adozione : "si rinnova con"
+  adozione ||--o{ letterina : "scambia (fase 2)"
+  adozione ||--o{ pacco : "spedisce (fase 2)"
+  letterina |o--o| contenuto : "è consegnata con"
+  pacco |o--o| contenuto : "è consegnato con"
+  letterina {
+    uuid id PK
+    uuid adozione_id FK
+    uuid contenuto_id FK
+    string testo
+    string stato
+    string motivo
+  }
+  pacco {
+    uuid id PK
+    uuid adozione_id FK
+    uuid contenuto_id FK
+    date spedito_il
+    string descrizione
+    string stato
+  }
   famiglia {
     uuid id PK
     string codice "FAM-0045"
@@ -1873,6 +1950,9 @@ Il gestionale tratta dati di minori, dati fiscali e pagamenti: la sicurezza è a
 | Pubblicare sui social dal bot | ✅ | se abilitato | ❌ | ❌ | ❌ |
 | Caricare la quietanza, usare il credito solidale | — | — | solo i propri | ❌ | come sostenitore |
 | Vedere scheda e foto di un bambino | ✅ | ✅ (dati non sensibili) | solo i propri (fino alla chiusura) | ❌ | come sostenitore |
+| Approvare letterine, disegni e foto dei regali | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Scrivere una letterina o dichiarare un pacco (fase 2) | ❌ | ❌ | solo il padrino di un’adozione attiva | ❌ | come sostenitore |
+| Registrare la consegna di una letterina o di un pacco (fase 2) | ✅ | se abilitato, anche dal bot con il materiale della referente | ❌ | ❌ | ❌ |
 | Vedere dati bancari e fiscali | ✅ | ❌ | solo i propri | ❌ | solo i propri |
 | Vedere dati sanitari e moduli di consenso | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Chiudere e riaffidare un’adozione | ✅ | ❌ | ❌ | ❌ | ❌ |
@@ -1888,7 +1968,7 @@ Il gestionale tratta dati di minori, dati fiscali e pagamenti: la sicurezza è a
 
 **Dove si applica il controllo.** Sempre nel backend, in due passaggi:
 1. **ruolo e permesso**: una guardia di NestJS controlla, prima di eseguire l’endpoint, che il ruolo sia ammesso e, per il volontario, che l’azione sia abilitata (FR-RUO-01);
-2. **proprietà del dato**: il livello applicativo carica il dato solo se appartiene a chi lo chiede. Per esempio, la query dei contenuti di un bambino per un sostenitore include la condizione “esiste un’adozione attiva, o chiusa dopo la data del contenuto, fra questo sostenitore e questo bambino” (FR-VIS-01, FR-ADO-03). Se la condizione non è soddisfatta la risposta è 404, la stessa di un dato che non esiste: chi prova non scopre se il dato c’è.
+2. **proprietà del dato**: il livello applicativo carica il dato solo se appartiene a chi lo chiede. Per esempio, la query dei contenuti di un bambino per un sostenitore include la condizione “esiste un’adozione attiva, o chiusa dopo la data del contenuto, fra questo sostenitore e questo bambino” (FR-VIS-01, FR-ADO-03). Per letterine, disegni e regali la condizione è più stretta: li vede solo chi aveva l’adozione attiva il giorno del caricamento, e solo dopo l’approvazione (FR-LET-01, FR-LET-03). Se la condizione non è soddisfatta la risposta è 404, la stessa di un dato che non esiste: chi prova non scopre se il dato c’è.
 
 Il frontend nasconde i pulsanti non consentiti solo per comodità. Ogni ❌ della matrice ha un test automatico (NFR-07); i dinieghi principali hanno anche un acceptance criteria negativo nel capitolo 5.
 
@@ -1921,6 +2001,7 @@ Ogni adattatore verso un servizio esterno ha un tempo massimo, registra l’erro
 - Le foto non sono mai pubbliche: sono servite solo dall’API, con link firmati che scadono dopo 10 minuti (NFR-08). All’ospite arrivano solo le foto pubbliche, senza possibilità di scaricarle.
 - Al sostenitore non arrivano mai cognome né villaggio esatto del bambino; i dati sanitari stanno in una tabella separata, leggibile solo dall’amministratore, e non escono mai dal gestionale (FR-RUO-02).
 - Ogni accesso dell’amministratore ai dati sensibili (dati sanitari, moduli, quietanze) è registrato con chi, quando e cosa (NFR-08).
+- Nessuna letterina arriva al padrino o al bambino senza l’approvazione dell’amministratore; letterine, disegni e foto dei regali non vanno mai sui social e non passano al nuovo padrino (FR-LET-01, FR-LET-03).
 
 **Base giuridica e conservazione.** Le donazioni e i dati fiscali si trattano per gestire la donazione e per obbligo di legge; newsletter e, in fase 2, comparsa nei post social solo con consenso facoltativo, revocabile dal profilo (FR-REG-01, SOS-09). La prova di ogni consenso è nella tabella `consenso` (cap. 12.1). Tempi di conservazione: NFR-09. Database, file e backup restano nell’Unione europea (VPS a Parigi, cap. 9). La richiesta di cancellazione di un sostenitore cancella o anonimizza i dati non soggetti a obblighi fiscali (SOS-09).
 
@@ -2125,7 +2206,7 @@ Le date si basano su circa 12–15 ore di lavoro a settimana di una sola persona
 | M3 · Donazioni | Pagamento con Stripe (carta e Satispay) e conferme; bonifico con quietanza; chi paga per primo e credito solidale; adozioni con annualità, promemoria del rinnovo e mancati rinnovi; conferme e ringraziamenti con Brevo; area del sostenitore con storico e totale dell’anno | 28/02/2027 | Andrea Pavan |
 | M4 · Rendicontazione e bot | Interventi e checklist; prove; “Cose da fare”; API per il bot e collegamento del bot (FR-BOT-01…06) | 21/03/2027 | Andrea Pavan |
 | M5 · Vista d’insieme e impostazioni | Conferma a mano dei bonifici; vista d’insieme con numeri e anomalie, ricerca, Scadenze, elenchi esportabili in CSV; impostazioni; email giornaliera delle bozze da approvare | 04/04/2027 | Andrea Pavan |
-| M6 · Collaudo e consegna ITS | Test di carico (NFR-01) e prova di ripristino (NFR-04); collaudo con amministratore e volontari; prova con tre sostenitori sopra i 60 anni (NFR-10); correzioni. Dati di fantasia e Stripe in modalità di prova | 15/04/2027 | Andrea Pavan, con l’associazione |
+| M6 · Collaudo e consegna ITS | Test di carico (NFR-01) e prova di ripristino (NFR-04); collaudo con amministratore e volontari; prova con tre sostenitori sopra i 60 anni (NFR-10); letterine dal bambino al padrino (FR-LET-01); correzioni. Dati di fantasia e Stripe in modalità di prova | 15/04/2027 | Andrea Pavan, con l’associazione |
 | Extra finale · Contabilità | Importazione dell’estratto conto e abbinamenti; caricamento mensile del file del calendario solidale; file per VERIF!CO (cap. 17.2) | Per ultimo, se resta tempo prima del 15/04/2027; altrimenti dopo la consegna | Andrea Pavan |
 | M7 · Online per l’associazione | Importazione iniziale dei padrini da VERIF!CO e degli elenchi per villaggio (AMM-09); il bot smette di raccogliere dati personali (FR-BOT-07); Stripe in modalità live; apertura al primo villaggio e ai primi sostenitori (cap. 16) | Dopo la consegna, da concordare con la presidente (obiettivo: maggio 2027) | Andrea Pavan, presidente |
 | Fase 2 | Funzionalità della fase 2, secondo le priorità dell’associazione | Dopo l’apertura | Andrea Pavan |
@@ -2134,7 +2215,9 @@ Prima del rilascio di M1 vanno risolte le dipendenze ancora aperte (cap. 7.3): s
 
 ## 17.2 Priorità e tagli
 
-Il perimetro della fase 1 e della fase 2 è nel capitolo 1.3: la fase 1 copre tutte le storie del capitolo 5 salvo l’area soci (SOC-01…03), che è in fase 2.
+Il perimetro della fase 1 e della fase 2 è nel capitolo 1.3: la fase 1 copre tutte le storie del capitolo 5 salvo l’area soci (SOC-01…03) e le parti segnate “fase 2” nelle singole storie.
+
+**Letterine, aggiunte con la v3.20.** La parte dal bambino al padrino (FR-LET-01) entra nella milestone in corso, M6, senza spostare la data di apertura. Le letterine del padrino e i pacchi (FR-LET-02, FR-LET-04) sono in fase 2, dopo l’apertura: toccano la tutela dei minori e si decidono prima con l’associazione (Allegato F).
 
 **Tagli applicati con la v3.2.** Il ritardo di M1 ha superato il margine e la consegna è il 15/04/2027. Queste funzioni passano dalla fase 1 alla fase 2, senza toccare i requisiti obbligatori della traccia:
 1. riepilogo mensile su Instagram con i numeri del gestionale (FR-BOT-08);

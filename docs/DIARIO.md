@@ -2008,3 +2008,11 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Si inseriscono solo a porta chiusa. "elimina" toglie tutto, file compresi, e si ferma se a un esempio si è collegata una donazione vera.
 - [ ] Pubblicare la 0.9.1 e inserire gli esempi online.
 - [ ] Togliere gli esempi prima di aprire.
+
+**Letterine fra padrino e bambino (PRD v3.20, 02/01/2027)**
+
+- I padrini mandano alla referente letterine, disegni e piccoli regali; lei consegna e risponde con foto su WhatsApp. Oggi niente passa dal gestionale.
+- Decisione di Andrea: **dal bambino al padrino** in fase 1, dal bot e con l'approvazione dell'amministratore; **dal padrino al bambino** e pacchi in fase 2, perché toccano la tutela dei minori e vanno decisi con l'associazione.
+- Nel PRD: storie SOS-10 e AMM-10, decisioni FR-LET-01…04, rischio RIS-22, quattro domande per l'associazione (Allegato F). Solo documenti, nessun codice.
+- [ ] Sviluppare la parte di fase 1 (FR-LET-01), nel gestionale e nel bot.
+- [ ] Fare all'associazione le quattro domande dell'Allegato F.

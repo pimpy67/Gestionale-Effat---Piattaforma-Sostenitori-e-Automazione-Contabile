@@ -2,7 +2,7 @@
 
 Piattaforma Sostenitori e Automazione Contabile
 
-*Versione 3.19 – file di accompagnamento a `docs/PRD.md`*
+*Versione 3.20 – file di accompagnamento a `docs/PRD.md`*
 
 Questo file raccoglie le sezioni aggiunte da noi al template del docente e il materiale di lavoro. I riferimenti “cap.” rimandano ai capitoli del PRD.
 
@@ -83,6 +83,7 @@ Le schede completano il capitolo 5 del PRD: descrivono **quali informazioni** se
 | Storia | Richiesta di sostegno e rendicontazione | Amministratore / volontario | No | A, V, S (completa o riassunto, FR-RUO-04) |
 | **Storico** |   |   |   |   |
 | Foto, pagelle, notizie, con i testi della referente | Contenuti per il sostenitore (VOL-02) | Volontario (dal bot o dal gestionale) | — | Pubbliche o riservate al padrino (FR-FOTO-01); S vede solo i bambini che sostiene; foto solo con consenso (FR-CON-01) |
+| Letterine, disegni e regali consegnati | Legame con il padrino (SOS-10) | Volontario (dal bot) | — | Sempre riservati al padrino, dopo l’approvazione di A; il nuovo padrino non vede quelli del precedente (FR-LET-01, FR-LET-03); foto solo con consenso (FR-CON-01) |
 | Adozioni (attiva e chiuse) con le annualità (anni pagati, in attesa, non rinnovati) | Riaffido, rinnovo e storico (FR-ADO-01/02/03/04) | Amministratore | — | A; S vede solo la propria |
 | Stato (attivo, uscito dal programma, con data e motivo) | Fine del percorso (AMM-02) | Amministratore | Sì | A, V |
 | Informazioni sanitarie (solo se indispensabili) | Operazioni chirurgiche | Amministratore | No | **Dato sanitario (art. 9 GDPR): solo A**, campo separato dalle notizie |
@@ -116,6 +117,20 @@ L’intervento collega donazioni e beneficiari: “casa per la famiglia FAM-0045
 | Stato e date (pagato, in corso, realizzato, rendicontato) | Comunicazione al sostenitore | Sistema / volontario | Sì | A, V, S |
 | Presa in carico | Chi se ne sta occupando (VOL-03) | Volontario | No | A, V |
 
+## Scheda letterina e pacco (fase 2)
+
+La letterina scritta dal padrino e il pacco spedito alla referente. Le letterine del bambino sono contenuti della scheda bambino (FR-LET-01).
+
+| Campo | Perché serve | Chi lo inserisce | Obbl. | Visibile a / note privacy |
+| --- | --- | --- | --- | --- |
+| Adozione | Lega la letterina o il pacco a un padrino e a un bambino; non passa con il riaffido (FR-LET-03) | Sistema | Sì | A, S |
+| Testo (al massimo 1.500 caratteri) o foto della lettera | Il contenuto della letterina (FR-LET-02) | Sostenitore | Sì, uno dei due | A, S; V solo se approvata, per la consegna |
+| Stato e date della letterina | In attesa, approvata, rimandata indietro, da consegnare, consegnata | Sistema | Sì | A, S; V solo da consegnare e consegnata |
+| Motivo | Perché è stata rimandata indietro (AMM-10) | Amministratore | Se rimandata | A, S |
+| Pacco: data di spedizione e contenuto in breve | Sapere che cosa deve arrivare; nessun valore economico (FR-LET-04) | Sostenitore | Sì | A, V, S |
+| Pacco: stato | Spedito, consegnato | Sistema | Sì | A, V, S |
+| Foto della consegna | Conferma al padrino | Volontario (anche dal bot) | No | A, V; S solo con il consenso della famiglia (FR-CON-01) |
+
 
 # Allegato C – Rischi
 
@@ -144,6 +159,7 @@ Ogni rischio ha una probabilità e un impatto (basso, medio, alto) e una controm
 | RIS-19 | Documentazione generata con l’AI non allineata al codice | Alta | Medio | Verifica di ogni affermazione sul codice; OpenAPI generata dal codice (NFR-12); il codice segue il PRD (Allegato A) |
 | RIS-20 | Connessione debole in Uganda, per il futuro accesso diretto della referente | Bassa | Basso | Fuori dalla fase 1 (cap. 1.4); pagine leggere e immagini compresse già richieste da NFR-11 |
 | RIS-21 | API del bot esposte senza autenticazione | — | Alto | Risolto il 24/09/2026: token obbligatorio sulle rotte /api/*; per il gestionale un token dedicato (DIP-03) |
+| RIS-22 | Contatti impropri fra padrino e bambino attraverso letterine e regali | Bassa | Alto | Moderazione: nessuna letterina arriva senza l’approvazione dell’amministratore; regole di tutela mostrate prima dell’invio, segnalazione di telefoni, email e link (FR-LET-03); la consegna passa sempre dalla referente; la parte dal padrino al bambino si apre solo dopo l’accordo con l’associazione (fase 2) |
 
 
 # Allegato D – Domande di verifica (autovalutazione)
@@ -208,6 +224,7 @@ Le domande che un cliente o un valutatore potrebbe porre sul PRD, con la rispost
 | 3.17 | 01/01/2027 | Andrea Pavan | Andrea ha chiesto un link che apra la vetrina a chi ce l’ha, senza email: in una finestra in incognito il link promozionale chiedeva ancora l’email. **Scelte di Andrea:** nessuna email, e accesso anche a “La tua area” (da ospite, con carrello e preferiti propri). **Limite accettato:** un link inoltrato apre anche a chi lo riceve; per questo scade dopo 7 giorni e l’amministratore lo può spegnere. Nuova tabella `link_vetrina`; nell’ospite l’email e la presa visione sono facoltative solo per chi entra dal link (FR-REG-08, SOS-01 AC-11 e AC-12) |
 | 3.18 | 01/01/2027 | Andrea Pavan | Riempiendo la propria area con sei trimestri di pagelle e foto, Andrea ha chiesto di dividerle **per cronologia** e di **recuperare i dati delle pagelle**: tutti i contenuti portavano la data del caricamento. Ogni contenuto ha ora la sua data vera e ogni pagella i suoi dati, con una tabella nell’area del padrino. **Scelte:** il totale si calcola dai voti; i dati li scrive solo l’amministratore, perché il volontario non rilegge le pagelle; per l’adozione chiusa conta ancora il giorno del caricamento. Nuove tabelle `pagella` e `voto_pagella`, nuova colonna della data in `contenuto` (FR-FOTO-02, VOL-02 AC-09 e AC-10, SOS-07 AC-11) |
 | 3.19 | 02/01/2027 | Andrea Pavan | Andrea ha chiesto di organizzare la gestione lungo il lavoro, dalla richiesta alla donazione e all’adozione. La pagina “Oggi” raccoglie ciò che aspetta una decisione e dice a chi tocca; la scheda di una richiesta mostra le sue sei tappe. **Scelte:** “Oggi” è solo per l’amministratore, il volontario resta su “Cose da fare”; i due indirizzi nuovi dell’API sono in sola lettura e il database non cambia (AMM-01 AC-07, AMM-07 AC-07, cap. 11.1) |
+| 3.20 | 02/01/2027 | Andrea Pavan | Letterine fra padrino e bambino: dal bambino al padrino in fase 1, tramite il bot e con approvazione dell’amministratore; dal padrino al bambino e pacchi in fase 2, con regole di tutela (SOS-10, AMM-10, FR-LET-01…04). **Perché:** i padrini mandano già alla referente letterine, disegni e piccoli regali, e lei rimanda foto e risposte su WhatsApp: niente passa dal gestionale. **Scelte di Andrea:** la parte che tocca la tutela dei minori aspetta l’associazione (Allegato F); i regali non sono donazioni. In fase 2 due nuove tabelle, `letterina` e `pacco` |
 
 
 # Allegato F – Domande da fare all’associazione
@@ -256,6 +273,10 @@ Le domande al cliente reale e ai suoi consulenti, con risposta e data.
 | VERIF!CO (assistenza): il campo Progetti del tracciato di importazione porta il movimento sul conto di bilancio giusto? Si può annullare un’importazione sbagliata? (FR-INT-02, DIP-15) |   |   |
 | Referente privacy: il modulo di consenso della famiglia cita anche l’elaborazione delle foto con un servizio di intelligenza artificiale (Anthropic, Stati Uniti)? Le condizioni del fornitore sui dati sono adeguate? (cap. 13.4, DIP-14) |   |   |
 | Stripe 2026: i pagamenti che non tornano con i versamenti (probabili tentativi ripetuti) vanno verificati prima del caricamento in VERIF!CO |   |   |
+| Letterine: chi le consegna ai bambini e con che frequenza? (FR-LET-02) |   |   |
+| Letterine: in quale lingua si scrivono e chi le traduce? (FR-LET-02) |   |   |
+| Pacchi spediti dai padrini: chi paga i costi di spedizione e la dogana? (FR-LET-04) |   |   |
+| Chi approva le letterine quando l’amministratore è assente? (AMM-10) |   |   |
 
 
 # Allegato G – Ricerca: link e fonti
