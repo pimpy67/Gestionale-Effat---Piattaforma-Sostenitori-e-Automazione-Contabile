@@ -1,6 +1,7 @@
 import { IonButton } from "@ionic/react";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import { Avviso } from "../../../componenti/Avviso";
 import { Distintivo } from "../../../componenti/Distintivo";
 import { CampoTesto } from "../../../componenti/CampoTesto";
@@ -16,6 +17,7 @@ import { useInvio } from "../../../servizi/useInvio";
 import { useLettura } from "../../../servizi/useLettura";
 import { PagamentoRicevuto } from "./PagamentoRicevuto";
 import { Segnalazioni } from "./Segnalazioni";
+import { AREA_GESTIONE } from "../../../sessione/PaginaAmministratore";
 
 const STATI = ["impegno", "dichiarata", "confermata", "annullata"] as const;
 type Stato = (typeof STATI)[number];
@@ -27,7 +29,9 @@ export default function DonazioniAmministratore() {
   const idCategoria = useId();
   const [categorie, setCategorie] = useState<Schemi["CategoriaRisposta"][]>([]);
   const [categoriaId, setCategoriaId] = useState("");
-  const [stato, setStato] = useState<Stato | "">("");
+  const [parametri] = useSearchParams();
+  const richiesto = STATI.find((s) => s === parametri.get("stato")) ?? "";
+  const [stato, setStato] = useState<Stato | "">(richiesto);
   const [pagina, setPagina] = useState(1);
   const [periodo, setPeriodo] = useState<Periodo>({});
   const filtri = { ...periodo, stato: stato || undefined, categoriaId: categoriaId || undefined };
@@ -38,6 +42,12 @@ export default function DonazioniAmministratore() {
   const [daRegistrare, setDaRegistrare] = useState<string | null>(null);
   const [daConfermare, setDaConfermare] = useState<string | null>(null);
   const [motivo, setMotivo] = useState("");
+
+  // Da "Oggi" si arriva già sulle donazioni da confermare. Ionic tiene viva la pagina: l'indirizzo può cambiare dopo.
+  useEffect(() => {
+    setStato(richiesto);
+    setPagina(1);
+  }, [richiesto]);
 
   // Anche i tipi nascosti: le donazioni già fatte restano. Se non si leggono, il filtro resta vuoto.
   useEffect(() => {
@@ -66,7 +76,7 @@ export default function DonazioniAmministratore() {
 
   const problema = azione.errore ?? errore;
   return (
-    <PaginaGestione titolo={t("gestioneDonazioni.titolo")} indietro="/area-riservata">
+    <PaginaGestione titolo={t("gestioneDonazioni.titolo")} indietro={AREA_GESTIONE}>
       <h1>{t("gestioneDonazioni.titolo")}</h1>
       <Segnalazioni />
       <div className="campo-file">

@@ -7,7 +7,7 @@ import { useSessione } from "../../sessione/ContestoSessione";
 import { RichiamoCarrello } from "../vetrina/RichiamoCarrello";
 import { ElencoNotizie } from "../vetrina/ElencoNotizie";
 import { Sostegni } from "../donazioni/Sostegni";
-import { AREA_GESTIONE, areaDiGestione, puoDonare } from "../../sessione/PaginaAmministratore";
+import { AREA_GESTIONE, areaDiGestione, puoDonare, puoGestire } from "../../sessione/PaginaAmministratore";
 import { menuPer } from "../amministrazione/menu";
 
 // L'area riservata: le sezioni dipendono dai ruoli. Chi dona trova i suoi sostegni (SOS-07); chi ha un account trova il suo profilo (SOS-09).
@@ -69,7 +69,7 @@ export default function AreaRiservata() {
           {sostiene && <Sostegni conNomi={setNomi} />}
           <ElencoNotizie />
           {menu.length > 0 && puoDonare(profilo) && (
-            <IonButton routerLink={gestione ? "/area-riservata" : AREA_GESTIONE}>{t(gestione ? "cornice.areaSostenitore" : "areaRiservata.vaiGestione")}</IonButton>
+            <IonButton routerLink={gestione ? "/area-riservata" : puoGestire(profilo) ? "/amministrazione/oggi" : AREA_GESTIONE}>{t(gestione ? "cornice.areaSostenitore" : "areaRiservata.vaiGestione")}</IonButton>
           )}
           <IonButton routerLink="/vetrina" fill="outline">
             {t("vetrina.apri")}

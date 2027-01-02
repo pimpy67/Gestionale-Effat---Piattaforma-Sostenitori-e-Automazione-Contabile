@@ -8,6 +8,7 @@ import { api } from "../../../servizi/api";
 import { dataLeggibile } from "../../../servizi/date";
 import { useInvio } from "../../../servizi/useInvio";
 import { useLettura } from "../../../servizi/useLettura";
+import { AREA_GESTIONE } from "../../../sessione/PaginaAmministratore";
 
 // Il codice di accesso (token) con cui il bot si fa riconoscere dal gestionale: si può rifare in caso di furto (cap. 13.1).
 export default function Bot() {
@@ -26,7 +27,7 @@ export default function Bot() {
 
   const problema = invio.errore ?? errore;
   return (
-    <PaginaGestione titolo={t("bot.titolo")} indietro="/area-riservata">
+    <PaginaGestione titolo={t("bot.titolo")} indietro={AREA_GESTIONE}>
       <h1>{t("bot.titolo")}</h1>
       <p>{t("bot.spiega")}</p>
       {problema && <Avviso tipo="errore">{problema}</Avviso>}

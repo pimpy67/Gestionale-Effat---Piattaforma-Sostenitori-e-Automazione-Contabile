@@ -15,6 +15,7 @@ import { useInvio } from "../../../servizi/useInvio";
 import { useSessione } from "../../../sessione/ContestoSessione";
 import { FormRichiesta, type DatiRichiesta } from "./FormRichiesta";
 import type { Beneficiario } from "./SceltaBeneficiario";
+import { AREA_GESTIONE } from "../../../sessione/PaginaAmministratore";
 
 type Stato = Schemi["RichiestaRisposta"]["stato"];
 const STATI: readonly Stato[] = ["bozza", "aperta", "sostenuta", "chiusa"];
@@ -72,7 +73,7 @@ export default function Richieste() {
   }
 
   return (
-    <PaginaGestione titolo={t("richieste.titolo")} indietro="/area-riservata">
+    <PaginaGestione titolo={t("richieste.titolo")} indietro={AREA_GESTIONE}>
       <h1>{t("richieste.titolo")}</h1>
       <IonButton onClick={() => setNuova((aperta) => !aperta)} aria-expanded={nuova}>
         {t("richieste.nuova")}

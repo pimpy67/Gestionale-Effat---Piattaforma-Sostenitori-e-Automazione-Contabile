@@ -29,6 +29,9 @@ describe("area riservata (SOS-07, FR-REG-04)", () => {
 
   it("chi gestisce e sostiene la vede come un sostenitore, con il pulsante per la gestione", () => {
     expect(mostra(["amministratore", "sostenitore"])).toEqual({ sostegni: true, menu: false });
+    expect(screen.getByRole("link", { name: "Vai alla gestione" })).toHaveAttribute("href", "/amministrazione/oggi");
+    cleanup();
+    mostra(["volontario", "sostenitore"]); // "Oggi" è dell'amministratore: il volontario trova il suo menu
     expect(screen.getByRole("link", { name: "Vai alla gestione" })).toHaveAttribute("href", "/area-riservata?gestione=1");
   });
 

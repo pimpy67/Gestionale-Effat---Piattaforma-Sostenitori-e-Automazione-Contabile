@@ -10,6 +10,7 @@ import { oggi } from "../../../servizi/date";
 import { inEuro } from "../../../servizi/importi";
 import { useLettura } from "../../../servizi/useLettura";
 import { useSessione } from "../../../sessione/ContestoSessione";
+import { AREA_GESTIONE } from "../../../sessione/PaginaAmministratore";
 
 const GRUPPI = ["controllo", "donazioni", "aiuti", "beneficiari", "persone"] as const;
 
@@ -31,7 +32,7 @@ export default function VistaInsieme() {
   const elenco = (voce: string, altro = {}) => `/amministrazione/vista-insieme/${voce}?${new URLSearchParams({ ...periodo, ...altro })}`;
 
   return (
-    <PaginaGestione titolo={t("vista.titolo")} indietro="/area-riservata">
+    <PaginaGestione titolo={t("vista.titolo")} indietro={AREA_GESTIONE}>
       <h1>{t("vista.titolo")}</h1>
       {amministratore && (
         <form className="filtri" aria-label={t("vista.periodo")} noValidate onSubmit={aggiorna}>

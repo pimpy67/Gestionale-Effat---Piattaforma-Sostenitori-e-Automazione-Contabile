@@ -63,7 +63,7 @@ npm run web:build         # build di produzione
 - L'app chiama l'API passando da `/api`: in sviluppo il collegamento lo fa Vite.
 - I tipi delle chiamate sono generati dalla specifica OpenAPI. Dopo una modifica all'API: `npm run api:openapi`, poi `npm run postman:genera`.
 - La collezione Postman è in `postman/`: si importa `gestionale-effata.postman_collection.json`. I test delle cartelle 1, 2 e 3 girano da soli a ogni push; `postman/dati-di-prova.cjs` crea gli accessi e lavora solo su un database vuoto.
-- L'accessibilità delle pagine dei sostenitori (NFR-10) si prova a ogni push con Playwright e axe-core. In locale: API e app compilate, `npx playwright install --only-shell chromium` da `apps/web` la prima volta, un database vuoto migrato in `DATABASE_URL`, poi `node postman/dati-di-prova.cjs dati.json` e `npm run web:accessibilita` con `DATI_DI_PROVA` uguale al percorso completo di quel file. Il file contiene accessi di prova: va cancellato dopo e mai messo nella repository.
+- L'accessibilità delle pagine dei sostenitori e di quelle di gestione (NFR-10) si prova a ogni push con Playwright e axe-core. In locale: API e app compilate, `npx playwright install --only-shell chromium` da `apps/web` la prima volta, un database vuoto migrato in `DATABASE_URL`, poi `node postman/dati-di-prova.cjs dati.json` e `npm run web:accessibilita` con `DATI_DI_PROVA` uguale al percorso completo di quel file. Il file contiene accessi di prova: va cancellato dopo e mai messo nella repository.
 
 ## Accessi (PRD cap. 13.1)
 

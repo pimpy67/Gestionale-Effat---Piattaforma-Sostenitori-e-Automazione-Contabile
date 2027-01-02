@@ -18,7 +18,8 @@ import { SCADENZE, VOCI as TUTTE } from "../src/moduli/vista-insieme/dati/reposi
 const corsa = randomBytes(4).toString("hex");
 
 const SOLO_SCADENZE = ["impegni_in_attesa", "adozioni_da_rinnovare", "adozioni_non_rinnovate"];
-const VOCI = TUTTE.filter((v) => !SOLO_SCADENZE.includes(v));
+const SOLO_FLUSSO = ["bambini_da_confermare", "bozze_da_completare", "bozze_da_approvare", "richieste_aperte", "donazioni_da_confermare", "consegne_da_fare", "adozioni_senza_notizie"]; // provate in flusso.e2e-spec.ts
+const VOCI = TUTTE.filter((v) => !SOLO_SCADENZE.includes(v) && !SOLO_FLUSSO.includes(v));
 
 describe("vista d'insieme (AMM-07, FR-DASH-01)", () => {
   type Numero = { voce: string; numero: number; totaleCentesimi: number | null; su: number | null };

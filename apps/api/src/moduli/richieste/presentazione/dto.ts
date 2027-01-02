@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional, OmitType, PartialType } from "@nestjs
 import { ArrayMaxSize, ArrayUnique, IsArray, IsIn, IsInt, IsOptional, IsString, IsUUID, Length, Matches, Max, MaxLength, Min } from "class-validator";
 import { ElencoPeriodoDto } from "../../../comune/elenchi/periodo-dto";
 import { STATI_RICHIESTA, type StatoRichiesta } from "../dominio/richieste";
+import { STATI_TAPPA, TAPPE } from "../dominio/percorso";
 
 const IMPORTO = { message: "Il costo è un importo maggiore di zero." };
 
@@ -129,4 +130,18 @@ export class ElencoRichiesteRisposta {
   @ApiProperty() page!: number;
   @ApiProperty() pageSize!: number;
   @ApiProperty() totalItems!: number;
+}
+
+export class TappaRisposta {
+  @ApiProperty({ enum: TAPPE }) tappa!: string;
+  @ApiProperty({ enum: STATI_TAPPA, description: "«adesso» è ogni tappa che si può fare oggi: possono essere due" }) stato!: string;
+  @ApiProperty({ type: String, nullable: true }) il!: string | null;
+}
+export class PercorsoRisposta {
+  @ApiProperty({ type: [TappaRisposta] }) tappe!: TappaRisposta[];
+  @ApiProperty({ description: "Bonifici promessi, senza quietanza" }) impegni!: number;
+  @ApiProperty({ type: String, nullable: true }) interventoId!: string | null;
+  @ApiProperty({ description: "Le prove richieste" }) prove!: number;
+  @ApiProperty() proveFatte!: number;
+  @ApiProperty({ type: String, nullable: true, description: "Il codice del bambino, se la richiesta ha aperto un'adozione" }) bambinoAdottato!: string | null;
 }

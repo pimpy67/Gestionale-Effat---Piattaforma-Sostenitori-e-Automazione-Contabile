@@ -7,7 +7,7 @@ import { oggiInItalia } from "../../famiglie/dominio/uscita";
 import { ServizioRichieste, type Autore } from "../applicazione/servizio-richieste";
 import type { RichiestaCompleta } from "../dati/repository-richieste";
 import { anniCompiuti } from "../../famiglie/dominio/eta";
-import { AggiornaRichiestaDto, CandidatoRisposta, CercaBeneficiariDto, CreaRichiestaDto, ElencoRichiesteDto, ElencoRichiesteRisposta, FotoRichiestaRisposta, RichiestaRisposta, RimandoDto, ScegliFotoDto } from "./dto";
+import { AggiornaRichiestaDto, CandidatoRisposta, CercaBeneficiariDto, CreaRichiestaDto, ElencoRichiesteDto, ElencoRichiesteRisposta, FotoRichiestaRisposta, PercorsoRisposta, RichiestaRisposta, RimandoDto, ScegliFotoDto } from "./dto";
 
 const ID = new ParseUUIDPipe({ exceptionFactory: () => new NotFoundException("Richiesta non trovata.") });
 
@@ -63,6 +63,16 @@ export class RichiesteController {
   @ApiOkResponse({ type: RichiestaRisposta })
   async trova(@IdentitaCorrente() chi: Identita, @Param("id", ID) id: string): Promise<RichiestaRisposta> {
     return this.risposta(await this.richieste.trova(id), chi);
+  }
+
+  // Riguarda anche i pagamenti: solo l'amministratore.
+  @Get(":id/percorso")
+  @Ruoli("amministratore")
+  @ApiOperation({ summary: "A che punto è la richiesta, dalla bozza a ciò che vede chi ha donato" })
+  @ApiOkResponse({ type: PercorsoRisposta })
+  async percorso(@Param("id", ID) id: string): Promise<PercorsoRisposta> {
+    const { tappe, ...resto } = await this.richieste.percorso(id);
+    return { ...resto, tappe: tappe.map((t) => ({ ...t, il: t.il?.toISOString() ?? null })) };
   }
 
   @Post()

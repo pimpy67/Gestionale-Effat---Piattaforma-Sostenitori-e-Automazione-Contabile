@@ -1044,6 +1044,23 @@ export interface paths {
         patch: operations["RichiesteController_aggiorna"];
         trace?: never;
     };
+    "/api/v1/richieste/{id}/percorso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A che punto è la richiesta, dalla bozza a ciò che vede chi ha donato */
+        get: operations["RichiesteController_percorso"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/richieste/{id}/foto": {
         parameters: {
             query?: never;
@@ -2249,6 +2266,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/flusso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Per ogni passo che cosa aspetta, chi deve fare la prossima mossa e le prime righe */
+        get: operations["FlussoController_passi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ricerca": {
         parameters: {
             query?: never;
@@ -2985,6 +3019,27 @@ export interface components {
              * @example 10
              */
             eta: number | null;
+        };
+        TappaRisposta: {
+            /** @enum {string} */
+            tappa: "preparata" | "approvata" | "sostenuta" | "confermata" | "consegnata" | "raccontata";
+            /**
+             * @description «adesso» è ogni tappa che si può fare oggi: possono essere due
+             * @enum {string}
+             */
+            stato: "fatta" | "adesso" | "dopo" | "saltata";
+            il: string | null;
+        };
+        PercorsoRisposta: {
+            tappe: components["schemas"]["TappaRisposta"][];
+            /** @description Bonifici promessi, senza quietanza */
+            impegni: number;
+            interventoId: string | null;
+            /** @description Le prove richieste */
+            prove: number;
+            proveFatte: number;
+            /** @description Il codice del bambino, se la richiesta ha aperto un'adozione */
+            bambinoAdottato: string | null;
         };
         CreaRichiestaDto: {
             /** @description Il bambino che riceve l'aiuto; in alternativa famigliaId */
@@ -3773,9 +3828,9 @@ export interface components {
         };
         NumeroRisposta: {
             /** @enum {string} */
-            voce: "segnalazioni" | "richieste_senza_sostenitori" | "invii_rifiutati" | "donazioni_da_quadrare" | "donazioni_confermate" | "donazioni_dichiarate" | "cassa_sostegno" | "crediti_attivi" | "interventi_pagato" | "interventi_in_corso" | "interventi_realizzato" | "interventi_rendicontato" | "prove_mancanti" | "bambini_con_sostenitore" | "bambini_senza_sostenitore" | "famiglie_con_modulo" | "famiglie_senza_modulo" | "ospiti" | "ospiti_sostenitori" | "simpatizzanti" | "sostenitori" | "archiviati" | "senza_codice_fiscale" | "padrini_senza_bambino" | "impegni_in_attesa" | "adozioni_da_rinnovare" | "adozioni_non_rinnovate";
+            voce: "segnalazioni" | "richieste_senza_sostenitori" | "invii_rifiutati" | "donazioni_da_quadrare" | "donazioni_confermate" | "donazioni_dichiarate" | "cassa_sostegno" | "crediti_attivi" | "interventi_pagato" | "interventi_in_corso" | "interventi_realizzato" | "interventi_rendicontato" | "prove_mancanti" | "bambini_con_sostenitore" | "bambini_senza_sostenitore" | "famiglie_con_modulo" | "famiglie_senza_modulo" | "ospiti" | "ospiti_sostenitori" | "simpatizzanti" | "sostenitori" | "archiviati" | "senza_codice_fiscale" | "padrini_senza_bambino" | "impegni_in_attesa" | "adozioni_da_rinnovare" | "adozioni_non_rinnovate" | "bambini_da_confermare" | "bozze_da_completare" | "bozze_da_approvare" | "richieste_aperte" | "donazioni_da_confermare" | "consegne_da_fare" | "adozioni_senza_notizie";
             /** @enum {string} */
-            gruppo: "controllo" | "donazioni" | "aiuti" | "beneficiari" | "persone" | "scadenze";
+            gruppo: "controllo" | "donazioni" | "aiuti" | "beneficiari" | "persone" | "scadenze" | "flusso";
             numero: number;
             /** @description La somma degli importi; mai per il volontario */
             totaleCentesimi: number | null;
@@ -3824,6 +3879,26 @@ export interface components {
         };
         ScadenzeRisposta: {
             scadenze: components["schemas"]["ScadenzaRisposta"][];
+        };
+        VoceFlussoRisposta: {
+            /** @enum {string} */
+            voce: "segnalazioni" | "richieste_senza_sostenitori" | "invii_rifiutati" | "donazioni_da_quadrare" | "donazioni_confermate" | "donazioni_dichiarate" | "cassa_sostegno" | "crediti_attivi" | "interventi_pagato" | "interventi_in_corso" | "interventi_realizzato" | "interventi_rendicontato" | "prove_mancanti" | "bambini_con_sostenitore" | "bambini_senza_sostenitore" | "famiglie_con_modulo" | "famiglie_senza_modulo" | "ospiti" | "ospiti_sostenitori" | "simpatizzanti" | "sostenitori" | "archiviati" | "senza_codice_fiscale" | "padrini_senza_bambino" | "impegni_in_attesa" | "adozioni_da_rinnovare" | "adozioni_non_rinnovate" | "bambini_da_confermare" | "bozze_da_completare" | "bozze_da_approvare" | "richieste_aperte" | "donazioni_da_confermare" | "consegne_da_fare" | "adozioni_senza_notizie";
+            /**
+             * @description Chi deve fare la prossima mossa
+             * @enum {string}
+             */
+            chi: "amministratore" | "volontario" | "sostenitore";
+            numero: number;
+            /** @description Le prime righe; tutte le altre sono nell'elenco della voce */
+            prime: components["schemas"]["RigaVoceRisposta"][];
+        };
+        PassoFlussoRisposta: {
+            /** @enum {string} */
+            passo: "preparare" | "approvare" | "sostenere" | "incassare" | "realizzare" | "raccontare" | "rinnovare";
+            voci: components["schemas"]["VoceFlussoRisposta"][];
+        };
+        FlussoRisposta: {
+            passi: components["schemas"]["PassoFlussoRisposta"][];
         };
         TrovatoRisposta: {
             /** @enum {string} */
@@ -6029,6 +6104,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    RichiesteController_percorso: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PercorsoRisposta"];
+                };
             };
         };
     };
@@ -8342,7 +8438,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                voce: "segnalazioni" | "richieste_senza_sostenitori" | "invii_rifiutati" | "donazioni_da_quadrare" | "donazioni_confermate" | "donazioni_dichiarate" | "cassa_sostegno" | "crediti_attivi" | "interventi_pagato" | "interventi_in_corso" | "interventi_realizzato" | "interventi_rendicontato" | "prove_mancanti" | "bambini_con_sostenitore" | "bambini_senza_sostenitore" | "famiglie_con_modulo" | "famiglie_senza_modulo" | "ospiti" | "ospiti_sostenitori" | "simpatizzanti" | "sostenitori" | "archiviati" | "senza_codice_fiscale" | "padrini_senza_bambino" | "impegni_in_attesa" | "adozioni_da_rinnovare" | "adozioni_non_rinnovate";
+                voce: "segnalazioni" | "richieste_senza_sostenitori" | "invii_rifiutati" | "donazioni_da_quadrare" | "donazioni_confermate" | "donazioni_dichiarate" | "cassa_sostegno" | "crediti_attivi" | "interventi_pagato" | "interventi_in_corso" | "interventi_realizzato" | "interventi_rendicontato" | "prove_mancanti" | "bambini_con_sostenitore" | "bambini_senza_sostenitore" | "famiglie_con_modulo" | "famiglie_senza_modulo" | "ospiti" | "ospiti_sostenitori" | "simpatizzanti" | "sostenitori" | "archiviati" | "senza_codice_fiscale" | "padrini_senza_bambino" | "impegni_in_attesa" | "adozioni_da_rinnovare" | "adozioni_non_rinnovate" | "bambini_da_confermare" | "bozze_da_completare" | "bozze_da_approvare" | "richieste_aperte" | "donazioni_da_confermare" | "consegne_da_fare" | "adozioni_senza_notizie";
             };
             cookie?: never;
         };
@@ -8379,7 +8475,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                voce: "segnalazioni" | "richieste_senza_sostenitori" | "invii_rifiutati" | "donazioni_da_quadrare" | "donazioni_confermate" | "donazioni_dichiarate" | "cassa_sostegno" | "crediti_attivi" | "interventi_pagato" | "interventi_in_corso" | "interventi_realizzato" | "interventi_rendicontato" | "prove_mancanti" | "bambini_con_sostenitore" | "bambini_senza_sostenitore" | "famiglie_con_modulo" | "famiglie_senza_modulo" | "ospiti" | "ospiti_sostenitori" | "simpatizzanti" | "sostenitori" | "archiviati" | "senza_codice_fiscale" | "padrini_senza_bambino" | "impegni_in_attesa" | "adozioni_da_rinnovare" | "adozioni_non_rinnovate";
+                voce: "segnalazioni" | "richieste_senza_sostenitori" | "invii_rifiutati" | "donazioni_da_quadrare" | "donazioni_confermate" | "donazioni_dichiarate" | "cassa_sostegno" | "crediti_attivi" | "interventi_pagato" | "interventi_in_corso" | "interventi_realizzato" | "interventi_rendicontato" | "prove_mancanti" | "bambini_con_sostenitore" | "bambini_senza_sostenitore" | "famiglie_con_modulo" | "famiglie_senza_modulo" | "ospiti" | "ospiti_sostenitori" | "simpatizzanti" | "sostenitori" | "archiviati" | "senza_codice_fiscale" | "padrini_senza_bambino" | "impegni_in_attesa" | "adozioni_da_rinnovare" | "adozioni_non_rinnovate" | "bambini_da_confermare" | "bozze_da_completare" | "bozze_da_approvare" | "richieste_aperte" | "donazioni_da_confermare" | "consegne_da_fare" | "adozioni_senza_notizie";
             };
             cookie?: never;
         };
@@ -8416,6 +8512,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScadenzeRisposta"];
+                };
+            };
+        };
+    };
+    FlussoController_passi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlussoRisposta"];
                 };
             };
         };

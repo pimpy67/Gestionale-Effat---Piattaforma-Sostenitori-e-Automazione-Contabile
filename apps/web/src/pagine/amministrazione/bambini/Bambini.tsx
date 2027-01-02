@@ -9,6 +9,7 @@ import { PaginaGestione } from "../../../componenti/PaginaGestione";
 import { Paginazione } from "../../../componenti/Paginazione";
 import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
+import { AREA_GESTIONE } from "../../../sessione/PaginaAmministratore";
 
 // Le schede dei bambini per i volontari (VOL-02): si cercano per nome, codice o villaggio.
 export default function Bambini() {
@@ -41,7 +42,7 @@ export default function Bambini() {
   }
 
   return (
-    <PaginaGestione titolo={t("bambini.titolo")} indietro="/area-riservata">
+    <PaginaGestione titolo={t("bambini.titolo")} indietro={AREA_GESTIONE}>
       <h1>{t("bambini.titolo")}</h1>
       <form onSubmit={cerca} noValidate role="search">
         <CampoTesto etichetta={t("bambini.cerca")} valore={testo} cambia={setTesto} name="testo" maxlength={100} />

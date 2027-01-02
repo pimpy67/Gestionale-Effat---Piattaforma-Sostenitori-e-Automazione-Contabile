@@ -13,6 +13,7 @@ import { dataLeggibile, oggi } from "../../../servizi/date";
 import { useScarica } from "../../../servizi/scarica";
 import { useInvio } from "../../../servizi/useInvio";
 import { useLettura } from "../../../servizi/useLettura";
+import { AREA_GESTIONE } from "../../../sessione/PaginaAmministratore";
 
 type Vista = "attiva" | "nonRinnovate" | "chiusa";
 const VISTE: readonly Vista[] = ["attiva", "nonRinnovate", "chiusa"];
@@ -32,7 +33,7 @@ export default function Adozioni() {
   const { dati, errore, ricarica } = useLettura(() => api.GET("/api/v1/adozioni", { params: { query: { ...filtri, page: pagina } } }), JSON.stringify([pagina, filtri]));
 
   return (
-    <PaginaGestione titolo={t("adozioni.titolo")} indietro="/area-riservata">
+    <PaginaGestione titolo={t("adozioni.titolo")} indietro={AREA_GESTIONE}>
       <h1>{t("adozioni.titolo")}</h1>
       <div className="campo-file">
         <label htmlFor={idVista}>{t("adozioni.mostra")}</label>

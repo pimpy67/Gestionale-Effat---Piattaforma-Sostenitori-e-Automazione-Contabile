@@ -1,6 +1,6 @@
 import {
-  calendarOutline, cardOutline, checkboxOutline, constructOutline, documentTextOutline, giftOutline, heartOutline, homeOutline,
-  keyOutline, megaphoneOutline, paperPlaneOutline, peopleOutline, personCircleOutline, pricetagsOutline, searchOutline, settingsOutline,
+  barChartOutline, calendarOutline, cardOutline, checkboxOutline, constructOutline, cubeOutline, documentTextOutline, giftOutline, heartOutline,
+  keyOutline, megaphoneOutline, paperPlaneOutline, peopleOutline, personCircleOutline, pricetagsOutline, searchOutline, settingsOutline, sunnyOutline,
 } from "ionicons/icons";
 import type { Profilo } from "../../sessione/ContestoSessione";
 import { puoGestire } from "../../sessione/PaginaAmministratore";
@@ -15,14 +15,15 @@ export interface VoceMenu {
 const voce = (pagina: string, titolo: string, icona: string, chi: VoceMenu["chi"] = "amministratore"): VoceMenu => ({ indirizzo: `/amministrazione/${pagina}`, titolo, icona, chi });
 
 // Le pagine di gestione, in un posto solo: le usano la barra laterale (dal PC) e l'area riservata (dal telefono).
+// L'ordine segue il lavoro: prima che cosa c'è da fare, poi dalla famiglia alla consegna, infine numeri e strumenti.
 const GRUPPI = [
   {
     nome: "panoramica",
     voci: [
-      voce("vista-insieme", "vista.titolo", homeOutline, "volontari"),
-      voce("ricerca", "ricerca.titolo", searchOutline),
-      voce("scadenze", "scadenze.titolo", calendarOutline),
+      voce("oggi", "oggi.titolo", sunnyOutline),
       voce("cose-da-fare", "cose.titolo", checkboxOutline, "volontari"),
+      voce("scadenze", "scadenze.titolo", calendarOutline),
+      voce("ricerca", "ricerca.titolo", searchOutline),
     ],
   },
   {
@@ -31,7 +32,6 @@ const GRUPPI = [
       voce("famiglie", "famiglie.titolo", peopleOutline),
       voce("bambini", "bambini.titolo", personCircleOutline, "volontari"),
       voce("richieste", "richieste.titolo", documentTextOutline, "prepara_richieste"),
-      voce("interventi", "interventi.titolo", constructOutline, "carica_prove"),
     ],
   },
   {
@@ -43,8 +43,16 @@ const GRUPPI = [
     ],
   },
   {
+    nome: "consegne",
+    voci: [
+      voce("consegna", "consegne.titolo", cubeOutline, "carica_prove"),
+      voce("interventi", "interventi.titolo", constructOutline, "carica_prove"),
+    ],
+  },
+  {
     nome: "strumenti",
     voci: [
+      voce("vista-insieme", "vista.titolo", barChartOutline, "volontari"),
       voce("notizie", "notizie.titolo", megaphoneOutline),
       voce("categorie", "categorie.titolo", pricetagsOutline, "prepara_richieste"),
       voce("bot", "bot.titolo", paperPlaneOutline),

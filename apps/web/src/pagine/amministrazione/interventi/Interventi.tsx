@@ -14,6 +14,7 @@ import { dataLeggibile } from "../../../servizi/date";
 import { useScarica } from "../../../servizi/scarica";
 import { useLettura } from "../../../servizi/useLettura";
 import { useSessione } from "../../../sessione/ContestoSessione";
+import { AREA_GESTIONE } from "../../../sessione/PaginaAmministratore";
 
 const VISTE = ["da_rendicontare", "rendicontati"] as const;
 
@@ -35,7 +36,7 @@ export default function Interventi() {
   }
 
   return (
-    <PaginaGestione titolo={t("interventi.titolo")} indietro="/area-riservata">
+    <PaginaGestione titolo={t("interventi.titolo")} indietro={AREA_GESTIONE}>
       <h1>{t("interventi.titolo")}</h1>
       <p>{t("interventi.spiega")}</p>
       <IonButton routerLink="/amministrazione/consegna">{t("consegne.titolo")}</IonButton>

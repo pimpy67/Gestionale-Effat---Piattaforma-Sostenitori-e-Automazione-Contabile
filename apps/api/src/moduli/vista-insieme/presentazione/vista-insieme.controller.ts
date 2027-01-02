@@ -8,8 +8,8 @@ import { salto } from "../../../comune/paginazione/paginazione";
 import { IdentitaCorrente, Ruoli } from "../../../comune/sicurezza/decoratori";
 import type { Identita } from "../../../comune/sicurezza/identita";
 import { oggiInItalia } from "../../famiglie/dominio/uscita";
-import { type Filtri, RepositoryVista, type Voce, VOCI } from "../dati/repository-vista";
-import { ElencoVoceDto, PaginaVoceRisposta, PeriodoDto, ScadenzeRisposta, VistaInsiemeRisposta } from "./dto";
+import { type Filtri, RepositoryVista, type Riga, type Voce, VOCI } from "../dati/repository-vista";
+import { ElencoVoceDto, FlussoRisposta, PaginaVoceRisposta, PeriodoDto, ScadenzeRisposta, VistaInsiemeRisposta } from "./dto";
 
 // La vista d'insieme (AMM-07, FR-DASH-01): numeri in tempo reale, ognuno con il suo elenco.
 @ApiTags("vista-insieme")
@@ -40,7 +40,7 @@ export class VistaInsiemeController {
   async elenco(@Param("voce") voce: string, @Query() parametri: ElencoVoceDto): Promise<PaginaVoceRisposta> {
     const { page, pageSize, dal, al, categoriaId } = parametri;
     const { totale, righe } = await this.repository.elenco(leggiVoce(voce), { ...this.filtri(dal, al), categoriaId }, salto(parametri), pageSize);
-    return { items: righe.map((r) => ({ ...r, data: r.data?.toISOString() ?? null })), page, pageSize, totalItems: totale };
+    return { items: righe.map(comeRiga), page, pageSize, totalItems: totale };
   }
 
   @Get(":voce/csv")
@@ -90,6 +90,30 @@ export class ScadenzeController {
     return { scadenze: scadenze.map((s) => ({ ...s, prima: s.prima?.toISOString() ?? null })) };
   }
 }
+
+// Il lavoro nell'ordine in cui arriva, dalla famiglia al rinnovo (AMM-07). I numeri sono quelli degli elenchi (NFR-17).
+@ApiTags("vista-insieme")
+@ApiBearerAuth()
+@Controller("flusso")
+export class FlussoController {
+  constructor(
+    private readonly repository: RepositoryVista,
+    private readonly orologio: Orologio,
+  ) {}
+
+  @Get()
+  @Ruoli("amministratore")
+  @ApiOperation({ summary: "Per ogni passo che cosa aspetta, chi deve fare la prossima mossa e le prime righe" })
+  @ApiOkResponse({ type: FlussoRisposta })
+  async passi(): Promise<FlussoRisposta> {
+    const adesso = this.orologio.adesso();
+    const oggi = oggiInItalia(adesso);
+    const passi = await this.repository.flusso({ adesso, periodo: { dal: oggi, al: oggi } });
+    return { passi: passi.map(({ passo, voci }) => ({ passo, voci: voci.map((v) => ({ ...v, prime: v.prime.map(comeRiga) })) })) };
+  }
+}
+
+const comeRiga = (r: Riga) => ({ ...r, data: r.data?.toISOString() ?? null });
 
 function leggiVoce(voce: string): Voce {
   const trovata = VOCI.find((v) => v === voce);

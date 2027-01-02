@@ -15,6 +15,11 @@ const RISERVATE = [
   "/donazioni", `/donazioni/${dati.impegnoAltrui}`, `/sostegni/${dati.bambinoAdottato}`, `/sostegni/aiuti/${dati.interventoAltrui}`,
 ];
 
+const GESTIONE = [
+  "/oggi", "/cose-da-fare", "/scadenze", "/ricerca", "/famiglie", "/bambini", "/richieste", `/richieste/${dati.richiestaPagata}`, "/donazioni", "/adozioni", "/padrini",
+  "/consegna", "/interventi", `/interventi/${dati.interventoAltrui}`, "/vista-insieme", "/notizie", "/categorie", "/bot", "/utenti", "/impostazioni",
+].map((pagina) => `/amministrazione${pagina}`).concat("/area-riservata?gestione=1"); // l'ultima è il menu
+
 // Testi sotto i 16 px (NFR-10) e pagine che scorrono di lato: axe non li controlla.
 const misure = () => {
   const pagina = [...document.querySelectorAll(".ion-page:not(.ion-page-hidden)")].pop()!;
@@ -38,7 +43,7 @@ async function controlla(page: Page, percorso: string) {
     await expect(visibile.locator(".caricamento-pagina")).toHaveCount(0);
     await page.waitForLoadState("networkidle");
     // Senza questo controllo una pagina riservata che rimanda all'accesso passerebbe per buona.
-    expect(new URL(page.url()).pathname, "resta sulla pagina chiesta").toBe(percorso);
+    expect(new URL(page.url()).pathname, "resta sulla pagina chiesta").toBe(percorso.split("?")[0]);
     await verifica(page, percorso);
   });
 }
@@ -51,6 +56,12 @@ async function verifica(page: Page, nome: string) {
 
 test("pagine pubbliche", async ({ page }) => {
   for (const percorso of PUBBLICHE) await controlla(page, percorso);
+});
+
+test("pagine di gestione", async ({ page, context, baseURL }, info) => {
+  const value = info.project.name === "telefono" ? dati.rinnovoGestioneTelefono! : dati.rinnovoGestioneComputer!;
+  await context.addCookies([{ name: "effata_rinnovo", value, domain: new URL(baseURL!).hostname, path: "/api/v1/auth", httpOnly: true, secure: true, sameSite: "Strict" }]);
+  for (const percorso of GESTIONE) await controlla(page, percorso);
 });
 
 test("pagine del sostenitore", async ({ page, context, baseURL }, info) => {

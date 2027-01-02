@@ -1548,6 +1548,46 @@
           ]
         },
         {
+          "name": "GET /flusso · Per ogni passo che cosa aspetta, chi deve fare la prossima mossa e le prime righe",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAmministratore}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{indirizzo}}/api/v1/flusso",
+              "host": [
+                "{{indirizzo}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "flusso"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"risponde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"è JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "GET /impostazioni · Giorni, scadenze, visibilità e avvisi, con i valori predefiniti",
           "request": {
             "method": "GET",
@@ -4034,6 +4074,44 @@
                 "v1",
                 "richieste",
                 "00000000-0000-4000-8000-000000000000"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"risponde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"errore nel formato RFC 9457\", () => {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "  pm.expect(pm.response.json()).to.include({ status: 401 });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /richieste/{id}/percorso · senza accesso",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{indirizzo}}/api/v1/richieste/00000000-0000-4000-8000-000000000000/percorso",
+              "host": [
+                "{{indirizzo}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "richieste",
+                "00000000-0000-4000-8000-000000000000",
+                "percorso"
               ]
             }
           },
@@ -7169,6 +7247,42 @@
                 "api",
                 "v1",
                 "scadenze"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"risponde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"errore nel formato RFC 9457\", () => {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "  pm.expect(pm.response.json()).to.include({ status: 401 });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /flusso · senza accesso",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{indirizzo}}/api/v1/flusso",
+              "host": [
+                "{{indirizzo}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "flusso"
               ]
             }
           },
@@ -13117,6 +13231,43 @@
               }
             },
             {
+              "name": "GET /richieste/{id}/percorso · A che punto è la richiesta, dalla bozza a ciò che vede chi ha donato",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{indirizzo}}/api/v1/richieste/:id/percorso",
+                  "host": [
+                    "{{indirizzo}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "richieste",
+                    ":id",
+                    "percorso"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": ""
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAmministratore}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
               "name": "GET /richieste/{id}/foto · Le foto pubbliche del beneficiario, con quelle scelte per la vetrina (FR-FOTO-01)",
               "request": {
                 "method": "GET",
@@ -16895,6 +17046,35 @@
                     "api",
                     "v1",
                     "scadenze"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAmministratore}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "GET /flusso · Per ogni passo che cosa aspetta, chi deve fare la prossima mossa e le prime righe",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{indirizzo}}/api/v1/flusso",
+                  "host": [
+                    "{{indirizzo}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "flusso"
                   ]
                 },
                 "auth": {

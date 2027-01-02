@@ -10,6 +10,7 @@ import { PaginaGestione } from "../../../componenti/PaginaGestione";
 import { Paginazione } from "../../../componenti/Paginazione";
 import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
+import { AREA_GESTIONE } from "../../../sessione/PaginaAmministratore";
 
 const RUOLI = ["simpatizzante", "sostenitore", "volontario", "amministratore", "socio"] as const;
 const STATI = ["attivo", "disattivato", "archiviato"] as const;
@@ -68,7 +69,7 @@ export default function Utenti() {
   }
 
   return (
-    <PaginaGestione titolo={t("utenti.titolo")} indietro="/area-riservata">
+    <PaginaGestione titolo={t("utenti.titolo")} indietro={AREA_GESTIONE}>
       <h1>{t("utenti.titolo")}</h1>
       <form className="filtri" onSubmit={avviaRicerca} role="search">
         <CampoTesto etichetta={t("utenti.cerca")} valore={testo} cambia={setTesto} name="cerca" maxlength={100} />

@@ -6,13 +6,14 @@ import { PaginaGestione } from "../../../componenti/PaginaGestione";
 import { api } from "../../../servizi/api";
 import { dataLeggibile } from "../../../servizi/date";
 import { useLettura } from "../../../servizi/useLettura";
+import { AREA_GESTIONE } from "../../../sessione/PaginaAmministratore";
 
 // Le date da rispettare, in un solo punto (FR-REP-01).
 export default function Scadenze() {
   const { t } = useTranslation();
   const { dati, errore } = useLettura(() => api.GET("/api/v1/scadenze"), "scadenze");
   return (
-    <PaginaGestione titolo={t("scadenze.titolo")} indietro="/area-riservata">
+    <PaginaGestione titolo={t("scadenze.titolo")} indietro={AREA_GESTIONE}>
       <h1>{t("scadenze.titolo")}</h1>
       {errore && <Avviso tipo="errore">{errore}</Avviso>}
       {!dati && !errore && <Caricamento testo={t("comune.caricamento")} />}

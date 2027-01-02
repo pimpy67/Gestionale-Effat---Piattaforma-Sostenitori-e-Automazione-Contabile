@@ -7,10 +7,12 @@ import { decadeIl } from "../../donazioni/dominio/impegni";
 import { termineRinnovo } from "../../donazioni/dominio/rinnovi";
 import { leggiImpostazioni } from "../../impostazioni/dati/repository-impostazioni";
 import type { DateRinnovo } from "../../impostazioni/dominio/impostazioni";
+import { mesiFa } from "../../interventi/dominio/cose-da-fare";
+import { mancaPerApprovare } from "../../richieste/dominio/richieste";
 import { limiti, type Periodo } from "../../../comune/elenchi/periodo";
 import { nome, unisci } from "./nomi";
 
-export const GRUPPI = ["controllo", "donazioni", "aiuti", "beneficiari", "persone", "scadenze"] as const;
+export const GRUPPI = ["controllo", "donazioni", "aiuti", "beneficiari", "persone", "scadenze", "flusso"] as const;
 export const VOCI = [
   "segnalazioni", "richieste_senza_sostenitori", "invii_rifiutati", "donazioni_da_quadrare",
   "donazioni_confermate", "donazioni_dichiarate", "cassa_sostegno", "crediti_attivi",
@@ -18,10 +20,25 @@ export const VOCI = [
   "bambini_con_sostenitore", "bambini_senza_sostenitore", "famiglie_con_modulo", "famiglie_senza_modulo",
   "ospiti", "ospiti_sostenitori", "simpatizzanti", "sostenitori", "archiviati", "senza_codice_fiscale", "padrini_senza_bambino",
   "impegni_in_attesa", "adozioni_da_rinnovare", "adozioni_non_rinnovate",
+  "bambini_da_confermare", "bozze_da_completare", "bozze_da_approvare", "richieste_aperte", "donazioni_da_confermare", "consegne_da_fare", "adozioni_senza_notizie",
 ] as const;
 // Le voci con una data da rispettare, dalla più vicina (FR-REP-01).
 export const SCADENZE = ["impegni_in_attesa", "crediti_attivi", "richieste_senza_sostenitori", "adozioni_da_rinnovare", "adozioni_non_rinnovate"] as const satisfies readonly Voce[];
 export type Voce = (typeof VOCI)[number];
+
+// Dalla famiglia al rinnovo, nell'ordine in cui il lavoro arriva. "chi" è chi deve fare la prossima mossa.
+export const PASSI = ["preparare", "approvare", "sostenere", "incassare", "realizzare", "raccontare", "rinnovare"] as const;
+export const CHI = ["amministratore", "volontario", "sostenitore"] as const;
+export const FLUSSO = [
+  { passo: "preparare", voci: [{ voce: "famiglie_senza_modulo", chi: "amministratore" }, { voce: "bambini_da_confermare", chi: "amministratore" }, { voce: "bozze_da_completare", chi: "volontario" }] },
+  { passo: "approvare", voci: [{ voce: "bozze_da_approvare", chi: "amministratore" }] },
+  { passo: "sostenere", voci: [{ voce: "richieste_senza_sostenitori", chi: "amministratore" }, { voce: "richieste_aperte", chi: "sostenitore" }] },
+  { passo: "incassare", voci: [{ voce: "donazioni_da_confermare", chi: "amministratore" }, { voce: "donazioni_da_quadrare", chi: "amministratore" }, { voce: "impegni_in_attesa", chi: "sostenitore" }, { voce: "crediti_attivi", chi: "sostenitore" }] },
+  { passo: "realizzare", voci: [{ voce: "consegne_da_fare", chi: "volontario" }, { voce: "prove_mancanti", chi: "volontario" }] },
+  { passo: "raccontare", voci: [{ voce: "segnalazioni", chi: "amministratore" }, { voce: "adozioni_senza_notizie", chi: "volontario" }] },
+  { passo: "rinnovare", voci: [{ voce: "adozioni_non_rinnovate", chi: "amministratore" }, { voce: "adozioni_da_rinnovare", chi: "sostenitore" }] },
+] as const satisfies readonly { passo: (typeof PASSI)[number]; voci: readonly { voce: Voce; chi: (typeof CHI)[number] }[] }[];
+const PRIME = 3; // le righe mostrate nel flusso; le altre sono nell'elenco
 
 export interface Riga {
   tipo: "persona" | "bambino" | "famiglia" | "intervento" | "richiesta" | null; // la scheda che si apre
@@ -56,7 +73,7 @@ export class RepositoryVista {
   constructor(private readonly prisma: PrismaService) {}
 
   async numeri(filtri: Filtri, soloOperative: boolean) {
-    const fonti = Object.entries(await this.fonti(filtri)).filter(([, f]) => (soloOperative ? f.operativa : f.gruppo !== "scadenze"));
+    const fonti = Object.entries(await this.fonti(filtri)).filter(([, f]) => (soloOperative ? f.operativa : f.gruppo !== "scadenze" && f.gruppo !== "flusso"));
     return Promise.all(
       fonti.map(async ([voce, f]) => {
         const [numero, totaleCentesimi, su] = await Promise.all([f.conta(), f.totale?.() ?? null, f.su?.() ?? null]);
@@ -73,6 +90,22 @@ export class RepositoryVista {
         const [numero, [prima]] = await Promise.all([fonti[voce].conta(), fonti[voce].righe(0, 1)]);
         return { voce, numero, prima: prima?.data ?? null };
       }),
+    );
+  }
+
+  // Il flusso del lavoro: per ogni passo che cosa aspetta, chi lo deve fare e le prime righe da aprire.
+  async flusso(filtri: Filtri) {
+    const fonti = await this.fonti(filtri);
+    return Promise.all(
+      FLUSSO.map(async ({ passo, voci }) => ({
+        passo,
+        voci: await Promise.all(
+          voci.map(async ({ voce, chi }) => {
+            const [numero, prime] = await Promise.all([fonti[voce].conta(), fonti[voce].righe(0, PRIME)]);
+            return { voce, chi, numero, prime };
+          }),
+        ),
+      })),
     );
   }
 
@@ -93,7 +126,7 @@ export class RepositoryVista {
 
   private async fonti({ periodo, adesso, categoriaId }: Filtri): Promise<Record<Voce, Fonte>> {
     const nelPeriodo = limiti(periodo);
-    const { giorniSenzaSostenitori, bonificoDecadenza, rinnovo } = await leggiImpostazioni(this.prisma);
+    const { giorniSenzaSostenitori, bonificoDecadenza, rinnovo, mesiSenzaAggiornamenti } = await leggiImpostazioni(this.prisma);
     const registrati = (await this.prisma.ospite.findMany({ where: { utente_id: { not: null } }, select: { email: true } })).flatMap((o) => o.email ?? []);
     const pagate = { donazioni: { some: { stato: PAGATE } } };
     const conAdozione = { adozioni: { some: { stato: "attiva" as const } } };
@@ -131,6 +164,13 @@ export class RepositoryVista {
       impegni_in_attesa: { gruppo: "scadenze", ...this.impegni(bonificoDecadenza) },
       adozioni_da_rinnovare: { gruppo: "scadenze", ...this.annualita("in_attesa", rinnovo) },
       adozioni_non_rinnovate: { gruppo: "scadenze", ...this.annualita("non_rinnovata", rinnovo) },
+      bambini_da_confermare: { gruppo: "flusso", ...this.daConfermare() },
+      bozze_da_completare: { gruppo: "flusso", ...this.bozze({ OR: [{ nota_rimando: { not: null } }, { storia: "" }] }) },
+      bozze_da_approvare: { gruppo: "flusso", ...this.bozze({ nota_rimando: null, storia: { not: "" } }) },
+      richieste_aperte: { gruppo: "flusso", ...this.richieste({ stato: "aperta" }) },
+      donazioni_da_confermare: { gruppo: "flusso", ...this.donazioni({ stato: "dichiarata" }, "asc") }, // tutte, anche dell'anno scorso
+      consegne_da_fare: { gruppo: "flusso", ...this.consegne() },
+      adozioni_senza_notizie: { gruppo: "flusso", ...this.senzaNotizie(mesiFa(adesso, mesiSenzaAggiornamenti)) },
     };
   }
 
@@ -142,12 +182,12 @@ export class RepositoryVista {
     return righe.map((r) => r.id);
   }
 
-  private donazioni(where: Prisma.DonazioneWhereInput) {
+  private donazioni(where: Prisma.DonazioneWhereInput, ordine: "asc" | "desc" = "desc") {
     return {
       conta: () => this.prisma.donazione.count({ where }),
       totale: async () => (await this.prisma.donazione.aggregate({ where, _sum: { importo_centesimi: true } }))._sum.importo_centesimi ?? 0,
       righe: async (skip: number, take: number) =>
-        (await this.prisma.donazione.findMany({ where, include: { sostenitore: true, quote: { select: { capitolo: { select: { nome: true } } } } }, orderBy: [{ pagata_il: "desc" }, { id: "desc" }], skip, take })).map((d) => ({
+        (await this.prisma.donazione.findMany({ where, include: { sostenitore: true, quote: { select: { capitolo: { select: { nome: true } } } } }, orderBy: [{ pagata_il: ordine }, { id: ordine }], skip, take })).map((d) => ({
           ...vuota,
           tipo: "persona" as const,
           id: d.sostenitore_id,
@@ -255,6 +295,83 @@ export class RepositoryVista {
           data: r.approvata_il,
           importoCentesimi: r.costo_centesimi,
         })),
+    };
+  }
+
+  // Le bozze dalla più vecchia, con ciò che impedisce di approvarle: la stessa regola dell'approvazione (AMM-01 AC-02).
+  private bozze(filtro: Prisma.RichiestaWhereInput) {
+    const where: Prisma.RichiestaWhereInput = { stato: "bozza", ...filtro };
+    const conModuli = { select: { codice: true, _count: { select: { moduli_consenso: true } } } } as const;
+    return {
+      conta: () => this.prisma.richiesta.count({ where }),
+      righe: async (skip: number, take: number) =>
+        (
+          await this.prisma.richiesta.findMany({
+            where,
+            include: { categoria: true, famiglia: conModuli, bambino: { select: { nome: true, codice: true, stato: true, famiglia: conModuli } } },
+            orderBy: [{ creato_il: "asc" }, { id: "asc" }],
+            skip,
+            take,
+          })
+        ).map((r) => {
+          const moduli = (r.bambino?.famiglia ?? r.famiglia)?._count.moduli_consenso ?? 0;
+          const manca = mancaPerApprovare({ storia: r.storia, moduloCaricato: moduli > 0, bambino: r.bambino });
+          return {
+            tipo: "richiesta" as const,
+            id: r.id,
+            titolo: r.titolo,
+            dettaglio: unisci(r.bambino?.nome ?? r.famiglia?.codice, r.categoria.nome, r.nota_rimando, ...manca),
+            data: r.creato_il,
+            importoCentesimi: r.costo_centesimi,
+          };
+        }),
+    };
+  }
+
+  // Senza conferma il bambino non ha il codice e le sue richieste non si approvano. Si conferma dalla scheda della famiglia.
+  private daConfermare() {
+    const where = { stato: "attivo", codice: null } satisfies Prisma.BambinoWhereInput;
+    return {
+      conta: () => this.prisma.bambino.count({ where }),
+      righe: async (skip: number, take: number) =>
+        (await this.prisma.bambino.findMany({ where, include: { famiglia: true }, orderBy: [{ creato_il: "asc" }, { id: "asc" }], skip, take })).map((b) => ({ ...vuota, tipo: "famiglia" as const, id: b.famiglia_id, titolo: [b.nome, b.cognome].filter(Boolean).join(" "), dettaglio: unisci(b.famiglia.codice, b.villaggio), data: b.creato_il })),
+    };
+  }
+
+  // Le voci fisse pagate che aspettano una consegna (FR-INT-08): una riga per tipo, perché la consegna è una sola per tutte.
+  private consegne() {
+    const where = { intervento_id: null, categoria: { tipo: "voce_fissa" }, donazione: { stato: PAGATE } } satisfies Prisma.QuotaDonazioneWhereInput;
+    return {
+      conta: async () => (await this.prisma.quotaDonazione.groupBy({ by: ["categoria_id"], where })).length,
+      righe: async (salta: number, quante: number) => {
+        const quote = await this.prisma.quotaDonazione.findMany({ where, include: { categoria: true, donazione: { select: { id: true, pagata_il: true } } }, orderBy: [{ donazione: { pagata_il: "asc" } }, { id: "asc" }] });
+        const tipi = new Map<string, { nome: string; dal: Date; donazioni: Set<string>; totale: number }>();
+        for (const q of quote) {
+          const tipo = tipi.get(q.categoria_id!) ?? { nome: q.categoria!.nome, dal: q.donazione.pagata_il, donazioni: new Set<string>(), totale: 0 };
+          tipo.donazioni.add(q.donazione.id);
+          tipo.totale += q.importo_centesimi;
+          tipi.set(q.categoria_id!, tipo);
+        }
+        return [...tipi.values()].slice(salta, salta + quante).map((c) => ({ ...vuota, titolo: c.nome, dettaglio: c.donazioni.size === 1 ? "1 donazione" : `${c.donazioni.size} donazioni`, data: c.dal, importoCentesimi: c.totale }));
+      },
+    };
+  }
+
+  // I bambini adottati di cui il padrino non riceve niente da troppo tempo. Una prova di un aiuto non conta: il padrino non la vede.
+  private senzaNotizie(primaDi: Date) {
+    const where = { stato: "attiva", inizio: { lt: primaDi }, bambino: { stato: "attivo", contenuti: { none: { creato_il: { gte: primaDi }, prova_id: null, nascosto: false } } } } satisfies Prisma.AdozioneWhereInput;
+    return {
+      conta: () => this.prisma.adozione.count({ where }),
+      righe: async (skip: number, take: number) =>
+        (
+          await this.prisma.adozione.findMany({
+            where,
+            include: { sostenitore: true, bambino: { include: { contenuti: { where: { prova_id: null, nascosto: false }, orderBy: { creato_il: "desc" }, take: 1 } } } },
+            orderBy: [{ inizio: "asc" }, { id: "asc" }],
+            skip,
+            take,
+          })
+        ).map((a) => ({ ...vuota, tipo: "bambino" as const, id: a.bambino.codice, titolo: a.bambino.nome, dettaglio: unisci(a.bambino.codice, `padrino: ${nome(a.sostenitore)}`), data: a.bambino.contenuti[0]?.creato_il ?? null })),
     };
   }
 

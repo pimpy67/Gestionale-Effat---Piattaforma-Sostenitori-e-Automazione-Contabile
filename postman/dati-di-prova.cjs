@@ -89,6 +89,7 @@ async function main() {
       tokenAmministratore: await token(anna), tokenVolontario: await token(vera), tokenVolontarioSenzaPermessi: await token(vito), tokenSostenitore: await token(laura), tokenBotSbagliato: "sbagliato",
       // Marco ha donazioni, un'adozione, un credito e il carrello pieno: con lui si provano le pagine (apps/web/accessibilita).
       rinnovoTelefono: await rinnovo(marco), rinnovoComputer: await rinnovo(marco),
+      rinnovoGestioneTelefono: await rinnovo(anna), rinnovoGestioneComputer: await rinnovo(anna),
       amministratore: anna.id, emailRegistrata: laura.email, padrino: padrino.id, famiglia: famiglia.id, bambinoAdottato: grace.codice, bambinoAdottatoId: adozione.bambino_id,
       richiestaPagata: pagata.id, richiestaAperta: aperta.codice, bozzaSenzaConsenso: bozzaSenzaConsenso.id, bozzaBambinoUscito: bozzaBambinoUscito.id,
       interventoAltrui: altrui.id, prova: altrui.prove[0].id, interventoInCarico: inCarico.id, impegnoAltrui: impegno.id, donazioneConCartolina: regalo.id, creditoMio: creditoMio.id, creditoAltrui: creditoAltrui.id, linkScaduto,

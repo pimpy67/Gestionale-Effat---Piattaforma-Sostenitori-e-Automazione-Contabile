@@ -9,6 +9,7 @@ import { api, type Schemi } from "../../../servizi/api";
 import { inEuro } from "../../../servizi/importi";
 import { useInvio } from "../../../servizi/useInvio";
 import { FormCategoria, type DatiCategoria } from "./FormCategoria";
+import { AREA_GESTIONE } from "../../../sessione/PaginaAmministratore";
 
 type Categoria = Schemi["CategoriaRisposta"];
 const ELENCO = "/amministrazione/categorie";
@@ -46,7 +47,7 @@ export default function Categorie() {
   }
 
   return (
-    <PaginaGestione titolo={t("categorie.titolo")} indietro="/area-riservata">
+    <PaginaGestione titolo={t("categorie.titolo")} indietro={AREA_GESTIONE}>
       <h1>{t("categorie.titolo")}</h1>
       <IonButton onClick={() => setNuova((aperta) => !aperta)} aria-expanded={nuova}>
         {t("categorie.nuova")}

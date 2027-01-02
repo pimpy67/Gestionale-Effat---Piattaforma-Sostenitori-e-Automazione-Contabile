@@ -554,7 +554,10 @@
     "scheda": "Scheda famiglia",
     "nuova": "Nuova famiglia",
     "vuoto": "Non c'è ancora nessuna famiglia.",
-    "trovate": "{{count}} famiglie",
+    "cerca": "Codice, genitore, villaggio o distretto",
+    "trovate_one": "{{count}} famiglia",
+    "trovate_other": "{{count}} famiglie",
+    "trovate_many": "{{count}} famiglie",
     "codice": "Codice",
     "genitore": "Genitore o tutore",
     "villaggio": "Villaggio",
@@ -981,7 +984,14 @@
       "padrini_senza_bambino": "Padrini storici senza bambino",
       "impegni_in_attesa": "Bonifici promessi, senza quietanza",
       "adozioni_da_rinnovare": "Adozioni da rinnovare",
-      "adozioni_non_rinnovate": "Adozioni non rinnovate"
+      "adozioni_non_rinnovate": "Adozioni non rinnovate",
+      "bambini_da_confermare": "Bambini da confermare",
+      "bozze_da_completare": "Bozze da completare",
+      "bozze_da_approvare": "Richieste da approvare",
+      "richieste_aperte": "Richieste in vetrina",
+      "donazioni_da_confermare": "Donazioni da confermare",
+      "consegne_da_fare": "Consegne da registrare",
+      "adozioni_senza_notizie": "Padrini senza notizie da troppo tempo"
     },
     "perTipo": "Aiuti per tipo",
     "tipo": "Tipo di aiuto",
@@ -1406,10 +1416,11 @@
     "guardaVetrina": "Guarda la vetrina",
     "areaSostenitore": "La tua area di sostenitore",
     "gruppi": {
-      "panoramica": "Panoramica",
-      "beneficiari": "Bambini e aiuti",
+      "panoramica": "Ogni giorno",
+      "beneficiari": "Famiglie e richieste",
       "donazioni": "Donazioni e adozioni",
-      "strumenti": "Strumenti"
+      "strumenti": "Numeri e strumenti",
+      "consegne": "Consegne e prove"
     }
   },
   "home": {
@@ -1448,5 +1459,96 @@
     },
     "piede": "Effatà Italia Charity Organisation ODV",
     "sito": "effataitalia.it"
+  },
+  "oggi": {
+    "titolo": "Oggi",
+    "chiTocca": "A chi tocca",
+    "chi": {
+      "amministratore": "a te",
+      "volontario": "ai volontari",
+      "sostenitore": "ai sostenitori"
+    },
+    "tocca": {
+      "amministratore": "tocca a te",
+      "volontario": "tocca ai volontari",
+      "sostenitore": "tocca ai sostenitori"
+    },
+    "toccaATe": "Tocca a te",
+    "niente": "Niente aspetta una tua decisione.",
+    "apri": "Apri",
+    "apriTutte": "Apri tutte ({{count}})",
+    "apriVoce": "Apri: {{voce}}",
+    "cosaFare": {
+      "famiglie_senza_modulo": "Carica il modulo firmato nella scheda della famiglia: senza, le sue richieste non si possono approvare.",
+      "bambini_da_confermare": "Apri la famiglia, controlla i dati e premi Conferma la scheda: il bambino riceve il codice.",
+      "bozze_da_approvare": "Controlla testo, foto e costo, poi approva o rimanda con una nota.",
+      "richieste_senza_sostenitori": "Sono in vetrina da troppo tempo: cambia la foto o la storia, oppure mandale a chi potrebbe sostenerle.",
+      "donazioni_da_confermare": "Cerca il bonifico sul conto, poi conferma.",
+      "donazioni_da_quadrare": "Le voci non fanno il totale pagato: apri la persona e controlla.",
+      "segnalazioni": "Leggile e chiudile quando sono risolte.",
+      "adozioni_non_rinnovate": "Il padrino non ha pagato l'anno: chiudi l'adozione o affida il bambino a un altro."
+    },
+    "flusso": "Il flusso del lavoro",
+    "spiegaFlusso": "Dalla famiglia al rinnovo, nell'ordine in cui il lavoro arriva. Ogni numero si apre.",
+    "passi": {
+      "preparare": {
+        "titolo": "Preparare",
+        "spiega": "Famiglia, modulo di consenso, bozza della richiesta."
+      },
+      "approvare": {
+        "titolo": "Approvare",
+        "spiega": "La bozza diventa una richiesta in vetrina."
+      },
+      "sostenere": {
+        "titolo": "Trovare chi sostiene",
+        "spiega": "La richiesta è in vetrina."
+      },
+      "incassare": {
+        "titolo": "Ricevere la donazione",
+        "spiega": "Dalla promessa al bonifico confermato."
+      },
+      "realizzare": {
+        "titolo": "Realizzare l'aiuto",
+        "spiega": "Consegna in Uganda e prove."
+      },
+      "raccontare": {
+        "titolo": "Raccontare",
+        "spiega": "Foto, pagelle e notizie per chi ha donato, e risposte a chi scrive."
+      },
+      "rinnovare": {
+        "titolo": "Rinnovare",
+        "spiega": "Le adozioni, un anno dopo l'altro."
+      }
+    }
+  },
+  "percorso": {
+    "titolo": "A che punto è",
+    "tappe": {
+      "preparata": "Preparata",
+      "approvata": "Approvata, in vetrina",
+      "sostenuta": "Sostenuta",
+      "confermata": "Pagamento confermato",
+      "consegnata": "Aiuto consegnato",
+      "raccontata": "Visibile a chi ha donato",
+      "consegnataAdozione": "Adozione iniziata",
+      "raccontataAdozione": "Prime notizie al padrino"
+    },
+    "stati": {
+      "adesso": "Adesso",
+      "dopo": "Dopo",
+      "saltata": "Non arriverà",
+      "fatta": "Fatto"
+    },
+    "adesso": {
+      "preparata": "Manca qualcosa: scrivi la storia, oppure aspetta il volontario",
+      "approvata": "Controlla e approva, qui sotto",
+      "sostenuta": "Aspetta chi la sostiene",
+      "promessa_one": "Un bonifico promesso: manca la quietanza",
+      "promessa_other": "{{count}} bonifici promessi: mancano le quietanze",
+      "promessa_many": "{{count}} bonifici promessi: mancano le quietanze",
+      "confermata": "Controlla il conto e conferma",
+      "consegnata": "Prove caricate: {{fatte}} di {{prove}}",
+      "raccontata": "Carica una foto o una notizia"
+    }
   }
 }

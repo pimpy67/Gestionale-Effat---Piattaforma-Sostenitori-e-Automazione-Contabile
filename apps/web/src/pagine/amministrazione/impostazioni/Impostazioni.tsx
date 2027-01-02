@@ -9,6 +9,7 @@ import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
 import { LinkVetrina } from "./LinkVetrina";
 import { useLettura } from "../../../servizi/useLettura";
+import { AREA_GESTIONE } from "../../../sessione/PaginaAmministratore";
 
 type Impostazione = Schemi["ImpostazioneRisposta"];
 
@@ -51,7 +52,7 @@ export default function Impostazioni() {
 
   const gruppi = [...new Set(dati?.map((i) => i.gruppo))];
   return (
-    <PaginaGestione titolo={t("impostazioni.titolo")} indietro="/area-riservata">
+    <PaginaGestione titolo={t("impostazioni.titolo")} indietro={AREA_GESTIONE}>
       <h1>{t("impostazioni.titolo")}</h1>
       <p>{t("impostazioni.spiega")}</p>
       <IonButton fill="outline" routerLink="/amministrazione/impostazioni/email">

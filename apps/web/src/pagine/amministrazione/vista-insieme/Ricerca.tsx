@@ -8,6 +8,7 @@ import { PaginaGestione } from "../../../componenti/PaginaGestione";
 import { api, type Schemi } from "../../../servizi/api";
 import { useInvio } from "../../../servizi/useInvio";
 import { SCHEDE } from "./ElencoVoce";
+import { AREA_GESTIONE } from "../../../sessione/PaginaAmministratore";
 
 // Trovare subito una persona o un beneficiario (FR-REP-02). Il testo non finisce nell'indirizzo: può essere un codice fiscale.
 export default function Ricerca() {
@@ -23,7 +24,7 @@ export default function Ricerca() {
   }
 
   return (
-    <PaginaGestione titolo={t("ricerca.titolo")} indietro="/area-riservata">
+    <PaginaGestione titolo={t("ricerca.titolo")} indietro={AREA_GESTIONE}>
       <h1>{t("ricerca.titolo")}</h1>
       <form className="pagina-modulo" role="search" noValidate onSubmit={(e) => void cerca(e)}>
         <CampoTesto etichetta={t("ricerca.campo")} valore={testo} cambia={setTesto} name="testo" maxlength={100} errore={campi.testo} />

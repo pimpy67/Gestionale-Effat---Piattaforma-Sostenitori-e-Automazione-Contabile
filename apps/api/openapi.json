@@ -3364,6 +3364,42 @@
         ]
       }
     },
+    "/api/v1/richieste/{id}/percorso": {
+      "get": {
+        "operationId": "RichiesteController_percorso",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PercorsoRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A che punto è la richiesta, dalla bozza a ciò che vede chi ha donato",
+        "tags": [
+          "richieste"
+        ]
+      }
+    },
     "/api/v1/richieste/{id}/foto": {
       "get": {
         "operationId": "RichiesteController_foto",
@@ -7291,7 +7327,14 @@
                 "padrini_senza_bambino",
                 "impegni_in_attesa",
                 "adozioni_da_rinnovare",
-                "adozioni_non_rinnovate"
+                "adozioni_non_rinnovate",
+                "bambini_da_confermare",
+                "bozze_da_completare",
+                "bozze_da_approvare",
+                "richieste_aperte",
+                "donazioni_da_confermare",
+                "consegne_da_fare",
+                "adozioni_senza_notizie"
               ],
               "type": "string"
             }
@@ -7417,7 +7460,14 @@
                 "padrini_senza_bambino",
                 "impegni_in_attesa",
                 "adozioni_da_rinnovare",
-                "adozioni_non_rinnovate"
+                "adozioni_non_rinnovate",
+                "bambini_da_confermare",
+                "bozze_da_completare",
+                "bozze_da_approvare",
+                "richieste_aperte",
+                "donazioni_da_confermare",
+                "consegne_da_fare",
+                "adozioni_senza_notizie"
               ],
               "type": "string"
             }
@@ -7530,6 +7580,33 @@
           }
         ],
         "summary": "Per ogni scadenza quante sono e la prima",
+        "tags": [
+          "vista-insieme"
+        ]
+      }
+    },
+    "/api/v1/flusso": {
+      "get": {
+        "operationId": "FlussoController_passi",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlussoRisposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Per ogni passo che cosa aspetta, chi deve fare la prossima mossa e le prime righe",
         "tags": [
           "vista-insieme"
         ]
@@ -9749,6 +9826,80 @@
           "villaggio",
           "dataNascita",
           "eta"
+        ]
+      },
+      "TappaRisposta": {
+        "type": "object",
+        "properties": {
+          "tappa": {
+            "type": "string",
+            "enum": [
+              "preparata",
+              "approvata",
+              "sostenuta",
+              "confermata",
+              "consegnata",
+              "raccontata"
+            ]
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "fatta",
+              "adesso",
+              "dopo",
+              "saltata"
+            ],
+            "description": "«adesso» è ogni tappa che si può fare oggi: possono essere due"
+          },
+          "il": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "tappa",
+          "stato",
+          "il"
+        ]
+      },
+      "PercorsoRisposta": {
+        "type": "object",
+        "properties": {
+          "tappe": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TappaRisposta"
+            }
+          },
+          "impegni": {
+            "type": "number",
+            "description": "Bonifici promessi, senza quietanza"
+          },
+          "interventoId": {
+            "type": "string",
+            "nullable": true
+          },
+          "prove": {
+            "type": "number",
+            "description": "Le prove richieste"
+          },
+          "proveFatte": {
+            "type": "number"
+          },
+          "bambinoAdottato": {
+            "type": "string",
+            "nullable": true,
+            "description": "Il codice del bambino, se la richiesta ha aperto un'adozione"
+          }
+        },
+        "required": [
+          "tappe",
+          "impegni",
+          "interventoId",
+          "prove",
+          "proveFatte",
+          "bambinoAdottato"
         ]
       },
       "CreaRichiestaDto": {
@@ -12378,7 +12529,14 @@
               "padrini_senza_bambino",
               "impegni_in_attesa",
               "adozioni_da_rinnovare",
-              "adozioni_non_rinnovate"
+              "adozioni_non_rinnovate",
+              "bambini_da_confermare",
+              "bozze_da_completare",
+              "bozze_da_approvare",
+              "richieste_aperte",
+              "donazioni_da_confermare",
+              "consegne_da_fare",
+              "adozioni_senza_notizie"
             ]
           },
           "gruppo": {
@@ -12389,7 +12547,8 @@
               "aiuti",
               "beneficiari",
               "persone",
-              "scadenze"
+              "scadenze",
+              "flusso"
             ]
           },
           "numero": {
@@ -12590,6 +12749,116 @@
         },
         "required": [
           "scadenze"
+        ]
+      },
+      "VoceFlussoRisposta": {
+        "type": "object",
+        "properties": {
+          "voce": {
+            "type": "string",
+            "enum": [
+              "segnalazioni",
+              "richieste_senza_sostenitori",
+              "invii_rifiutati",
+              "donazioni_da_quadrare",
+              "donazioni_confermate",
+              "donazioni_dichiarate",
+              "cassa_sostegno",
+              "crediti_attivi",
+              "interventi_pagato",
+              "interventi_in_corso",
+              "interventi_realizzato",
+              "interventi_rendicontato",
+              "prove_mancanti",
+              "bambini_con_sostenitore",
+              "bambini_senza_sostenitore",
+              "famiglie_con_modulo",
+              "famiglie_senza_modulo",
+              "ospiti",
+              "ospiti_sostenitori",
+              "simpatizzanti",
+              "sostenitori",
+              "archiviati",
+              "senza_codice_fiscale",
+              "padrini_senza_bambino",
+              "impegni_in_attesa",
+              "adozioni_da_rinnovare",
+              "adozioni_non_rinnovate",
+              "bambini_da_confermare",
+              "bozze_da_completare",
+              "bozze_da_approvare",
+              "richieste_aperte",
+              "donazioni_da_confermare",
+              "consegne_da_fare",
+              "adozioni_senza_notizie"
+            ]
+          },
+          "chi": {
+            "type": "string",
+            "enum": [
+              "amministratore",
+              "volontario",
+              "sostenitore"
+            ],
+            "description": "Chi deve fare la prossima mossa"
+          },
+          "numero": {
+            "type": "number"
+          },
+          "prime": {
+            "description": "Le prime righe; tutte le altre sono nell'elenco della voce",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RigaVoceRisposta"
+            }
+          }
+        },
+        "required": [
+          "voce",
+          "chi",
+          "numero",
+          "prime"
+        ]
+      },
+      "PassoFlussoRisposta": {
+        "type": "object",
+        "properties": {
+          "passo": {
+            "type": "string",
+            "enum": [
+              "preparare",
+              "approvare",
+              "sostenere",
+              "incassare",
+              "realizzare",
+              "raccontare",
+              "rinnovare"
+            ]
+          },
+          "voci": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoceFlussoRisposta"
+            }
+          }
+        },
+        "required": [
+          "passo",
+          "voci"
+        ]
+      },
+      "FlussoRisposta": {
+        "type": "object",
+        "properties": {
+          "passi": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PassoFlussoRisposta"
+            }
+          }
+        },
+        "required": [
+          "passi"
         ]
       },
       "TrovatoRisposta": {

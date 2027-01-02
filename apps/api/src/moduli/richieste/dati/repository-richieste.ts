@@ -6,6 +6,7 @@ import { prossimoCodice } from "../../../comune/database/codici";
 import { registra, registraCambi } from "../../../comune/database/registro-modifiche";
 import { comeModulo } from "../../famiglie/dati/repository-famiglie";
 import { consensiEffettivi, moduloCorrente } from "../../famiglie/dominio/consensi";
+import type { SituazioneRichiesta } from "../dominio/percorso";
 import type { StatoRichiesta } from "../dominio/richieste";
 
 const COMPLETA = {
@@ -142,6 +143,32 @@ export class RepositoryRichieste {
       this.prisma.richiesta.findMany({ where, select: { creato_il: true, categoria: { select: { nome: true } } }, orderBy: [{ creato_il: "asc" }, { id: "asc" }], take: quante }),
     ]);
     return { totale, righe };
+  }
+
+  // Tutto ciò che è successo intorno a una richiesta, per dire a che punto è.
+  async situazione(id: string): Promise<SituazioneRichiesta | null> {
+    const r = await this.prisma.richiesta.findUnique({
+      where: { id },
+      include: {
+        quote: { where: { donazione: { stato: { not: "annullata" } } }, select: { donazione: { select: { stato: true, confermata_il: true } } } },
+        credito_usato: { select: { donazione: { select: { stato: true, confermata_il: true } } } },
+        intervento: { select: { id: true, rendicontato_il: true, prove: { select: { contenuti: { where: { nascosto: false }, select: { id: true }, take: 1 } } } } },
+        adozione: { select: { inizio: true, creato_il: true, bambino: { select: { codice: true, contenuti: { where: { prova_id: null, nascosto: false }, orderBy: { creato_il: "desc" }, take: 1, select: { creato_il: true } } } } } },
+      },
+    });
+    if (!r) return null;
+    const notizia = r.adozione?.bambino.contenuti[0]?.creato_il ?? null;
+    return {
+      stato: r.stato,
+      creata: r.creato_il,
+      daCompletare: r.nota_rimando !== null || r.storia === "",
+      approvata: r.approvata_il,
+      sostenuta: r.sostenuta_il,
+      donazioni: [...r.quote.map((q) => q.donazione), ...(r.credito_usato ? [r.credito_usato.donazione] : [])].flatMap((d) => (d.stato === "annullata" ? [] : [{ stato: d.stato, confermata: d.confermata_il }])),
+      intervento: r.intervento && { id: r.intervento.id, rendicontato: r.intervento.rendicontato_il, prove: r.intervento.prove.length, fatte: r.intervento.prove.filter((p) => p.contenuti.length > 0).length },
+      // Conta solo ciò che è arrivato dopo l'inizio del sostegno: le foto di prima il padrino le ha già viste.
+      adozione: r.adozione && { bambino: r.adozione.bambino.codice, inizio: r.adozione.inizio, ultimaNotizia: notizia && notizia > r.adozione.creato_il ? notizia : null },
+    };
   }
 
   amministratori() {

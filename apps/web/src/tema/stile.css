@@ -1560,3 +1560,188 @@ ion-content > .copertina + .pagina-gestione {
     padding: 1.25rem;
   }
 }
+
+/* ===== Oggi: che cosa aspetta una decisione e il flusso del lavoro (AMM-07) ===== */
+/* A chi tocca: terracotta = amministratore, verde = volontari, grigio = sostenitori. Lo dice sempre anche il testo. */
+.oggi-chi,
+.oggi-cose,
+.oggi-cose ul,
+.oggi-passi,
+.oggi-passi ul,
+.percorso {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.oggi-chi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.oggi-chi li {
+  padding: 0.5rem 1rem;
+  background: #ffffff;
+  border: 1px solid var(--effata-bordo);
+  border-left: 4px solid var(--colore-chi);
+  border-radius: var(--effata-raggio-campo);
+}
+.oggi-chi strong {
+  font-size: 1.25rem;
+  color: var(--effata-verde);
+}
+.chi-amministratore {
+  --colore-chi: var(--effata-terracotta);
+}
+.chi-volontario {
+  --colore-chi: var(--effata-verde);
+}
+.chi-sostenitore {
+  --colore-chi: var(--effata-bordo-campo);
+}
+.oggi-cose {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.oggi-cose > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.125rem 1.25rem;
+  background: #ffffff;
+  border: 1px solid var(--effata-bordo);
+  border-top: 4px solid var(--effata-terracotta);
+  border-radius: 10px;
+}
+.oggi-cose h3,
+.oggi-passi h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.oggi-numero {
+  display: inline-block;
+  min-width: 1.75rem;
+  padding: 0 0.375rem;
+  text-align: center;
+  color: #ffffff;
+  background: var(--effata-terracotta);
+  border-radius: 999px;
+}
+.oggi-cose ul {
+  flex: 1;
+  width: 100%;
+  margin-bottom: 0.75rem;
+}
+.oggi-cose ul li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--effata-bordo);
+}
+.oggi-cose ul .nota {
+  display: block;
+}
+.oggi-passi {
+  counter-reset: passo;
+  display: grid;
+  gap: 0.75rem;
+}
+.oggi-passi > li {
+  counter-increment: passo;
+  padding: 1rem 1.25rem;
+  background: #ffffff;
+  border: 1px solid var(--effata-bordo);
+  border-radius: 10px;
+}
+.oggi-passi h3::before {
+  content: counter(passo) ". ";
+}
+.oggi-passi .nota {
+  margin: 0.125rem 0 0.5rem;
+}
+.oggi-passi ul li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-top: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-left: 4px solid var(--colore-chi, var(--effata-bordo));
+}
+.oggi-passi ul strong {
+  min-width: 1.5rem;
+  text-align: right;
+  color: var(--effata-verde);
+}
+.oggi-passi small {
+  display: block;
+  font-size: 1rem;
+  color: var(--effata-testo-secondario);
+}
+.oggi-passi .vuota,
+.oggi-passi .vuota strong {
+  font-weight: 400;
+  color: var(--effata-testo-secondario);
+}
+@media (min-width: 64rem) {
+  .oggi-passi > li {
+    display: grid;
+    grid-template-columns: 17rem 1fr;
+    grid-template-rows: auto 1fr;
+    column-gap: 1.5rem;
+  }
+  .oggi-passi > li > ul {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  ion-toolbar ion-buttons.apri-menu {
+    display: none;
+  }
+}
+
+/* A che punto è una richiesta */
+.percorso {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+.percorso li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.625rem 0.875rem;
+  background: #ffffff;
+  border: 1px solid var(--effata-bordo);
+  border-left: 4px solid var(--effata-bordo);
+  border-radius: var(--effata-raggio-campo);
+}
+.percorso .tappa-fatta {
+  border-left-color: var(--effata-verde);
+}
+.percorso .tappa-adesso {
+  background: var(--effata-terracotta-velo);
+  border-left-color: var(--effata-terracotta);
+}
+.percorso .tappa-dopo strong,
+.percorso .tappa-saltata strong {
+  font-weight: 400;
+}
+@media (min-width: 64rem) {
+  .percorso {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .percorso li {
+    border-left-width: 1px;
+    border-top: 4px solid var(--effata-bordo);
+  }
+  .percorso .tappa-fatta {
+    border-color: var(--effata-bordo);
+    border-top-color: var(--effata-verde);
+  }
+  .percorso .tappa-adesso {
+    border-color: var(--effata-bordo);
+    border-top-color: var(--effata-terracotta);
+  }
+}

@@ -12,7 +12,7 @@ import { dataLeggibile } from "../../../servizi/date";
 import { useInvio } from "../../../servizi/useInvio";
 import { useLettura } from "../../../servizi/useLettura";
 import { useSessione } from "../../../sessione/ContestoSessione";
-import { puoGestire } from "../../../sessione/PaginaAmministratore";
+import { AREA_GESTIONE, puoGestire } from "../../../sessione/PaginaAmministratore";
 
 type Cosa = Schemi["CosaDaFareRisposta"];
 const PERMESSO = { prove: "carica_prove", scheda: "aggiorna_schede", bozza: "prepara_richieste" } as const;
@@ -38,7 +38,7 @@ export default function CoseDaFare() {
   }
 
   return (
-    <PaginaGestione titolo={t("cose.titolo")} indietro="/area-riservata">
+    <PaginaGestione titolo={t("cose.titolo")} indietro={AREA_GESTIONE}>
       <h1>{t("cose.titolo")}</h1>
       {tipi.length === 0 ? (
         <p>{t("cose.senzaPermessi")}</p>

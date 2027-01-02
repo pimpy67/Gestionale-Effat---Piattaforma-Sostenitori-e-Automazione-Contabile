@@ -12,6 +12,7 @@ import { useInvio } from "../../../servizi/useInvio";
 import { useSessione } from "../../../sessione/ContestoSessione";
 import { puoGestire } from "../../../sessione/PaginaAmministratore";
 import { FotoRichiesta } from "./FotoRichiesta";
+import { PercorsoRichiesta } from "./PercorsoRichiesta";
 import { RimandoRichiesta } from "./RimandoRichiesta";
 import { FormRichiesta, type DatiRichiesta } from "./FormRichiesta";
 
@@ -113,6 +114,7 @@ export default function SchedaRichiesta() {
               {richiesta.beneficiario.codice}
             </dd>
           </dl>
+          {amministratore && <PercorsoRichiesta id={richiesta.id} versione={`${richiesta.stato}/${richiesta.notaRimando}/${richiesta.storia === ""}`} />}
           {(amministratore ? richiesta.stato !== "chiusa" : richiesta.stato === "bozza") ? (
             <>
               <p className="nota">{t(`richieste.note.${richiesta.stato}`)}</p>

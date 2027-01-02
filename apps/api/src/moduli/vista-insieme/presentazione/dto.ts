@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { IsOptional, IsUUID, ValidateBy } from "class-validator";
 import { ParametriPaginazione } from "../../../comune/paginazione/paginazione";
-import { GRUPPI, SCADENZE, VOCI } from "../dati/repository-vista";
+import { CHI, GRUPPI, PASSI, SCADENZE, VOCI } from "../dati/repository-vista";
 import { ElencoPeriodoDto, Giorno } from "../../../comune/elenchi/periodo-dto";
 
 export class PeriodoDto {
@@ -63,4 +63,17 @@ export class PaginaVoceRisposta {
   @ApiProperty() page!: number;
   @ApiProperty() pageSize!: number;
   @ApiProperty() totalItems!: number;
+}
+export class VoceFlussoRisposta {
+  @ApiProperty({ enum: VOCI }) voce!: string;
+  @ApiProperty({ enum: CHI, description: "Chi deve fare la prossima mossa" }) chi!: string;
+  @ApiProperty() numero!: number;
+  @ApiProperty({ type: [RigaVoceRisposta], description: "Le prime righe; tutte le altre sono nell'elenco della voce" }) prime!: RigaVoceRisposta[];
+}
+export class PassoFlussoRisposta {
+  @ApiProperty({ enum: PASSI }) passo!: string;
+  @ApiProperty({ type: [VoceFlussoRisposta] }) voci!: VoceFlussoRisposta[];
+}
+export class FlussoRisposta {
+  @ApiProperty({ type: [PassoFlussoRisposta] }) passi!: PassoFlussoRisposta[];
 }

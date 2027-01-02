@@ -9,6 +9,7 @@ import { useInvio } from "../../../servizi/useInvio";
 import { useLinkFoto } from "../../../servizi/useLinkFoto";
 import { FotoNotizia } from "./FotoNotizia";
 import { FormNotizia, type DatiNotizia } from "./FormNotizia";
+import { AREA_GESTIONE } from "../../../sessione/PaginaAmministratore";
 
 type Notizia = Schemi["NotiziaRisposta"];
 
@@ -50,7 +51,7 @@ export default function Notizie() {
   const data = (testo: string) => new Date(testo).toLocaleDateString("it-IT");
 
   return (
-    <PaginaGestione titolo={t("notizie.titolo")} indietro="/area-riservata">
+    <PaginaGestione titolo={t("notizie.titolo")} indietro={AREA_GESTIONE}>
       <h1>{t("notizie.titolo")}</h1>
       <p>{t("notizie.spiegazione")}</p>
       <p className="nota">{t("notizie.foto.dopo")}</p>

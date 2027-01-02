@@ -1965,3 +1965,22 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Notizie e pagelle hanno il pulsante Elimina, con la conferma, come le foto: prima lo permetteva solo l'API.
 - Chi gestisce e sostiene insieme vede La tua area come un sostenitore qualsiasi, senza il menu di gestione: la gestione si apre con il pulsante in fondo. Cambia solo la vista, non i permessi.
 - La pubblicazione della 0.8.1 si è fermata prima di toccare il server: collegamento scaduto, come il 31/12/2026.
+
+**La gestione segue il lavoro: pagina "Oggi" e percorso della richiesta (AMM-01, AMM-07)**
+- Andrea ha chiesto di organizzare la parte dell'amministratore lungo il flusso, dalla richiesta alla donazione e all'adozione, provando le funzioni una per una. Lavoro fatto sul PC con dati finti, non ancora online.
+- Nuova pagina **Oggi**: quante cose aspettano l'amministratore, i volontari e i sostenitori; che cosa fare e dove; i sette passi (preparare, approvare, trovare chi sostiene, ricevere la donazione, realizzare, raccontare, rinnovare).
+- Nella scheda di una richiesta, **A che punto è**: sei tappe con la data e il collegamento per fare la prossima.
+- Il menu di gestione segue lo stesso ordine; "Registra una consegna" ha la sua voce.
+- La volontaria non apre Oggi: resta su "Cose da fare".
+- Dalla prova: nell'elenco delle famiglie mancava la ricerca, aggiunta; i bambini senza conferma non comparivano da nessuna parte, ora sono in Oggi.
+- Difetto della 0.8.3, corretto: dal telefono la freccia indietro della gestione portava all'area da sostenitore. Ora torna al menu, e c'è il pulsante Menu.
+- L'API ha due letture in più, `/flusso` e `/richieste/{id}/percorso`, solo per l'amministratore. Nessuna modifica al database. Il PRD non è cambiato: il testo proposto è nel quaderno e aspetta il sì di Andrea.
+- Prove: percorso intero nel browser con persone finte, API 1.281 unitarie e 253 end-to-end, web 234, Postman, axe anche su 21 pagine di gestione, su computer e telefono.
+
+**Da decidere**
+- [ ] Stile della console fra tre bozze cliccabili: Scrivania, Percorso, Registro (consiglio: Percorso).
+- [ ] Testo del PRD per Oggi e per il percorso della richiesta.
+- [ ] Pubblicazione della versione nuova, a porta chiusa.
+- [ ] Segnalazioni in una pagina loro: oggi stanno dentro Donazioni.
+- [ ] Ricerca per nome nelle adozioni.
+- [ ] Che cosa lasciare in "Cose da fare", Scadenze e Vista d'insieme, che in parte ripetono Oggi.

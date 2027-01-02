@@ -28,6 +28,7 @@ const SchedaRichiesta = pigra(() => import("./pagine/amministrazione/richieste/S
 const SchedaUtente = pigra(() => import("./pagine/amministrazione/utenti/SchedaUtente"));
 const Utenti = pigra(() => import("./pagine/amministrazione/utenti/Utenti"));
 const ElencoVoce = pigra(() => import("./pagine/amministrazione/vista-insieme/ElencoVoce"));
+const Oggi = pigra(() => import("./pagine/amministrazione/oggi/Oggi"));
 const Persona = pigra(() => import("./pagine/amministrazione/vista-insieme/Persona"));
 const Ricerca = pigra(() => import("./pagine/amministrazione/vista-insieme/Ricerca"));
 const Scadenze = pigra(() => import("./pagine/amministrazione/vista-insieme/Scadenze"));
@@ -119,6 +120,14 @@ export default function App() {
                   <PaginaProtetta>
                     <AreaRiservata />
                   </PaginaProtetta>
+                }
+              />
+              <Route
+                path="/amministrazione/oggi"
+                element={
+                  <PaginaAmministratore>
+                    <Oggi />
+                  </PaginaAmministratore>
                 }
               />
               <Route

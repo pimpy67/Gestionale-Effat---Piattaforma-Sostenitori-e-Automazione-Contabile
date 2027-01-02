@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { menuPer } from "../pagine/amministrazione/menu";
 import { useSessione, type Profilo } from "../sessione/ContestoSessione";
-import { areaDiGestione, puoDonare } from "../sessione/PaginaAmministratore";
+import { AREA_GESTIONE, areaDiGestione, puoDonare } from "../sessione/PaginaAmministratore";
 import { Marchio } from "./Marchio";
 
 // Ciò che sta intorno a ogni pagina: la barra dei sostenitori in alto oppure, per chi gestisce, il menu a sinistra (cap. 10.1).
@@ -60,7 +60,7 @@ function MenuGestione({ profilo }: { profilo: Profilo }) {
   const { t } = useTranslation();
   return (
     <aside className="menu-gestione">
-      <Link to="/area-riservata" aria-label={t("cornice.tuaArea")}>
+      <Link to={AREA_GESTIONE} aria-label={t("cornice.tuaArea")}>
         <Marchio />
       </Link>
       <nav aria-label={t("cornice.menuGestione")}>

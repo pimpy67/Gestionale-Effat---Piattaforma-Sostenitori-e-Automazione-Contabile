@@ -2,6 +2,7 @@ import { ConflictException, ForbiddenException, Injectable, NotFoundException, U
 import { ErroreValidazione } from "../../../comune/errori/errore-validazione";
 import { DatiRichiesta, type FiltriRichieste, RepositoryRichieste, RichiestaCompleta } from "../dati/repository-richieste";
 import { erroreBambino, erroreCategoria, erroreFoto, erroreModifica, mancaPerApprovare, statiModificabili, unSoloBeneficiario, type StatoRichiesta } from "../dominio/richieste";
+import { calcolaPercorso } from "../dominio/percorso";
 import { parole } from "../../../comune/ricerca";
 
 const SOLO_BOZZE = "Si può fare solo finché la richiesta è in bozza.";
@@ -26,6 +27,20 @@ export class ServizioRichieste {
     const richiesta = await this.repository.trova(id);
     if (!richiesta) throw new NotFoundException("Richiesta non trovata.");
     return richiesta;
+  }
+
+  async percorso(id: string) {
+    const situazione = await this.repository.situazione(id);
+    if (!situazione) throw new NotFoundException("Richiesta non trovata.");
+    const { intervento, adozione, donazioni } = situazione;
+    return {
+      tappe: calcolaPercorso(situazione),
+      impegni: donazioni.filter((d) => d.stato === "impegno").length,
+      interventoId: intervento?.id ?? null,
+      prove: intervento?.prove ?? 0,
+      proveFatte: intervento?.fatte ?? 0,
+      bambinoAdottato: adozione?.bambino ?? null,
+    };
   }
 
   async cercaBeneficiari(testo: string, riservati: boolean) {

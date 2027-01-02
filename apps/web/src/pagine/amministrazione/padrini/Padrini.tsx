@@ -11,6 +11,7 @@ import { api, type Schemi } from "../../../servizi/api";
 import { useLettura } from "../../../servizi/useLettura";
 import { FormAbbinamento } from "./FormAbbinamento";
 import { FormPadrino } from "./FormPadrino";
+import { AREA_GESTIONE } from "../../../sessione/PaginaAmministratore";
 
 type Padrino = Schemi["PadrinoRisposta"];
 type Vista = "daAbbinare" | "tutti" | "bambini";
@@ -33,7 +34,7 @@ export default function Padrini() {
   const elenco = { ...cercato, vai: (page: number) => setCercato({ ...cercato, page }) };
 
   return (
-    <PaginaGestione titolo={t("padrini.titolo")} indietro="/area-riservata">
+    <PaginaGestione titolo={t("padrini.titolo")} indietro={AREA_GESTIONE}>
       <h1>{t("padrini.titolo")}</h1>
       <p>{t("padrini.spiega")}</p>
       {fatto && <Avviso tipo="successo">{fatto}</Avviso>}
