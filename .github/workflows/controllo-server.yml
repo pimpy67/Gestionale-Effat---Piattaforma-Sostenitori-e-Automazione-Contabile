@@ -1,5 +1,5 @@
 # Controllo della configurazione del server (PRD cap. 16), avviato a mano da Actions > Controllo server.
-# "controlla" è in sola lettura; "aggiungi" crea CHIAVE_LINK_FIRMATI solo se manca; "accessi", in sola lettura, dice quando il server è stato spento e se qualcuno è entrato; "copie", in sola lettura, elenca le copie esterne; "accendi-copie" porta sul server i segreti COPIE_* di GitHub, fa la prima copia e la rilegge. Il risultato è pubblico come la repository: contiene i nomi delle voci, mai i valori né gli indirizzi.
+# "controlla" è in sola lettura; "aggiungi" crea CHIAVE_LINK_FIRMATI solo se manca; "accessi", in sola lettura, dice quando il server è stato spento e se qualcuno è entrato; "copie", in sola lettura, elenca le copie esterne; "accendi-copie" porta sul server i segreti COPIE_* di GitHub, fa la prima copia e la rilegge; "esempi" mette un esempio inventato per ogni caso della gestione, solo a porta chiusa, e "togli-esempi" li toglie. Il risultato è pubblico come la repository: contiene i nomi delle voci, mai i valori né gli indirizzi.
 name: Controllo server
 
 on:
@@ -8,7 +8,7 @@ on:
       azione:
         description: Che cosa fare
         type: choice
-        options: [controlla, aggiungi, accessi, copie, accendi-copie]
+        options: [controlla, aggiungi, accessi, copie, accendi-copie, esempi, togli-esempi]
         default: controlla
 
 permissions:
@@ -41,7 +41,7 @@ jobs:
           install -d -m 700 ~/.ssh
           (umask 077; printf '%s\n' "$CHIAVE" > ~/.ssh/id_ed25519; printf '%s\n' "$IMPRONTA" > ~/.ssh/known_hosts)
           printf 'ConnectTimeout 20\nConnectionAttempts 5\n' > ~/.ssh/config # il 31/12/2026 un solo tentativo non è bastato
-          case "$AZIONE" in accessi) script=accessi-server.sh ;; copie) script=elenco-copie.sh ;; accendi-copie) script=copie-server.sh ;; *) script=configurazione-server.sh ;; esac
+          case "$AZIONE" in accessi) script=accessi-server.sh ;; copie) script=elenco-copie.sh ;; accendi-copie) script=copie-server.sh ;; esempi|togli-esempi) script=esempi.sh ;; *) script=configurazione-server.sh ;; esac
           { # i segreti passano dallo standard input, mai dalla riga di comando
             if [ "$AZIONE" = accendi-copie ]; then for v in COPIE_DESTINAZIONE COPIE_PASSWORD COPIE_CHIAVE_ID COPIE_CHIAVE; do printf "%s=%q\n" "$v" "${!v}"; done; fi
             cat "rilascio/$script"

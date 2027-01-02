@@ -20,6 +20,8 @@ export class PostinoBrevo extends Postino {
   }
 
   async consegna(email: EmailDaInviare): Promise<void> {
+    // ".invalid" non esiste per definizione (RFC 2606): sono le persone inventate degli esempi. Un invio respinto rovinerebbe la reputazione del mittente.
+    if (email.indirizzo.toLowerCase().endsWith(".invalid")) return this.logger.log(`Email "${email.modello}" per un indirizzo di prova: non spedita.`);
     const risposta = await fetch(INDIRIZZO_API, {
       method: "POST",
       headers: { "api-key": this.chiave, "Content-Type": "application/json", Accept: "application/json" },

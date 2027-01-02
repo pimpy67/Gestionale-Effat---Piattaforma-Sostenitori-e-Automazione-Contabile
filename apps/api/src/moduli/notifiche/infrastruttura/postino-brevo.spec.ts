@@ -30,6 +30,11 @@ describe("PostinoBrevo", () => {
     });
   });
 
+  it("non spedisce agli indirizzi inventati degli esempi", async () => {
+    await postino.consegna({ ...email, indirizzo: "paola@esempio.invalid" });
+    expect(chiamata).not.toHaveBeenCalled();
+  });
+
   it("segnala un rifiuto con stato e codice, senza dati personali né chiave", async () => {
     chiamata.mockResolvedValue(new Response('{"code":"invalid_parameter","message":"laura@example.org is not valid"}', { status: 400 }));
     await expect(postino.consegna(email)).rejects.toThrow(/^Brevo ha risposto 400 \(invalid_parameter\)$/);
