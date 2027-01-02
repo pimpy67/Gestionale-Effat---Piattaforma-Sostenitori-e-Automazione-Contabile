@@ -1981,7 +1981,7 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - [x] Stile della console fra tre bozze cliccabili: Andrea ha scelto **Percorso**.
 - [x] Palette della console fra quattro: Andrea ha scelto **Pastello**, più un tema scuro da accendere con un pulsante.
 - [x] Testo del PRD per Oggi e per il percorso della richiesta: PRD v3.19.
-- [ ] Pubblicazione della versione nuova, a porta chiusa.
+- [x] Pubblicazione della versione nuova, a porta chiusa: online la 0.9.0 dal 02/01/2027.
 - [ ] Segnalazioni in una pagina loro: oggi stanno dentro Donazioni.
 - [ ] Ricerca per nome nelle adozioni.
 - [ ] Che cosa lasciare in "Cose da fare", Scadenze e Vista d'insieme, che in parte ripetono Oggi.
