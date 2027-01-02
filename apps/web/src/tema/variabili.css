@@ -36,20 +36,6 @@
   --finito: #3e4c59;
   --finito-velo: #ebe9e4;
 
-  /* Le sezioni della gestione: lo stesso colore nel menu, nei sette passi, nei titoli e nelle tabelle. */
-  --sez-panoramica: #1b4d3e;
-  --sez-panoramica-velo: #e8f0ec;
-  --sez-beneficiari: #1d5c8a;
-  --sez-beneficiari-velo: #e6eff6;
-  --sez-donazioni: #b0482a;
-  --sez-donazioni-velo: #f8ebe4;
-  --sez-consegne: #6d3f86;
-  --sez-consegne-velo: #f1e9f5;
-  --sez-strumenti: #4a5866;
-  --sez-strumenti-velo: #ebeef1;
-  --menu-sfondo: #ffffff;
-  --menu-testo: var(--effata-testo);
-
   --effata-titoli: "Plus Jakarta Sans", system-ui, sans-serif;
   --effata-raggio: 14px;
   --effata-raggio-campo: 8px;
@@ -92,4 +78,161 @@
   --ion-toolbar-background: #ffffff;
   --ion-card-background: #ffffff;
   --ion-font-family: "Inter", system-ui, sans-serif;
+}
+
+/*
+ * La gestione ha due temi, scelti da Andrea il 02/01/2027 (tema.ts mette data-tema su <html>).
+ * Ogni sezione ha il suo colore e il suo velo, gli stessi nel menu, nei sette passi, nei titoli e nelle tabelle.
+ * I due temi usano le stesse famiglie di colore: azzurro, petrolio, rosa, giallo, viola.
+ */
+:root[data-tema="pastello"] {
+  --effata-verde: #3b4a7a;
+  --effata-verde-scuro: #2c3658;
+  --effata-verde-velo: #e6eafa;
+  --effata-avorio: #fafaff;
+  --effata-sabbia: #f0f1fa;
+  --effata-bordo: #e0e2ef;
+  --effata-testo: #2b2f42;
+  --effata-testo-secondario: #575c74;
+  --effata-foglio-vivo: #f8f8fe;
+  --sez-panoramica: #3b4a7a;
+  --sez-panoramica-velo: #dfe5fb;
+  --sez-beneficiari: #1a6475;
+  --sez-beneficiari-velo: #d3eff3;
+  --sez-donazioni: #a03358;
+  --sez-donazioni-velo: #fcdfe7;
+  --sez-consegne: #735000;
+  --sez-consegne-velo: #fdeebe;
+  --sez-strumenti: #5d4689;
+  --sez-strumenti-velo: #e9e0fa;
+
+  --ion-color-primary: #3b4a7a;
+  --ion-color-primary-rgb: 59, 74, 122;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #34416b;
+  --ion-color-primary-tint: #4f5c87;
+
+  --ion-text-color: #2b2f42;
+  --ion-text-color-rgb: 43, 47, 66;
+  --ion-background-color: #fafaff;
+  --ion-background-color-rgb: 250, 250, 255;
+}
+
+:root[data-tema="scuro"] {
+  color-scheme: dark;
+  --effata-verde: #a9c6ff;
+  --effata-verde-scuro: #eceef8;
+  --effata-verde-velo: #233a63;
+  --effata-terracotta: #ffb08f;
+  --effata-terracotta-velo: #4a2c1f;
+  --effata-avorio: #14161f;
+  --effata-sabbia: #282b3a;
+  --effata-bordo: #3a3e52;
+  --effata-bordo-campo: #8d92ab;
+  --effata-testo: #eceef8;
+  --effata-testo-secondario: #b9bed3;
+  --effata-foglio: #1e212d;
+  --effata-foglio-vivo: #272b3a;
+  --su-colore: #14161f;
+  --fatto: #93e5b0;
+  --fatto-velo: #173d28;
+  --fatto-bordo: #2c5f41;
+  --attesa: #ffcf85;
+  --attesa-velo: #47300f;
+  --attesa-bordo: #73521f;
+  --cammino: #9bd6fa;
+  --cammino-velo: #143a50;
+  --azione: #ffb4ae;
+  --azione-velo: #511f20;
+  --azione-bordo: #803838;
+  --finito: #cbcfde;
+  --finito-velo: #353948;
+  --sez-panoramica: #a9c6ff;
+  --sez-panoramica-velo: #233a63;
+  --sez-beneficiari: #7fe0ec;
+  --sez-beneficiari-velo: #0f444e;
+  --sez-donazioni: #ffadc6;
+  --sez-donazioni-velo: #5a2339;
+  --sez-consegne: #f7d267;
+  --sez-consegne-velo: #4b3b0a;
+  --sez-strumenti: #d6b8ff;
+  --sez-strumenti-velo: #452a69;
+
+  --ion-color-primary: #a9c6ff;
+  --ion-color-primary-rgb: 169, 198, 255;
+  --ion-color-primary-contrast: #14161f;
+  --ion-color-primary-contrast-rgb: 20, 22, 31;
+  --ion-color-primary-shade: #95aee0;
+  --ion-color-primary-tint: #b2ccff;
+
+  --ion-color-secondary: #ffb08f;
+  --ion-color-secondary-rgb: 255, 176, 143;
+  --ion-color-secondary-contrast: #14161f;
+  --ion-color-secondary-contrast-rgb: 20, 22, 31;
+  --ion-color-secondary-shade: #e09b7e;
+  --ion-color-secondary-tint: #ffb89a;
+
+  --ion-color-success: #93e5b0;
+  --ion-color-success-rgb: 147, 229, 176;
+  --ion-color-success-contrast: #14161f;
+  --ion-color-success-contrast-rgb: 20, 22, 31;
+  --ion-color-success-shade: #81ca9b;
+  --ion-color-success-tint: #9ee8b8;
+
+  --ion-color-danger: #ffa8a1;
+  --ion-color-danger-rgb: 255, 168, 161;
+  --ion-color-danger-contrast: #14161f;
+  --ion-color-danger-contrast-rgb: 20, 22, 31;
+  --ion-color-danger-shade: #e0948e;
+  --ion-color-danger-tint: #ffb1aa;
+
+  --ion-text-color: #eceef8;
+  --ion-text-color-rgb: 236, 238, 248;
+  --ion-background-color: #14161f;
+  --ion-background-color-rgb: 20, 22, 31;
+  --ion-toolbar-background: #1e212d;
+  --ion-card-background: #1e212d;
+  --ion-item-background: #1e212d;
+  --ion-overlay-background-color: #2c3042; /* le finestre si staccano dalla pagina */
+
+  /* I toni intermedi di Ionic: senza, finestre e campi resterebbero chiari */
+  --ion-background-color-step-50: #20222a;
+  --ion-text-color-step-50: #e6e8f2;
+  --ion-background-color-step-100: #2c2d35;
+  --ion-text-color-step-100: #e0e2ec;
+  --ion-background-color-step-150: #373941;
+  --ion-text-color-step-150: #dadce5;
+  --ion-background-color-step-200: #43454c;
+  --ion-text-color-step-200: #d4d6df;
+  --ion-background-color-step-250: #4f5057;
+  --ion-text-color-step-250: #cfd0d9;
+  --ion-background-color-step-300: #5b5c62;
+  --ion-text-color-step-300: #c9cad3;
+  --ion-background-color-step-350: #66686d;
+  --ion-text-color-step-350: #c3c4cd;
+  --ion-background-color-step-400: #727379;
+  --ion-text-color-step-400: #bdbec6;
+  --ion-background-color-step-450: #7e7f84;
+  --ion-text-color-step-450: #bdbec6;
+  --ion-background-color-step-500: #8a8b8f;
+  --ion-text-color-step-500: #bdbec6;
+  --ion-background-color-step-550: #95969a;
+  --ion-text-color-step-550: #bdbec6;
+  --ion-background-color-step-600: #a1a2a5;
+  --ion-text-color-step-600: #bdbec6;
+  --ion-background-color-step-650: #adadb1;
+  --ion-text-color-step-650: #bdbec6;
+  --ion-background-color-step-700: #b9b9bc;
+  --ion-text-color-step-700: #bdbec6;
+  --ion-background-color-step-750: #c4c5c7;
+  --ion-text-color-step-750: #bdbec6;
+  --ion-background-color-step-800: #d0d0d2;
+  --ion-text-color-step-800: #bdbec6;
+  --ion-background-color-step-850: #dcdcdd;
+  --ion-text-color-step-850: #bdbec6;
+  --ion-background-color-step-900: #e8e8e9;
+  --ion-text-color-step-900: #bdbec6;
+  --ion-background-color-step-950: #f3f3f4;
+  --ion-text-color-step-950: #bdbec6;
 }

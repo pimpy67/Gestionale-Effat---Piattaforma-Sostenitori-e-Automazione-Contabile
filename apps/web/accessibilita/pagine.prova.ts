@@ -61,7 +61,12 @@ test("pagine pubbliche", async ({ page }) => {
 test("pagine di gestione", async ({ page, context, baseURL }, info) => {
   const value = info.project.name === "telefono" ? dati.rinnovoGestioneTelefono! : dati.rinnovoGestioneComputer!;
   await context.addCookies([{ name: "effata_rinnovo", value, domain: new URL(baseURL!).hostname, path: "/api/v1/auth", httpOnly: true, secure: true, sameSite: "Strict" }]);
-  for (const percorso of GESTIONE) await controlla(page, percorso);
+  test.slow(); // ogni pagina si controlla due volte: tema pastello e tema scuro
+  for (const percorso of GESTIONE) {
+    await controlla(page, percorso);
+    await page.evaluate(() => (document.documentElement.dataset.tema = "scuro"));
+    await verifica(page, `${percorso}, tema scuro`);
+  }
 
   // Oggi: un passo si apre con un tocco, e la riga scelta mostra il suo dettaglio, anche dal telefono dove sta più in basso (AMM-07).
   await controlla(page, "/amministrazione/oggi");
@@ -69,6 +74,14 @@ test("pagine di gestione", async ({ page, context, baseURL }, info) => {
   await page.getByRole("region", { name: "Ricevere la donazione" }).getByRole("listitem").getByRole("button").last().click();
   await expect(page.getByRole("region", { name: "Dettaglio" }).getByRole("heading")).toBeInViewport();
   await verifica(page, "un passo di Oggi");
+
+  // Il tema scuro si accende con il pulsante, resta alla pagina dopo e vale anche per le finestre di conferma.
+  await page.getByRole("button", { name: "Tema scuro" }).last().click();
+  await controlla(page, `/amministrazione/richieste/${dati.bozzaSenzaConsenso}`);
+  await expect(page.locator("html")).toHaveAttribute("data-tema", "scuro");
+  await page.getByRole("button", { name: "Cancella" }).last().click();
+  await expect(page.locator("ion-alert[is-open]")).toBeVisible();
+  await verifica(page, "finestra di conferma, tema scuro");
 });
 
 test("pagine del sostenitore", async ({ page, context, baseURL }, info) => {

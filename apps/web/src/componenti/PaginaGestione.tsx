@@ -2,6 +2,7 @@ import { IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonPage, I
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AREA_GESTIONE } from "../sessione/PaginaAmministratore";
+import { BottoneTema } from "./BottoneTema";
 
 // Pagina di lavoro dell'amministratore: larga, pensata per il PC ma leggibile dal telefono (cap. 10.1).
 export function PaginaGestione({ titolo, indietro, children }: { titolo: string; indietro: string; children: ReactNode }) {
@@ -17,8 +18,9 @@ export function PaginaGestione({ titolo, indietro, children }: { titolo: string;
           </IonButtons>
           <IonTitle>{titolo}</IonTitle>
           {gestione && (
-            <IonButtons slot="end" className="apri-menu">
-              <IonButton routerLink={AREA_GESTIONE} routerDirection="root">
+            <IonButtons slot="end">
+              <BottoneTema />
+              <IonButton className="apri-menu" routerLink={AREA_GESTIONE} routerDirection="root">
                 {t("cornice.menu")}
               </IonButton>
             </IonButtons>

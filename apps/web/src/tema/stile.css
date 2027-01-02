@@ -794,8 +794,8 @@ summary {
     width: 16rem;
     padding: 1.125rem 0.75rem;
     overflow-y: auto;
-    color: var(--menu-testo);
-    background: var(--menu-sfondo);
+    color: var(--effata-testo);
+    background: var(--effata-foglio);
     border-right: 1px solid var(--effata-bordo);
   }
   .menu-gestione > a {
@@ -809,7 +809,7 @@ summary {
     margin: 0.875rem 0.75rem 0.25rem;
     font-size: 0.875rem;
     font-weight: 700;
-    color: var(--sezione-menu, inherit);
+    color: var(--sezione);
   }
   .menu-gestione ul {
     margin: 0;
@@ -829,7 +829,7 @@ summary {
     border-radius: var(--effata-raggio-campo);
   }
   .menu-gestione li a ion-icon {
-    color: var(--sezione-menu);
+    color: var(--sezione);
   }
   .menu-gestione li a:hover,
   .menu-persona a:hover {
@@ -1585,9 +1585,6 @@ ion-content > .copertina + .pagina-gestione {
   --sezione: var(--sez-strumenti);
   --sezione-velo: var(--sez-strumenti-velo);
 }
-.menu-gestione [data-sezione] {
-  --sezione-menu: var(--sezione);
-}
 
 .cornice-gestione ion-header ion-toolbar {
   --background: var(--sezione-velo);
@@ -1875,9 +1872,31 @@ ion-content > .copertina + .pagina-gestione {
     top: 1rem;
     padding: 1.5rem;
   }
-  ion-toolbar ion-buttons.apri-menu {
+  ion-toolbar ion-button.apri-menu {
     display: none;
   }
+}
+/* Ogni gruppo del menu è un riquadro del suo colore: nella barra a sinistra e, dal telefono, nell'area */
+.menu-gestione [data-sezione],
+.menu-area [data-sezione] {
+  background: var(--sezione-velo);
+  border-radius: var(--effata-raggio);
+}
+.menu-gestione [data-sezione] {
+  margin-bottom: 0.5rem;
+  padding: 0.125rem 0.25rem 0.375rem;
+}
+.menu-area [data-sezione] {
+  margin-bottom: 1rem;
+  padding: 0.25rem 0.875rem 0.5rem;
+}
+.cornice-gestione .menu-area h2 {
+  color: var(--sezione);
+}
+[data-tema="scuro"] .menu-gestione .marchio {
+  padding: 0.375rem;
+  background: #ffffff; /* il logo ha scritte scure */
+  border-radius: 10px;
 }
 /* Dal telefono i passi scorrono di lato */
 @media (max-width: 63.99rem) {
@@ -1930,5 +1949,22 @@ ion-content > .copertina + .pagina-gestione {
   }
   .percorso .tappa-adesso {
     border-color: var(--sezione);
+  }
+}
+
+/* Il pulsante del tema: dal telefono resta la figura, per lasciare spazio al titolo */
+.bottone-tema span {
+  margin-left: 0.375rem;
+}
+@media (max-width: 40rem) {
+  .bottone-tema {
+    min-width: 2.75rem;
+  }
+  .bottone-tema span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
   }
 }

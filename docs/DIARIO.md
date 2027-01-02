@@ -1979,7 +1979,7 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 
 **Da decidere**
 - [x] Stile della console fra tre bozze cliccabili: Andrea ha scelto **Percorso**.
-- [ ] Palette della console fra quattro: chiara, scura, calda, pastello.
+- [x] Palette della console fra quattro: Andrea ha scelto **Pastello**, più un tema scuro da accendere con un pulsante.
 - [ ] Testo del PRD per Oggi e per il percorso della richiesta.
 - [ ] Pubblicazione della versione nuova, a porta chiusa.
 - [ ] Segnalazioni in una pagina loro: oggi stanno dentro Donazioni.
@@ -1989,6 +1989,13 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 **Stile "Percorso" nella gestione (cap. 10.1, AMM-07)**
 - Oggi ha i sette passi in alto, con quante cose sono ferme in ognuno; sotto, l'elenco a sinistra e il dettaglio a destra con il pulsante per agire. Gli stessi passi, in piccolo, stanno sopra le pagine di lavoro e dicono dove ci si trova (solo su schermi larghi e solo per l'amministratore).
 - Ogni sezione del menu ha il suo colore, lo stesso nei passi, nei titoli, nelle tabelle e nelle tappe di una richiesta. Gli stati hanno colori loro. "A chi tocca" si riconosce dalla forma dell'etichetta, non dal colore.
-- I colori sono variabili in `variabili.css`: cambiare palette non tocca le pagine. Per ora c'è quella chiara.
+- I colori sono variabili in `variabili.css`: cambiare palette non tocca le pagine.
 - Notizie passa nel gruppo "Consegne e notizie", perché appartiene al passo Raccontare.
 - Cambia solo l'app web. Prove: web 236, axe su tutte le pagine per computer e telefono; le altre tre palette provate con axe su sette pagine di gestione.
+
+**Tema pastello e tema scuro nella gestione (cap. 10.1, NFR-10)**
+- La gestione si apre in pastello. Il pulsante "Tema scuro", in alto a destra in ogni pagina, accende quello scuro; la scelta resta sul dispositivo.
+- I due temi usano le stesse cinque famiglie di colore, una per sezione: azzurro, petrolio, rosa, giallo, viola. Ogni gruppo del menu è un riquadro del suo colore, anche dal telefono.
+- Vetrina e area del sostenitore tengono i colori di prima.
+- Cambia solo l'app web. La prova di accessibilità controlla ogni pagina di gestione nei due temi e una finestra di conferma nello scuro.
+- Prove: web 238; axe senza segnalazioni su tutte le pagine, gestione nei due temi, su computer e telefono.

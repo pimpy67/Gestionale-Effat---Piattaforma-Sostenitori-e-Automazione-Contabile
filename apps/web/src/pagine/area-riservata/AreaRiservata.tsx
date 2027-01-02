@@ -2,6 +2,7 @@ import { IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonPage, IonTitl
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { BottoneTema } from "../../componenti/BottoneTema";
 import villaggio from "../../componenti/immagini/villaggio.svg";
 import { useSessione } from "../../sessione/ContestoSessione";
 import { RichiamoCarrello } from "../vetrina/RichiamoCarrello";
@@ -34,6 +35,7 @@ export default function AreaRiservata() {
         <IonToolbar>
           <IonTitle>{t("areaRiservata.titolo")}</IonTitle>
           <IonButtons slot="end">
+            {gestione && <BottoneTema />}
             <IonButton onClick={() => void esciDallApp()}>{t("areaRiservata.esci")}</IonButton>
           </IonButtons>
         </IonToolbar>

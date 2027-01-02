@@ -1422,7 +1422,9 @@
       "strumenti": "Numeri e strumenti",
       "consegne": "Consegne e notizie"
     },
-    "passi": "I passi del lavoro"
+    "passi": "I passi del lavoro",
+    "temaScuro": "Tema scuro",
+    "temaChiaro": "Tema chiaro"
   },
   "home": {
     "fatti": {

@@ -6,6 +6,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { menuPer, PASSI, passiDi, sezioneDi } from "../pagine/amministrazione/menu";
 import { useSessione, type Profilo } from "../sessione/ContestoSessione";
 import { AREA_GESTIONE, areaDiGestione, puoDonare, puoGestire } from "../sessione/PaginaAmministratore";
+import { useTemaGestione } from "../tema/tema";
 import { Marchio } from "./Marchio";
 
 // Ciò che sta intorno a ogni pagina: la barra dei sostenitori in alto oppure, per chi gestisce, il menu a sinistra (cap. 10.1).
@@ -15,6 +16,7 @@ export function Cornice({ children }: { children: ReactNode }) {
   const profilo = stato.fase === "autenticato" ? stato.profilo : null;
   const gestisce = profilo !== null && menuPer(profilo).length > 0;
   const gestione = gestisce && (pathname.startsWith("/amministrazione") || (pathname === "/area-riservata" && areaDiGestione(profilo, search)));
+  useTemaGestione(gestione);
 
   return (
     <div className={`cornice ${gestione ? "cornice-gestione" : "cornice-sostenitori"}`} data-sezione={gestione ? sezioneDi(pathname) : undefined}>
