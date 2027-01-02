@@ -1978,9 +1978,17 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Prove: percorso intero nel browser con persone finte, API 1.281 unitarie e 253 end-to-end, web 234, Postman, axe anche su 21 pagine di gestione, su computer e telefono.
 
 **Da decidere**
-- [ ] Stile della console fra tre bozze cliccabili: Scrivania, Percorso, Registro (consiglio: Percorso).
+- [x] Stile della console fra tre bozze cliccabili: Andrea ha scelto **Percorso**.
+- [ ] Palette della console fra quattro: chiara, scura, calda, pastello.
 - [ ] Testo del PRD per Oggi e per il percorso della richiesta.
 - [ ] Pubblicazione della versione nuova, a porta chiusa.
 - [ ] Segnalazioni in una pagina loro: oggi stanno dentro Donazioni.
 - [ ] Ricerca per nome nelle adozioni.
 - [ ] Che cosa lasciare in "Cose da fare", Scadenze e Vista d'insieme, che in parte ripetono Oggi.
+
+**Stile "Percorso" nella gestione (cap. 10.1, AMM-07)**
+- Oggi ha i sette passi in alto, con quante cose sono ferme in ognuno; sotto, l'elenco a sinistra e il dettaglio a destra con il pulsante per agire. Gli stessi passi, in piccolo, stanno sopra le pagine di lavoro e dicono dove ci si trova (solo su schermi larghi e solo per l'amministratore).
+- Ogni sezione del menu ha il suo colore, lo stesso nei passi, nei titoli, nelle tabelle e nelle tappe di una richiesta. Gli stati hanno colori loro. "A chi tocca" si riconosce dalla forma dell'etichetta, non dal colore.
+- I colori sono variabili in `variabili.css`: cambiare palette non tocca le pagine. Per ora c'è quella chiara.
+- Notizie passa nel gruppo "Consegne e notizie", perché appartiene al passo Raccontare.
+- Cambia solo l'app web. Prove: web 236, axe su tutte le pagine per computer e telefono; le altre tre palette provate con axe su sette pagine di gestione.

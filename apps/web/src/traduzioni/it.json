@@ -1420,8 +1420,9 @@
       "beneficiari": "Famiglie e richieste",
       "donazioni": "Donazioni e adozioni",
       "strumenti": "Numeri e strumenti",
-      "consegne": "Consegne e prove"
-    }
+      "consegne": "Consegne e notizie"
+    },
+    "passi": "I passi del lavoro"
   },
   "home": {
     "fatti": {
@@ -1475,8 +1476,7 @@
     },
     "toccaATe": "Tocca a te",
     "niente": "Niente aspetta una tua decisione.",
-    "apri": "Apri",
-    "apriTutte": "Apri tutte ({{count}})",
+    "apriTutte": "Apri l'elenco ({{count}})",
     "apriVoce": "Apri: {{voce}}",
     "cosaFare": {
       "famiglie_senza_modulo": "Carica il modulo firmato nella scheda della famiglia: senza, le sue richieste non si possono approvare.",
@@ -1486,10 +1486,16 @@
       "donazioni_da_confermare": "Cerca il bonifico sul conto, poi conferma.",
       "donazioni_da_quadrare": "Le voci non fanno il totale pagato: apri la persona e controlla.",
       "segnalazioni": "Leggile e chiudile quando sono risolte.",
-      "adozioni_non_rinnovate": "Il padrino non ha pagato l'anno: chiudi l'adozione o affida il bambino a un altro."
+      "adozioni_non_rinnovate": "Il padrino non ha pagato l'anno: chiudi l'adozione o affida il bambino a un altro.",
+      "bozze_da_completare": "Manca qualcosa alla bozza: la completa chi l'ha preparata.",
+      "richieste_aperte": "È in vetrina e aspetta qualcuno che la sostenga.",
+      "impegni_in_attesa": "Ha promesso il bonifico e non ha ancora mandato la quietanza. Alla data indicata la promessa decade.",
+      "crediti_attivi": "Ha un credito solidale da usare prima della scadenza.",
+      "consegne_da_fare": "È pagato: un volontario lo consegna e registra la consegna.",
+      "prove_mancanti": "Mancano foto o documenti che dimostrano l'aiuto.",
+      "adozioni_senza_notizie": "Il padrino non riceve foto o notizie da troppo tempo: un volontario ne carica una.",
+      "adozioni_da_rinnovare": "Il padrino ha ancora tempo per pagare l'anno nuovo."
     },
-    "flusso": "Il flusso del lavoro",
-    "spiegaFlusso": "Dalla famiglia al rinnovo, nell'ordine in cui il lavoro arriva. Ogni numero si apre.",
     "passi": {
       "preparare": {
         "titolo": "Preparare",
@@ -1519,7 +1525,14 @@
         "titolo": "Rinnovare",
         "spiega": "Le adozioni, un anno dopo l'altro."
       }
-    }
+    },
+    "spiega": "Tocca un passo per vedere che cosa c'è fermo lì.",
+    "tuttiIPassi": "Tutti i passi",
+    "ate": "{{count}} a te",
+    "nienteQui": "Qui non c'è niente di fermo.",
+    "apriScheda": "Apri la scheda",
+    "vai": "Vai a farlo",
+    "dettaglio": "Dettaglio"
   },
   "percorso": {
     "titolo": "A che punto è",

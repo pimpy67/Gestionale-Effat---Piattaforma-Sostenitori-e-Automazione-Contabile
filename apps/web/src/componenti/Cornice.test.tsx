@@ -27,6 +27,20 @@ describe("cornice delle pagine (AMM-08)", () => {
     expect(screen.getByRole("link", { name: "Richieste di sostegno" })).toHaveAttribute("aria-current", "page");
   });
 
+  it("sopra le pagine di lavoro i sette passi dicono dove si è; il volontario non li ha", () => {
+    entra(["amministratore"]);
+    const { container, unmount } = mostra("/amministrazione/donazioni");
+    const passi = within(screen.getByRole("navigation", { name: "I passi del lavoro" }));
+    expect(passi.getAllByRole("link")).toHaveLength(7);
+    expect(passi.getByRole("link", { name: "Ricevere la donazione" })).toHaveAttribute("aria-current", "step");
+    expect(passi.getByRole("link", { name: "Rinnovare" })).toHaveAttribute("href", "/amministrazione/oggi?passo=rinnovare");
+    expect(container.firstChild).toHaveAttribute("data-sezione", "donazioni");
+    unmount();
+    entra(["volontario"]);
+    mostra("/amministrazione/bambini");
+    expect(screen.queryByRole("navigation", { name: "I passi del lavoro" })).not.toBeInTheDocument();
+  });
+
   it("il volontario vede solo ciò che può aprire", () => {
     entra(["volontario"]);
     const { unmount } = mostra("/amministrazione/bambini");

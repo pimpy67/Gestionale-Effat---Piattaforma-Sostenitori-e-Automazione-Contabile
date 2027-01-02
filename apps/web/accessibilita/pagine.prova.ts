@@ -62,6 +62,13 @@ test("pagine di gestione", async ({ page, context, baseURL }, info) => {
   const value = info.project.name === "telefono" ? dati.rinnovoGestioneTelefono! : dati.rinnovoGestioneComputer!;
   await context.addCookies([{ name: "effata_rinnovo", value, domain: new URL(baseURL!).hostname, path: "/api/v1/auth", httpOnly: true, secure: true, sameSite: "Strict" }]);
   for (const percorso of GESTIONE) await controlla(page, percorso);
+
+  // Oggi: un passo si apre con un tocco, e la riga scelta mostra il suo dettaglio, anche dal telefono dove sta più in basso (AMM-07).
+  await controlla(page, "/amministrazione/oggi");
+  await page.getByRole("button", { name: "Ricevere la donazione" }).click();
+  await page.getByRole("region", { name: "Ricevere la donazione" }).getByRole("listitem").getByRole("button").last().click();
+  await expect(page.getByRole("region", { name: "Dettaglio" }).getByRole("heading")).toBeInViewport();
+  await verifica(page, "un passo di Oggi");
 });
 
 test("pagine del sostenitore", async ({ page, context, baseURL }, info) => {

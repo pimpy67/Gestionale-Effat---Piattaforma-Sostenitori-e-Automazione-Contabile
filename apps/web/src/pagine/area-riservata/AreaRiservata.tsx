@@ -49,7 +49,7 @@ export default function AreaRiservata() {
           {gestione && (
             <nav className="menu-area" aria-label={t("cornice.menuGestione")}>
               {menu.map((gruppo) => (
-                <section key={gruppo.nome} aria-labelledby={`area-${gruppo.nome}`}>
+                <section key={gruppo.nome} data-sezione={gruppo.nome} aria-labelledby={`area-${gruppo.nome}`}>
                   <h2 id={`area-${gruppo.nome}`}>{t(`cornice.gruppi.${gruppo.nome}`)}</h2>
                   <ul>
                     {gruppo.voci.map((v) => (

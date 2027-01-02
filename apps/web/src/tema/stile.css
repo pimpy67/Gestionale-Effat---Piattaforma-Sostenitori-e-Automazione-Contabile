@@ -70,18 +70,6 @@ ion-button {
   padding: 0.75rem 1rem;
   margin: 1rem 0;
 }
-.avviso-errore {
-  background: #fdecec;
-  color: #8a1015;
-}
-.avviso-successo {
-  background: #e8f2ed;
-  color: #1f4a37;
-}
-.avviso-attenzione {
-  background: #fff4d6;
-  color: #5c4300;
-}
 /* La chiave della verifica in due passaggi: leggibile e facile da copiare */
 .segreto {
   font-family: ui-monospace, monospace;
@@ -441,7 +429,7 @@ ion-button.button-small {
   font-size: 1rem;
 }
 ion-button.button-outline {
-  --background: #ffffff;
+  --background: var(--effata-foglio);
   --border-width: 1px;
 }
 
@@ -457,14 +445,14 @@ ion-button.button-outline {
   padding: 0.5rem 0.75rem;
   font: inherit;
   color: inherit;
-  background-color: #ffffff;
+  background-color: var(--effata-foglio);
   border: 1px solid var(--effata-bordo-campo);
   border-radius: var(--effata-raggio-campo);
 }
 .campo-file input[type="file"] {
   box-sizing: border-box;
   padding: 0.75rem;
-  background: #ffffff;
+  background: var(--effata-foglio);
   border: 1px dashed var(--effata-bordo-campo);
   border-radius: var(--effata-raggio-campo);
 }
@@ -485,13 +473,13 @@ ion-select.select-fill-outline {
   --border-color: var(--effata-bordo-campo);
 }
 ion-input.input-fill-outline .input-wrapper {
-  background: linear-gradient(#ffffff, #ffffff) no-repeat;
+  background: linear-gradient(var(--effata-foglio), var(--effata-foglio)) no-repeat;
   border-radius: var(--effata-raggio-campo);
 }
 
 /* Riquadri: bianchi, con un bordo sottile al posto dell'ombra */
 .gruppo {
-  background: #ffffff;
+  background: var(--effata-foglio);
   border-radius: 10px;
   padding: 1rem 1.25rem;
   box-shadow: var(--effata-ombra);
@@ -503,19 +491,19 @@ ion-input.input-fill-outline .input-wrapper {
   border: 1px solid transparent;
 }
 .avviso-errore {
-  color: #991b1b;
-  background: #fee2e2;
-  border-color: #fbcaca;
+  color: var(--azione);
+  background: var(--azione-velo);
+  border-color: var(--azione-bordo);
 }
 .avviso-successo {
-  color: #166534;
-  background: #dcfce7;
-  border-color: #b7ecc9;
+  color: var(--fatto);
+  background: var(--fatto-velo);
+  border-color: var(--fatto-bordo);
 }
 .avviso-attenzione {
-  color: #92400e;
-  background: #fef3c7;
-  border-color: #f5e09b;
+  color: var(--attesa);
+  background: var(--attesa-velo);
+  border-color: var(--attesa-bordo);
 }
 details {
   margin: 1rem 0;
@@ -537,29 +525,29 @@ summary {
   white-space: nowrap;
 }
 .distintivo-fatto {
-  color: #166534;
-  background: #dcfce7;
+  color: var(--fatto);
+  background: var(--fatto-velo);
 }
 .distintivo-attesa {
-  color: #92400e;
-  background: #fef3c7;
+  color: var(--attesa);
+  background: var(--attesa-velo);
 }
 .distintivo-cammino {
-  color: #075985;
-  background: #e0f2fe;
+  color: var(--cammino);
+  background: var(--cammino-velo);
 }
 .distintivo-azione {
-  color: #991b1b;
-  background: #fee2e2;
+  color: var(--azione);
+  background: var(--azione-velo);
 }
 .distintivo-finito {
-  color: #3e4c59;
-  background: #ebe9e4;
+  color: var(--finito);
+  background: var(--finito-velo);
 }
 
 /* Elenchi a righe: un riquadro bianco con le righe divise */
 .righe-carrello {
-  background: #ffffff;
+  background: var(--effata-foglio);
   border: 1px solid var(--effata-bordo);
   border-radius: 10px;
 }
@@ -575,7 +563,7 @@ summary {
 
 /* Tabelle */
 .tabella {
-  background: #ffffff;
+  background: var(--effata-foglio);
   border: 1px solid var(--effata-bordo);
   border-radius: 10px;
   border-collapse: separate;
@@ -593,14 +581,14 @@ summary {
 }
 .tabella thead th {
   color: var(--effata-testo-secondario);
-  background: #f7f5f0;
+  background: var(--effata-sabbia);
   font-weight: 600;
 }
 .tabella tbody tr:last-child > * {
   border-bottom: 0;
 }
 .tabella tbody tr:hover {
-  background: #fbfaf7;
+  background: var(--effata-foglio-vivo);
 }
 .tabella a {
   font-weight: 600;
@@ -612,7 +600,7 @@ summary {
 
 /* I numeri della vista d'insieme */
 .numeri li > * {
-  background: #ffffff;
+  background: var(--effata-foglio);
   border-radius: 10px;
   text-decoration: none;
   box-shadow: var(--effata-ombra);
@@ -626,11 +614,11 @@ summary {
   color: var(--effata-verde);
 }
 .numeri .da-controllare > * {
-  background: #fffaf0;
-  border: 1px solid #b26a00;
+  background: var(--attesa-velo);
+  border: 1px solid var(--attesa);
 }
 .numeri .da-controllare strong {
-  color: #92400e;
+  color: var(--attesa);
 }
 
 /* ===== Cornice: barra dei sostenitori e menu di gestione ===== */
@@ -639,6 +627,13 @@ summary {
   inset: 0;
   display: flex;
   flex-direction: column;
+}
+.cornice-corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
 }
 .cornice-pagina {
   position: relative;
@@ -653,7 +648,7 @@ summary {
 }
 .barra-sostenitori {
   padding-top: env(safe-area-inset-top);
-  background: #ffffff;
+  background: var(--effata-foglio);
   border-bottom: 1px solid var(--effata-bordo);
 }
 .barra-sostenitori > div {
@@ -772,18 +767,18 @@ summary {
   font-weight: 600;
   color: var(--effata-testo);
   text-decoration: none;
-  background: #ffffff;
+  background: var(--effata-foglio);
   border: 1px solid var(--effata-bordo);
   border-radius: 10px;
 }
 .menu-area a:hover {
-  border-color: var(--effata-verde);
+  border-color: var(--sezione, var(--effata-verde));
 }
 .menu-area ion-icon {
   padding: 0.5rem;
   font-size: 1.375rem;
-  color: var(--effata-verde);
-  background: var(--effata-verde-velo);
+  color: var(--sezione, var(--effata-verde));
+  background: var(--sezione-velo, var(--effata-verde-velo));
   border-radius: 8px;
   align-self: flex-start;
 }
@@ -799,7 +794,8 @@ summary {
     width: 16rem;
     padding: 1.125rem 0.75rem;
     overflow-y: auto;
-    background: #ffffff;
+    color: var(--menu-testo);
+    background: var(--menu-sfondo);
     border-right: 1px solid var(--effata-bordo);
   }
   .menu-gestione > a {
@@ -812,8 +808,8 @@ summary {
   .menu-gestione p {
     margin: 0.875rem 0.75rem 0.25rem;
     font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--effata-testo-secondario);
+    font-weight: 700;
+    color: var(--sezione-menu, inherit);
   }
   .menu-gestione ul {
     margin: 0;
@@ -828,18 +824,24 @@ summary {
     padding: 0.4375rem 0.75rem;
     font-size: 0.9375rem;
     font-weight: 400;
-    color: var(--effata-testo);
+    color: inherit;
     text-decoration: none;
     border-radius: var(--effata-raggio-campo);
   }
+  .menu-gestione li a ion-icon {
+    color: var(--sezione-menu);
+  }
   .menu-gestione li a:hover,
   .menu-persona a:hover {
-    background: var(--effata-sabbia);
+    background: color-mix(in srgb, currentColor 9%, transparent);
   }
   .menu-gestione li a.active {
     font-weight: 600;
-    color: #ffffff;
-    background: var(--effata-verde);
+    color: var(--su-colore);
+    background: var(--sezione);
+  }
+  .menu-gestione li a.active ion-icon {
+    color: inherit;
   }
   .menu-gestione ion-icon {
     flex: none;
@@ -963,7 +965,7 @@ summary {
 }
 .passi li {
   padding: 1.25rem;
-  background: #ffffff;
+  background: var(--effata-foglio);
   border: 1px solid var(--effata-bordo);
   border-radius: var(--effata-raggio);
   counter-increment: passo;
@@ -1286,7 +1288,7 @@ ion-content > .copertina + .pagina-gestione {
   .tabella tbody tr:hover {
     margin-bottom: 0.75rem;
     padding: 0.875rem 1rem;
-    background: #ffffff;
+    background: var(--effata-foglio);
     border: 1px solid var(--effata-bordo);
     border-radius: 10px;
   }
@@ -1412,7 +1414,7 @@ ion-content > .copertina + .pagina-gestione {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   overflow: hidden;
-  background: #ffffff;
+  background: var(--effata-foglio);
   border: 1px solid var(--effata-bordo);
   border-radius: var(--effata-raggio);
 }
@@ -1561,13 +1563,108 @@ ion-content > .copertina + .pagina-gestione {
   }
 }
 
-/* ===== Oggi: che cosa aspetta una decisione e il flusso del lavoro (AMM-07) ===== */
-/* A chi tocca: terracotta = amministratore, verde = volontari, grigio = sostenitori. Lo dice sempre anche il testo. */
+/* ===== La gestione, stile "Percorso" (scelto da Andrea il 02/01/2027) ===== */
+/* Un colore per ogni sezione. Chi sta dentro un elemento con data-sezione usa --sezione e --sezione-velo. */
+[data-sezione="panoramica"] {
+  --sezione: var(--sez-panoramica);
+  --sezione-velo: var(--sez-panoramica-velo);
+}
+[data-sezione="beneficiari"] {
+  --sezione: var(--sez-beneficiari);
+  --sezione-velo: var(--sez-beneficiari-velo);
+}
+[data-sezione="donazioni"] {
+  --sezione: var(--sez-donazioni);
+  --sezione-velo: var(--sez-donazioni-velo);
+}
+[data-sezione="consegne"] {
+  --sezione: var(--sez-consegne);
+  --sezione-velo: var(--sez-consegne-velo);
+}
+[data-sezione="strumenti"] {
+  --sezione: var(--sez-strumenti);
+  --sezione-velo: var(--sez-strumenti-velo);
+}
+.menu-gestione [data-sezione] {
+  --sezione-menu: var(--sezione);
+}
+
+.cornice-gestione ion-header ion-toolbar {
+  --background: var(--sezione-velo);
+  --border-color: var(--sezione);
+}
+.cornice-gestione ion-title,
+.cornice-gestione ion-content :is(h1, h2) {
+  color: var(--sezione);
+}
+.cornice-gestione .copertina-area h1 {
+  color: #ffffff;
+}
+.cornice-gestione .tabella thead th {
+  color: var(--sezione);
+  background: var(--sezione-velo);
+}
+.cornice-gestione .numeri strong {
+  color: var(--sezione);
+}
+.cornice-gestione .numeri .da-controllare strong {
+  color: var(--attesa);
+}
+.cornice-gestione .numeri a:hover {
+  border-color: var(--sezione);
+}
+
+/* Moduli e dati di una scheda: fogli bianchi sullo sfondo, uno per argomento */
+.foglio,
+.cornice-gestione .pagina-gestione > :is(form, section).pagina-modulo,
+.cornice-gestione .pagina-gestione > dl.dati {
+  box-sizing: border-box;
+  padding: 1.25rem;
+  background: var(--effata-foglio);
+  border: 1px solid var(--effata-bordo);
+  border-radius: var(--effata-raggio);
+}
+.cornice-gestione .pagina-gestione > :is(form, section).pagina-modulo {
+  margin-block: 1rem 1.25rem;
+}
+.cornice-gestione .pagina-gestione > :is(form, section).pagina-modulo > :is(h2, h3):first-child {
+  margin-top: 0;
+}
+
+/* A chi tocca: pieno = a te, con il bordo = ai volontari, grigio = ai sostenitori. La forma, non il colore: quello è della sezione. */
+.chi {
+  display: inline-block;
+  padding: 0.0625rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.chi-amministratore {
+  color: var(--effata-foglio);
+  background: var(--effata-testo);
+}
+.chi-volontario {
+  background: var(--effata-foglio);
+  border-color: var(--effata-testo);
+}
+.chi-sostenitore {
+  color: var(--finito);
+  background: var(--finito-velo);
+}
+.etichetta-sezione {
+  display: inline-block;
+  padding: 0.125rem 0.75rem;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--sezione);
+  background: var(--sezione-velo);
+}
+
+/* I sette passi: la linea li unisce, il numero dice quante cose ci sono ferme */
 .oggi-chi,
-.oggi-cose,
-.oggi-cose ul,
-.oggi-passi,
-.oggi-passi ul,
+.binario,
+.binario-pagina ol,
+.gruppo-voce ul,
 .percorso {
   margin: 0;
   padding: 0;
@@ -1576,132 +1673,223 @@ ion-content > .copertina + .pagina-gestione {
 .oggi-chi {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
+  gap: 0.5rem;
 }
-.oggi-chi li {
-  padding: 0.5rem 1rem;
-  background: #ffffff;
-  border: 1px solid var(--effata-bordo);
-  border-left: 4px solid var(--colore-chi);
-  border-radius: var(--effata-raggio-campo);
-}
-.oggi-chi strong {
-  font-size: 1.25rem;
-  color: var(--effata-verde);
-}
-.chi-amministratore {
-  --colore-chi: var(--effata-terracotta);
-}
-.chi-volontario {
-  --colore-chi: var(--effata-verde);
-}
-.chi-sostenitore {
-  --colore-chi: var(--effata-bordo-campo);
-}
-.oggi-cose {
+.binario {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
-  gap: 1rem;
-  margin-bottom: 2rem;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 1rem 0 1.5rem;
 }
-.oggi-cose > li {
+.binario li {
+  position: relative;
+}
+.binario li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 1.5rem;
+  left: 50%;
+  width: 100%;
+  height: 4px;
+  background: var(--sezione);
+  opacity: 0.35;
+}
+.binario button {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  padding: 1.125rem 1.25rem;
-  background: #ffffff;
-  border: 1px solid var(--effata-bordo);
-  border-top: 4px solid var(--effata-terracotta);
-  border-radius: 10px;
-}
-.oggi-cose h3,
-.oggi-passi h3 {
-  margin: 0;
-  font-size: 1.125rem;
-}
-.oggi-numero {
-  display: inline-block;
-  min-width: 1.75rem;
-  padding: 0 0.375rem;
+  align-items: center;
+  gap: 0.25rem;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0.25rem 0.375rem 0.625rem;
+  font: inherit;
+  line-height: 1.3;
   text-align: center;
-  color: #ffffff;
-  background: var(--effata-terracotta);
+  color: var(--effata-testo);
+  background: none;
+  border: 2px solid transparent;
+  border-radius: var(--effata-raggio);
+  cursor: pointer;
+}
+.binario button:hover {
+  border-color: var(--sezione-velo);
+}
+.binario button[aria-pressed="true"] {
+  font-weight: 600;
+  background: var(--sezione-velo);
+  border-color: var(--sezione);
+}
+.pallino {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  font-family: var(--effata-titoli);
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--effata-testo-secondario);
+  background: var(--effata-foglio);
+  border: 3px solid var(--effata-bordo);
   border-radius: 999px;
 }
-.oggi-cose ul {
-  flex: 1;
-  width: 100%;
-  margin-bottom: 0.75rem;
+.con-altre .pallino {
+  color: var(--sezione);
+  border-color: var(--sezione);
 }
-.oggi-cose ul li {
+.con-mie .pallino {
+  color: var(--su-colore);
+  background: var(--sezione);
+  border-color: var(--sezione);
+}
+.binario small {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--sezione);
+}
+.testata-elenco {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.testata-elenco h2 {
+  margin: 0;
+}
+.due-colonne {
+  display: grid;
+  gap: 1.25rem;
+}
+.gruppo-voce {
+  margin: 0.75rem 0 1rem;
+  overflow: hidden;
+  background: var(--effata-foglio);
+  border: 1px solid var(--effata-bordo);
+  border-radius: var(--effata-raggio);
+}
+.gruppo-voce h3 {
   display: flex;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.5rem 0;
-  border-top: 1px solid var(--effata-bordo);
-}
-.oggi-cose ul .nota {
-  display: block;
-}
-.oggi-passi {
-  counter-reset: passo;
-  display: grid;
-  gap: 0.75rem;
-}
-.oggi-passi > li {
-  counter-increment: passo;
-  padding: 1rem 1.25rem;
-  background: #ffffff;
-  border: 1px solid var(--effata-bordo);
-  border-radius: 10px;
-}
-.oggi-passi h3::before {
-  content: counter(passo) ". ";
-}
-.oggi-passi .nota {
-  margin: 0.125rem 0 0.5rem;
-}
-.oggi-passi ul li {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  margin-top: 0.375rem;
-  padding: 0.25rem 0.75rem;
-  border-left: 4px solid var(--colore-chi, var(--effata-bordo));
-}
-.oggi-passi ul strong {
-  min-width: 1.5rem;
-  text-align: right;
-  color: var(--effata-verde);
-}
-.oggi-passi small {
-  display: block;
+  margin: 0;
+  padding: 0.5rem 1rem;
   font-size: 1rem;
-  color: var(--effata-testo-secondario);
+  color: var(--sezione);
+  background: var(--sezione-velo);
 }
-.oggi-passi .vuota,
-.oggi-passi .vuota strong {
-  font-weight: 400;
+.gruppo-voce li button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--effata-bordo);
+  cursor: pointer;
+}
+.gruppo-voce li button:hover {
+  background: var(--effata-foglio-vivo);
+}
+.gruppo-voce li button[aria-current] {
+  background: var(--sezione-velo);
+  box-shadow: inset 4px 0 var(--sezione);
+}
+.gruppo-voce button:focus-visible {
+  outline-offset: -3px;
+}
+.gruppo-voce li .nota {
+  display: block;
+}
+.niente {
+  padding: 1.5rem;
+  text-align: center;
   color: var(--effata-testo-secondario);
+  border: 1px dashed var(--effata-bordo-campo);
+  border-radius: var(--effata-raggio);
+}
+.dettaglio-oggi p {
+  margin: 0.5rem 0;
+}
+.dettaglio-oggi h2 {
+  margin: 0.75rem 0 0;
+}
+.dettaglio-oggi:focus {
+  outline: none;
+}
+.importo-grande {
+  font-family: var(--effata-titoli);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+/* Gli stessi passi, in piccolo, sopra le pagine di lavoro */
+.binario-pagina {
+  display: none;
 }
 @media (min-width: 64rem) {
-  .oggi-passi > li {
-    display: grid;
-    grid-template-columns: 17rem 1fr;
-    grid-template-rows: auto 1fr;
-    column-gap: 1.5rem;
+  .binario-pagina {
+    display: block;
+    padding: 0.5rem 2rem;
+    background: var(--effata-foglio);
   }
-  .oggi-passi > li > ul {
-    grid-column: 2;
-    grid-row: 1 / span 2;
+  .binario-pagina ol {
+    display: flex;
+    gap: 0.25rem;
+    max-width: 70rem;
+  }
+  .binario-pagina li {
+    flex: 1 1 auto;
+  }
+  .binario-pagina a {
+    display: block;
+    padding: 0.25rem 0.25rem 0.125rem;
+    font-size: 0.875rem;
+    text-align: center;
+    color: var(--effata-testo-secondario);
+    text-decoration: none;
+    border-bottom: 4px solid color-mix(in srgb, var(--sezione) 35%, transparent);
+  }
+  .binario-pagina a:hover {
+    color: var(--sezione);
+  }
+  .binario-pagina a[aria-current] {
+    font-weight: 700;
+    color: var(--sezione);
+    border-color: var(--sezione);
+  }
+  .due-colonne {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+  }
+  .dettaglio-oggi {
+    position: sticky;
+    top: 1rem;
+    padding: 1.5rem;
   }
   ion-toolbar ion-buttons.apri-menu {
     display: none;
   }
 }
+/* Dal telefono i passi scorrono di lato */
+@media (max-width: 63.99rem) {
+  .binario {
+    grid-template-columns: repeat(7, 8rem);
+    margin-inline: -1rem;
+    padding: 0.25rem 1rem;
+    overflow-x: auto;
+  }
+}
 
-/* A che punto è una richiesta */
+/* A che punto è una richiesta: ogni tappa ha il colore della sua sezione */
 .percorso {
   display: grid;
   gap: 0.5rem;
@@ -1712,17 +1900,17 @@ ion-content > .copertina + .pagina-gestione {
   flex-direction: column;
   gap: 0.125rem;
   padding: 0.625rem 0.875rem;
-  background: #ffffff;
+  background: var(--effata-foglio);
   border: 1px solid var(--effata-bordo);
-  border-left: 4px solid var(--effata-bordo);
+  border-left: 5px solid var(--effata-bordo);
   border-radius: var(--effata-raggio-campo);
 }
 .percorso .tappa-fatta {
-  border-left-color: var(--effata-verde);
+  border-left-color: var(--sezione);
 }
 .percorso .tappa-adesso {
-  background: var(--effata-terracotta-velo);
-  border-left-color: var(--effata-terracotta);
+  background: var(--sezione-velo);
+  border-color: var(--sezione);
 }
 .percorso .tappa-dopo strong,
 .percorso .tappa-saltata strong {
@@ -1733,15 +1921,14 @@ ion-content > .copertina + .pagina-gestione {
     grid-template-columns: repeat(6, 1fr);
   }
   .percorso li {
-    border-left-width: 1px;
-    border-top: 4px solid var(--effata-bordo);
+    border-left: 1px solid var(--effata-bordo);
+    border-top: 5px solid var(--effata-bordo);
   }
   .percorso .tappa-fatta {
-    border-color: var(--effata-bordo);
-    border-top-color: var(--effata-verde);
+    border-left-color: var(--effata-bordo);
+    border-top-color: var(--sezione);
   }
   .percorso .tappa-adesso {
-    border-color: var(--effata-bordo);
-    border-top-color: var(--effata-terracotta);
+    border-color: var(--sezione);
   }
 }

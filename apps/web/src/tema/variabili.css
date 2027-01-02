@@ -17,6 +17,39 @@
   --effata-bordo-campo: #7b8794; /* i campi devono staccarsi dallo sfondo almeno 3:1 */
   --effata-testo: #1f2933;
   --effata-testo-secondario: #52606d;
+  --effata-foglio: #ffffff; /* riquadri, tabelle e campi */
+  --effata-foglio-vivo: #fbfaf7; /* la riga sotto il puntatore */
+  --su-colore: #ffffff; /* il testo sopra un colore pieno */
+
+  /* Gli stati: il testo e il suo sfondo. Dicono a che punto è una cosa, mai di quale sezione è. */
+  --fatto: #166534;
+  --fatto-velo: #dcfce7;
+  --fatto-bordo: #b7ecc9;
+  --attesa: #92400e;
+  --attesa-velo: #fef3c7;
+  --attesa-bordo: #f5e09b;
+  --cammino: #075985;
+  --cammino-velo: #e0f2fe;
+  --azione: #991b1b;
+  --azione-velo: #fee2e2;
+  --azione-bordo: #fbcaca;
+  --finito: #3e4c59;
+  --finito-velo: #ebe9e4;
+
+  /* Le sezioni della gestione: lo stesso colore nel menu, nei sette passi, nei titoli e nelle tabelle. */
+  --sez-panoramica: #1b4d3e;
+  --sez-panoramica-velo: #e8f0ec;
+  --sez-beneficiari: #1d5c8a;
+  --sez-beneficiari-velo: #e6eff6;
+  --sez-donazioni: #b0482a;
+  --sez-donazioni-velo: #f8ebe4;
+  --sez-consegne: #6d3f86;
+  --sez-consegne-velo: #f1e9f5;
+  --sez-strumenti: #4a5866;
+  --sez-strumenti-velo: #ebeef1;
+  --menu-sfondo: #ffffff;
+  --menu-testo: var(--effata-testo);
+
   --effata-titoli: "Plus Jakarta Sans", system-ui, sans-serif;
   --effata-raggio: 14px;
   --effata-raggio-campo: 8px;
