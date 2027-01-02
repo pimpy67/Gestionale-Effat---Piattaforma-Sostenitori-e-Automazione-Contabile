@@ -49,6 +49,8 @@ async function controlla(page: Page, percorso: string) {
 }
 
 async function verifica(page: Page, nome: string) {
+  // Un colore misurato mentre sfuma non è quello che si legge: prima finiscono le animazioni (non quelle senza fine, come le attese).
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().endTime === Infinity));
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze();
   expect.soft(violations.map((v) => `${v.id}: ${v.help} → ${v.nodes.map((n) => n.html.slice(0, 160)).join(" | ")}`), `${nome}: WCAG 2.1 AA`).toEqual([]);
   expect.soft(await page.evaluate(misure), `${nome}: testi e larghezza`).toEqual({ piccoli: [], scorreDiLato: false });
@@ -80,7 +82,7 @@ test("pagine di gestione", async ({ page, context, baseURL }, info) => {
   await controlla(page, `/amministrazione/richieste/${dati.bozzaSenzaConsenso}`);
   await expect(page.locator("html")).toHaveAttribute("data-tema", "scuro");
   await page.getByRole("button", { name: "Cancella" }).last().click();
-  await expect(page.locator("ion-alert[is-open]")).toBeVisible();
+  await expect(page.locator("ion-alert[is-open] .alert-wrapper")).toHaveCSS("opacity", "1"); // compare in dissolvenza
   await verifica(page, "finestra di conferma, tema scuro");
 });
 
