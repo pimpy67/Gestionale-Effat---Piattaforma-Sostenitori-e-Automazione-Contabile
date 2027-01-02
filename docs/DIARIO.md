@@ -2006,7 +2006,7 @@ Si comincia M5 dalle parti che non aspettano dati dall'associazione.
 - Nuovo comando `node dist/esempi.js inserisci | elimina`, avviato da GitHub (Controllo server > esempi, togli-esempi), con la copia del database prima: 11 persone inventate, 3 famiglie, 10 bambini, 13 richieste, 5 aiuti, 4 adozioni, 15 donazioni, 11 segnalazioni. Una prova controlla che ogni voce di Oggi e della Vista d'insieme abbia un caso.
 - Tutto porta la scritta "(prova)" o "(esempio)" e un cartello "FOTO DI PROVA". Le email verso gli indirizzi inventati (`.invalid`) non partono.
 - Si inseriscono solo a porta chiusa. "elimina" toglie tutto, file compresi, e si ferma se a un esempio si è collegata una donazione vera.
-- [ ] Pubblicare la 0.9.1 e inserire gli esempi online.
+- [x] Pubblicare la 0.9.1 e inserire gli esempi online: fatto il 02/01/2027, controllati in Oggi, Donazioni e vetrina.
 - [ ] Togliere gli esempi prima di aprire.
 
 **Letterine fra padrino e bambino (PRD v3.20, 02/01/2027)**
