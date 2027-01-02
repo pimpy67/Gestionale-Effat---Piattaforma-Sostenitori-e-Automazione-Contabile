@@ -2,7 +2,7 @@
 
 Piattaforma Sostenitori e Automazione Contabile
 
-*Versione 3.18 – file di accompagnamento a `docs/PRD.md`*
+*Versione 3.19 – file di accompagnamento a `docs/PRD.md`*
 
 Questo file raccoglie le sezioni aggiunte da noi al template del docente e il materiale di lavoro. I riferimenti “cap.” rimandano ai capitoli del PRD.
 
@@ -207,6 +207,7 @@ Le domande che un cliente o un valutatore potrebbe porre sul PRD, con la rispost
 | 3.16 | 01/01/2027 | Andrea Pavan | Andrea ha corretto la quota dell’**adozione in casa famiglia: 500 € all’anno**; i 180 € valgono solo per l’adozione scolastica. Resta possibile un importo diverso per il singolo bambino (cap. 3.1, FR-ADO-04, FR-INT-04). **Volontari nella prova interna:** pochi, fidati e invitati per nome, per vedere la vetrina con l’accesso ospite. Il sì della presidente del 31/12/2026 riguardava i soli amministratori: va chiesto di nuovo prima degli inviti (FR-REG-07, DIP-07, cap. 16) |
 | 3.17 | 01/01/2027 | Andrea Pavan | Andrea ha chiesto un link che apra la vetrina a chi ce l’ha, senza email: in una finestra in incognito il link promozionale chiedeva ancora l’email. **Scelte di Andrea:** nessuna email, e accesso anche a “La tua area” (da ospite, con carrello e preferiti propri). **Limite accettato:** un link inoltrato apre anche a chi lo riceve; per questo scade dopo 7 giorni e l’amministratore lo può spegnere. Nuova tabella `link_vetrina`; nell’ospite l’email e la presa visione sono facoltative solo per chi entra dal link (FR-REG-08, SOS-01 AC-11 e AC-12) |
 | 3.18 | 01/01/2027 | Andrea Pavan | Riempiendo la propria area con sei trimestri di pagelle e foto, Andrea ha chiesto di dividerle **per cronologia** e di **recuperare i dati delle pagelle**: tutti i contenuti portavano la data del caricamento. Ogni contenuto ha ora la sua data vera e ogni pagella i suoi dati, con una tabella nell’area del padrino. **Scelte:** il totale si calcola dai voti; i dati li scrive solo l’amministratore, perché il volontario non rilegge le pagelle; per l’adozione chiusa conta ancora il giorno del caricamento. Nuove tabelle `pagella` e `voto_pagella`, nuova colonna della data in `contenuto` (FR-FOTO-02, VOL-02 AC-09 e AC-10, SOS-07 AC-11) |
+| 3.19 | 02/01/2027 | Andrea Pavan | Andrea ha chiesto di organizzare la gestione lungo il lavoro, dalla richiesta alla donazione e all’adozione. La pagina “Oggi” raccoglie ciò che aspetta una decisione e dice a chi tocca; la scheda di una richiesta mostra le sue sei tappe. **Scelte:** “Oggi” è solo per l’amministratore, il volontario resta su “Cose da fare”; i due indirizzi nuovi dell’API sono in sola lettura e il database non cambia (AMM-01 AC-07, AMM-07 AC-07, cap. 11.1) |
 
 
 # Allegato F – Domande da fare all’associazione

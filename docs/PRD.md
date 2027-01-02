@@ -101,8 +101,8 @@ Piattaforma Sostenitori e Automazione Contabile
 | Autori | Andrea Pavan |
 | Cliente reale | Effatà Italia ODV |
 | Contesto | Progetto ITS – 2° anno. Progetto personale che segue la metodologia della traccia “ScuolaChill”. |
-| Versione | 3.18 |
-| Data | 01/01/2027 |
+| Versione | 3.19 |
+| Data | 02/01/2027 |
 | Stato | Validato dal docente (v3.0); in sviluppo (M1) |
 
 ## Storico delle versioni
@@ -149,6 +149,7 @@ Piattaforma Sostenitori e Automazione Contabile
 | 3.16 | 01/01/2027 | Andrea Pavan | **Adozione in casa famiglia a 500 € all’anno**, distinta da quella scolastica che resta a 180 € (cap. 3.1, FR-ADO-04). Alla **prova interna** possono entrare, oltre agli amministratori, pochi volontari di fiducia invitati per nome, dopo il sì della presidente (FR-REG-07, DIP-07, cap. 16) |
 | 3.17 | 01/01/2027 | Andrea Pavan | **Link diretto alla vetrina**, senza email né password: lo crea e lo spegne l’amministratore, scade dopo 7 giorni e apre anche a porta chiusa la vetrina e l’area da ospite (FR-REG-08, SOS-01 AC-11 e AC-12, cap. 11.1, 12 e 16) |
 | 3.18 | 01/01/2027 | Andrea Pavan | **Data vera di foto, notizie e pagelle**, che si vedono in ordine di data, e **dati della pagella** (anno, trimestre, classe, voti, posizione, commento) con una tabella nell’area del padrino (FR-FOTO-02, VOL-02 AC-09 e AC-10, SOS-07 AC-11, cap. 12 e 13) |
+| 3.19 | 02/01/2027 | Andrea Pavan | **Pagina “Oggi”**: che cosa tocca all’amministratore, ai volontari e ai sostenitori, nei sette passi del lavoro (AMM-07 AC-07). **A che punto è** una richiesta, dalla bozza a ciò che vede chi ha donato (AMM-01 AC-07). Due indirizzi dell’API in sola lettura (cap. 11.1) |
 
 Lo storico completo, con il dettaglio di ogni versione, è nell’Allegato E; la regola di gestione delle modifiche nell’Allegato A.
 
@@ -411,13 +412,13 @@ Il materiale che la referente manda dall’Uganda entra nel gestionale soprattut
 
 | ID | Ruolo | Storia | Fase | AC |
 | --- | --- | --- | --- | --- |
-| AMM-01 ★ | Amministratore | Pubblicare una richiesta di sostegno | 1 | 6 |
+| AMM-01 ★ | Amministratore | Pubblicare una richiesta di sostegno | 1 | 7 |
 | AMM-02 | Amministratore | Gestire famiglie e bambini | 1 | 7 |
 | AMM-03 | Amministratore | Chiudere e riaffidare un’adozione | 1 | 5 |
 | AMM-04 ★ | Amministratore | Importare l’estratto conto e confermare le donazioni | 1 (extra finale) | 10 |
 | AMM-05 | Amministratore | Imputare le entrate | 1 | 5 |
 | AMM-06 ★ | Amministratore | Preparare il caricamento in VERIF!CO | 1 (extra finale) | 9 |
-| AMM-07 | Amministratore | Vedere tutto: numeri, andamento, anomalie | 1 | 6 |
+| AMM-07 | Amministratore | Vedere tutto: numeri, andamento, anomalie | 1 | 7 |
 | AMM-08 | Amministratore | Configurare permessi e impostazioni | 1 | 6 |
 | AMM-09 | Amministratore | Recuperare padrini e bambini già seguiti | 1 | 6 |
 | VOL-01 ★ | Volontario | Caricare le prove di realizzazione | 1 | 8 |
@@ -453,6 +454,7 @@ Con la v3.9 AMM-04 e AMM-06 sono un **extra finale**: si sviluppano per ultime (
 - **AC-04** · **Dato che** una richiesta ha già ricevuto un pagamento, **Quando** provo a modificarne il costo, **Allora** l’operazione viene negata; storia e foto restano modificabili. (FR-INT-04)
 - **AC-05** · **Dato che** una richiesta è aperta da più di 30 giorni senza sostenitori, **Quando** apro la vista d’insieme, **Allora** la trovo fra le segnalazioni. (FR-IMP-01)
 - **AC-06** · **Dato che** apro una bozza, **Quando** la controllo, **Allora** posso correggere testo, foto, copertina, ordine e costo proposto dal volontario, oppure rimandarla al volontario con una nota.
+- **AC-07** · **Dato che** sono l’amministratore, **Quando** apro la scheda di una richiesta, **Allora** vedo a che punto è: preparata, approvata, sostenuta, pagamento confermato, aiuto consegnato, visibile a chi ha donato.
 
 **Regole collegate.** Pubblicare significa rendere visibile la richiesta nella vetrina del gestionale; la pubblicazione sui social resta al bot. Le bozze da approvare arrivano all’amministratore anche con un’email riassuntiva giornaliera, disattivabile (FR-IMP-01). Il volontario abilitato può cancellare le bozze create da lui, finché non sono approvate; l’amministratore può cancellarle tutte. Una richiesta per un bambino si approva solo se la sua scheda è confermata. Il flusso dal bot è descritto nel capitolo 4.2.
 
@@ -540,6 +542,7 @@ Con la v3.9 AMM-04 e AMM-06 sono un **extra finale**: si sviluppano per ultime (
 - **AC-04** · **Dato che** le quadrature fra estratto conto, imputazioni e file per VERIF!CO non tornano, **Quando** apro la vista d’insieme, **Allora** vedo un’anomalia al posto di un totale sbagliato. (NFR-17)
 - **AC-05** · **Dato che** un elenco supera la dimensione di una pagina, **Quando** lo consulto, **Allora** i risultati sono paginati, filtrabili per categoria e periodo, ed esportabili in CSV, che si apre con Excel. (FR-REP-01)
 - **AC-06** · **Dato che** sono un Volontario, **Quando** apro la vista d’insieme, **Allora** vedo solo i numeri operativi, senza importi; **dato che** sono un Sostenitore, l’accesso viene negato.
+- **AC-07** · **Dato che** sono l’amministratore, **Quando** apro “Oggi”, **Allora** vedo che cosa tocca a me, ai volontari e ai sostenitori, diviso nei sette passi del lavoro (preparare, approvare, trovare chi sostiene, ricevere la donazione, realizzare, raccontare, rinnovare); ogni voce porta dove si risolve.
 
 **Regole collegate.** Dalla vista d’insieme l’amministratore cerca una persona o un beneficiario e ne apre la situazione completa (FR-REP-02). I requisiti nascono dalle interviste del 01/10/2026 (cap. 6.2).
 
@@ -1310,7 +1313,7 @@ Le API seguono lo stile REST, rispondono in JSON su HTTPS e hanno un prefisso co
 | `/categorie` | GET, POST, PATCH | Tutti in lettura, ospiti compresi; Amministratore e Volontario abilitato in scrittura | Tipo, gruppo, costo di listino, capitolo e visibilità in vetrina (FR-CAT-01, FR-INT-04). Una categoria si nasconde (`in_vetrina`); si cancella solo se non è mai stata usata. Foto, frase e “In evidenza” (FR-CAT-02); la foto con `POST` e `DELETE /categorie/{id}/foto` |
 | `/categorie/{id}/voci-checklist` | POST, PATCH, DELETE | Amministratore e Volontario abilitato | Le prove richieste per ogni tipo di intervento (FR-INT-03); una modifica vale solo per gli interventi nuovi |
 | `/capitoli` | GET | Amministratore e Volontario abilitato | Elenco dei capitoli di imputazione (solo nome), per scegliere quello di una categoria (FR-INT-02, FR-CAT-01) |
-| `/richieste`, `/voci-fisse` | GET, POST, PATCH, DELETE | Ospite, Simpatizzante e Sostenitore in lettura; Amministratore e Volontario abilitato in scrittura | DELETE solo sulle bozze; `POST /richieste/{id}/approvazione`. L’elenco di gestione si filtra anche per beneficiario (bambino o famiglia) |
+| `/richieste`, `/voci-fisse` | GET, POST, PATCH, DELETE | Ospite, Simpatizzante e Sostenitore in lettura; Amministratore e Volontario abilitato in scrittura | DELETE solo sulle bozze; `POST /richieste/{id}/approvazione`. L’elenco di gestione si filtra anche per beneficiario (bambino o famiglia). `GET /richieste/{id}/percorso`, solo Amministratore: a che punto è (AMM-01 AC-07) |
 | `/adozioni` | GET, POST | Amministratore | `POST /adozioni/{id}/chiusura`; `GET /adozioni/{id}/annualita` (anni pagati, in attesa, non rinnovati) |
 | `/checkout` | GET, POST | Simpatizzante e Sostenitore | GET dice quali metodi di pagamento sono attivi; POST crea il pagamento su Stripe (carta o Satispay) o l’impegno con bonifico |
 | `/donazioni` | GET | Amministratore | `POST /donazioni/{id}/quietanza` e `POST /me/donazioni/{id}/annullamento` (Sostenitore titolare); `POST /donazioni/{id}/pagamento-ricevuto`, `POST /donazioni/{id}/conferma` e `POST /donazioni/{id}/annullamento` (Amministratore) |
@@ -1319,6 +1322,7 @@ Le API seguono lo stile REST, rispondono in JSON su HTTPS e hanno un prefisso co
 | `/cose-da-fare` | GET | Volontario; Amministratore (tutte le voci e riassegnazione) | Solo le voci consentite dai permessi (VOL-03) |
 | `/estratti-conto` | POST, GET, PATCH | Amministratore | Caricamento del file, righe importate, abbinamenti |
 | `/esportazioni-verifico` | POST, GET | Amministratore | Genera e scarica i tre file; `POST /esportazioni-verifico/{mese}/caricato` |
+| `/flusso` | GET | Solo Amministratore | I sette passi del lavoro: per ogni voce quante cose aspettano, a chi tocca e le prime da aprire (AMM-07 AC-07) |
 | `/vista-insieme`, `/report`, `/scadenze` | GET | Amministratore; Volontario solo numeri operativi | Elenchi esportabili in Excel |
 | `/impostazioni`, `/utenti` | GET, PATCH | Amministratore | Ogni modifica registrata (FR-IMP-01) |
 | `/impostazioni/link-vetrina` | GET, POST, DELETE | Amministratore | Stato, creazione e spegnimento del link diretto; l’indirizzo si vede solo alla creazione (FR-REG-08) |
